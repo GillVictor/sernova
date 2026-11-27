@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_dependencies.dart';
 import '../features/account/presentation/client_account_page.dart';
 import '../features/catalog/presentation/offer_detail_page.dart';
+import '../features/catalog/presentation/public_profile_page.dart';
 import '../features/catalog/presentation/search_results_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
@@ -52,6 +53,23 @@ class NavDestination {
   final PageBuilder? builder;
 }
 
+/// Offer detail, from which the provider's public profile opens (EP-019);
+/// an offer of that profile opens the offer detail again.
+void _openOffer(BuildContext context, ShellContext shell, String offerId) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => OfferDetailPage(
+        repository: shell.deps.catalog,
+        offerId: offerId,
+        onOpenProvider: (provider) => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => PublicProviderPage(
+            repository: shell.deps.catalog,
+            provider: provider,
+            onOpenOffer: (o) => _openOffer(context, shell, o.id),
+          ),
+        )),
+      ),
+    ));
+
 List<NavDestination> destinationsFor(AppRole role) =>
     role == AppRole.client ? _client : _provider;
 
@@ -67,14 +85,7 @@ final List<NavDestination> _client = [
     builder: (context, shell) => SearchResultsPage(
       repository: shell.deps.catalog,
       countryCode: shell.countryCode,
-      onOpenOffer: (item) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => OfferDetailPage(
-            repository: shell.deps.catalog,
-            offerId: item.offer.id,
-          ),
-        ),
-      ),
+      onOpenOffer: (item) => _openOffer(context, shell, item.offer.id),
     ),
   ),
   const NavDestination(

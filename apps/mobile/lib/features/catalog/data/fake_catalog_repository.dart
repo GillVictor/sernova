@@ -3,6 +3,7 @@ import '../../../core/format/money.dart';
 import '../domain/enums.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
+import '../domain/public_profile.dart';
 import 'catalog_repository.dart';
 
 /// Development data (`--dart-define=USE_FAKE_API=true`): no network.
@@ -73,6 +74,41 @@ class FakeCatalogRepository implements CatalogRepository {
         quartier: i.provider.quartier,
         completionRate: 98,
       ),
+    );
+  }
+
+  @override
+  Future<PublicProfile> fetchProviderProfile(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final mine = _all.where((i) => i.provider.id == id).toList();
+    if (mine.isEmpty) throw const ApiException(status: 404, code: 'NOT_FOUND');
+    final p = mine.first.provider;
+    return PublicProfile(
+      businessName: p.businessName,
+      level: p.level,
+      rating: p.rating,
+      reviewCount: p.reviewCount,
+      quartier: p.quartier,
+      offers: [for (final i in mine) i.offer],
+    );
+  }
+
+  @override
+  Future<ReviewPage> fetchProviderReviews(String id, {int limit = 20, String? cursor}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final first = cursor == null;
+    return ReviewPage(
+      items: [
+        Review(
+          id: first ? 'r1' : 'r3',
+          rating: 5,
+          comment: first ? 'Travail soigné et ponctuel.' : 'Très bon contact.',
+          authorName: 'Awa N.',
+          createdAt: DateTime.utc(2026, 11, 20),
+        ),
+        Review(id: first ? 'r2' : 'r4', rating: 4),
+      ],
+      nextCursor: first ? 'page2' : null,
     );
   }
 

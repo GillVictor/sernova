@@ -25,6 +25,7 @@ class ApiRoutes {
   static String notificationRead(String id) =>
       '/notifications/${Uri.encodeComponent(id)}/read'; // EP-111
   static String offer(String id) => '/offers/${Uri.encodeComponent(id)}'; // EP-037
-  // EP-036 GET /offers/map comes with the map task; EP-019/EP-020 (public
-  // provider profile and reviews) with the provider profile task.
+  static String provider(String id) => '/providers/${Uri.encodeComponent(id)}'; // EP-019
+  static String providerReviews(String id) => '${provider(id)}/reviews'; // EP-020
+  // EP-036 GET /offers/map comes with the map task.
 }

@@ -24,3 +24,7 @@
 ## Mise à jour 2026-11-27 : mot de passe oublié (branche feat/fr10-password-reset)
 - État : écrite, jamais compilée ni exécutée, empilée sur feat/fr09-become-provider. Lancer `flutter analyze` et `flutter test`.
 - Essai à l'écran (avec le backend) : page de connexion, « Mot de passe oublié ? », numéro, code reçu par SMS, nouveau mot de passe : retour à la connexion avec « Mot de passe modifié », puis connexion avec le nouveau. Question : OP-44.
+
+## Mise à jour 2026-11-27 : profil public (branche feat/fr11-public-profile)
+- État : écrite, jamais compilée ni exécutée, empilée sur feat/fr10-password-reset. Lancer `flutter analyze` et `flutter test`.
+- Essai à l'écran : recherche, ouvrir une offre, « Voir le profil » : en mode factice (`USE_FAKE_API=true`) le profil et deux pages d'avis s'affichent. Question : OP-45.

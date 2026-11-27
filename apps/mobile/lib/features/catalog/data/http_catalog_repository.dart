@@ -3,6 +3,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/routes.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
+import '../domain/public_profile.dart';
 import 'catalog_repository.dart';
 
 class HttpCatalogRepository implements CatalogRepository {
@@ -19,6 +20,21 @@ class HttpCatalogRepository implements CatalogRepository {
   Future<OfferDetail> fetchOffer(String id) async {
     final body = await _api.getJson(ApiRoutes.offer(id));
     return _parse(() => OfferDetail.fromJson(body as Map<String, dynamic>));
+  }
+
+  @override
+  Future<PublicProfile> fetchProviderProfile(String id) async {
+    final body = await _api.getJson(ApiRoutes.provider(id));
+    return _parse(() => PublicProfile.fromJson(body as Map<String, dynamic>));
+  }
+
+  @override
+  Future<ReviewPage> fetchProviderReviews(String id, {int limit = 20, String? cursor}) async {
+    final body = await _api.getJson(ApiRoutes.providerReviews(id), query: {
+      'limit': '$limit',
+      if (cursor != null) 'cursor': cursor,
+    });
+    return _parse(() => ReviewPage.fromJson(body as Map<String, dynamic>));
   }
 
   @override
