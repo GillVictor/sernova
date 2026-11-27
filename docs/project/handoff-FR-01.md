@@ -20,3 +20,7 @@
 - État : écrite, empilée sur feat/fr01-signup (fusionner la PR FR-01 d'abord). `flutter analyze` propre et 271 tests réussis le 2026-11-27 (poste de Gilles). Jamais essayée à l'écran ni contre un backend.
 - Essai à l'écran : client simple, onglet Compte, « Créer mon profil prestataire », remplir, valider : le bouton Prestataire doit apparaître dans le menu. En mode factice (`USE_FAKE_API=true FAKE_PROVIDER_ACTIVE=false`) le compte passe en Actif après l'envoi.
 - Questions : OP-41 à OP-43.
+
+## Mise à jour 2026-11-27 : mot de passe oublié (branche feat/fr10-password-reset)
+- État : écrite, jamais compilée ni exécutée, empilée sur feat/fr09-become-provider. Lancer `flutter analyze` et `flutter test`.
+- Essai à l'écran (avec le backend) : page de connexion, « Mot de passe oublié ? », numéro, code reçu par SMS, nouveau mot de passe : retour à la connexion avec « Mot de passe modifié », puis connexion avec le nouveau. Question : OP-44.

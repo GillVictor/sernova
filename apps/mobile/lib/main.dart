@@ -11,6 +11,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/secure_token_store.dart';
 import 'features/auth/presentation/auth_gate.dart';
+import 'features/auth/presentation/password_reset_controller.dart';
 import 'features/auth/presentation/session_controller.dart';
 import 'features/auth/presentation/signup_controller.dart';
 import 'shell/app_role.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
   AppDependencies? deps;
   SessionController? session;
   SignupController? signup;
+  PasswordResetController? passwordReset;
   try {
     if (_useFakeApi) {
       deps = AppDependencies.fake(providerActive: _fakeProviderActive);
@@ -48,17 +50,23 @@ Future<void> main() async {
       deps = built.deps;
       session = built.session;
       signup = built.signup;
+      passwordReset = built.passwordReset;
     }
   } on ConfigException {
     deps = null;
   }
   // Resume a stored session (the login screen shows a spinner meanwhile).
   if (session != null) unawaited(session.restore());
-  runApp(ServNovaApp(deps: deps, session: session, signup: signup));
+  runApp(ServNovaApp(deps: deps, session: session, signup: signup, passwordReset: passwordReset));
 }
 
 /// Real API. Returns a session unless the debug-only development token is used.
-({AppDependencies deps, SessionController? session, SignupController? signup}) _buildHttp() {
+({
+  AppDependencies deps,
+  SessionController? session,
+  SignupController? signup,
+  PasswordResetController? passwordReset,
+}) _buildHttp() {
   if (_apiBaseUrl.isEmpty) throw const ConfigException();
   final uri = Uri.parse(_apiBaseUrl);
   // Plain HTTP only for a local backend in debug builds.
@@ -71,7 +79,7 @@ Future<void> main() async {
       allowInsecure: allowInsecure,
       accessToken: () => _devAccessToken,
     );
-    return (deps: AppDependencies.http(api), session: null, signup: null);
+    return (deps: AppDependencies.http(api), session: null, signup: null, passwordReset: null);
   }
 
   // The client and the session need each other: the client reads the access
@@ -88,11 +96,22 @@ Future<void> main() async {
   final auth = HttpAuthRepository(api);
   session = SessionController(auth: auth, store: SecureTokenStore());
   final signup = SignupController(auth: auth, session: session, countryCode: _countryCode);
-  return (deps: AppDependencies.http(api), session: session, signup: signup);
+  return (
+    deps: AppDependencies.http(api),
+    session: session,
+    signup: signup,
+    passwordReset: PasswordResetController(auth: auth),
+  );
 }
 
 class ServNovaApp extends StatelessWidget {
-  const ServNovaApp({super.key, required this.deps, this.session, this.signup});
+  const ServNovaApp({
+    super.key,
+    required this.deps,
+    this.session,
+    this.signup,
+    this.passwordReset,
+  });
   final AppDependencies? deps;
 
   /// Null in fake or development-token mode: the login screen is skipped.
@@ -100,6 +119,9 @@ class ServNovaApp extends StatelessWidget {
 
   /// Sign-up and phone verification; null when there is no session.
   final SignupController? signup;
+
+  /// Password reset; null when there is no session.
+  final PasswordResetController? passwordReset;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -120,6 +142,7 @@ class ServNovaApp extends StatelessWidget {
                 : AuthGate(
                     session: session!,
                     signup: signup,
+                    passwordReset: passwordReset,
                     signedInBuilder: (_) => _shell(deps!, session),
                   ),
       );

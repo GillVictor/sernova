@@ -27,6 +27,8 @@ class StubAuthRepository implements AuthRepository {
   AuthTokens verifyTokens = const AuthTokens(accessToken: 'access-v', refreshToken: 'refresh-v');
   Object? verifyError;
   Object? resendError;
+  Object? forgotError;
+  Object? resetError;
 
   final loginCalls = <({String phone, String password})>[];
   final refreshCalls = <String>[];
@@ -34,6 +36,8 @@ class StubAuthRepository implements AuthRepository {
   final registerCalls = <RegisterCall>[];
   final verifyCalls = <({String phone, String code})>[];
   final resendCalls = <String>[];
+  final forgotCalls = <String>[];
+  final resetCalls = <({String phone, String code, String newPassword})>[];
 
   @override
   Future<AuthTokens> login({required String phone, required String password}) async {
@@ -81,6 +85,22 @@ class StubAuthRepository implements AuthRepository {
     verifyCalls.add((phone: phone, code: code));
     if (verifyError != null) throw verifyError!;
     return verifyTokens;
+  }
+
+  @override
+  Future<void> forgotPassword(String phone) async {
+    forgotCalls.add(phone);
+    if (forgotError != null) throw forgotError!;
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String phone,
+    required String code,
+    required String newPassword,
+  }) async {
+    resetCalls.add((phone: phone, code: code, newPassword: newPassword));
+    if (resetError != null) throw resetError!;
   }
 
   @override

@@ -5,6 +5,8 @@ class ApiRoutes {
   static const register = '/auth/register'; // EP-001
   static const verifyPhone = '/auth/verify-phone'; // EP-002
   static const resendCode = '/auth/resend-code'; // EP-003
+  static const forgotPassword = '/auth/password/forgot'; // EP-007
+  static const resetPassword = '/auth/password/reset'; // EP-008
   static const login = '/auth/login'; // EP-004
   static const refresh = '/auth/refresh'; // EP-005
   static const logout = '/auth/logout'; // EP-006
