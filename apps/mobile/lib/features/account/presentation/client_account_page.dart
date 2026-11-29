@@ -9,6 +9,7 @@ import '../../provider/domain/provider_models.dart';
 import '../../provider/presentation/become_provider_page.dart';
 import '../data/account_repository.dart';
 import '../domain/account_summary.dart';
+import 'edit_account_page.dart';
 
 /// "Compte" tab of the client menu. For now: who is signed in and the way to
 /// become a provider (EP-011, OP-28 d).
@@ -66,6 +67,15 @@ class _ClientAccountPageState extends State<ClientAccountPage> {
     }
   }
 
+  Future<void> _edit() async {
+    final me = _me;
+    if (me == null) return;
+    final saved = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+      builder: (_) => EditAccountPage(account: widget.account, current: me),
+    ));
+    if (saved == true && mounted) await _load();
+  }
+
   Future<void> _become() async {
     final done = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
       builder: (_) => BecomeProviderPage(
@@ -112,6 +122,16 @@ class _ClientAccountPageState extends State<ClientAccountPage> {
                       child: Text(
                         me.displayName,
                         style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                  if (me != null)
+                    Card(
+                      child: ListTile(
+                        key: const Key('account-edit'),
+                        leading: const Icon(Icons.edit_outlined),
+                        title: Text(Strings.t('account.edit.open')),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: _edit,
                       ),
                     ),
                   Card(

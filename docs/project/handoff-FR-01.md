@@ -28,3 +28,7 @@
 ## Mise à jour 2026-11-27 : profil public (branche feat/fr11-public-profile)
 - État : écrite, jamais compilée ni exécutée, empilée sur feat/fr10-password-reset. Lancer `flutter analyze` et `flutter test`.
 - Essai à l'écran : recherche, ouvrir une offre, « Voir le profil » : en mode factice (`USE_FAKE_API=true`) le profil et deux pages d'avis s'affichent. Question : OP-45.
+
+## Mise à jour 2026-11-29 : modifier son compte (branche feat/fr12-edit-account)
+- État : écrite, jamais compilée ni exécutée, empilée sur feat/fr11-public-profile. Lancer `flutter analyze` et `flutter test`.
+- Essai à l'écran : client simple, onglet Compte, « Modifier mes informations », changer le nom, enregistrer : le nouveau nom s'affiche. Question : OP-46.

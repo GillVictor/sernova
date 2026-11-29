@@ -53,6 +53,8 @@ class FakeProviderSpace
   ];
 
   bool _activated = false;
+  String _displayName = 'Jean M.';
+  String? _email;
 
   Future<void> _latency() => Future<void>.delayed(const Duration(milliseconds: 250));
 
@@ -104,9 +106,17 @@ class FakeProviderSpace
   Future<AccountSummary> fetchMe() async {
     await _latency();
     return AccountSummary(
-      displayName: 'Jean M.',
+      displayName: _displayName,
+      email: _email,
       providerStatus: (providerActive || _activated) ? ProviderStatus.active : ProviderStatus.unknown,
     );
+  }
+
+  @override
+  Future<void> updateMe(AccountChanges changes) async {
+    await _latency();
+    _displayName = (changes.values['displayName'] as String?) ?? _displayName;
+    _email = (changes.values['email'] as String?) ?? _email;
   }
 
   // OrderRepository

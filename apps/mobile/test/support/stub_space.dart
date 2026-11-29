@@ -62,6 +62,8 @@ class StubSpace
   String? ordersNextCursor;
 
   Object? accountError;
+  Object? updateAccountError;
+  final List<AccountChanges> accountUpdates = [];
   Object? profileError;
   Object? updateError;
   Object? activateError;
@@ -108,6 +110,12 @@ class StubSpace
   Future<AccountSummary> fetchMe() async {
     if (accountError != null) throw accountError!;
     return account;
+  }
+
+  @override
+  Future<void> updateMe(AccountChanges changes) async {
+    accountUpdates.add(changes);
+    if (updateAccountError != null) throw updateAccountError!;
   }
 
   // OrderRepository

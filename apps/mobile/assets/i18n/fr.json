@@ -43,6 +43,31 @@
   },
   "account": {
     "title": "Mon compte",
+    "edit": {
+      "open": "Modifier mes informations",
+      "title": "Mes informations",
+      "fields": {
+        "displayName": {
+          "label": "Nom affiché",
+          "placeholder": "Votre nom ou pseudo",
+          "help": "Le nom que les autres utilisateurs voient (60 caractères maximum)."
+        },
+        "email": {
+          "label": "Adresse e-mail",
+          "placeholder": "nom@exemple.com",
+          "help": "Elle ne sera jamais affichée aux autres utilisateurs. Une fois enregistrée, elle peut être remplacée mais pas supprimée."
+        }
+      },
+      "validation": {
+        "displayNameRequired": "Saisissez le nom à afficher.",
+        "emailFormat": "Cette adresse e-mail ne semble pas valide.",
+        "emailCannotBeEmpty": "Une adresse e-mail enregistrée ne peut pas être supprimée ; vous pouvez la remplacer.",
+        "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
+      },
+      "save": "Enregistrer",
+      "saved": "Vos informations ont été enregistrées.",
+      "nothingToSave": "Aucune modification à enregistrer."
+    },
     "provider": {
       "title": "Devenir prestataire",
       "intro": "Proposez vos services aux clients : créez votre profil professionnel en quelques informations.",
