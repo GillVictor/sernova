@@ -34,7 +34,7 @@ public class ProblemDetailsTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.DoesNotContain(FailureController.SecretMessage, raw);
         Assert.DoesNotContain("InvalidOperationException", raw);
         Assert.DoesNotContain("   at ", raw); // no stack trace
-        var body = JsonDocument.Parse(raw).RootElement;
+        var body = JsonElement.Parse(raw);
         Assert.Equal(500, body.GetProperty("status").GetInt32());
         Assert.Equal("INTERNAL_ERROR", body.GetProperty("code").GetString());
         Assert.False(string.IsNullOrWhiteSpace(body.GetProperty("traceId").GetString()));

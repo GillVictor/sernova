@@ -52,7 +52,7 @@ public class LoggingTests
 
         var response = await factory.CreateClient().GetAsync("/api/v1/_test/boom");
         var body = await response.Content.ReadAsStringAsync();
-        var traceId = JsonDocument.Parse(body).RootElement.GetProperty("traceId").GetString();
+        var traceId = JsonElement.Parse(body).GetProperty("traceId").GetString();
 
         Assert.DoesNotContain(FailureController.SecretMessage, body);
         var error = sink.Events.First(e => e.Exception?.Message == FailureController.SecretMessage);
