@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServNovaLogging();
 builder.Services.AddControllers();
+builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsSetup.Customize);
 builder.Services.AddServNovaCors(builder.Configuration);
 builder.Services.AddServNovaRateLimiting(builder.Configuration);

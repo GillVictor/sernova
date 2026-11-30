@@ -55,7 +55,9 @@ public class LoggingTests
         var traceId = JsonElement.Parse(body).GetProperty("traceId").GetString();
 
         Assert.DoesNotContain(FailureController.SecretMessage, body);
-        var error = sink.Events.First(e => e.Exception?.Message == FailureController.SecretMessage);
+        var error = sink.Events.FirstOrDefault(e => e.Exception?.Message == FailureController.SecretMessage);
+        Assert.True(error is not null, "No log event carries the exception. Captured events: " +
+            string.Join(" | ", sink.Events.Select(e => e.Level.ToString() + " " + e.MessageTemplate.Text + " [" + e.Exception?.GetType().Name + "]")));
         Assert.Equal(LogEventLevel.Error, error.Level);
         Assert.Equal(traceId, Text(error, "TraceId"));
     }
