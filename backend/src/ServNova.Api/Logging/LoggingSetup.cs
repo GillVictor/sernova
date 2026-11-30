@@ -25,7 +25,10 @@ public static class LoggingSetup
             .Enrich.FromLogContext()
             .WriteTo.Console(
                 outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {TraceId} {Message:lj}{NewLine}{Exception}",
-                formatProvider: CultureInfo.InvariantCulture)); // same log format whatever the server locale (CA1305)
+                formatProvider: CultureInfo.InvariantCulture), // same log format whatever the server locale (CA1305)
+            // Keep one logger per host instead of replacing Serilog's static Log.Logger: hosts that live
+            // side by side (the tests) must not write into each other's sinks.
+            preserveStaticLogger: true);
         return builder;
     }
 
@@ -40,13 +43,18 @@ public static class LoggingSetup
             }
         });
 
-        app.UseSerilogRequestLogging(options => options.GetLevel = (http, _, exception) =>
-            exception is not null || http.Response.StatusCode >= StatusCodes.Status500InternalServerError
-                ? LogEventLevel.Error
-                // Monitoring probes would flood the logs.
-                : http.Request.Path.StartsWithSegments(HealthPath)
-                    ? LogEventLevel.Verbose
-                    : LogEventLevel.Information);
+        app.UseSerilogRequestLogging(options =>
+        {
+            // By default the request line goes to the static Log.Logger, which we no longer replace.
+            options.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
+            options.GetLevel = (http, _, exception) =>
+                exception is not null || http.Response.StatusCode >= StatusCodes.Status500InternalServerError
+                    ? LogEventLevel.Error
+                    // Monitoring probes would flood the logs.
+                    : http.Request.Path.StartsWithSegments(HealthPath)
+                        ? LogEventLevel.Verbose
+                        : LogEventLevel.Information;
+        });
         return app;
     }
 }
