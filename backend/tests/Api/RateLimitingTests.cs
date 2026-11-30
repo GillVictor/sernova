@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -39,7 +40,7 @@ public class RateLimitingTests
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         Assert.Equal("application/problem+json", limited.Content.Headers.ContentType?.MediaType);
         Assert.True(limited.Headers.TryGetValues("Retry-After", out var values));
-        Assert.True(int.TryParse(values!.Single(), out var seconds) && seconds is >= 1 and <= 60);
+        Assert.True(int.TryParse(values!.Single(), NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) && seconds is >= 1 and <= 60);
         var body = await limited.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(429, body.GetProperty("status").GetInt32());
         Assert.Equal("RATE_LIMITED", body.GetProperty("code").GetString());

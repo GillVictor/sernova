@@ -1,3 +1,4 @@
+using System.Globalization;
 using Serilog;
 using Serilog.Context;
 using Serilog.Events;
@@ -22,8 +23,9 @@ public static class LoggingSetup
             .ReadFrom.Configuration(context.Configuration)
             .ReadFrom.Services(services)
             .Enrich.FromLogContext()
-            .WriteTo.Console(outputTemplate:
-                "[{Timestamp:HH:mm:ss} {Level:u3}] {TraceId} {Message:lj}{NewLine}{Exception}"));
+            .WriteTo.Console(
+                outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] {TraceId} {Message:lj}{NewLine}{Exception}",
+                formatProvider: CultureInfo.InvariantCulture)); // same log format whatever the server locale (CA1305)
         return builder;
     }
 
