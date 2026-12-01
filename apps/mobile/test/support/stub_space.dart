@@ -67,6 +67,8 @@ class StubSpace
   Object? profileError;
   Object? updateError;
   Object? activateError;
+  Object? domainsError;
+  final List<List<String>> domainCalls = [];
   Object? verificationsError;
   Object? ordersError;
   Object? requestsError;
@@ -80,6 +82,12 @@ class StubSpace
   final List<String> markedRead = [];
 
   // ProviderRepository
+  @override
+  Future<void> setDomains(List<String> categoryIds) async {
+    domainCalls.add(categoryIds);
+    if (domainsError != null) throw domainsError!;
+  }
+
   @override
   Future<void> activate(ProviderActivation activation) async {
     activations.add(activation);

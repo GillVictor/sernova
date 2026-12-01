@@ -35,6 +35,7 @@ class FakeProviderSpace
     completionRate: 96,
     rating: 4.7,
     reviewCount: 52,
+    domains: [CategoryRef(id: 'c-plomb', name: 'Plomberie')],
   );
 
   late List<AppNotification> _notifications = [
@@ -59,6 +60,15 @@ class FakeProviderSpace
   Future<void> _latency() => Future<void>.delayed(const Duration(milliseconds: 250));
 
   // ProviderRepository
+  @override
+  Future<void> setDomains(List<String> categoryIds) async {
+    await _latency();
+    const names = {'c-plomb': 'Plomberie', 'c-menage': 'Ménage', 'c-dom': 'Services à domicile', 'c-num': 'Services numériques'};
+    _profile = _profile.withDomains([
+      for (final id in categoryIds) CategoryRef(id: id, name: names[id] ?? id),
+    ]);
+  }
+
   @override
   Future<void> activate(ProviderActivation activation) async {
     await _latency();
@@ -89,6 +99,7 @@ class FakeProviderSpace
       completionRate: p.completionRate,
       rating: p.rating,
       reviewCount: p.reviewCount,
+      domains: p.domains,
     );
     return _profile;
   }
