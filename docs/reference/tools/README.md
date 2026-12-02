@@ -1,6 +1,6 @@
 # Outils du contrat
 
-`generate_openapi.py` produit `../openapi.yaml` (OpenAPI 3.1, 115 opérations) à partir de `api-contract.xlsx` et `data-dictionary.xlsx`. Il sert à :
+`generate_openapi.py` produit `../openapi.yaml` et `../error-codes.json` (catalogue des codes d'erreur, référence des tests du backend, D42) (OpenAPI 3.1, 115 opérations) à partir de `api-contract.xlsx` et `data-dictionary.xlsx`. Il sert à :
 - générer un client ou un serveur factice commun aux deux fronts (tâche P-07, étape 2) ;
 - tester côté backend que les routes exposées sont celles du contrat (S1-T10).
 

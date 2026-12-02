@@ -13,6 +13,7 @@ Ne jamais modifier openapi.yaml à la main : corriger le contrat puis régénér
 Les routes dont la feuille Schémas ne décrit pas les objets gardent des schémas « indicatifs »
 (`x-schema-status: indicative`) : ils sont précisés tranche par tranche.
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ import yaml
 
 REF = Path(__file__).resolve().parent.parent
 OUT = REF / "openapi.yaml"
+ERRORS_OUT = REF / "error-codes.json"
 
 # --- Routes dont la réponse ou la requête est décrite dans la feuille Schémas -------------
 RESPONSE_SCHEMA = {
@@ -371,18 +373,26 @@ def dump(doc):
     return yaml.dump(doc, sort_keys=False, allow_unicode=True, width=120, default_flow_style=False)
 
 
+def error_codes_json(doc):
+    """Catalogue des codes d'erreur (feuille Erreurs) : référence des tests du backend (D42)."""
+    codes = [{"code": k, "status": v["status"], "title": v["title"]} for k, v in sorted(doc["components"]["x-error-codes"].items())]
+    return json.dumps(codes, ensure_ascii=False, indent=2) + "\n"
+
+
 def main():
     doc, n = build()
     text = dump(doc)
+    errors = error_codes_json(doc)
     if "--check" in sys.argv:
-        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != text:
-            print("openapi.yaml n'est pas à jour : relancer docs/reference/tools/generate_openapi.py")
+        stale = [f.name for f, t in ((OUT, text), (ERRORS_OUT, errors)) if (f.read_text(encoding="utf-8") if f.exists() else "") != t]
+        if stale:
+            print(f"{', '.join(stale)} n'est pas à jour : relancer docs/reference/tools/generate_openapi.py")
             sys.exit(1)
-        print(f"openapi.yaml à jour ({n} opérations)")
+        print(f"openapi.yaml et error-codes.json à jour ({n} opérations)")
         return
     OUT.write_text(text, encoding="utf-8")
-    print(f"{OUT.relative_to(REF.parent.parent)} écrit : {n} opérations")
+    ERRORS_OUT.write_text(errors, encoding="utf-8")
+    print(f"{OUT.relative_to(REF.parent.parent)} et {ERRORS_OUT.name} écrits : {n} opérations")
 
 
 if __name__ == "__main__":

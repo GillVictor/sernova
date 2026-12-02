@@ -1,0 +1,427 @@
+[
+  {
+    "code": "ACCOUNT_SUSPENDED",
+    "status": 423,
+    "title": "Compte suspendu"
+  },
+  {
+    "code": "ACTIVE_LOCATION_EMPTY",
+    "status": 422,
+    "title": "Localisation active vide"
+  },
+  {
+    "code": "ADDRESS_REQUIRED",
+    "status": 422,
+    "title": "Adresse requise"
+  },
+  {
+    "code": "ALREADY_CLAIMED",
+    "status": 409,
+    "title": "Livraison déjà prise"
+  },
+  {
+    "code": "ALREADY_PROPOSED",
+    "status": 409,
+    "title": "Proposition déjà envoyée"
+  },
+  {
+    "code": "AMOUNT_MISMATCH",
+    "status": 422,
+    "title": "Montant incorrect"
+  },
+  {
+    "code": "ATTRIBUTE_REQUIRED",
+    "status": 422,
+    "title": "Caractéristique obligatoire manquante"
+  },
+  {
+    "code": "CANCEL_NOT_ALLOWED_IN_PROGRESS",
+    "status": 409,
+    "title": "Annulation impossible en cours de prestation"
+  },
+  {
+    "code": "CANNOT_SUSPEND_SELF",
+    "status": 403,
+    "title": "Auto-suspension interdite"
+  },
+  {
+    "code": "CATEGORY_INACTIVE",
+    "status": 422,
+    "title": "Catégorie désactivée"
+  },
+  {
+    "code": "CATEGORY_IN_USE",
+    "status": 409,
+    "title": "Catégorie utilisée"
+  },
+  {
+    "code": "CATEGORY_NOT_LEAF",
+    "status": 422,
+    "title": "Catégorie non terminale"
+  },
+  {
+    "code": "CODE_EXPIRED",
+    "status": 422,
+    "title": "Code expiré"
+  },
+  {
+    "code": "CODE_INVALID",
+    "status": 422,
+    "title": "Code incorrect"
+  },
+  {
+    "code": "CODE_LOCKED",
+    "status": 423,
+    "title": "Code de remise verrouillé"
+  },
+  {
+    "code": "CONVERSATION_READ_ONLY",
+    "status": 409,
+    "title": "Conversation en lecture seule"
+  },
+  {
+    "code": "DELIVERY_EXPIRED",
+    "status": 410,
+    "title": "Demande de livraison expirée"
+  },
+  {
+    "code": "DISPUTE_ALREADY_OPEN",
+    "status": 409,
+    "title": "Litige déjà ouvert"
+  },
+  {
+    "code": "DISPUTE_ALREADY_TAKEN",
+    "status": 409,
+    "title": "Litige déjà pris"
+  },
+  {
+    "code": "DISPUTE_CLOSED",
+    "status": 409,
+    "title": "Litige clos"
+  },
+  {
+    "code": "DISPUTE_NOT_IN_PROGRESS",
+    "status": 409,
+    "title": "Litige non en instruction"
+  },
+  {
+    "code": "DISPUTE_WINDOW_CLOSED",
+    "status": 409,
+    "title": "Fenêtre de contestation close"
+  },
+  {
+    "code": "DOMAIN_LIMIT_EXCEEDED",
+    "status": 422,
+    "title": "Trop de domaines"
+  },
+  {
+    "code": "DUPLICATE_LOCATION",
+    "status": 409,
+    "title": "Localité en double"
+  },
+  {
+    "code": "DUPLICATE_NAME",
+    "status": 409,
+    "title": "Nom déjà utilisé"
+  },
+  {
+    "code": "EMAIL_ALREADY_USED",
+    "status": 409,
+    "title": "E-mail déjà utilisé"
+  },
+  {
+    "code": "EVIDENCE_REQUIRED",
+    "status": 422,
+    "title": "Justificatif requis"
+  },
+  {
+    "code": "FILE_NOT_OWNED",
+    "status": 403,
+    "title": "Fichier d'un autre utilisateur"
+  },
+  {
+    "code": "FILE_TOO_LARGE",
+    "status": 413,
+    "title": "Fichier trop volumineux"
+  },
+  {
+    "code": "FILE_TYPE_NOT_ALLOWED",
+    "status": 415,
+    "title": "Type de fichier refusé"
+  },
+  {
+    "code": "FORBIDDEN",
+    "status": 403,
+    "title": "Accès refusé"
+  },
+  {
+    "code": "FUNDS_NOT_RESERVED",
+    "status": 409,
+    "title": "Fonds non réservés"
+  },
+  {
+    "code": "HANDOVER_IS_PICKUP",
+    "status": 422,
+    "title": "Mode retrait"
+  },
+  {
+    "code": "HANDOVER_LOCKED",
+    "status": 409,
+    "title": "Mode de remise verrouillé"
+  },
+  {
+    "code": "IDEMPOTENCY_KEY_REUSED",
+    "status": 422,
+    "title": "Clé d'idempotence réutilisée"
+  },
+  {
+    "code": "INTERNAL_ERROR",
+    "status": 500,
+    "title": "Erreur interne"
+  },
+  {
+    "code": "INTERNATIONAL_NOT_VALIDATED",
+    "status": 409,
+    "title": "Ouverture internationale non validée"
+  },
+  {
+    "code": "INVALID_CODE",
+    "status": 422,
+    "title": "Code de remise incorrect"
+  },
+  {
+    "code": "INVALID_CREDENTIALS",
+    "status": 401,
+    "title": "Identifiants incorrects"
+  },
+  {
+    "code": "INVALID_TRANSITION",
+    "status": 409,
+    "title": "Transition impossible"
+  },
+  {
+    "code": "ITEM_UNAVAILABLE",
+    "status": 409,
+    "title": "Article indisponible"
+  },
+  {
+    "code": "LOCATION_REQUIRED",
+    "status": 422,
+    "title": "Localisation requise"
+  },
+  {
+    "code": "NOT_A_DELIVERY",
+    "status": 404,
+    "title": "Pas une livraison"
+  },
+  {
+    "code": "NOT_A_SALE",
+    "status": 422,
+    "title": "Pas une vente"
+  },
+  {
+    "code": "NOT_ELIGIBLE",
+    "status": 403,
+    "title": "Prestataire non éligible"
+  },
+  {
+    "code": "NOT_FOUND",
+    "status": 404,
+    "title": "Ressource introuvable"
+  },
+  {
+    "code": "OFFER_INCOMPLETE",
+    "status": 422,
+    "title": "Offre incomplète"
+  },
+  {
+    "code": "OFFER_LOCKED",
+    "status": 409,
+    "title": "Offre verrouillée"
+  },
+  {
+    "code": "OFFER_NOT_AVAILABLE",
+    "status": 409,
+    "title": "Offre non disponible"
+  },
+  {
+    "code": "OFFER_NOT_A_GOOD",
+    "status": 422,
+    "title": "Offre sans articles"
+  },
+  {
+    "code": "OPERATOR_UNAVAILABLE",
+    "status": 503,
+    "title": "Opérateur de paiement indisponible"
+  },
+  {
+    "code": "OWN_OFFER",
+    "status": 403,
+    "title": "Offre personnelle"
+  },
+  {
+    "code": "OWN_REQUEST",
+    "status": 403,
+    "title": "Demande personnelle"
+  },
+  {
+    "code": "PAYMENT_ALREADY_RESERVED",
+    "status": 409,
+    "title": "Fonds déjà réservés"
+  },
+  {
+    "code": "PAYMENT_NOT_ALLOWED_STATE",
+    "status": 409,
+    "title": "Paiement impossible dans cet état"
+  },
+  {
+    "code": "PAYOUT_NOT_RETRYABLE",
+    "status": 409,
+    "title": "Reversement non relançable"
+  },
+  {
+    "code": "PHONE_ALREADY_USED",
+    "status": 409,
+    "title": "Numéro déjà utilisé"
+  },
+  {
+    "code": "PHONE_NOT_VERIFIED",
+    "status": 403,
+    "title": "Téléphone non vérifié"
+  },
+  {
+    "code": "PROFILE_NOT_ACTIVE",
+    "status": 403,
+    "title": "Profil prestataire inactif"
+  },
+  {
+    "code": "PROFILE_NOT_FOUND",
+    "status": 404,
+    "title": "Profil introuvable"
+  },
+  {
+    "code": "PROPOSAL_CAP_REACHED",
+    "status": 409,
+    "title": "Plafond de propositions atteint"
+  },
+  {
+    "code": "PROPOSAL_NOT_ACTIVE",
+    "status": 409,
+    "title": "Proposition inactive"
+  },
+  {
+    "code": "PROVIDER_ALREADY_ACTIVE",
+    "status": 409,
+    "title": "Capacité déjà active"
+  },
+  {
+    "code": "RADIUS_REQUIRED",
+    "status": 422,
+    "title": "Rayon requis"
+  },
+  {
+    "code": "RATE_LIMITED",
+    "status": 429,
+    "title": "Trop de requêtes"
+  },
+  {
+    "code": "REFUND_EXCEEDS_PAID",
+    "status": 422,
+    "title": "Remboursement supérieur au montant payé"
+  },
+  {
+    "code": "REQUEST_NOT_OPEN",
+    "status": 409,
+    "title": "Demande non ouverte"
+  },
+  {
+    "code": "RESPONSE_WINDOW_EXPIRED",
+    "status": 409,
+    "title": "Délai de réponse dépassé"
+  },
+  {
+    "code": "REVIEW_ALREADY_SUBMITTED",
+    "status": 409,
+    "title": "Évaluation déjà déposée"
+  },
+  {
+    "code": "SIGNATURE_INVALID",
+    "status": 401,
+    "title": "Signature de rappel invalide"
+  },
+  {
+    "code": "SLOT_OVERLAP",
+    "status": 409,
+    "title": "Créneaux qui se chevauchent"
+  },
+  {
+    "code": "SLOT_RESERVED",
+    "status": 409,
+    "title": "Créneau réservé"
+  },
+  {
+    "code": "SLOT_TAKEN",
+    "status": 409,
+    "title": "Créneau déjà réservé"
+  },
+  {
+    "code": "TOKEN_EXPIRED",
+    "status": 401,
+    "title": "Jeton expiré"
+  },
+  {
+    "code": "TOKEN_REVOKED",
+    "status": 401,
+    "title": "Jeton révoqué"
+  },
+  {
+    "code": "TOO_MANY_OPEN_REQUESTS",
+    "status": 429,
+    "title": "Trop de demandes ouvertes"
+  },
+  {
+    "code": "TOO_MANY_PENDING_ORDERS",
+    "status": 429,
+    "title": "Trop de commandes en attente"
+  },
+  {
+    "code": "TRANSACTION_NOT_CONFIRMED",
+    "status": 409,
+    "title": "Transaction non confirmée"
+  },
+  {
+    "code": "UNAUTHENTICATED",
+    "status": 401,
+    "title": "Authentification requise"
+  },
+  {
+    "code": "UNKNOWN_PERMISSION",
+    "status": 422,
+    "title": "Permission inconnue"
+  },
+  {
+    "code": "VALIDATION_FAILED",
+    "status": 422,
+    "title": "Données invalides"
+  },
+  {
+    "code": "VERIFICATION_LEVEL_TOO_LOW",
+    "status": 403,
+    "title": "Niveau de vérification insuffisant"
+  },
+  {
+    "code": "VERIFICATION_NOT_PENDING",
+    "status": 409,
+    "title": "Vérification non en attente"
+  },
+  {
+    "code": "VERIFICATION_PENDING",
+    "status": 409,
+    "title": "Vérification déjà en attente"
+  },
+  {
+    "code": "VERSION_CONFLICT",
+    "status": 412,
+    "title": "Version périmée"
+  }
+]
