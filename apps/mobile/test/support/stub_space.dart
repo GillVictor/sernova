@@ -1,4 +1,5 @@
 import 'package:servnova_mobile/core/domain/count.dart';
+import 'package:servnova_mobile/core/files/picked_file.dart';
 import 'package:servnova_mobile/features/account/data/account_repository.dart';
 import 'package:servnova_mobile/features/account/domain/account_summary.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
@@ -70,6 +71,8 @@ class StubSpace
   Object? domainsError;
   final List<List<String>> domainCalls = [];
   Object? verificationsError;
+  Object? verificationError;
+  final List<({VerificationType type, PickedFile file})> verificationRequests = [];
   Object? ordersError;
   Object? requestsError;
   Object? notificationsError;
@@ -111,6 +114,16 @@ class StubSpace
   Future<List<VerificationRecord>> fetchVerifications() async {
     if (verificationsError != null) throw verificationsError!;
     return verifications;
+  }
+
+  @override
+  Future<void> requestVerification({required VerificationType type, required PickedFile file}) async {
+    if (verificationError != null) throw verificationError!;
+    verificationRequests.add((type: type, file: file));
+    verifications = [
+      ...verifications,
+      VerificationRecord(id: 'v${verifications.length + 1}', type: type, state: ValidationState.pending),
+    ];
   }
 
   // AccountRepository

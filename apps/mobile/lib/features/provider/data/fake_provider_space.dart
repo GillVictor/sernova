@@ -1,4 +1,5 @@
 import '../../../core/domain/count.dart';
+import '../../../core/files/picked_file.dart';
 import '../../account/data/account_repository.dart';
 import '../../account/domain/account_summary.dart';
 import '../../catalog/domain/enums.dart';
@@ -104,12 +105,25 @@ class FakeProviderSpace
     return _profile;
   }
 
+  final List<VerificationRecord> _requested = [];
+
   @override
   Future<List<VerificationRecord>> fetchVerifications() async {
     await _latency();
-    return const [
-      VerificationRecord(id: 'v1', type: VerificationType.phone, state: ValidationState.validated),
+    return [
+      const VerificationRecord(id: 'v1', type: VerificationType.phone, state: ValidationState.validated),
+      ..._requested,
     ];
+  }
+
+  @override
+  Future<void> requestVerification({required VerificationType type, required PickedFile file}) async {
+    await _latency();
+    _requested.add(VerificationRecord(
+      id: 'v${_requested.length + 2}',
+      type: type,
+      state: ValidationState.pending,
+    ));
   }
 
   // AccountRepository

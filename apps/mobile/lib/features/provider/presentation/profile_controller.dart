@@ -62,6 +62,9 @@ class ProfileController extends ChangeNotifier {
     await Future.wait([_loadVerifications(), _loadAccount()]);
   }
 
+  /// Reloads the verification list (after a request).
+  Future<void> reloadVerifications() => _loadVerifications();
+
   Future<void> _loadVerifications() async {
     try {
       verifications = await _provider.fetchVerifications();

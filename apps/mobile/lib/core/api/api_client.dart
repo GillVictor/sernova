@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -13,6 +14,20 @@ typedef AccessTokenProvider = FutureOr<String?> Function();
 /// Called after a 401 on a request that carried a token. Returns true when the
 /// access token was renewed (the request is then sent once more).
 typedef UnauthorizedHandler = Future<bool> Function();
+
+/// A file sent as `multipart/form-data` (EP-024): one binary part plus text fields.
+class FileUpload {
+  const FileUpload({
+    required this.field,
+    required this.filename,
+    required this.bytes,
+    this.fields = const {},
+  });
+  final String field;
+  final String filename;
+  final Uint8List bytes;
+  final Map<String, String> fields;
+}
 
 /// Minimal JSON client for /api/v1.
 class ApiClient {
@@ -50,6 +65,11 @@ class ApiClient {
 
   Future<Object?> putJson(String path, {Object? body}) => _send('PUT', path, body: body);
 
+  /// Multipart upload (EP-024). Same token and 401 handling as the JSON calls;
+  /// the answer is JSON. The time limit is longer than for a JSON call.
+  Future<Object?> postMultipart(String path, FileUpload upload) =>
+      _send('POST', path, upload: upload);
+
   /// Sends the request; on a 401 for a request that carried a token, asks
   /// [onUnauthorized] to renew it and tries once more. Routes under `/auth/`
   /// are never retried (a wrong password is a 401 too, and a renewal must not
@@ -59,15 +79,16 @@ class ApiClient {
     String path, {
     Map<String, String> query = const {},
     Object? body,
+    FileUpload? upload,
   }) async {
     final hadToken = ((await accessToken?.call()) ?? '').isNotEmpty;
     try {
-      return await _sendOnce(method, path, query: query, body: body);
+      return await _sendOnce(method, path, query: query, body: body, upload: upload);
     } on ApiException catch (e) {
       final renew = onUnauthorized;
       if (e.status != 401 || !hadToken || renew == null || path.startsWith('/auth/')) rethrow;
       if (!await renew()) rethrow;
-      return _sendOnce(method, path, query: query, body: body);
+      return _sendOnce(method, path, query: query, body: body, upload: upload);
     }
   }
 
@@ -76,26 +97,40 @@ class ApiClient {
     String path, {
     Map<String, String> query = const {},
     Object? body,
+    FileUpload? upload,
   }) async {
     final uri = _baseUrl.replace(
       path: '${_baseUrl.path}$path',
       queryParameters: query.isEmpty ? null : query,
     );
-    final req = http.Request(method, uri)
-      ..headers['Accept'] = 'application/json'
-      ..headers['Accept-Language'] = 'fr';
+    // A multipart request can be sent only once: it is rebuilt on each attempt.
+    final http.BaseRequest req;
+    if (upload != null) {
+      req = http.MultipartRequest(method, uri)
+        ..fields.addAll(upload.fields)
+        ..files.add(http.MultipartFile.fromBytes(
+          upload.field,
+          upload.bytes,
+          filename: upload.filename,
+        ));
+    } else {
+      final json = http.Request(method, uri);
+      if (body != null) {
+        json.headers['Content-Type'] = 'application/json; charset=utf-8';
+        json.body = jsonEncode(body);
+      }
+      req = json;
+    }
+    req.headers['Accept'] = 'application/json';
+    req.headers['Accept-Language'] = 'fr';
     final token = await accessToken?.call();
     if (token != null && token.isNotEmpty) {
       req.headers['Authorization'] = 'Bearer $token';
     }
-    if (body != null) {
-      req.headers['Content-Type'] = 'application/json; charset=utf-8';
-      req.body = jsonEncode(body);
-    }
 
     final http.Response res;
     try {
-      res = await _http.send(req).then(http.Response.fromStream).timeout(timeout);
+      res = await _http.send(req).then(http.Response.fromStream).timeout(upload == null ? timeout : timeout * 4);
     } on TimeoutException {
       throw const NetworkException();
     } on http.ClientException {

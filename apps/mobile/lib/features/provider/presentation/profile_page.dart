@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/files/picked_file.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/field_label.dart';
@@ -13,6 +14,7 @@ import '../../catalog/presentation/categories_picker_sheet.dart';
 import '../data/provider_repository.dart';
 import '../domain/provider_models.dart';
 import 'profile_controller.dart';
+import 'verification_request_sheet.dart';
 import 'widgets/provider_header.dart';
 
 /// "Mon profil professionnel" (UC02, EP-014/015/018). The location picker uses
@@ -24,7 +26,7 @@ class ProviderProfilePage extends StatefulWidget {
     required this.account,
     required this.catalog,
     this.countryCode = 'CG',
-    this.onRequestVerification,
+    this.fileSource,
   });
 
   final ProviderRepository provider;
@@ -32,9 +34,9 @@ class ProviderProfilePage extends StatefulWidget {
   final CatalogRepository catalog;
   final String countryCode;
 
-  /// Starts a verification (file upload EP-024 + EP-017). Hidden while null:
-  /// it needs a file-picker dependency (OP-26).
-  final void Function(VerificationType type)? onRequestVerification;
+  /// Where the proof file comes from (EP-024 + EP-017, D36). The request
+  /// buttons are hidden while null.
+  final FileSource? fileSource;
 
   @override
   State<ProviderProfilePage> createState() => _ProviderProfilePageState();
@@ -67,6 +69,26 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     _portfolio.text = p.portfolioUrl ?? '';
     _video.text = p.videoUrl ?? '';
     setState(() => _location = p.workLocation);
+  }
+
+  Future<void> _requestVerification(VerificationType type) async {
+    final files = widget.fileSource;
+    if (files == null) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => VerificationRequestSheet(provider: widget.provider, files: files, type: type),
+    );
+    if (!mounted) return;
+    // Even when dismissed or refused: a pending request may already exist.
+    await _c.reloadVerifications();
+    if (sent == true) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(Strings.t('provider.profile.verification.request.sent')),
+      ));
+    }
   }
 
   Future<void> _pickDomains() async {
@@ -343,7 +365,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
           ]),
         ),
         const SizedBox(height: 20),
-        _VerificationCard(c: _c, onRequest: widget.onRequestVerification),
+        _VerificationCard(c: _c, onRequest: widget.fileSource == null ? null : _requestVerification),
       ],
     );
   }

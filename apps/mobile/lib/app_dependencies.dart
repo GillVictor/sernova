@@ -1,4 +1,6 @@
 import 'core/api/api_client.dart';
+import 'core/files/picked_file.dart';
+import 'core/files/platform_file_source.dart';
 import 'features/account/data/account_repository.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/catalog/data/fake_catalog_repository.dart';
@@ -18,6 +20,7 @@ class AppDependencies {
     required this.orders,
     required this.requests,
     required this.notifications,
+    this.files,
   });
 
   factory AppDependencies.http(ApiClient api) => AppDependencies(
@@ -27,6 +30,7 @@ class AppDependencies {
         orders: HttpOrderRepository(api),
         requests: HttpRequestFeedRepository(api),
         notifications: HttpNotificationRepository(api),
+        files: const PlatformFileSource(),
       );
 
   factory AppDependencies.fake({bool providerActive = true}) {
@@ -38,6 +42,7 @@ class AppDependencies {
       orders: space,
       requests: space,
       notifications: space,
+      files: const PlatformFileSource(),
     );
   }
 
@@ -47,4 +52,7 @@ class AppDependencies {
   final OrderRepository orders;
   final RequestFeedRepository requests;
   final NotificationRepository notifications;
+
+  /// File chooser (D36). Null in tests: the request buttons are then hidden.
+  final FileSource? files;
 }

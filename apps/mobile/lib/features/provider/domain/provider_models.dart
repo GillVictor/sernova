@@ -29,6 +29,14 @@ enum VerificationType {
         'Autre' => VerificationType.other,
         _ => VerificationType.unknown,
       };
+
+  /// Value sent to EP-017; null for types the app does not send.
+  String? get wire => switch (this) {
+        VerificationType.identity => 'Identite',
+        VerificationType.activity => 'Activite',
+        VerificationType.other => 'Autre',
+        _ => null,
+      };
 }
 
 /// `EtatValidation` of a verification request.

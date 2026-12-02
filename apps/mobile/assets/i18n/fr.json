@@ -40,7 +40,11 @@
     "PROVIDER_ALREADY_ACTIVE": "Votre profil prestataire est déjà actif.",
     "DOMAIN_LIMIT_EXCEEDED": "Choisissez entre 1 et 5 domaines d'activité.",
     "CATEGORY_INACTIVE": "Un des domaines choisis n'est plus disponible. Choisissez-en un autre.",
-    "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité."
+    "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité.",
+    "FILE_TOO_LARGE": "Ce fichier est trop volumineux. Choisissez un fichier plus léger.",
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté. Envoyez une photo (JPG, PNG) ou un PDF.",
+    "FILE_NOT_OWNED": "Ce fichier ne vous appartient pas. Choisissez-le de nouveau.",
+    "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen."
   },
   "account": {
     "title": "Mon compte",
@@ -353,7 +357,26 @@
           "rejected": "Rejetée",
           "none": "Non fournie"
         },
-        "loadFailed": "Les vérifications n'ont pas pu être chargées."
+        "loadFailed": "Les vérifications n'ont pas pu être chargées.",
+        "request": {
+          "identity": {
+            "title": "Vérifier ma pièce d'identité",
+            "intro": "Envoyez une photo lisible de votre pièce d'identité (carte nationale, passeport…). Elle n'est jamais affichée aux clients.",
+            "help": "Votre pièce d'identité sert uniquement à vérifier votre profil. Elle reste privée et n'est vue que par l'équipe de vérification."
+          },
+          "activity": {
+            "title": "Vérifier mon activité",
+            "intro": "Envoyez un justificatif de votre activité ou de votre qualification (diplôme, attestation, carte professionnelle…).",
+            "help": "Ce justificatif prouve votre activité ou votre qualification. Il reste privé et n'est vu que par l'équipe de vérification."
+          },
+          "fileHelp": "Choisissez une photo (JPG, PNG) ou un PDF depuis votre téléphone. Le fichier doit être lisible et pas trop volumineux.",
+          "pick": "Choisir un fichier",
+          "change": "Changer de fichier",
+          "send": "Envoyer ma demande",
+          "missingFile": "Choisissez d'abord un fichier.",
+          "emptyFile": "Ce fichier est vide. Choisissez-en un autre.",
+          "sent": "Demande envoyée."
+        }
       }
     }
   },

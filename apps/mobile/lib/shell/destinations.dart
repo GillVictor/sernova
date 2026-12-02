@@ -162,6 +162,7 @@ final List<NavDestination> _provider = [
       account: shell.deps.account,
       catalog: shell.deps.catalog,
       countryCode: shell.countryCode,
+      fileSource: shell.deps.files,
     ),
   ),
 ];
