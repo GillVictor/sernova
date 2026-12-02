@@ -135,6 +135,21 @@
       "title": "Chargement impossible"
     }
   },
+  "publicProfile": {
+    "title": "Profil du prestataire",
+    "offers": "Offres",
+    "noOffers": "Aucune offre pour le moment.",
+    "reviews": "Avis",
+    "noReviews": "Aucun avis pour le moment.",
+    "moreReviews": "Voir plus d'avis",
+    "reviewsFailed": "Les avis n'ont pas pu être chargés.",
+    "reviewsCount": "{count} avis",
+    "anonymous": "Un client",
+    "notFound": {
+      "title": "Prestataire introuvable",
+      "subtitle": "Ce profil n'est plus disponible."
+    }
+  },
   "time": {
     "now": "à l'instant",
     "minutes": "il y a {n} min",

@@ -1,5 +1,6 @@
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
+import '../domain/public_profile.dart';
 
 /// Read access to the public catalog. Only contract routes are behind it.
 abstract class CatalogRepository {
@@ -9,6 +10,13 @@ abstract class CatalogRepository {
   /// EP-037 `GET /offers/{id}` (public). Throws ApiException NOT_FOUND (404)
   /// when the offer does not exist or is not visible.
   Future<OfferDetail> fetchOffer(String id);
+
+  /// EP-019 `GET /providers/{id}` (public). ApiException NOT_FOUND (404) when
+  /// the provider does not exist or is not visible.
+  Future<PublicProfile> fetchProviderProfile(String id);
+
+  /// EP-020 `GET /providers/{id}/reviews` (public, cursor pagination).
+  Future<ReviewPage> fetchProviderReviews(String id, {int limit = 20, String? cursor});
 
   /// EP-021 `GET /categories` (tree of active categories).
   Future<List<CategoryNode>> fetchCategories();

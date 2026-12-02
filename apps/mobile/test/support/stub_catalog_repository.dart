@@ -5,6 +5,7 @@ import 'package:servnova_mobile/features/catalog/data/catalog_repository.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_models.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_search_query.dart';
+import 'package:servnova_mobile/features/catalog/domain/public_profile.dart';
 
 OfferSearchItem makeItem(
   String id, {
@@ -45,6 +46,8 @@ class StubCatalogRepository implements CatalogRepository {
     this.locations = const [],
     this.categoriesError,
     this.onFetchOffer,
+    this.onFetchProfile,
+    this.onFetchReviews,
   });
 
   Future<OfferSearchPage> Function(OfferSearchQuery q)? onSearch;
@@ -52,6 +55,10 @@ class StubCatalogRepository implements CatalogRepository {
   List<LocationSuggestion> locations;
   Object? categoriesError;
   Future<OfferDetail> Function(String id)? onFetchOffer;
+  Future<PublicProfile> Function(String id)? onFetchProfile;
+  Future<ReviewPage> Function(String id, String? cursor)? onFetchReviews;
+  final List<String> fetchedProfiles = [];
+  final List<({String id, String? cursor})> reviewCalls = [];
   final List<String> fetchedOffers = [];
 
   final List<OfferSearchQuery> queries = [];
@@ -67,6 +74,18 @@ class StubCatalogRepository implements CatalogRepository {
   Future<OfferDetail> fetchOffer(String id) {
     fetchedOffers.add(id);
     return onFetchOffer!(id);
+  }
+
+  @override
+  Future<PublicProfile> fetchProviderProfile(String id) {
+    fetchedProfiles.add(id);
+    return onFetchProfile!(id);
+  }
+
+  @override
+  Future<ReviewPage> fetchProviderReviews(String id, {int limit = 20, String? cursor}) {
+    reviewCalls.add((id: id, cursor: cursor));
+    return onFetchReviews?.call(id, cursor) ?? Future.value(const ReviewPage(items: []));
   }
 
   @override

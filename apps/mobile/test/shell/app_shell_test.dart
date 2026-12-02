@@ -6,6 +6,9 @@ import 'package:servnova_mobile/core/l10n/strings.dart';
 import 'package:servnova_mobile/core/theme/app_theme.dart';
 import 'package:servnova_mobile/features/account/domain/account_summary.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_models.dart';
+import 'package:servnova_mobile/features/catalog/domain/enums.dart';
+import 'package:servnova_mobile/features/catalog/domain/public_profile.dart';
+import 'package:servnova_mobile/features/catalog/presentation/public_profile_page.dart';
 import 'package:servnova_mobile/features/catalog/presentation/search_results_page.dart';
 import 'package:servnova_mobile/features/provider/domain/provider_models.dart';
 import 'package:servnova_mobile/shell/app_role.dart';
@@ -182,5 +185,26 @@ void main() {
     expect(s.activations, hasLength(1));
     expect(find.byTooltip(switchTip('Prestataire')), findsOneWidget);
     expect(find.byKey(const Key('account-provider-active')), findsOneWidget);
+  });
+
+  testWidgets('search, offer detail, then the public profile of its provider', (tester) async {
+    final catalog = StubCatalogRepository(
+      onSearch: (_) async => OfferSearchPage(items: [makeItem('1', title: 'Réparation fuite')]),
+      onFetchOffer: (_) async => makeDetail(id: '1'),
+      onFetchProfile: (_) async =>
+          const PublicProfile(businessName: 'Profil public test', level: VerificationLevel.n1),
+    );
+    await pumpShell(tester, simpleClient(), catalog: catalog);
+
+    await tester.tap(find.text('Réparation fuite'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(Strings.t('detail.viewProfile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Strings.t('detail.viewProfile')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PublicProviderPage), findsOneWidget);
+    expect(find.text('Profil public test'), findsOneWidget);
+    expect(catalog.fetchedProfiles, ['p1']);
   });
 }
