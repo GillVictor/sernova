@@ -1,0 +1,38 @@
+import 'offer_draft.dart';
+
+const maxDesignationLength = 120;
+
+/// Local checks of an item (EP-031, EP-032). Keys `designation` and `price`;
+/// values `required`, `tooLong`, `invalid`.
+Map<String, String> validateItemFields(String designation, String priceText) {
+  final out = <String, String>{};
+  final d = designation.trim();
+  if (d.isEmpty) {
+    out['designation'] = 'required';
+  } else if (d.length > maxDesignationLength) {
+    out['designation'] = 'tooLong';
+  }
+  if (priceText.trim().isEmpty) {
+    out['price'] = 'required';
+  } else {
+    final p = parseWholeAmount(priceText);
+    if (p == null || p <= 0) out['price'] = 'invalid';
+  }
+  return out;
+}
+
+/// Fields of EP-032 that changed; only those are sent.
+class ItemChanges {
+  const ItemChanges({this.designation, this.price, this.available});
+  final String? designation;
+  final int? price;
+  final bool? available;
+
+  bool get isEmpty => designation == null && price == null && available == null;
+
+  Map<String, Object?> toJson() => {
+        if (designation != null) 'designation': designation,
+        if (price != null) 'price': price,
+        if (available != null) 'available': available,
+      };
+}

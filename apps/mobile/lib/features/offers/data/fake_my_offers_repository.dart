@@ -1,5 +1,7 @@
 import '../../../core/format/money.dart';
+import '../../catalog/domain/offer_models.dart';
 import '../../catalog/domain/enums.dart';
+import '../domain/item_draft.dart';
 import '../domain/my_offer.dart';
 import '../domain/offer_draft.dart';
 import 'my_offers_repository.dart';
@@ -33,7 +35,61 @@ class FakeMyOffersRepository implements MyOffersRepository {
       price: Money(amount: 5000, currency: 'XAF'),
       categoryName: 'Plomberie',
     ),
+    const MyOffer(
+      id: 'mo4',
+      title: 'Épicerie : riz et huile',
+      status: OfferStatus.draft,
+      pricingMode: PricingMode.fixed,
+      modality: Modality.onSite,
+      isGood: true,
+      categoryName: 'Alimentation',
+    ),
   ];
+
+  final Map<String, List<OfferItem>> _items = {
+    'mo4': [
+      const OfferItem(
+        id: 'it1',
+        designation: 'Sac de riz 25 kg',
+        available: true,
+        price: Money(amount: 15000, currency: 'XAF'),
+      ),
+    ],
+  };
+
+  @override
+  Future<List<OfferItem>> fetchItems(String offerId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    return [...?_items[offerId]];
+  }
+
+  @override
+  Future<void> addItem(String offerId,
+      {required String designation, required int price, required bool available}) async {
+    final list = _items.putIfAbsent(offerId, () => []);
+    list.add(OfferItem(
+      id: 'it${list.length + 1}',
+      designation: designation,
+      available: available,
+      price: Money(amount: price, currency: 'XAF'),
+    ));
+  }
+
+  @override
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes) async {
+    final list = _items[offerId] ?? [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id != itemId) continue;
+      list[i] = OfferItem(
+        id: itemId,
+        designation: changes.designation ?? list[i].designation,
+        available: changes.available ?? list[i].available,
+        price: changes.price == null
+            ? list[i].price
+            : Money(amount: changes.price!, currency: 'XAF'),
+      );
+    }
+  }
 
   @override
   Future<MyOfferPage> listMine({OfferStatus? status, int limit = 20, String? cursor}) async {

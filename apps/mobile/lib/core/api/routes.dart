@@ -20,6 +20,9 @@ class ApiRoutes {
   static const myVerifications = '/providers/me/verifications'; // EP-018
   static const files = '/files'; // EP-024
   static const myOffers = '/offers/mine'; // EP-030
+  static String offerItems(String id) => '${offer(id)}/items'; // EP-031
+  static String offerItem(String id, String itemId) =>
+      '${offerItems(id)}/${Uri.encodeComponent(itemId)}'; // EP-032
   static String offerPublish(String id) => '${offer(id)}/publish'; // EP-028
   static String offerDeactivate(String id) => '${offer(id)}/deactivate'; // EP-029
   static const myTransactions = '/transactions'; // EP-065

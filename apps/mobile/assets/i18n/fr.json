@@ -44,6 +44,7 @@
     "OFFER_INCOMPLETE": "Cette offre est incomplète. Complétez-la avant de la publier.",
     "INTERNATIONAL_NOT_VALIDATED": "Une offre internationale doit d'abord être validée par un administrateur.",
     "PROFILE_NOT_ACTIVE": "Votre profil prestataire n'est pas actif.",
+    "OFFER_NOT_A_GOOD": "Les articles ne concernent que les offres de vente (type Bien).",
     "CATEGORY_NOT_LEAF": "Choisissez une sous-catégorie, plus précise.",
     "ATTRIBUTE_REQUIRED": "Une précision obligatoire de la catégorie manque.",
     "VERIFICATION_LEVEL_TOO_LOW": "Votre niveau de vérification ne permet pas de publier dans cette catégorie.",
@@ -53,6 +54,40 @@
     "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen."
   },
   "offers": {
+    "items": {
+      "title": "Articles : {title}",
+      "add": "Ajouter un article",
+      "edit": "Modifier l'article",
+      "empty": "Aucun article. Ajoutez les articles que vous vendez.",
+      "available": "Disponible",
+      "unavailable": "En rupture",
+      "sheet": {
+        "addTitle": "Nouvel article",
+        "editTitle": "Modifier l'article",
+        "help": "Un article est un produit que le client peut commander dans cette offre. Le stock n'est pas géré : indiquez seulement s'il est disponible.",
+        "save": "Enregistrer"
+      },
+      "fields": {
+        "designation": {
+          "label": "Désignation",
+          "help": "Le nom de l'article tel que les clients le verront (120 caractères au plus).",
+          "placeholder": "Ex. : Sac de riz 25 kg"
+        },
+        "price": {
+          "label": "Prix unitaire",
+          "help": "Le prix d'un article, en francs CFA, sans décimales. Il doit être supérieur à 0.",
+          "placeholder": "Ex. : 15000"
+        },
+        "available": {
+          "label": "Disponible",
+          "help": "Désactivez-le quand l'article est en rupture : les clients ne pourront plus le commander."
+        }
+      },
+      "errors": {
+        "designation": { "required": "Saisissez une désignation.", "tooLong": "La désignation est trop longue (120 caractères au plus)." },
+        "price": { "required": "Saisissez un prix.", "invalid": "Saisissez un prix entier supérieur à 0." }
+      }
+    },
     "form": {
       "title": "Nouvelle offre",
       "submit": "Enregistrer le brouillon",
@@ -143,6 +178,7 @@
       "more": "Voir plus d'offres",
       "moreFailed": "La suite n'a pas pu être chargée.",
       "publish": "Publier",
+      "items": "Articles",
       "internationalPending": "Offre internationale : invisible tant qu'un administrateur ne l'a pas validée.",
       "filters": {
         "all": "Toutes",

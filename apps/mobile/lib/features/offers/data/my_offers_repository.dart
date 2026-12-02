@@ -1,6 +1,8 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/parse.dart';
 import '../../../core/api/routes.dart';
+import '../../catalog/domain/offer_models.dart';
+import '../domain/item_draft.dart';
 import '../domain/my_offer.dart';
 import '../domain/offer_draft.dart';
 
@@ -13,6 +15,18 @@ abstract class MyOffersRepository {
   /// VERIFICATION_LEVEL_TOO_LOW (403), CATEGORY_NOT_LEAF (422),
   /// ATTRIBUTE_REQUIRED (422). The 201 body is not read.
   Future<void> createOffer(OfferDraft draft, {required String currency});
+
+  /// Items of an offer, read from EP-037 `GET /offers/{id}` (the owner also
+  /// sees drafts). There is no dedicated list route.
+  Future<List<OfferItem>> fetchItems(String offerId);
+
+  /// EP-031 `POST /offers/{id}/items`. OFFER_NOT_A_GOOD (422). The 201 body is
+  /// not read: the app reloads the items.
+  Future<void> addItem(String offerId,
+      {required String designation, required int price, required bool available});
+
+  /// EP-032 `PATCH /offers/{id}/items/{itemId}`: only the changed fields.
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes);
 
   /// EP-028 `POST /offers/{id}/publish`. PROFILE_NOT_ACTIVE (403),
   /// OFFER_INCOMPLETE (422), INTERNATIONAL_NOT_VALIDATED (409). The 200 body
@@ -40,6 +54,27 @@ class HttpMyOffersRepository implements MyOffersRepository {
   @override
   Future<void> createOffer(OfferDraft draft, {required String currency}) async {
     await _api.postJson(ApiRoutes.offers, body: offerDraftToJson(draft, currency: currency));
+  }
+
+  @override
+  Future<List<OfferItem>> fetchItems(String offerId) async {
+    final body = await _api.getJson(ApiRoutes.offer(offerId));
+    return parseBody(() => [
+          for (final e in ((body as Map<String, dynamic>)['items'] as List? ?? const []))
+            OfferItem.fromJson(e as Map<String, dynamic>),
+        ]);
+  }
+
+  @override
+  Future<void> addItem(String offerId,
+      {required String designation, required int price, required bool available}) async {
+    await _api.postJson(ApiRoutes.offerItems(offerId),
+        body: {'designation': designation, 'price': price, 'available': available});
+  }
+
+  @override
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes) async {
+    await _api.patchJson(ApiRoutes.offerItem(offerId, itemId), body: changes.toJson());
   }
 
   @override

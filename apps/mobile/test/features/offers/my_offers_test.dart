@@ -7,6 +7,8 @@ import 'package:servnova_mobile/core/format/money.dart';
 import 'package:servnova_mobile/core/l10n/strings.dart';
 import 'package:servnova_mobile/core/theme/app_theme.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
+import 'package:servnova_mobile/features/catalog/domain/offer_models.dart';
+import 'package:servnova_mobile/features/offers/domain/item_draft.dart';
 import 'package:servnova_mobile/features/offers/data/my_offers_repository.dart';
 import 'package:servnova_mobile/features/offers/domain/my_offer.dart';
 import 'package:servnova_mobile/features/offers/domain/offer_draft.dart';
@@ -15,7 +17,10 @@ import 'package:servnova_mobile/features/offers/presentation/my_offers_page.dart
 
 import '../provider/http_repositories_test.dart' show apiWith, json;
 
-MyOffer offer(String id, OfferStatus status, {String title = 'Dépannage plomberie'}) => MyOffer(
+MyOffer offer(String id, OfferStatus status,
+        {String title = 'Dépannage plomberie', bool good = false}) =>
+    MyOffer(
+      isGood: good,
       id: id,
       title: title,
       status: status,
@@ -31,6 +36,11 @@ class StubMyOffers implements MyOffersRepository {
   Object? listError;
   Object? actionError;
   Object? createError;
+  Map<String, List<OfferItem>> itemsByOffer = {};
+  Object? itemsError;
+  Object? itemError;
+  final List<({String offerId, String designation, int price, bool available})> addedItems = [];
+  final List<({String offerId, String itemId, ItemChanges changes})> itemUpdates = [];
   final List<OfferDraft> created = [];
   String? createdCurrency;
   final List<({OfferStatus? status, String? cursor})> listCalls = [];
@@ -53,6 +63,43 @@ class StubMyOffers implements MyOffersRepository {
     if (createError != null) throw createError!;
     created.add(draft);
     createdCurrency = currency;
+  }
+
+  @override
+  Future<List<OfferItem>> fetchItems(String offerId) async {
+    if (itemsError != null) throw itemsError!;
+    return [...?itemsByOffer[offerId]];
+  }
+
+  @override
+  Future<void> addItem(String offerId,
+      {required String designation, required int price, required bool available}) async {
+    if (itemError != null) throw itemError!;
+    addedItems.add((offerId: offerId, designation: designation, price: price, available: available));
+    (itemsByOffer[offerId] ??= []).add(OfferItem(
+      id: 'n${addedItems.length}',
+      designation: designation,
+      available: available,
+      price: Money(amount: price, currency: 'XAF'),
+    ));
+  }
+
+  @override
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes) async {
+    if (itemError != null) throw itemError!;
+    itemUpdates.add((offerId: offerId, itemId: itemId, changes: changes));
+    final list = itemsByOffer[offerId] ?? [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id != itemId) continue;
+      list[i] = OfferItem(
+        id: itemId,
+        designation: changes.designation ?? list[i].designation,
+        available: changes.available ?? list[i].available,
+        price: changes.price == null
+            ? list[i].price
+            : Money(amount: changes.price!, currency: list[i].price?.currency ?? 'XAF'),
+      );
+    }
   }
 
   @override
@@ -293,6 +340,26 @@ void main() {
       await tester.tap(find.byKey(const Key('offers-retry')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('offer-publish-1')), findsOneWidget);
+    });
+
+    testWidgets('goods offers have an Articles button, services do not', (tester) async {
+      final s = StubMyOffers()
+        ..items = [
+          offer('1', OfferStatus.draft, title: 'Bien', good: true),
+          offer('2', OfferStatus.draft, title: 'Service'),
+        ];
+      MyOffer? opened;
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light(),
+        home: MyOffersPage(repository: s, onOpenItems: (o) => opened = o),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('offer-items-2')), findsNothing);
+      await tester.tap(find.byKey(const Key('offer-items-1')));
+      expect(opened?.id, '1');
     });
 
     testWidgets('create button calls the handler', (tester) async {
