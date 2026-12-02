@@ -11,6 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Notifications\ServNova.Modules.Notifications.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

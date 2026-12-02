@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using ServNova.Modules.Notifications.Contracts;
 using ServNova.Persistence;
+using ServNova.Persistence.Notifications;
 
 namespace ServNova.Api.Persistence;
 
@@ -20,6 +22,7 @@ public static class PersistenceRegistration
                 throw new InvalidOperationException("The connection string ConnectionStrings:Default is not set.");
             options.UseServNovaPostgres(connectionString);
         });
+        services.AddScoped<IActionLog, EfActionLog>();
         return services;
     }
 }

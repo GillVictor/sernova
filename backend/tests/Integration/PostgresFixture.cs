@@ -19,7 +19,23 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async Task DisposeAsync() => await _container.DisposeAsync();
 
     /// <summary>Creates a new, empty database and returns a context bound to it.</summary>
-    public async Task<ServNovaDbContext> NewContextAsync()
+    public async Task<ServNovaDbContext> NewContextAsync() => ContextFor(await NewDatabaseAsync());
+
+    /// <summary>Creates a new database with all the migrations applied and returns its connection string.</summary>
+    public async Task<string> NewMigratedDatabaseAsync()
+    {
+        var connectionString = await NewDatabaseAsync();
+        await using var context = ContextFor(connectionString);
+        await context.Database.MigrateAsync();
+        return connectionString;
+    }
+
+    /// <summary>A new context on an existing database (to read back with a context other than the one that wrote).</summary>
+    public static ServNovaDbContext ContextFor(string connectionString) =>
+        new(new DbContextOptionsBuilder<ServNovaDbContext>().UseServNovaPostgres(connectionString).Options);
+
+    /// <summary>Creates a new, empty database and returns its connection string.</summary>
+    public async Task<string> NewDatabaseAsync()
     {
         var name = "t_" + Guid.NewGuid().ToString("N"); // generated here, never user input
 
@@ -33,8 +49,6 @@ public sealed class PostgresFixture : IAsyncLifetime
             await create.ExecuteNonQueryAsync();
         }
 
-        var connectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = name }.ConnectionString;
-        var options = new DbContextOptionsBuilder<ServNovaDbContext>().UseServNovaPostgres(connectionString).Options;
-        return new ServNovaDbContext(options);
+        return new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = name }.ConnectionString;
     }
 }

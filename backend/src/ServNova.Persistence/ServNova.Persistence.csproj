@@ -9,5 +9,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
+    <ProjectReference Include="..\Modules\Notifications\ServNova.Modules.Notifications.csproj" />
   </ItemGroup>
 </Project>

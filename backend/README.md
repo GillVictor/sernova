@@ -37,3 +37,15 @@ Les tests d'intégration avec base de données (à partir de S1-T1) utilisent Te
 
 Les erreurs sont en `application/problem+json` avec `code` et `traceId` ; le `traceId` est aussi dans chaque
 ligne de journal de la requête. Aucun secret n'est dans le dépôt.
+
+## Migrations de la base
+
+Le modèle et les migrations sont dans `src/ServNova.Persistence` (D36). Les migrations ne s'appliquent jamais au démarrage de l'API.
+
+```
+dotnet tool install --global dotnet-ef        # une seule fois
+dotnet ef migrations add NomDeLaMigration --project src/ServNova.Persistence
+dotnet ef database update --project src/ServNova.Persistence   # avec ConnectionStrings__Default défini
+```
+
+Ajouter une migration ne se connecte pas à la base. Si `dotnet ef` réclame un projet de démarrage, ajouter `--startup-project src/ServNova.Persistence` (à confirmer au premier usage). Un test d'intégration échoue si le modèle change sans migration. Ne jamais modifier une migration déjà fusionnée.
