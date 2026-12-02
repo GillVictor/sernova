@@ -6,7 +6,9 @@ import '../features/account/presentation/client_account_page.dart';
 import '../features/catalog/presentation/offer_detail_page.dart';
 import '../features/catalog/presentation/public_profile_page.dart';
 import '../features/catalog/presentation/search_results_page.dart';
+import '../features/offers/domain/offer_draft.dart';
 import '../features/offers/presentation/my_offers_page.dart';
+import '../features/offers/presentation/offer_form_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
 import 'app_role.dart';
@@ -145,7 +147,23 @@ final List<NavDestination> _provider = [
       final repo = shell.deps.myOffers;
       return repo == null
           ? ComingSoonPage(title: Strings.t('nav.offers'))
-          : MyOffersPage(repository: repo);
+          : MyOffersPage(
+              repository: repo,
+              onCreate: () async {
+                final messenger = ScaffoldMessenger.of(context);
+                final created = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+                  builder: (_) => OfferFormPage(
+                    offers: repo,
+                    catalog: shell.deps.catalog,
+                    currency: defaultCurrencyFor(shell.countryCode),
+                  ),
+                ));
+                if (created == true) {
+                  messenger.showSnackBar(SnackBar(content: Text(Strings.t('offers.form.created'))));
+                }
+                return created;
+              },
+            );
     },
   ),
   const NavDestination(

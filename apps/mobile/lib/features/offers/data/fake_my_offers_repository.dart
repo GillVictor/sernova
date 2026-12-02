@@ -1,6 +1,7 @@
 import '../../../core/format/money.dart';
 import '../../catalog/domain/enums.dart';
 import '../domain/my_offer.dart';
+import '../domain/offer_draft.dart';
 import 'my_offers_repository.dart';
 
 /// Development data (`--dart-define=USE_FAKE_API=true`).
@@ -38,6 +39,26 @@ class FakeMyOffersRepository implements MyOffersRepository {
   Future<MyOfferPage> listMine({OfferStatus? status, int limit = 20, String? cursor}) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
     return MyOfferPage(items: [for (final o in _offers) if (status == null || o.status == status) o]);
+  }
+
+  int _next = 1;
+
+  @override
+  Future<void> createOffer(OfferDraft draft, {required String currency}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    final price = int.tryParse(draft.priceText.replaceAll(RegExp(r'\s'), ''));
+    _offers.insert(
+      0,
+      MyOffer(
+        id: 'new${_next++}',
+        title: draft.title.trim(),
+        status: OfferStatus.draft,
+        pricingMode: draft.pricingMode,
+        modality: draft.modality,
+        price: draft.pricingMode.needsPrice && price != null ? Money(amount: price, currency: currency) : null,
+        international: draft.international,
+      ),
+    );
   }
 
   void _set(String id, OfferStatus s) {

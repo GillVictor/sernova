@@ -44,12 +44,97 @@
     "OFFER_INCOMPLETE": "Cette offre est incomplète. Complétez-la avant de la publier.",
     "INTERNATIONAL_NOT_VALIDATED": "Une offre internationale doit d'abord être validée par un administrateur.",
     "PROFILE_NOT_ACTIVE": "Votre profil prestataire n'est pas actif.",
+    "CATEGORY_NOT_LEAF": "Choisissez une sous-catégorie, plus précise.",
+    "ATTRIBUTE_REQUIRED": "Une précision obligatoire de la catégorie manque.",
+    "VERIFICATION_LEVEL_TOO_LOW": "Votre niveau de vérification ne permet pas de publier dans cette catégorie.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux. Choisissez un fichier plus léger.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté. Envoyez une photo (JPG, PNG) ou un PDF.",
     "FILE_NOT_OWNED": "Ce fichier ne vous appartient pas. Choisissez-le de nouveau.",
     "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen."
   },
   "offers": {
+    "form": {
+      "title": "Nouvelle offre",
+      "submit": "Enregistrer le brouillon",
+      "created": "Brouillon enregistré. Publiez-le depuis « Mes offres ».",
+      "retry": "Réessayer",
+      "yes": "Oui",
+      "no": "Non",
+      "fields": {
+        "category": {
+          "label": "Catégorie",
+          "help": "La catégorie dans laquelle les clients trouveront votre offre. Choisissez la plus précise (une sous-catégorie).",
+          "placeholder": "Choisir une catégorie",
+          "sheetTitle": "Catégorie de l'offre",
+          "sheetHelp": "Choisissez une seule catégorie, la plus précise possible.",
+          "done": "Valider"
+        },
+        "attribute": {
+          "help": "Précision demandée par la catégorie choisie. Elle aide les clients à comparer les offres."
+        },
+        "title": {
+          "label": "Titre",
+          "help": "Le nom de votre offre, tel que les clients le verront (120 caractères au plus).",
+          "placeholder": "Ex. : Dépannage plomberie à domicile"
+        },
+        "description": {
+          "label": "Description",
+          "help": "Expliquez ce que vous proposez, comment vous travaillez et ce qui est inclus (2000 caractères au plus).",
+          "placeholder": "Décrivez votre offre"
+        },
+        "type": {
+          "label": "Type d'offre",
+          "help": "Service : vous réalisez une prestation. Bien : vous vendez un objet."
+        },
+        "modality": {
+          "label": "Lieu d'exécution",
+          "help": "À domicile : vous vous déplacez chez le client. En local : chez vous ou en magasin. À distance : sans déplacement."
+        },
+        "pricing": {
+          "label": "Mode de prix",
+          "help": "Prix fixe, tarif à l'heure, ou sur devis : le prix est alors convenu avec le client."
+        },
+        "price": {
+          "label": "Prix",
+          "help": "Le prix en francs CFA, sans décimales. Il doit être supérieur à 0.",
+          "placeholder": "Ex. : 15000"
+        },
+        "deliveryFee": {
+          "label": "Frais de livraison",
+          "help": "Frais indicatifs de livraison, en francs CFA. Laissez vide s'il n'y en a pas.",
+          "placeholder": "Ex. : 2500"
+        },
+        "handover": {
+          "label": "Remise du bien",
+          "help": "Comment le client reçoit le bien : retrait chez vous, livraison, ou les deux."
+        },
+        "international": {
+          "label": "Portée de l'offre",
+          "help": "Une offre internationale reste invisible tant qu'un administrateur ne l'a pas validée.",
+          "switch": "Offre internationale"
+        }
+      },
+      "type": { "Service": "Service", "Bien": "Bien" },
+      "modality": { "ADomicile": "À domicile", "EnLocal": "En local", "ADistance": "À distance" },
+      "pricing": { "Fixe": "Prix fixe", "Horaire": "Tarif horaire", "SurDevis": "Sur devis" },
+      "handover": { "Retrait": "Retrait", "Livraison": "Livraison" },
+      "errors": {
+        "category": {
+          "required": "Choisissez une catégorie.",
+          "notLeaf": "Choisissez une sous-catégorie, plus précise."
+        },
+        "title": { "required": "Saisissez un titre.", "tooLong": "Le titre est trop long (120 caractères au plus)." },
+        "description": { "required": "Saisissez une description.", "tooLong": "La description est trop longue (2000 caractères au plus)." },
+        "price": { "required": "Saisissez un prix.", "invalid": "Saisissez un prix entier supérieur à 0." },
+        "deliveryFee": { "invalid": "Saisissez un montant entier, 0 ou plus." },
+        "attr": {
+          "required": "Cette précision est obligatoire.",
+          "invalid": "Valeur invalide.",
+          "notInList": "Choisissez une valeur de la liste."
+        },
+        "server": "Cette valeur est refusée. Vérifiez-la."
+      }
+    },
     "mine": {
       "title": "Mes offres",
       "create": "Nouvelle offre",

@@ -29,6 +29,8 @@ class ApiRoutes {
   static const notificationsReadAll = '/notifications/read-all'; // EP-112
   static String notificationRead(String id) =>
       '/notifications/${Uri.encodeComponent(id)}/read'; // EP-111
+  static String categoryAttributes(String id) =>
+      '${categories}/${Uri.encodeComponent(id)}/attributes'; // EP-022
   static String offer(String id) => '/offers/${Uri.encodeComponent(id)}'; // EP-037
   static String provider(String id) => '/providers/${Uri.encodeComponent(id)}'; // EP-019
   static String providerReviews(String id) => '${provider(id)}/reviews'; // EP-020

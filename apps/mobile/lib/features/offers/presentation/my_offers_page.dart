@@ -8,12 +8,13 @@ import '../domain/my_offer.dart';
 import 'my_offers_controller.dart';
 
 /// "Mes offres" (UC03, EP-030, EP-028, EP-029). [onCreate] shows the
-/// "Nouvelle offre" button; hidden while null.
+/// "Nouvelle offre" button (hidden while null); it answers true when an offer
+/// was created, and the list is then reloaded.
 class MyOffersPage extends StatefulWidget {
   const MyOffersPage({super.key, required this.repository, this.onCreate});
 
   final MyOffersRepository repository;
-  final VoidCallback? onCreate;
+  final Future<bool?> Function()? onCreate;
 
   @override
   State<MyOffersPage> createState() => _MyOffersPageState();
@@ -32,6 +33,11 @@ class _MyOffersPageState extends State<MyOffersPage> {
   void dispose() {
     _c.dispose();
     super.dispose();
+  }
+
+  Future<void> _create() async {
+    final created = await widget.onCreate!();
+    if (created == true && mounted) await _c.setFilter(null);
   }
 
   Future<void> _confirmDeactivate(MyOffer o) async {
@@ -68,7 +74,7 @@ class _MyOffersPageState extends State<MyOffersPage> {
             ? null
             : FloatingActionButton.extended(
                 key: const Key('offers-create'),
-                onPressed: widget.onCreate,
+                onPressed: _create,
                 icon: const Icon(Icons.add),
                 label: Text(Strings.t('offers.mine.create')),
               ),
