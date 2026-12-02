@@ -828,15 +828,7 @@ paths:
       x-useCase: UC03
       x-tranche: S1 Socle
       x-access: Public
-      description: 'Entrée : includeInactive? (réservé à categories.manage). Réponse : 200 category[] (arbre). Notes : Mis
-        en cache. Sans includeInactive, seules les catégories actives sont renvoyées ; avec includeInactive par un administrateur,
-        les désactivées sont incluses (active = false).'
-      parameters:
-      - name: includeInactive
-        in: query
-        required: false
-        schema:
-          type: boolean
+      description: 'Réponse : 200 category[] (arbre). Notes : Mis en cache'
       security: []
       responses:
         '200':
@@ -4005,8 +3997,9 @@ paths:
       x-useCase: UC19
       x-tranche: S1 Socle
       x-access: 'Admin : categories.manage'
-      description: 'Entrée : parentId?, name, order, family?, minVerificationLevel. Réponse : 201 category. Notes : Famille
-        héritée du parent'
+      description: 'Entrée : parentId?, name, order, family?, minVerificationLevel?. Réponse : 201 category. Notes : Racine
+        (sans parentId) : family obligatoire ; avec parentId : family interdite (héritée), sinon 422 VALIDATION_FAILED. minVerificationLevel
+        par défaut N0. Valeurs : FamilleService et Niveau du dictionnaire. (D34)'
       requestBody:
         required: true
         content:
@@ -4025,7 +4018,6 @@ paths:
               required:
               - name
               - order
-              - minVerificationLevel
       security:
       - bearerAuth: []
       responses:
@@ -4049,6 +4041,32 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+    get:
+      operationId: getAdminCategories
+      summary: Lister toutes les catégories, actives et inactives
+      tags:
+      - admin
+      x-ep: EP-115
+      x-useCase: UC19
+      x-tranche: S1 Socle
+      x-access: 'Admin : categories.manage'
+      description: 'Réponse : 200 category[] (arbre complet, avec active). Notes : Sans cache. Permet de réactiver une catégorie
+        désactivée (PATCH active=true, EP-090). EP-021 reste public et n''expose que les actives. (D35)'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 category[] (arbre complet, avec active)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 category[] (arbre complet, avec active)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /admin/categories/{id}:
     patch:
       operationId: patchAdminCategoriesById
@@ -4112,8 +4130,10 @@ paths:
       x-useCase: UC19
       x-tranche: S1 Socle
       x-access: 'Admin : categories.manage'
-      description: 'Entrée : name, valueType, required, options? (tableau de textes, requis si valueType = Liste). Réponse
-        : 201 attributeDefinition.'
+      description: 'Entrée : name, valueType, required, options? (tableau de textes ; obligatoire si valueType = Liste). Réponse
+        : 201 attributeDefinition. Notes : valueType : Texte, Nombre, Booleen, Liste. options : texte de 500 caractères au
+        plus, valeurs séparées par des virgules, espaces retirés, éléments vides et doublons refusés ; obligatoire si valueType
+        = Liste, interdit sinon ; renvoyé tel quel. Ajout seulement : pas de modification ni de suppression en V1. (D34)'
       parameters:
       - name: id
         in: path
@@ -4136,7 +4156,7 @@ paths:
               - name
               - valueType
               - required
-              description: 'Autres éléments de l''entrée (forme libre) : options? (tableau de textes, requis si valueType
+              description: 'Autres éléments de l''entrée (forme libre) : options? (tableau de textes ; obligatoire si valueType
                 = Liste)'
       security:
       - bearerAuth: []
