@@ -22,6 +22,18 @@ abstract class AuthRepository {
   /// number.
   Future<void> resendCode(String phone);
 
+  /// EP-007 `POST /auth/password/forgot` (public), 204 whether or not the
+  /// account exists. Rate-limited.
+  Future<void> forgotPassword(String phone);
+
+  /// EP-008 `POST /auth/password/reset` (public), 204; the server revokes every
+  /// token of the account. CODE_INVALID / CODE_EXPIRED (422).
+  Future<void> resetPassword({
+    required String phone,
+    required String code,
+    required String newPassword,
+  });
+
   /// EP-004 `POST /auth/login` (public).
   Future<AuthTokens> login({required String phone, required String password});
 
@@ -63,6 +75,23 @@ class HttpAuthRepository implements AuthRepository {
   @override
   Future<void> resendCode(String phone) async {
     await _api.postJson(ApiRoutes.resendCode, body: {'phone': phone});
+  }
+
+  @override
+  Future<void> forgotPassword(String phone) async {
+    await _api.postJson(ApiRoutes.forgotPassword, body: {'phone': phone});
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String phone,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _api.postJson(
+      ApiRoutes.resetPassword,
+      body: {'phone': phone, 'code': code, 'newPassword': newPassword},
+    );
   }
 
   @override

@@ -5,6 +5,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/brand_logo.dart';
 import '../../../shared/widgets/field_label.dart';
 import '../domain/phone_number.dart';
+import 'forgot_password_page.dart';
+import 'password_reset_controller.dart';
 import 'session_controller.dart';
 import 'signup_controller.dart';
 import 'signup_page.dart';
@@ -13,12 +15,15 @@ import 'verify_phone_page.dart';
 /// "Connexion" (UC01, EP-004). The tokens never reach this widget: it only
 /// hands the phone and password to the [SessionController].
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.session, this.signup});
+  const LoginPage({super.key, required this.session, this.signup, this.passwordReset});
 
   final SessionController session;
 
   /// When given, the page offers account creation and phone verification.
   final SignupController? signup;
+
+  /// When given, the page offers "Mot de passe oublié ?".
+  final PasswordResetController? passwordReset;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -51,6 +56,13 @@ class _LoginPageState extends State<LoginPage> {
     // On success the gate replaces this page, which drops the typed password.
     await widget.session.login(phone: _phone.text, password: _password.text);
   }
+
+  void _openForgot() => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordPage(
+          controller: widget.passwordReset!,
+          initialPhone: PhoneNumber.normalize(_phone.text),
+        ),
+      ));
 
   void _openSignup() => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => SignupPage(controller: widget.signup!),
@@ -165,6 +177,12 @@ class _LoginPageState extends State<LoginPage> {
                                 )
                               : Text(Strings.t('auth.login.submit')),
                         ),
+                        if (widget.passwordReset != null)
+                          TextButton(
+                            key: const Key('login-forgot-password'),
+                            onPressed: s.busy ? null : _openForgot,
+                            child: Text(Strings.t('auth.login.forgotPassword')),
+                          ),
                         if (widget.signup != null) ...[
                           TextButton(
                             key: const Key('login-create-account'),
