@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ServNova.Api/ServNova.Api.csproj" />
+    <Project Path="src/ServNova.Persistence/ServNova.Persistence.csproj" />
     <Project Path="src/ServNova.SharedKernel/ServNova.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
@@ -25,6 +26,9 @@
   <Folder Name="/tests/" />
   <Folder Name="/tests/Api/">
     <Project Path="tests/Api/ServNova.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Integration/">
+    <Project Path="tests/Integration/ServNova.Integration.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Unit/">
     <Project Path="tests/Unit/ServNova.Unit.Tests.csproj" />
