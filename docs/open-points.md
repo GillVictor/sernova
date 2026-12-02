@@ -34,6 +34,8 @@ Les points OP-01 à OP-14 ont été arbitrés le 2026-11-14 (voir `decisions.md`
 | OP-42 | `OFFER_LOCKED` (EP-027) : le contrat ne dit pas quand une offre est verrouillée, alors que les transactions gardent des conditions figées | Architecte | Avant S2 |
 | OP-43 | « Créneau libre (si rendez-vous) » (D03) : quelles offres exigent un créneau ? | Humain + architecte | Avant S2 |
 | OP-44 | EP-036 : `coverageOnly` n'a pas de point de référence (la carte n'a qu'une boîte englobante) | Architecte | Avant S2 |
+| OP-45 | Colonne `coord_status` du fichier de départ : aucun attribut du dictionnaire ne la porte. Elle sert de contrôle de qualité avant le chargement | Architecte | Avant S1-T2 |
+| OP-46 | Unicité des localités : le dictionnaire la définit sur (pays, ville, quartier) bruts, donc « Pointe-Noire » et « Pointe Noire » seraient deux villes ; le quartier n'a pas de clé normalisée | Architecte | Avant S1-T2 |
 
 ## Propositions de l'architecte (2026-11-30, à valider par le responsable produit)
 
@@ -63,3 +65,5 @@ Les points OP-01 à OP-14 ont été arbitrés le 2026-11-14 (voir `decisions.md`
 | OP-42 | `OFFER_LOCKED` seulement quand l'offre est Désactivée (on la republie pour la modifier) ; les transactions en cours sont de toute façon figées par `ConditionsFigees` | Plan S2, T1 |
 | OP-43 | Un créneau libre est exigé pour les offres de type Service dont la modalité est ADomicile ou EnLocal ; ni pour ADistance, ni pour un Bien | Plan S2, T5 |
 | OP-44 | Retirer `coverageOnly` d'EP-036 : la carte montre les prestataires de la zone affichée ; la couverture s'applique à la recherche | Une cellule du contrat en S2 |
+| OP-45 | Ne pas persister `coord_status` : c'est une colonne du fichier de départ, contrôlée par le chargeur, qui refuse `a verifier` hors développement | Aucun attribut ajouté |
+| OP-46 | Ajouter `quartierCle` (même calcul que `villeCle`) et porter l'unicité sur (pays, `villeCle`, `quartierCle`) avec `NULLS NOT DISTINCT` : « Pointe-Noire » et « Pointe Noire » deviennent un doublon (`DUPLICATE_LOCATION`) | Dictionnaire : un attribut (M19) ; table `locations` : colonne `district_key` |

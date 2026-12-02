@@ -52,3 +52,26 @@ JournalAction → `platform.action_log` (ajout seul) :
 | date | `occurred_at` | `timestamptz` |
 | details | `details` | `jsonb`, 2000 caractères au plus |
 | adresseIp | `ip_address` | `varchar(45)` |
+
+### S1-T2
+Pays → `accounts.countries` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| code | `code` | `char(2)`, unique, ISO 3166-1 alpha-2 |
+| nom | `name` | `varchar(80)` |
+| devise | `currency` | `char(3)`, ISO 4217 |
+| indicatifTelephone | `phone_prefix` | `varchar(5)`, par exemple `+242` |
+| actif | `active` | `boolean`, défaut vrai |
+
+Localite → `accounts.locations` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| pays | `country_id` | `uuid`, clé étrangère vers `countries` |
+| ville | `city` | `varchar(80)` |
+| quartier | `district` | `varchar(80)`, nul = niveau ville |
+| latitude | `latitude` | `numeric(9,6)`, contrainte −90 à 90 |
+| longitude | `longitude` | `numeric(9,6)`, contrainte −180 à 180 |
+| villeCle | `city_key` | `varchar(80)`, calculée (voir plan S1, T2) |
+
+Contrainte : unique (`country_id`, `city`, `district`) avec `NULLS NOT DISTINCT` ; index sur (`country_id`, `city_key`). Dans l'API, `countryCode` (feuille Schémas, objet `location`) est le `code` du pays.
+
