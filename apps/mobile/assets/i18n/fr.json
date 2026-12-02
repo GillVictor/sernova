@@ -1,0 +1,412 @@
+{
+  "app": {
+    "name": "ServNova",
+    "mapPlaceholder": "Carte"
+  },
+  "common": {
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "back": "Retour",
+    "helpButtonLabel": "Aide : {field}",
+    "loading": "Chargement…"
+  },
+  "nav": {
+    "home": "Accueil",
+    "requests": "Demandes",
+    "orders": "Commandes",
+    "account": "Compte",
+    "offers": "Mes offres"
+  },
+  "errors": {
+    "NETWORK": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "UNKNOWN": "Une erreur est survenue. Réessayez.",
+    "CONFIG": "L'application n'est pas configurée correctement (adresse du serveur). Contactez l'administrateur technique.",
+    "VALIDATION_FAILED": "Certaines informations sont invalides.",
+    "RATE_LIMITED": "Trop de requêtes. Réessayez dans {seconds} secondes.",
+    "RATE_LIMITED_NO_DELAY": "Trop de requêtes. Réessayez plus tard.",
+    "NOT_FOUND": "Élément introuvable.",
+    "UNAUTHENTICATED": "Votre session a expiré. Reconnectez-vous.",
+    "FORBIDDEN": "Vous n'avez pas la permission d'effectuer cette action.",
+    "ACTIVE_LOCATION_EMPTY": "L'adresse active du profil n'est pas renseignée.",
+    "PROFILE_NOT_FOUND": "Aucun profil prestataire n'est associé à ce compte.",
+    "TOKEN_EXPIRED": "Votre session a expiré. Reconnectez-vous.",
+    "TOKEN_REVOKED": "Votre session a expiré. Reconnectez-vous.",
+    "INVALID_CREDENTIALS": "Numéro ou mot de passe incorrect.",
+    "ACCOUNT_SUSPENDED": "Ce compte est suspendu. Contactez le support.",
+    "PHONE_NOT_VERIFIED": "Votre numéro de téléphone n'est pas encore vérifié.",
+    "PHONE_ALREADY_USED": "Ce numéro de téléphone est déjà utilisé. Connectez-vous ou utilisez un autre numéro.",
+    "CODE_INVALID": "Code incorrect. Vérifiez le code reçu par SMS.",
+    "CODE_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",
+    "PROVIDER_ALREADY_ACTIVE": "Votre profil prestataire est déjà actif.",
+    "DOMAIN_LIMIT_EXCEEDED": "Choisissez entre 1 et 5 domaines d'activité.",
+    "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité."
+  },
+  "account": {
+    "title": "Mon compte",
+    "provider": {
+      "title": "Devenir prestataire",
+      "intro": "Proposez vos services aux clients : créez votre profil professionnel en quelques informations.",
+      "cta": "Créer mon profil prestataire",
+      "active": "Votre profil prestataire est actif. Utilisez le bouton « Prestataire » du menu pour y passer."
+    }
+  },
+  "search": {
+    "title": "Rechercher une offre",
+    "fields": {
+      "query": {
+        "label": "Recherche",
+        "placeholder": "Rechercher un service...",
+        "help": "Tapez un métier ou un service (ex. plombier, site web, ménage). Les résultats se mettent à jour pendant la saisie.",
+        "clear": "Effacer la recherche"
+      },
+      "category": {
+        "label": "Toutes les catégories",
+        "sheetTitle": "Catégorie",
+        "all": "Toutes les catégories",
+        "help": "Limite les résultats à un domaine (ex. Plomberie). Choisissez « Toutes les catégories » pour retirer le filtre."
+      },
+      "location": {
+        "label": "Localité",
+        "sheetTitle": "Localité",
+        "all": "Toutes les localités",
+        "placeholder": "Saisir une ville ou un quartier",
+        "help": "Ville ou quartier où vous souhaitez trouver des prestataires. Choisir une localité permet aussi de trier par distance.",
+        "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
+        "empty": "Aucune localité trouvée."
+      },
+      "sort": {
+        "label": "Trier",
+        "sheetTitle": "Trier les résultats",
+        "help": "Choisit l'ordre d'affichage : meilleures notes, prix ou distance. Le tri par distance demande de choisir une localité.",
+        "relevance": "Pertinence",
+        "rating": "Meilleures notes",
+        "price": "Prix",
+        "distance": "Distance",
+        "distanceNeedsLocation": "Choisissez d'abord une localité."
+      }
+    },
+    "offer": {
+      "verified": "Vérifié",
+      "reviews": "{count} avis",
+      "noReviews": "Pas encore d'avis",
+      "pricing": {
+        "fixed": "Prix",
+        "hourly": "Tarif horaire",
+        "onQuote": "Sur devis",
+        "unknown": "Prix"
+      },
+      "perHour": "/ h",
+      "away": "à {km} km",
+      "noPhoto": "Aucune photo"
+    },
+    "empty": {
+      "title": "Aucune offre ne correspond",
+      "subtitle": "Modifiez vos filtres ou décrivez votre besoin : les prestataires concernés pourront vous répondre.",
+      "publishNeed": "Publier un besoin",
+      "clearFilters": "Effacer les filtres"
+    },
+    "error": {
+      "title": "Recherche impossible",
+      "loadMore": "Impossible de charger la suite."
+    },
+    "map": "Voir la carte"
+  },
+  "detail": {
+    "description": "Description",
+    "provider": "Prestataire",
+    "viewProfile": "Voir le profil",
+    "order": "Commander cette offre",
+    "completion": "{percent}% de prestations achevées",
+    "items": "Articles",
+    "itemUnavailable": "Indisponible",
+    "readMore": "Voir plus",
+    "readLess": "Voir moins",
+    "photoCounter": "{current} / {total}",
+    "modality": {
+      "remote": "À distance",
+      "atHome": "À domicile",
+      "onSite": "Chez le prestataire"
+    },
+    "notFound": {
+      "title": "Offre introuvable",
+      "subtitle": "Cette offre n'est plus disponible ou a été retirée."
+    },
+    "error": {
+      "title": "Chargement impossible"
+    }
+  },
+  "time": {
+    "now": "à l'instant",
+    "minutes": "il y a {n} min",
+    "hours": "il y a {n} h",
+    "days": "il y a {n} j"
+  },
+  "provider": {
+    "space": "Espace Prestataire",
+    "roleChip": "{name} · Prestataire",
+    "roleChipNoName": "Prestataire",
+    "bell": "Notifications ({n} non lues)",
+    "avatar": "Mon profil professionnel",
+    "dashboard": {
+      "title": "Tableau de bord",
+      "subtitle": "Vue globale de votre activité",
+      "stats": {
+        "inProgress": {
+          "label": "Commandes en cours",
+          "tag": "Actif"
+        },
+        "available": {
+          "label": "Demandes disponibles",
+          "tag": "Nouveau"
+        },
+        "completion": {
+          "label": "Prestations achevées",
+          "tag": "Taux"
+        },
+        "rating": {
+          "label": "Note moyenne",
+          "outOf": "/ 5"
+        },
+        "percent": "{n} %",
+        "unavailable": "–"
+      },
+      "orders": {
+        "title": "Commandes à traiter",
+        "recent": "{n} récentes",
+        "empty": "Aucune commande pour le moment.",
+        "viewAll": "Voir les commandes",
+        "client": "Client : {name}",
+        "status": {
+          "pending": "En attente",
+          "accepted": "Acceptée",
+          "scheduled": "Planifiée",
+          "inProgress": "En cours",
+          "completed": "Terminée",
+          "confirmed": "Confirmée",
+          "closed": "Clôturée",
+          "cancelled": "Annulée",
+          "disputed": "Contestée",
+          "unknown": "—"
+        }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "markAllRead": "Tout marquer lu",
+        "empty": "Aucune notification."
+      },
+      "sectionError": "Impossible de charger cette section."
+    },
+    "become": {
+      "title": "Devenir prestataire",
+      "subtitle": "Ces informations créent votre profil professionnel. Vous pourrez les modifier ensuite.",
+      "fields": {
+        "businessName": {
+          "label": "Nom commercial",
+          "placeholder": "Votre nom ou celui de votre activité",
+          "help": "Nom affiché sur vos offres et votre profil public (80 caractères maximum). Exemple : « Jean M. – Plomberie et dépannage »."
+        },
+        "location": {
+          "label": "Localité principale",
+          "placeholder": "Choisir une ville ou un quartier",
+          "help": "Ville ou quartier de votre lieu de travail. Seul le quartier est visible publiquement, jamais votre adresse précise."
+        },
+        "coverage": {
+          "label": "Zone d'intervention",
+          "help": "Jusqu'où vous acceptez de vous déplacer : votre quartier, votre ville, un rayon en kilomètres autour de votre localité, ou tout le pays.",
+          "options": {
+            "neighborhood": "Quartier",
+            "city": "Ville",
+            "radius": "Rayon",
+            "country": "Pays"
+          }
+        },
+        "radius": {
+          "label": "Rayon (km)",
+          "placeholder": "Entre 1 et 500",
+          "help": "Distance maximale, en kilomètres, autour de votre localité principale (de 1 à 500)."
+        },
+        "categories": {
+          "label": "Domaines d'activité",
+          "placeholder": "Choisir de 1 à 5 domaines",
+          "sheetTitle": "Domaines d'activité",
+          "help": "Les domaines dans lesquels vous proposez vos services. Choisissez-en de 1 à 5 : les clients vous trouveront par ces domaines.",
+          "done": "Valider"
+        }
+      },
+      "validation": {
+        "nameRequired": "Saisissez votre nom commercial.",
+        "locationRequired": "Choisissez votre localité principale.",
+        "radiusRange": "Saisissez un rayon entre 1 et 500 km.",
+        "categoriesRequired": "Choisissez au moins un domaine.",
+        "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
+      },
+      "submit": "Créer mon profil"
+    },
+    "profile": {
+      "title": "Mon profil professionnel",
+      "subtitle": "Gérez vos informations et indicateurs de confiance.",
+      "publicBadge": "PROFIL PUBLIC",
+      "publicTitle": "Informations publiques",
+      "optional": "(facultatif)",
+      "fields": {
+        "businessName": {
+          "label": "Nom commercial",
+          "help": "Nom affiché sur vos offres et votre profil public (80 caractères maximum). Exemple : « Jean M. – Plomberie et dépannage »."
+        },
+        "description": {
+          "label": "Description",
+          "help": "Présentez votre activité, votre expérience et vos zones d'intervention. 1000 caractères maximum. Ce texte est visible par tous les clients."
+        },
+        "location": {
+          "label": "Localité principale",
+          "sheetTitle": "Localité principale",
+          "placeholder": "Saisir une ville ou un quartier",
+          "help": "Ville ou quartier de votre lieu de travail. Seul le quartier est visible publiquement, jamais votre adresse précise.",
+          "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
+          "empty": "Aucune localité trouvée."
+        },
+        "portfolioUrl": {
+          "label": "Lien portfolio",
+          "placeholder": "https://… (site, Facebook)",
+          "help": "Lien vers vos réalisations (site web, page Facebook…). Il doit commencer par https:// ou http://."
+        },
+        "videoUrl": {
+          "label": "Lien vidéo",
+          "placeholder": "https://… (YouTube, Facebook)",
+          "help": "Lien vers une vidéo de présentation (YouTube, Facebook…). Il doit commencer par https:// ou http://."
+        }
+      },
+      "validation": {
+        "required": "Ce champ est obligatoire.",
+        "tooLong": "Ce texte est trop long.",
+        "url": "Saisissez un lien valide commençant par https:// ou http://."
+      },
+      "save": "Enregistrer le profil",
+      "saved": "Profil enregistré.",
+      "nothingToSave": "Aucune modification à enregistrer.",
+      "verification": {
+        "title": "Niveau de vérification",
+        "levelChip": "Niveau : {name}",
+        "levels": {
+          "n0": "Non vérifié",
+          "n1": "Basique",
+          "n2": "Identité vérifiée",
+          "n3": "Activité vérifiée",
+          "unknown": "—"
+        },
+        "rows": {
+          "phone": "Téléphone vérifié",
+          "identity": "Pièce d'identité",
+          "activity": "Activité ou qualification"
+        },
+        "states": {
+          "validated": "Validé",
+          "pending": "En attente",
+          "rejected": "Rejetée",
+          "none": "Non fournie"
+        },
+        "loadFailed": "Les vérifications n'ont pas pu être chargées."
+      }
+    }
+  },
+  "shell": {
+    "menu": "Menu de navigation",
+    "role": {
+      "client": "Client",
+      "provider": "Prestataire",
+      "switchTo": "Passer en mode {role}"
+    },
+    "comingSoon": {
+      "title": "Bientôt disponible",
+      "subtitle": "Cette page sera ajoutée dans une prochaine version."
+    },
+    "logout": "Se déconnecter"
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "subtitle": "Connectez-vous pour accéder à votre compte.",
+      "fields": {
+        "phone": {
+          "label": "Numéro de téléphone",
+          "placeholder": "Votre numéro de téléphone",
+          "help": "Le numéro de téléphone utilisé pour créer votre compte."
+        },
+        "password": {
+          "label": "Mot de passe",
+          "help": "Le mot de passe de votre compte. Il n'est pas conservé dans l'application.",
+          "show": "Afficher le mot de passe",
+          "hide": "Masquer le mot de passe"
+        }
+      },
+      "validation": {
+        "phoneRequired": "Saisissez votre numéro de téléphone.",
+        "passwordRequired": "Saisissez votre mot de passe."
+      },
+      "submit": "Se connecter",
+      "createAccount": "Créer un compte",
+      "verifyPhone": "Vérifier mon numéro"
+    },
+    "signup": {
+      "title": "Créer un compte",
+      "subtitle": "Quelques informations suffisent pour commencer.",
+      "fields": {
+        "phone": {
+          "label": "Numéro de téléphone",
+          "placeholder": "+242 …",
+          "help": "Votre numéro au format international, avec l'indicatif du pays (ex. +242…). Un code de confirmation vous sera envoyé par SMS."
+        },
+        "displayName": {
+          "label": "Nom affiché",
+          "placeholder": "Votre nom ou pseudo",
+          "help": "Le nom que les autres utilisateurs verront (60 caractères maximum)."
+        },
+        "email": {
+          "label": "Adresse e-mail",
+          "placeholder": "nom@exemple.com",
+          "help": "Facultative. Elle ne sera jamais affichée aux autres utilisateurs."
+        },
+        "password": {
+          "label": "Mot de passe",
+          "placeholder": "Choisissez un mot de passe",
+          "help": "Le mot de passe de votre compte. Choisissez-en un que vous n'utilisez nulle part ailleurs.",
+          "show": "Afficher les mots de passe",
+          "hide": "Masquer les mots de passe"
+        },
+        "confirmPassword": {
+          "label": "Confirmer le mot de passe",
+          "placeholder": "Saisissez-le à nouveau",
+          "help": "Saisissez le même mot de passe pour éviter une faute de frappe."
+        }
+      },
+      "validation": {
+        "phoneRequired": "Saisissez votre numéro de téléphone.",
+        "phoneFormat": "Saisissez le numéro au format international, par ex. +242….",
+        "displayNameRequired": "Saisissez le nom à afficher.",
+        "emailFormat": "Cette adresse e-mail ne semble pas valide.",
+        "passwordRequired": "Choisissez un mot de passe.",
+        "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
+        "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
+      },
+      "submit": "Créer mon compte",
+      "toLogin": "J'ai déjà un compte"
+    },
+    "verify": {
+      "title": "Confirmer mon numéro",
+      "intro": "Un code vous a été envoyé par SMS au {phone}.",
+      "fields": {
+        "code": {
+          "label": "Code reçu par SMS",
+          "placeholder": "Code",
+          "help": "Saisissez le code reçu par SMS. Il expire au bout de 10 minutes ; vous pouvez en demander un nouveau."
+        }
+      },
+      "validation": {
+        "codeRequired": "Saisissez le code reçu par SMS."
+      },
+      "submit": "Confirmer",
+      "resend": "Renvoyer le code",
+      "resent": "Un nouveau code vient d'être envoyé."
+    }
+  }
+}
