@@ -6,6 +6,8 @@ import 'features/catalog/data/catalog_repository.dart';
 import 'features/catalog/data/fake_catalog_repository.dart';
 import 'features/catalog/data/http_catalog_repository.dart';
 import 'features/notifications/data/notification_repository.dart';
+import 'features/offers/data/fake_my_offers_repository.dart';
+import 'features/offers/data/my_offers_repository.dart';
 import 'features/orders/data/order_repository.dart';
 import 'features/provider/data/fake_provider_space.dart';
 import 'features/provider/data/provider_repository.dart';
@@ -21,6 +23,7 @@ class AppDependencies {
     required this.requests,
     required this.notifications,
     this.files,
+    this.myOffers,
   });
 
   factory AppDependencies.http(ApiClient api) => AppDependencies(
@@ -31,6 +34,7 @@ class AppDependencies {
         requests: HttpRequestFeedRepository(api),
         notifications: HttpNotificationRepository(api),
         files: const PlatformFileSource(),
+        myOffers: HttpMyOffersRepository(api),
       );
 
   factory AppDependencies.fake({bool providerActive = true}) {
@@ -43,6 +47,7 @@ class AppDependencies {
       requests: space,
       notifications: space,
       files: const PlatformFileSource(),
+      myOffers: FakeMyOffersRepository(),
     );
   }
 
@@ -55,4 +60,7 @@ class AppDependencies {
 
   /// File chooser (D36). Null in tests: the request buttons are then hidden.
   final FileSource? files;
+
+  /// The provider's own offers. Null in tests: the tab shows "Bientôt disponible".
+  final MyOffersRepository? myOffers;
 }
