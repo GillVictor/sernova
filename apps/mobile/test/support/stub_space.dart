@@ -1,4 +1,5 @@
 import 'package:servnova_mobile/core/domain/count.dart';
+import 'package:servnova_mobile/core/files/picked_file.dart';
 import 'package:servnova_mobile/features/account/data/account_repository.dart';
 import 'package:servnova_mobile/features/account/domain/account_summary.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
@@ -62,10 +63,16 @@ class StubSpace
   String? ordersNextCursor;
 
   Object? accountError;
+  Object? updateAccountError;
+  final List<AccountChanges> accountUpdates = [];
   Object? profileError;
   Object? updateError;
   Object? activateError;
+  Object? domainsError;
+  final List<List<String>> domainCalls = [];
   Object? verificationsError;
+  Object? verificationError;
+  final List<({VerificationType type, PickedFile file})> verificationRequests = [];
   Object? ordersError;
   Object? requestsError;
   Object? notificationsError;
@@ -78,6 +85,12 @@ class StubSpace
   final List<String> markedRead = [];
 
   // ProviderRepository
+  @override
+  Future<void> setDomains(List<String> categoryIds) async {
+    domainCalls.add(categoryIds);
+    if (domainsError != null) throw domainsError!;
+  }
+
   @override
   Future<void> activate(ProviderActivation activation) async {
     activations.add(activation);
@@ -103,11 +116,27 @@ class StubSpace
     return verifications;
   }
 
+  @override
+  Future<void> requestVerification({required VerificationType type, required PickedFile file}) async {
+    if (verificationError != null) throw verificationError!;
+    verificationRequests.add((type: type, file: file));
+    verifications = [
+      ...verifications,
+      VerificationRecord(id: 'v${verifications.length + 1}', type: type, state: ValidationState.pending),
+    ];
+  }
+
   // AccountRepository
   @override
   Future<AccountSummary> fetchMe() async {
     if (accountError != null) throw accountError!;
     return account;
+  }
+
+  @override
+  Future<void> updateMe(AccountChanges changes) async {
+    accountUpdates.add(changes);
+    if (updateAccountError != null) throw updateAccountError!;
   }
 
   // OrderRepository

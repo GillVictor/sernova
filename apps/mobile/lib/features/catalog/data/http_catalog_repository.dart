@@ -1,6 +1,7 @@
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_exception.dart';
 import '../../../core/api/routes.dart';
+import '../domain/attribute_definition.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
 import '../domain/public_profile.dart';
@@ -14,6 +15,14 @@ class HttpCatalogRepository implements CatalogRepository {
   Future<OfferSearchPage> searchOffers(OfferSearchQuery query) async {
     final body = await _api.getJson(ApiRoutes.offers, query: query.toQueryParameters());
     return _parse(() => OfferSearchPage.fromJson(body as Map<String, dynamic>));
+  }
+
+  @override
+  Future<List<AttributeDefinition>> fetchCategoryAttributes(String categoryId) async {
+    final body = await _api.getJson(ApiRoutes.categoryAttributes(categoryId));
+    return _parse(() => [
+          for (final e in body as List) AttributeDefinition.fromJson(e as Map<String, dynamic>),
+        ]);
   }
 
   @override

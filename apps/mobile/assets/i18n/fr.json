@@ -39,10 +39,195 @@
     "CODE_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",
     "PROVIDER_ALREADY_ACTIVE": "Votre profil prestataire est déjà actif.",
     "DOMAIN_LIMIT_EXCEEDED": "Choisissez entre 1 et 5 domaines d'activité.",
-    "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité."
+    "CATEGORY_INACTIVE": "Un des domaines choisis n'est plus disponible. Choisissez-en un autre.",
+    "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité.",
+    "OFFER_INCOMPLETE": "Cette offre est incomplète. Complétez-la avant de la publier.",
+    "INTERNATIONAL_NOT_VALIDATED": "Une offre internationale doit d'abord être validée par un administrateur.",
+    "PROFILE_NOT_ACTIVE": "Votre profil prestataire n'est pas actif.",
+    "OFFER_NOT_A_GOOD": "Les articles ne concernent que les offres de vente (type Bien).",
+    "CATEGORY_NOT_LEAF": "Choisissez une sous-catégorie, plus précise.",
+    "ATTRIBUTE_REQUIRED": "Une précision obligatoire de la catégorie manque.",
+    "VERIFICATION_LEVEL_TOO_LOW": "Votre niveau de vérification ne permet pas de publier dans cette catégorie.",
+    "FILE_TOO_LARGE": "Ce fichier est trop volumineux. Choisissez un fichier plus léger.",
+    "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté. Envoyez une photo (JPG, PNG) ou un PDF.",
+    "FILE_NOT_OWNED": "Ce fichier ne vous appartient pas. Choisissez-le de nouveau.",
+    "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen."
+  },
+  "offers": {
+    "items": {
+      "title": "Articles : {title}",
+      "add": "Ajouter un article",
+      "edit": "Modifier l'article",
+      "empty": "Aucun article. Ajoutez les articles que vous vendez.",
+      "available": "Disponible",
+      "unavailable": "En rupture",
+      "sheet": {
+        "addTitle": "Nouvel article",
+        "editTitle": "Modifier l'article",
+        "help": "Un article est un produit que le client peut commander dans cette offre. Le stock n'est pas géré : indiquez seulement s'il est disponible.",
+        "save": "Enregistrer"
+      },
+      "fields": {
+        "designation": {
+          "label": "Désignation",
+          "help": "Le nom de l'article tel que les clients le verront (120 caractères au plus).",
+          "placeholder": "Ex. : Sac de riz 25 kg"
+        },
+        "price": {
+          "label": "Prix unitaire",
+          "help": "Le prix d'un article, en francs CFA, sans décimales. Il doit être supérieur à 0.",
+          "placeholder": "Ex. : 15000"
+        },
+        "available": {
+          "label": "Disponible",
+          "help": "Désactivez-le quand l'article est en rupture : les clients ne pourront plus le commander."
+        }
+      },
+      "errors": {
+        "designation": { "required": "Saisissez une désignation.", "tooLong": "La désignation est trop longue (120 caractères au plus)." },
+        "price": { "required": "Saisissez un prix.", "invalid": "Saisissez un prix entier supérieur à 0." }
+      }
+    },
+    "form": {
+      "title": "Nouvelle offre",
+      "submit": "Enregistrer le brouillon",
+      "created": "Brouillon enregistré. Publiez-le depuis « Mes offres ».",
+      "retry": "Réessayer",
+      "yes": "Oui",
+      "no": "Non",
+      "fields": {
+        "category": {
+          "label": "Catégorie",
+          "help": "La catégorie dans laquelle les clients trouveront votre offre. Choisissez la plus précise (une sous-catégorie).",
+          "placeholder": "Choisir une catégorie",
+          "sheetTitle": "Catégorie de l'offre",
+          "sheetHelp": "Choisissez une seule catégorie, la plus précise possible.",
+          "done": "Valider"
+        },
+        "attribute": {
+          "help": "Précision demandée par la catégorie choisie. Elle aide les clients à comparer les offres."
+        },
+        "title": {
+          "label": "Titre",
+          "help": "Le nom de votre offre, tel que les clients le verront (120 caractères au plus).",
+          "placeholder": "Ex. : Dépannage plomberie à domicile"
+        },
+        "description": {
+          "label": "Description",
+          "help": "Expliquez ce que vous proposez, comment vous travaillez et ce qui est inclus (2000 caractères au plus).",
+          "placeholder": "Décrivez votre offre"
+        },
+        "type": {
+          "label": "Type d'offre",
+          "help": "Service : vous réalisez une prestation. Bien : vous vendez un objet."
+        },
+        "modality": {
+          "label": "Lieu d'exécution",
+          "help": "À domicile : vous vous déplacez chez le client. En local : chez vous ou en magasin. À distance : sans déplacement."
+        },
+        "pricing": {
+          "label": "Mode de prix",
+          "help": "Prix fixe, tarif à l'heure, ou sur devis : le prix est alors convenu avec le client."
+        },
+        "price": {
+          "label": "Prix",
+          "help": "Le prix en francs CFA, sans décimales. Il doit être supérieur à 0.",
+          "placeholder": "Ex. : 15000"
+        },
+        "deliveryFee": {
+          "label": "Frais de livraison",
+          "help": "Frais indicatifs de livraison, en francs CFA. Laissez vide s'il n'y en a pas.",
+          "placeholder": "Ex. : 2500"
+        },
+        "handover": {
+          "label": "Remise du bien",
+          "help": "Comment le client reçoit le bien : retrait chez vous, livraison, ou les deux."
+        },
+        "international": {
+          "label": "Portée de l'offre",
+          "help": "Une offre internationale reste invisible tant qu'un administrateur ne l'a pas validée.",
+          "switch": "Offre internationale"
+        }
+      },
+      "type": { "Service": "Service", "Bien": "Bien" },
+      "modality": { "ADomicile": "À domicile", "EnLocal": "En local", "ADistance": "À distance" },
+      "pricing": { "Fixe": "Prix fixe", "Horaire": "Tarif horaire", "SurDevis": "Sur devis" },
+      "handover": { "Retrait": "Retrait", "Livraison": "Livraison" },
+      "errors": {
+        "category": {
+          "required": "Choisissez une catégorie.",
+          "notLeaf": "Choisissez une sous-catégorie, plus précise."
+        },
+        "title": { "required": "Saisissez un titre.", "tooLong": "Le titre est trop long (120 caractères au plus)." },
+        "description": { "required": "Saisissez une description.", "tooLong": "La description est trop longue (2000 caractères au plus)." },
+        "price": { "required": "Saisissez un prix.", "invalid": "Saisissez un prix entier supérieur à 0." },
+        "deliveryFee": { "invalid": "Saisissez un montant entier, 0 ou plus." },
+        "attr": {
+          "required": "Cette précision est obligatoire.",
+          "invalid": "Valeur invalide.",
+          "notInList": "Choisissez une valeur de la liste."
+        },
+        "server": "Cette valeur est refusée. Vérifiez-la."
+      }
+    },
+    "mine": {
+      "title": "Mes offres",
+      "create": "Nouvelle offre",
+      "empty": "Aucune offre ici pour le moment.",
+      "retry": "Réessayer",
+      "more": "Voir plus d'offres",
+      "moreFailed": "La suite n'a pas pu être chargée.",
+      "publish": "Publier",
+      "items": "Articles",
+      "internationalPending": "Offre internationale : invisible tant qu'un administrateur ne l'a pas validée.",
+      "filters": {
+        "all": "Toutes",
+        "Brouillon": "Brouillons",
+        "Publiee": "Publiées",
+        "Desactivee": "Désactivées"
+      },
+      "status": {
+        "draft": "Brouillon",
+        "published": "Publiée",
+        "deactivated": "Désactivée",
+        "unknown": "—"
+      },
+      "deactivate": {
+        "action": "Désactiver",
+        "title": "Désactiver cette offre ?",
+        "body": "« {title} » ne sera plus visible des clients. Les commandes en cours gardent leurs conditions. Vous pourrez la publier de nouveau.",
+        "cancel": "Annuler",
+        "confirm": "Désactiver"
+      }
+    }
   },
   "account": {
     "title": "Mon compte",
+    "edit": {
+      "open": "Modifier mes informations",
+      "title": "Mes informations",
+      "fields": {
+        "displayName": {
+          "label": "Nom affiché",
+          "placeholder": "Votre nom ou pseudo",
+          "help": "Le nom que les autres utilisateurs voient (60 caractères maximum)."
+        },
+        "email": {
+          "label": "Adresse e-mail",
+          "placeholder": "nom@exemple.com",
+          "help": "Elle ne sera jamais affichée aux autres utilisateurs. Une fois enregistrée, elle peut être remplacée mais pas supprimée."
+        }
+      },
+      "validation": {
+        "displayNameRequired": "Saisissez le nom à afficher.",
+        "emailFormat": "Cette adresse e-mail ne semble pas valide.",
+        "emailCannotBeEmpty": "Une adresse e-mail enregistrée ne peut pas être supprimée ; vous pouvez la remplacer.",
+        "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
+      },
+      "save": "Enregistrer",
+      "saved": "Vos informations ont été enregistrées.",
+      "nothingToSave": "Aucune modification à enregistrer."
+    },
     "provider": {
       "title": "Devenir prestataire",
       "intro": "Proposez vos services aux clients : créez votre profil professionnel en quelques informations.",
@@ -280,6 +465,13 @@
           "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
           "empty": "Aucune localité trouvée."
         },
+        "domains": {
+          "label": "Domaines d'activité",
+          "placeholder": "Choisir de 1 à 5 domaines",
+          "sheetTitle": "Domaines d'activité",
+          "help": "Les domaines dans lesquels vous proposez vos services (de 1 à 5). Les clients vous trouvent par ces domaines. Le changement est enregistré dès que vous validez.",
+          "done": "Valider"
+        },
         "portfolioUrl": {
           "label": "Lien portfolio",
           "placeholder": "https://… (site, Facebook)",
@@ -320,7 +512,26 @@
           "rejected": "Rejetée",
           "none": "Non fournie"
         },
-        "loadFailed": "Les vérifications n'ont pas pu être chargées."
+        "loadFailed": "Les vérifications n'ont pas pu être chargées.",
+        "request": {
+          "identity": {
+            "title": "Vérifier ma pièce d'identité",
+            "intro": "Envoyez une photo lisible de votre pièce d'identité (carte nationale, passeport…). Elle n'est jamais affichée aux clients.",
+            "help": "Votre pièce d'identité sert uniquement à vérifier votre profil. Elle reste privée et n'est vue que par l'équipe de vérification."
+          },
+          "activity": {
+            "title": "Vérifier mon activité",
+            "intro": "Envoyez un justificatif de votre activité ou de votre qualification (diplôme, attestation, carte professionnelle…).",
+            "help": "Ce justificatif prouve votre activité ou votre qualification. Il reste privé et n'est vu que par l'équipe de vérification."
+          },
+          "fileHelp": "Choisissez une photo (JPG, PNG) ou un PDF depuis votre téléphone. Le fichier doit être lisible et pas trop volumineux.",
+          "pick": "Choisir un fichier",
+          "change": "Changer de fichier",
+          "send": "Envoyer ma demande",
+          "missingFile": "Choisissez d'abord un fichier.",
+          "emptyFile": "Ce fichier est vide. Choisissez-en un autre.",
+          "sent": "Demande envoyée."
+        }
       }
     }
   },

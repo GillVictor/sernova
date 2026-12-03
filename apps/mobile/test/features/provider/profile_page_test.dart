@@ -13,7 +13,6 @@ Future<void> pumpProfile(
   WidgetTester tester,
   StubSpace s, {
   StubCatalogRepository? catalog,
-  void Function(VerificationType)? onRequestVerification,
 }) async {
   tester.view.physicalSize = const Size(800, 3000);
   tester.view.devicePixelRatio = 1;
@@ -24,7 +23,6 @@ Future<void> pumpProfile(
       provider: s,
       account: s,
       catalog: catalog ?? StubCatalogRepository(),
-      onRequestVerification: onRequestVerification,
     ),
   ));
   await tester.pumpAndSettle();
@@ -75,12 +73,9 @@ void main() {
     expect(find.text('Photo floue'), findsOneWidget);
   });
 
-  testWidgets('verification request buttons only with a handler (never for the phone)', (tester) async {
-    VerificationType? asked;
-    await pumpProfile(tester, StubSpace(), onRequestVerification: (t) => asked = t);
-    // Identity row's "Non fournie" becomes tappable.
-    await tester.tap(find.widgetWithText(TextButton, 'Non fournie').first);
-    expect(asked, VerificationType.identity);
+  testWidgets('without a file source there is no verification request button', (tester) async {
+    await pumpProfile(tester, StubSpace());
+    expect(find.widgetWithText(TextButton, 'Non fournie'), findsNothing);
   });
 
   testWidgets('saving sends only the edited field and confirms', (tester) async {

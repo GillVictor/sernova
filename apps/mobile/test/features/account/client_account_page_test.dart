@@ -5,6 +5,7 @@ import 'package:servnova_mobile/core/l10n/strings.dart';
 import 'package:servnova_mobile/core/theme/app_theme.dart';
 import 'package:servnova_mobile/features/account/domain/account_summary.dart';
 import 'package:servnova_mobile/features/account/presentation/client_account_page.dart';
+import 'package:servnova_mobile/features/account/presentation/edit_account_page.dart';
 import 'package:servnova_mobile/features/provider/domain/provider_models.dart';
 import 'package:servnova_mobile/features/provider/presentation/become_provider_page.dart';
 
@@ -64,5 +65,23 @@ void main() {
     await tester.tap(find.text(Strings.t('common.retry')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('account-become-provider')), findsOneWidget);
+  });
+
+  testWidgets('"Modifier mes informations" opens the form; a saved name shows on return', (tester) async {
+    final s = simpleClient();
+    await pumpAccount(tester, s);
+    await tester.tap(find.byKey(const Key('account-edit')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EditAccountPage), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('edit-account-name')), 'Awa Nzila');
+    // The stub does not change the account by itself: do what the server does.
+    s.account = const AccountSummary(displayName: 'Awa Nzila', providerStatus: ProviderStatus.unknown);
+    await tester.tap(find.byKey(const Key('edit-account-save')));
+    await tester.pumpAndSettle();
+
+    expect(s.accountUpdates.single.values, {'displayName': 'Awa Nzila'});
+    expect(find.byType(EditAccountPage), findsNothing);
+    expect(find.text('Awa Nzila'), findsOneWidget);
   });
 }

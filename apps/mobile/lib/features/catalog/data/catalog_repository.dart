@@ -1,3 +1,4 @@
+import '../domain/attribute_definition.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
 import '../domain/public_profile.dart';
@@ -20,6 +21,10 @@ abstract class CatalogRepository {
 
   /// EP-021 `GET /categories` (tree of active categories).
   Future<List<CategoryNode>> fetchCategories();
+
+  /// EP-022 `GET /categories/{id}/attributes` (public): the characteristics a
+  /// category asks for. ApiException NOT_FOUND (404) for an unknown category.
+  Future<List<AttributeDefinition>> fetchCategoryAttributes(String categoryId);
 
   /// EP-023 `GET /locations` (assisted entry).
   Future<List<LocationSuggestion>> searchLocations({

@@ -1,6 +1,7 @@
 import '../../../core/api/api_exception.dart';
 import '../../../core/format/money.dart';
 import '../domain/enums.dart';
+import '../domain/attribute_definition.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
 import '../domain/public_profile.dart';
@@ -51,6 +52,19 @@ class FakeCatalogRepository implements CatalogRepository {
           'plombier'.startsWith(q);
     }).toList();
     return OfferSearchPage(items: items);
+  }
+
+  @override
+  Future<List<AttributeDefinition>> fetchCategoryAttributes(String categoryId) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    return const [
+      AttributeDefinition(id: 'a-brand', name: 'Marque du matériel', valueType: AttributeValueType.text),
+      AttributeDefinition(
+        id: 'a-urgent',
+        name: 'Intervention urgente',
+        valueType: AttributeValueType.boolean,
+      ),
+    ];
   }
 
   @override

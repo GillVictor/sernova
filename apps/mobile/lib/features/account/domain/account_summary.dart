@@ -2,9 +2,12 @@ import '../../provider/domain/provider_models.dart';
 
 /// EP-009 `{user, capacities, providerStatus}` (assumed `user.displayName`).
 class AccountSummary {
-  const AccountSummary({required this.displayName, required this.providerStatus});
+  const AccountSummary({required this.displayName, required this.providerStatus, this.email});
 
   final String displayName;
+
+  /// The user's own e-mail, when EP-009 returns it (assumed `user.email`, OP-46).
+  final String? email;
   final ProviderStatus providerStatus;
 
   /// "JM" for "Jean M." (avatar fallback; there is no avatar route).
@@ -19,7 +22,31 @@ class AccountSummary {
     final user = j['user'];
     return AccountSummary(
       displayName: (user is Map<String, dynamic> ? user['displayName'] as String? : null) ?? '',
+      email: user is Map<String, dynamic> ? user['email'] as String? : null,
       providerStatus: ProviderStatus.parse(j['providerStatus']),
     );
+  }
+}
+
+/// Body of EP-010 `PATCH /users/me`: only the fields that changed.
+class AccountChanges {
+  const AccountChanges(this.values);
+
+  final Map<String, Object?> values;
+  bool get isEmpty => values.isEmpty;
+
+  /// What differs between [current] and the form. An empty e-mail is "no
+  /// change": the contract gives no way to remove one (OP-46).
+  factory AccountChanges.between(
+    AccountSummary current, {
+    required String displayName,
+    required String email,
+  }) {
+    final name = displayName.trim();
+    final mail = email.trim();
+    return AccountChanges({
+      if (name != current.displayName) 'displayName': name,
+      if (mail.isNotEmpty && mail != (current.email ?? '')) 'email': mail,
+    });
   }
 }

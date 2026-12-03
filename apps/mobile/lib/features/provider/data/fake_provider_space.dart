@@ -1,4 +1,5 @@
 import '../../../core/domain/count.dart';
+import '../../../core/files/picked_file.dart';
 import '../../account/data/account_repository.dart';
 import '../../account/domain/account_summary.dart';
 import '../../catalog/domain/enums.dart';
@@ -35,6 +36,7 @@ class FakeProviderSpace
     completionRate: 96,
     rating: 4.7,
     reviewCount: 52,
+    domains: [CategoryRef(id: 'c-plomb', name: 'Plomberie')],
   );
 
   late List<AppNotification> _notifications = [
@@ -53,10 +55,21 @@ class FakeProviderSpace
   ];
 
   bool _activated = false;
+  String _displayName = 'Jean M.';
+  String? _email;
 
   Future<void> _latency() => Future<void>.delayed(const Duration(milliseconds: 250));
 
   // ProviderRepository
+  @override
+  Future<void> setDomains(List<String> categoryIds) async {
+    await _latency();
+    const names = {'c-plomb': 'Plomberie', 'c-menage': 'Ménage', 'c-dom': 'Services à domicile', 'c-num': 'Services numériques'};
+    _profile = _profile.withDomains([
+      for (final id in categoryIds) CategoryRef(id: id, name: names[id] ?? id),
+    ]);
+  }
+
   @override
   Future<void> activate(ProviderActivation activation) async {
     await _latency();
@@ -87,16 +100,30 @@ class FakeProviderSpace
       completionRate: p.completionRate,
       rating: p.rating,
       reviewCount: p.reviewCount,
+      domains: p.domains,
     );
     return _profile;
   }
 
+  final List<VerificationRecord> _requested = [];
+
   @override
   Future<List<VerificationRecord>> fetchVerifications() async {
     await _latency();
-    return const [
-      VerificationRecord(id: 'v1', type: VerificationType.phone, state: ValidationState.validated),
+    return [
+      const VerificationRecord(id: 'v1', type: VerificationType.phone, state: ValidationState.validated),
+      ..._requested,
     ];
+  }
+
+  @override
+  Future<void> requestVerification({required VerificationType type, required PickedFile file}) async {
+    await _latency();
+    _requested.add(VerificationRecord(
+      id: 'v${_requested.length + 2}',
+      type: type,
+      state: ValidationState.pending,
+    ));
   }
 
   // AccountRepository
@@ -104,9 +131,17 @@ class FakeProviderSpace
   Future<AccountSummary> fetchMe() async {
     await _latency();
     return AccountSummary(
-      displayName: 'Jean M.',
+      displayName: _displayName,
+      email: _email,
       providerStatus: (providerActive || _activated) ? ProviderStatus.active : ProviderStatus.unknown,
     );
+  }
+
+  @override
+  Future<void> updateMe(AccountChanges changes) async {
+    await _latency();
+    _displayName = (changes.values['displayName'] as String?) ?? _displayName;
+    _email = (changes.values['email'] as String?) ?? _email;
   }
 
   // OrderRepository
