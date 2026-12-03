@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <!-- Development only: generates the migrations (dotnet ef, Add-Migration). Nothing of it reaches the API. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
+    <ProjectReference Include="..\Modules\Notifications\ServNova.Modules.Notifications.csproj" />
+  </ItemGroup>
+</Project>

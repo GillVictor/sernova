@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
+    <ProjectReference Include="..\ServNova.Persistence\ServNova.Persistence.csproj" />
     <ProjectReference Include="..\Modules\Accounts\ServNova.Modules.Accounts.csproj" />
     <ProjectReference Include="..\Modules\Catalog\ServNova.Modules.Catalog.csproj" />
     <ProjectReference Include="..\Modules\Matching\ServNova.Modules.Matching.csproj" />

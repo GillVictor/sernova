@@ -2,6 +2,7 @@ using ServNova.Api.Cors;
 using ServNova.Api.Errors;
 using ServNova.Api.Logging;
 using ServNova.Api.OpenApi;
+using ServNova.Api.Persistence;
 using ServNova.Api.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,7 @@ builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = 
 builder.Services.AddServNovaCors(builder.Configuration);
 builder.Services.AddServNovaRateLimiting(builder.Configuration);
 builder.Services.AddServNovaOpenApi();
+builder.Services.AddServNovaPersistence();
 
 var app = builder.Build();
 
