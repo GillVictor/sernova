@@ -11,10 +11,13 @@ import 'my_offers_controller.dart';
 /// "Nouvelle offre" button (hidden while null); it answers true when an offer
 /// was created, and the list is then reloaded.
 class MyOffersPage extends StatefulWidget {
-  const MyOffersPage({super.key, required this.repository, this.onCreate});
+  const MyOffersPage({super.key, required this.repository, this.onCreate, this.onOpenItems});
 
   final MyOffersRepository repository;
   final Future<bool?> Function()? onCreate;
+
+  /// Opens the items of a goods offer; the "Articles" button is hidden while null.
+  final void Function(MyOffer offer)? onOpenItems;
 
   @override
   State<MyOffersPage> createState() => _MyOffersPageState();
@@ -130,7 +133,12 @@ class _MyOffersPageState extends State<MyOffersPage> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           children: [
-            for (final o in _c.items) _OfferCard(offer: o, c: _c, onDeactivate: _confirmDeactivate),
+            for (final o in _c.items) _OfferCard(
+                offer: o,
+                c: _c,
+                onDeactivate: _confirmDeactivate,
+                onOpenItems: widget.onOpenItems,
+              ),
             if (_c.moreFailure != null)
               Text(Strings.t('offers.mine.moreFailed'), style: const TextStyle(color: AppColors.muted)),
             if (_c.hasMore)
@@ -174,10 +182,16 @@ class _Filters extends StatelessWidget {
 }
 
 class _OfferCard extends StatelessWidget {
-  const _OfferCard({required this.offer, required this.c, required this.onDeactivate});
+  const _OfferCard({
+    required this.offer,
+    required this.c,
+    required this.onDeactivate,
+    this.onOpenItems,
+  });
   final MyOffer offer;
   final MyOffersController c;
   final Future<void> Function(MyOffer) onDeactivate;
+  final void Function(MyOffer)? onOpenItems;
 
   @override
   Widget build(BuildContext context) {
@@ -211,9 +225,14 @@ class _OfferCard extends StatelessWidget {
                   style: t.bodySmall?.copyWith(color: const Color(0xFFB45309))),
             ),
           const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerRight,
-            child: switch (offer.status) {
+          Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
+            if (offer.isGood && onOpenItems != null)
+              TextButton(
+                key: Key('offer-items-${offer.id}'),
+                onPressed: () => onOpenItems!(offer),
+                child: Text(Strings.t('offers.mine.items')),
+              ),
+            switch (offer.status) {
               OfferStatus.published => OutlinedButton(
                   key: Key('offer-deactivate-${offer.id}'),
                   onPressed: busy ? null : () => onDeactivate(offer),
@@ -229,7 +248,7 @@ class _OfferCard extends StatelessWidget {
                 ),
               OfferStatus.unknown => const SizedBox.shrink(),
             },
-          ),
+          ]),
         ]),
       ),
     );

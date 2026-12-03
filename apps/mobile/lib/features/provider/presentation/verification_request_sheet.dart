@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/api/api_failure.dart';
 import '../../../core/files/picked_file.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';

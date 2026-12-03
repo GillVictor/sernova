@@ -38,6 +38,7 @@ class MyOffer {
     this.categoryName,
     this.international = false,
     this.internationalState,
+    this.isGood = false,
   });
 
   final String id;
@@ -54,6 +55,9 @@ class MyOffer {
   /// `validationInternationale`, when the offer is international.
   final ValidationState? internationalState;
 
+  /// `type` is Bien (OP-51): only goods have items (EP-031).
+  final bool isGood;
+
   /// An international offer stays invisible until an administrator validates it.
   bool get waitsForInternationalValidation =>
       international && internationalState != ValidationState.validated;
@@ -68,6 +72,7 @@ class MyOffer {
         categoryName: categoryName,
         international: international,
         internationalState: internationalState,
+        isGood: isGood,
       );
 
   factory MyOffer.fromJson(Map<String, dynamic> j) => MyOffer(
@@ -82,6 +87,7 @@ class MyOffer {
         internationalState: j['internationalValidation'] == null
             ? null
             : ValidationState.parse(j['internationalValidation']),
+        isGood: j['type'] == 'Bien',
       );
 }
 

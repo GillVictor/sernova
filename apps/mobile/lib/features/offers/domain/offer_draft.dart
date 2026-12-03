@@ -75,7 +75,8 @@ class OfferDraft {
 const maxTitleLength = 120;
 const maxDescriptionLength = 2000;
 
-int? _wholeNumber(String s) => int.tryParse(s.trim().replaceAll(RegExp(r'[\s  ]'), ''));
+/// "15 000" -> 15000; null when it is not a whole number.
+int? parseWholeAmount(String s) => int.tryParse(s.trim().replaceAll(RegExp(r'[\s  ]'), ''));
 
 /// Local checks before EP-026. Keys: `category`, `title`, `description`,
 /// `price`, `deliveryFee`, `attr-<definitionId>`; values: `required`,
@@ -96,7 +97,7 @@ Map<String, String> validateOfferDraft(OfferDraft d, List<AttributeDefinition> d
     out['description'] = 'tooLong';
   }
   if (d.pricingMode.needsPrice) {
-    final price = _wholeNumber(d.priceText);
+    final price = parseWholeAmount(d.priceText);
     if (d.priceText.trim().isEmpty) {
       out['price'] = 'required';
     } else if (price == null || price <= 0) {
@@ -104,7 +105,7 @@ Map<String, String> validateOfferDraft(OfferDraft d, List<AttributeDefinition> d
     }
   }
   if (d.type == OfferType.good && d.deliveryFeeText.trim().isNotEmpty) {
-    final fee = _wholeNumber(d.deliveryFeeText);
+    final fee = parseWholeAmount(d.deliveryFeeText);
     if (fee == null || fee < 0) out['deliveryFee'] = 'invalid';
   }
   for (final def in definitions) {
@@ -128,7 +129,7 @@ Map<String, String> validateOfferDraft(OfferDraft d, List<AttributeDefinition> d
 /// modes; empty characteristics are left out.
 Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) {
   final good = d.type == OfferType.good;
-  final fee = good ? _wholeNumber(d.deliveryFeeText) : null;
+  final fee = good ? parseWholeAmount(d.deliveryFeeText) : null;
   return {
     'categoryId': d.categoryId,
     'title': d.title.trim(),
@@ -136,7 +137,7 @@ Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) 
     'type': d.type.wire,
     'modality': d.modality.wire,
     'pricingMode': d.pricingMode.wire,
-    if (d.pricingMode.needsPrice) 'price': _wholeNumber(d.priceText),
+    if (d.pricingMode.needsPrice) 'price': parseWholeAmount(d.priceText),
     'currency': currency,
     'scope': d.international ? 'Internationale' : 'Locale',
     if (fee != null) 'deliveryFee': fee,

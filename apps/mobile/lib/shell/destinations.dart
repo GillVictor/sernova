@@ -9,6 +9,7 @@ import '../features/catalog/presentation/search_results_page.dart';
 import '../features/offers/domain/offer_draft.dart';
 import '../features/offers/presentation/my_offers_page.dart';
 import '../features/offers/presentation/offer_form_page.dart';
+import '../features/offers/presentation/offer_items_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
 import 'app_role.dart';
@@ -149,6 +150,9 @@ final List<NavDestination> _provider = [
           ? ComingSoonPage(title: Strings.t('nav.offers'))
           : MyOffersPage(
               repository: repo,
+              onOpenItems: (offer) => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => OfferItemsPage(repository: repo, offer: offer),
+              )),
               onCreate: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 final created = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
