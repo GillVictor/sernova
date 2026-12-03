@@ -75,3 +75,43 @@ Localite → `accounts.locations` :
 
 Contrainte : unique (`country_id`, `city`, `district`) avec `NULLS NOT DISTINCT` ; index sur (`country_id`, `city_key`). Dans l'API, `countryCode` (feuille Schémas, objet `location`) est le `code` du pays.
 
+### S1-T3
+Utilisateur → `accounts.users` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| telephone | `phone` | `varchar(16)`, unique, E.164 |
+| email | `email` | `varchar(254)`, nul permis ; unicité insensible à la casse par un index sur `lower(email)` |
+| nomAffiche | `display_name` | `varchar(60)` |
+| langue | `language` | `char(2)`, défaut `fr` |
+| capacites | (non stocké) | dérivé : `Client` toujours, `Prestataire` si le profil est Actif (D19) |
+| statut | `status` | texte (`StatutCompte`) avec `CHECK`, défaut `Actif` |
+| dateInscription | `created_at` | colonne commune de l'entité de base |
+| motDePasseHash | `password_hash` | `varchar(255)`, jamais renvoyé |
+| telephoneVerifie | `phone_verified` | `boolean`, défaut faux |
+| emailVerifie | `email_verified` | `boolean`, défaut faux |
+| pays | `country_id` | `uuid`, nul permis, clé étrangère vers `countries` |
+| derniereConnexionLe | `last_login_at` | `timestamptz`, nul permis |
+
+RefreshToken → `accounts.refresh_tokens` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| utilisateur | `user_id` | `uuid`, clé étrangère |
+| empreinteJeton | `token_hash` | `char(64)` (SHA-256 en hexadécimal), unique |
+| (famille) | `family_id` | `uuid`, index |
+| expireLe | `expires_at` | `timestamptz` |
+| revoqueLe | `revoked_at` | `timestamptz`, nul permis |
+| appareil | `device` | `varchar(100)`, nul permis |
+| (rotation) | `replaced_by_id` | `uuid`, nul permis (jeton qui a pris la suite) |
+
+CodeSms → `accounts.sms_codes` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| cible | `phone` | `varchar(16)` |
+| objet | `purpose` | texte (`Verification` ou `Reinitialisation`) avec `CHECK` |
+| empreinteCode | `code_hash` | `char(64)` (HMAC-SHA256 en hexadécimal) |
+| expireLe | `expires_at` | `timestamptz` |
+| essais | `attempts` | `smallint`, défaut 0 |
+| utiliseLe | `used_at` | `timestamptz`, nul permis |
+
+Contrainte de CodeSms : une seule ligne active (non utilisée, non périmée) par (`phone`, `purpose`), par index unique partiel sur `used_at IS NULL`. Permission, UtilisateurPermission et JetonAppareil : sections de S1-T5 et S1-T4. Le `password_hash` n'est jamais sélectionné par les requêtes de lecture générales (projection explicite).
+

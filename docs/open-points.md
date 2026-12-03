@@ -36,6 +36,7 @@ Les points OP-01 à OP-14 ont été arbitrés le 2026-11-14 (voir `decisions.md`
 | OP-44 | EP-036 : `coverageOnly` n'a pas de point de référence (la carte n'a qu'une boîte englobante) | Architecte | Avant S2 |
 | OP-45 | Colonne `coord_status` du fichier de départ : aucun attribut du dictionnaire ne la porte. Elle sert de contrôle de qualité avant le chargement | Architecte | Avant S1-T2 |
 | OP-46 | Unicité des localités : le dictionnaire la définit sur (pays, ville, quartier) bruts, donc « Pointe-Noire » et « Pointe Noire » seraient deux villes ; le quartier n'a pas de clé normalisée | Architecte | Avant S1-T2 |
+| OP-47 | Niveau d'un utilisateur sans profil : la note d'EP-002 dit « passe le niveau N0 à N1 », mais seul `ProfilPrestataire` porte un `niveau` ; un client n'a aucun attribut de niveau, alors que `minVerificationLevel` d'une catégorie s'applique aussi à la publication d'une demande | Architecte | Avant S1-T6 |
 
 ## Propositions de l'architecte (2026-11-30, à valider par le responsable produit)
 
@@ -67,3 +68,4 @@ Les points OP-01 à OP-14 ont été arbitrés le 2026-11-14 (voir `decisions.md`
 | OP-44 | Retirer `coverageOnly` d'EP-036 : la carte montre les prestataires de la zone affichée ; la couverture s'applique à la recherche | Une cellule du contrat en S2 |
 | OP-45 | Ne pas persister `coord_status` : c'est une colonne du fichier de départ, contrôlée par le chargeur, qui refuse `a verifier` hors développement | Aucun attribut ajouté |
 | OP-46 | Ajouter `quartierCle` (même calcul que `villeCle`) et porter l'unicité sur (pays, `villeCle`, `quartierCle`) avec `NULLS NOT DISTINCT` : « Pointe-Noire » et « Pointe Noire » deviennent un doublon (`DUPLICATE_LOCATION`) | Dictionnaire : un attribut (M19) ; table `locations` : colonne `district_key` |
+| OP-47 | Niveau dérivé, non stocké, pour un utilisateur sans profil : N0 tant que `phone_verified` est faux, N1 ensuite ; pour un prestataire, le niveau du profil (qui démarre à N1 si le numéro est vérifié). Les règles de catégorie comparent ce niveau | Aucun attribut ajouté ; règle à écrire en S1-T6 |
