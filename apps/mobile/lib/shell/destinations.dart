@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../app_dependencies.dart';
+import '../core/l10n/strings.dart';
 import '../features/account/presentation/client_account_page.dart';
 import '../features/catalog/presentation/offer_detail_page.dart';
 import '../features/catalog/presentation/public_profile_page.dart';
 import '../features/catalog/presentation/search_results_page.dart';
+import '../features/offers/presentation/my_offers_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
 import 'app_role.dart';
+import 'widgets/coming_soon_page.dart';
 
 /// What a page needs from the shell.
 class ShellContext {
@@ -133,11 +136,17 @@ final List<NavDestination> _provider = [
       onOpenProfile: () => shell.goToTab('account'),
     ),
   ),
-  const NavDestination(
+  NavDestination(
     id: 'offers',
     icon: Icons.inventory_2_outlined,
     selectedIcon: Icons.inventory_2,
     labelKey: 'nav.offers',
+    builder: (context, shell) {
+      final repo = shell.deps.myOffers;
+      return repo == null
+          ? ComingSoonPage(title: Strings.t('nav.offers'))
+          : MyOffersPage(repository: repo);
+    },
   ),
   const NavDestination(
     id: 'requests',

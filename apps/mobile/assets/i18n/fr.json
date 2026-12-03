@@ -41,10 +41,44 @@
     "DOMAIN_LIMIT_EXCEEDED": "Choisissez entre 1 et 5 domaines d'activité.",
     "CATEGORY_INACTIVE": "Un des domaines choisis n'est plus disponible. Choisissez-en un autre.",
     "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité.",
+    "OFFER_INCOMPLETE": "Cette offre est incomplète. Complétez-la avant de la publier.",
+    "INTERNATIONAL_NOT_VALIDATED": "Une offre internationale doit d'abord être validée par un administrateur.",
+    "PROFILE_NOT_ACTIVE": "Votre profil prestataire n'est pas actif.",
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux. Choisissez un fichier plus léger.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté. Envoyez une photo (JPG, PNG) ou un PDF.",
     "FILE_NOT_OWNED": "Ce fichier ne vous appartient pas. Choisissez-le de nouveau.",
     "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen."
+  },
+  "offers": {
+    "mine": {
+      "title": "Mes offres",
+      "create": "Nouvelle offre",
+      "empty": "Aucune offre ici pour le moment.",
+      "retry": "Réessayer",
+      "more": "Voir plus d'offres",
+      "moreFailed": "La suite n'a pas pu être chargée.",
+      "publish": "Publier",
+      "internationalPending": "Offre internationale : invisible tant qu'un administrateur ne l'a pas validée.",
+      "filters": {
+        "all": "Toutes",
+        "Brouillon": "Brouillons",
+        "Publiee": "Publiées",
+        "Desactivee": "Désactivées"
+      },
+      "status": {
+        "draft": "Brouillon",
+        "published": "Publiée",
+        "deactivated": "Désactivée",
+        "unknown": "—"
+      },
+      "deactivate": {
+        "action": "Désactiver",
+        "title": "Désactiver cette offre ?",
+        "body": "« {title} » ne sera plus visible des clients. Les commandes en cours gardent leurs conditions. Vous pourrez la publier de nouveau.",
+        "cancel": "Annuler",
+        "confirm": "Désactiver"
+      }
+    }
   },
   "account": {
     "title": "Mon compte",
