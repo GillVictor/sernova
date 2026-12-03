@@ -5,10 +5,10 @@ import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/field_label.dart';
 import '../../../shared/widgets/location_picker_sheet.dart';
-import '../../../shared/widgets/sheet_frame.dart';
 import '../../../shared/widgets/sheet_result.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/offer_models.dart';
+import '../../catalog/presentation/categories_picker_sheet.dart';
 import '../data/provider_repository.dart';
 import '../domain/provider_activation.dart';
 import 'become_provider_controller.dart';
@@ -99,10 +99,13 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _CategoriesSheet(
+      builder: (_) => CategoriesPickerSheet(
         catalog: widget.catalog,
         initial: _picked,
         max: maxCategories,
+        title: Strings.t('provider.become.fields.categories.sheetTitle'),
+        help: Strings.t('provider.become.fields.categories.help'),
+        doneLabel: Strings.t('provider.become.fields.categories.done'),
       ),
     );
     if (r != null) setState(() => _picked = r);
@@ -279,83 +282,4 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
       ),
     );
   }
-}
-
-/// Multi-choice list of the category tree (EP-021), at most [max] choices.
-class _CategoriesSheet extends StatefulWidget {
-  const _CategoriesSheet({required this.catalog, required this.initial, required this.max});
-
-  final CatalogRepository catalog;
-  final List<CategoryNode> initial;
-  final int max;
-
-  @override
-  State<_CategoriesSheet> createState() => _CategoriesSheetState();
-}
-
-class _CategoriesSheetState extends State<_CategoriesSheet> {
-  late Future<List<CategoryNode>> _future = widget.catalog.fetchCategories();
-  late final Map<String, CategoryNode> _chosen = {for (final n in widget.initial) n.id: n};
-
-  @override
-  Widget build(BuildContext context) => SheetFrame(
-        title: Strings.t('provider.become.fields.categories.sheetTitle'),
-        help: Strings.t('provider.become.fields.categories.help'),
-        child: FutureBuilder<List<CategoryNode>>(
-          future: _future,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text(Strings.error('NETWORK'), textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => setState(() => _future = widget.catalog.fetchCategories()),
-                    child: Text(Strings.t('common.retry')),
-                  ),
-                ]),
-              );
-            }
-            if (!snap.hasData) {
-              return const Padding(
-                padding: EdgeInsets.all(32),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            final rows = CategoryNode.flatten(snap.data!);
-            final full = _chosen.length >= widget.max;
-            return Column(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(
-                child: ListView(shrinkWrap: true, children: [
-                  for (final (node, depth) in rows)
-                    CheckboxListTile(
-                      key: Key('category-${node.id}'),
-                      contentPadding: EdgeInsets.only(left: 16.0 + 20 * depth, right: 16),
-                      title: Text(node.name),
-                      value: _chosen.containsKey(node.id),
-                      onChanged: (!_chosen.containsKey(node.id) && full)
-                          ? null
-                          : (v) => setState(() {
-                                if (v == true) {
-                                  _chosen[node.id] = node;
-                                } else {
-                                  _chosen.remove(node.id);
-                                }
-                              }),
-                    ),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: FilledButton(
-                  key: const Key('categories-done'),
-                  onPressed: () => Navigator.pop(context, _chosen.values.toList()),
-                  child: Text(Strings.t('provider.become.fields.categories.done')),
-                ),
-              ),
-            ]);
-          },
-        ),
-      );
 }

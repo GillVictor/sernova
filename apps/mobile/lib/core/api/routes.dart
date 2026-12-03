@@ -16,6 +16,7 @@ class ApiRoutes {
   static const me = '/users/me'; // EP-009
   static const activateProvider = '/users/me/provider'; // EP-011
   static const myProvider = '/providers/me'; // EP-014 (read), EP-015 (update)
+  static const myDomains = '/providers/me/domains'; // EP-016
   static const myVerifications = '/providers/me/verifications'; // EP-018
   static const myTransactions = '/transactions'; // EP-065
   static const requestFeed = '/requests/feed'; // EP-043

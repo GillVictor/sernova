@@ -39,6 +39,10 @@ class ProfileController extends ChangeNotifier {
   Map<String, FieldIssue> issues = const {};
   ApiFailure? saveFailure;
 
+  /// Domains of activity are saved on their own (EP-016), not with the form.
+  bool domainsSaving = false;
+  ApiFailure? domainsFailure;
+
   bool _disposed = false;
 
   Future<void> load() async {
@@ -104,7 +108,10 @@ class ProfileController extends ChangeNotifier {
     saving = true;
     _notify();
     try {
-      profile = await _provider.updateProfile(changes);
+      final updated = await _provider.updateProfile(changes);
+      // The domains have their own route (EP-016): keep the ones shown if the
+      // answer does not list them.
+      profile = updated.domains.isEmpty ? updated.withDomains(saved.domains) : updated;
       justSaved = true;
       saving = false;
       _notify();
@@ -126,6 +133,33 @@ class ProfileController extends ChangeNotifier {
     saving = false;
     _notify();
     return false;
+  }
+
+  /// EP-016. 1 to 5 domains: anything else is refused here (no call). On a
+  /// refusal the previous domains stay. True when saved.
+  Future<bool> saveDomains(List<CategoryRef> domains) async {
+    final saved = profile;
+    if (saved == null || domainsSaving) return false;
+    domainsFailure = null;
+    if (domains.isEmpty || domains.length > 5) {
+      domainsFailure = const ApiFailure('DOMAIN_LIMIT_EXCEEDED');
+      _notify();
+      return false;
+    }
+    domainsSaving = true;
+    _notify();
+    try {
+      await _provider.setDomains([for (final d in domains) d.id]);
+      profile = saved.withDomains(domains);
+      domainsSaving = false;
+      _notify();
+      return true;
+    } catch (e) {
+      domainsFailure = ApiFailure.from(e);
+      domainsSaving = false;
+      _notify();
+      return false;
+    }
   }
 
   void _notify() {

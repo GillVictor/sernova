@@ -39,6 +39,7 @@
     "CODE_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",
     "PROVIDER_ALREADY_ACTIVE": "Votre profil prestataire est déjà actif.",
     "DOMAIN_LIMIT_EXCEEDED": "Choisissez entre 1 et 5 domaines d'activité.",
+    "CATEGORY_INACTIVE": "Un des domaines choisis n'est plus disponible. Choisissez-en un autre.",
     "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité."
   },
   "account": {
@@ -304,6 +305,13 @@
           "help": "Ville ou quartier de votre lieu de travail. Seul le quartier est visible publiquement, jamais votre adresse précise.",
           "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
           "empty": "Aucune localité trouvée."
+        },
+        "domains": {
+          "label": "Domaines d'activité",
+          "placeholder": "Choisir de 1 à 5 domaines",
+          "sheetTitle": "Domaines d'activité",
+          "help": "Les domaines dans lesquels vous proposez vos services (de 1 à 5). Les clients vous trouvent par ces domaines. Le changement est enregistré dès que vous validez.",
+          "done": "Valider"
         },
         "portfolioUrl": {
           "label": "Lien portfolio",

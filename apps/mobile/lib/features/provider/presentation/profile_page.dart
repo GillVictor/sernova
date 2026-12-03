@@ -9,6 +9,7 @@ import '../../account/data/account_repository.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/enums.dart';
 import '../../catalog/domain/offer_models.dart';
+import '../../catalog/presentation/categories_picker_sheet.dart';
 import '../data/provider_repository.dart';
 import '../domain/provider_models.dart';
 import 'profile_controller.dart';
@@ -66,6 +67,24 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     _portfolio.text = p.portfolioUrl ?? '';
     _video.text = p.videoUrl ?? '';
     setState(() => _location = p.workLocation);
+  }
+
+  Future<void> _pickDomains() async {
+    final current = _c.profile?.domains ?? const [];
+    final picked = await showModalBottomSheet<List<CategoryNode>>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => CategoriesPickerSheet(
+        catalog: widget.catalog,
+        initial: [for (final d in current) CategoryNode(id: d.id, name: d.name)],
+        title: Strings.t('provider.profile.fields.domains.sheetTitle'),
+        help: Strings.t('provider.profile.fields.domains.help'),
+        doneLabel: Strings.t('provider.profile.fields.domains.done'),
+      ),
+    );
+    if (picked == null) return;
+    await _c.saveDomains([for (final n in picked) CategoryRef(id: n.id, name: n.name)]);
   }
 
   @override
@@ -236,6 +255,39 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                       Strings.t('provider.profile.fields.location.placeholder'),
                   style: TextStyle(
                       color: _location == null ? AppColors.muted : AppColors.ink),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            FieldLabel(
+              label: Strings.t('provider.profile.fields.domains.label'),
+              help: Strings.t('provider.profile.fields.domains.help'),
+            ),
+            const SizedBox(height: 6),
+            InkWell(
+              key: const Key('profile-domains'),
+              borderRadius: BorderRadius.circular(14),
+              onTap: _c.domainsSaving ? null : _pickDomains,
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.category_outlined),
+                  suffixIcon: _c.domainsSaving
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                        )
+                      : const Icon(Icons.keyboard_arrow_down),
+                  errorText: _c.domainsFailure == null
+                      ? null
+                      : Strings.error(_c.domainsFailure!.code,
+                          retryAfterSeconds: _c.domainsFailure!.retryAfterSeconds),
+                ),
+                child: Text(
+                  (_c.profile?.domains.isEmpty ?? true)
+                      ? Strings.t('provider.profile.fields.domains.placeholder')
+                      : _c.profile!.domains.map((d) => d.name).join(', '),
+                  style: TextStyle(
+                      color: (_c.profile?.domains.isEmpty ?? true) ? AppColors.muted : AppColors.ink),
                 ),
               ),
             ),

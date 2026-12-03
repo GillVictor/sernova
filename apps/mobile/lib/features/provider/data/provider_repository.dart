@@ -10,6 +10,10 @@ abstract class ProviderRepository {
   /// 201 body (providerProfile) is not read: the app reloads the account.
   Future<void> activate(ProviderActivation activation);
 
+  /// EP-016 `PUT /providers/me/domains`: replaces the domains of activity (1 to
+  /// 5). DOMAIN_LIMIT_EXCEEDED / CATEGORY_INACTIVE (422). The 200 body is not read.
+  Future<void> setDomains(List<String> categoryIds);
+
   /// EP-014 `GET /providers/me`.
   Future<ProviderProfile> fetchProfile();
 
@@ -27,6 +31,11 @@ class HttpProviderRepository implements ProviderRepository {
   @override
   Future<void> activate(ProviderActivation activation) async {
     await _api.postJson(ApiRoutes.activateProvider, body: activation.toJson());
+  }
+
+  @override
+  Future<void> setDomains(List<String> categoryIds) async {
+    await _api.putJson(ApiRoutes.myDomains, body: {'categoryIds': categoryIds});
   }
 
   @override

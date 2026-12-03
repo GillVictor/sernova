@@ -46,6 +46,17 @@ enum ValidationState {
       };
 }
 
+/// A domain of activity of the provider (a category): `{id, name}` (OP-47).
+class CategoryRef {
+  const CategoryRef({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  factory CategoryRef.fromJson(Map<String, dynamic> j) =>
+      CategoryRef(id: j['id'] as String, name: (j['name'] as String?) ?? '');
+}
+
 /// EP-014 `providerProfile` (complete, own profile). Field names are
 /// assumptions (OP-25) until the schema is fixed at S1-T8.
 class ProviderProfile {
@@ -60,6 +71,7 @@ class ProviderProfile {
     this.completionRate,
     this.rating,
     this.reviewCount = 0,
+    this.domains = const [],
   });
 
   final String businessName;
@@ -75,6 +87,23 @@ class ProviderProfile {
   final double? rating;
   final int reviewCount;
 
+  /// Domains of activity, 1 to 5 once the profile is complete (EP-016).
+  final List<CategoryRef> domains;
+
+  ProviderProfile withDomains(List<CategoryRef> domains) => ProviderProfile(
+        businessName: businessName,
+        description: description,
+        level: level,
+        status: status,
+        portfolioUrl: portfolioUrl,
+        videoUrl: videoUrl,
+        workLocation: workLocation,
+        completionRate: completionRate,
+        rating: rating,
+        reviewCount: reviewCount,
+        domains: domains,
+      );
+
   factory ProviderProfile.fromJson(Map<String, dynamic> j) {
     final wl = j['workLocation'];
     return ProviderProfile(
@@ -88,6 +117,10 @@ class ProviderProfile {
       completionRate: (j['completionRate'] as num?)?.toDouble(),
       rating: (j['rating'] as num?)?.toDouble(),
       reviewCount: (j['reviewCount'] as num?)?.toInt() ?? 0,
+      domains: [
+        for (final d in (j['domains'] as List? ?? const []))
+          if (d is Map<String, dynamic>) CategoryRef.fromJson(d),
+      ],
     );
   }
 }
