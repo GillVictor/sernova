@@ -71,10 +71,12 @@ class _CategoriesPickerSheetState extends State<CategoriesPickerSheet> {
                       contentPadding: EdgeInsets.only(left: 16.0 + 20 * depth, right: 16),
                       title: Text(node.name),
                       value: _chosen.containsKey(node.id),
-                      onChanged: (!_chosen.containsKey(node.id) && full)
+                      // With max 1 a new choice replaces the previous one.
+                      onChanged: (!_chosen.containsKey(node.id) && full && widget.max > 1)
                           ? null
                           : (v) => setState(() {
                                 if (v == true) {
+                                  if (widget.max == 1) _chosen.clear();
                                   _chosen[node.id] = node;
                                 } else {
                                   _chosen.remove(node.id);

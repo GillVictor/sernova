@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:servnova_mobile/core/format/money.dart';
 import 'package:servnova_mobile/features/catalog/data/catalog_repository.dart';
+import 'package:servnova_mobile/features/catalog/domain/attribute_definition.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_models.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_search_query.dart';
@@ -54,6 +55,9 @@ class StubCatalogRepository implements CatalogRepository {
   List<CategoryNode> categories;
   List<LocationSuggestion> locations;
   Object? categoriesError;
+  Map<String, List<AttributeDefinition>> attributes = {};
+  Object? attributesError;
+  final List<String> attributeCalls = [];
   Future<OfferDetail> Function(String id)? onFetchOffer;
   Future<PublicProfile> Function(String id)? onFetchProfile;
   Future<ReviewPage> Function(String id, String? cursor)? onFetchReviews;
@@ -93,6 +97,13 @@ class StubCatalogRepository implements CatalogRepository {
     categoriesCalls++;
     if (categoriesError != null) throw categoriesError!;
     return categories;
+  }
+
+  @override
+  Future<List<AttributeDefinition>> fetchCategoryAttributes(String categoryId) async {
+    attributeCalls.add(categoryId);
+    if (attributesError != null) throw attributesError!;
+    return attributes[categoryId] ?? const [];
   }
 
   @override

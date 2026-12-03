@@ -9,6 +9,7 @@ import 'package:servnova_mobile/core/theme/app_theme.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
 import 'package:servnova_mobile/features/offers/data/my_offers_repository.dart';
 import 'package:servnova_mobile/features/offers/domain/my_offer.dart';
+import 'package:servnova_mobile/features/offers/domain/offer_draft.dart';
 import 'package:servnova_mobile/features/offers/presentation/my_offers_controller.dart';
 import 'package:servnova_mobile/features/offers/presentation/my_offers_page.dart';
 
@@ -29,6 +30,9 @@ class StubMyOffers implements MyOffersRepository {
   Map<String?, MyOfferPage> pages = {};
   Object? listError;
   Object? actionError;
+  Object? createError;
+  final List<OfferDraft> created = [];
+  String? createdCurrency;
   final List<({OfferStatus? status, String? cursor})> listCalls = [];
   final List<String> published = [];
   final List<String> deactivated = [];
@@ -42,6 +46,13 @@ class StubMyOffers implements MyOffersRepository {
     return MyOfferPage(
       items: [for (final o in items) if (status == null || o.status == status) o],
     );
+  }
+
+  @override
+  Future<void> createOffer(OfferDraft draft, {required String currency}) async {
+    if (createError != null) throw createError!;
+    created.add(draft);
+    createdCurrency = currency;
   }
 
   @override
@@ -205,7 +216,8 @@ void main() {
   });
 
   group('MyOffersPage', () {
-    Future<void> pump(WidgetTester tester, StubMyOffers s, {VoidCallback? onCreate}) async {
+    Future<void> pump(WidgetTester tester, StubMyOffers s,
+        {Future<bool?> Function()? onCreate}) async {
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -285,9 +297,17 @@ void main() {
 
     testWidgets('create button calls the handler', (tester) async {
       var created = 0;
-      await pump(tester, StubMyOffers(), onCreate: () => created++);
+      final s = StubMyOffers();
+      await pump(tester, s, onCreate: () async {
+        created++;
+        s.items = [offer('9', OfferStatus.draft, title: 'Nouvelle')];
+        return true;
+      });
       await tester.tap(find.byKey(const Key('offers-create')));
+      await tester.pumpAndSettle();
       expect(created, 1);
+      // A created offer reloads the list.
+      expect(find.text('Nouvelle'), findsOneWidget);
     });
   });
 }
