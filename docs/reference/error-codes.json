@@ -205,6 +205,11 @@
     "title": "Article indisponible"
   },
   {
+    "code": "LAST_PERMISSION_MANAGER",
+    "status": 409,
+    "title": "Dernier gestionnaire de permissions"
+  },
+  {
     "code": "LOCATION_REQUIRED",
     "status": 422,
     "title": "Localisation requise"

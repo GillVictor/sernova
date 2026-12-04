@@ -3691,7 +3691,8 @@ paths:
       x-useCase: UC19
       x-tranche: S1 Socle
       x-access: 'Admin : permissions.manage'
-      description: 'Entrée : codes[]. Réponse : 200 permissions. Notes : Journalisé'
+      description: 'Entrée : codes[]. Réponse : 200 permissions. Notes : Remplace l''ensemble des permissions de l''utilisateur
+        ; journalisé (ajouts et retraits). Au moins un utilisateur actif garde permissions.manage.'
       parameters:
       - name: id
         in: path
@@ -3723,6 +3724,12 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : LAST_PERMISSION_MANAGER'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '422':
           description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : UNKNOWN_PERMISSION'
           content:
@@ -6573,3 +6580,7 @@ components:
       status: 500
       title: Erreur interne
       when: Erreur inattendue du serveur ; la réponse ne contient que le code et le traceId, jamais de détail (OP-37)
+    LAST_PERMISSION_MANAGER:
+      status: 409
+      title: Dernier gestionnaire de permissions
+      when: 'Retrait de `permissions.manage` au dernier utilisateur actif qui la détient : il doit toujours en rester un'
