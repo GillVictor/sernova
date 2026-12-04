@@ -23,8 +23,8 @@ Statuts : À faire, En cours, En revue, Bloqué, Terminé. Pour prendre une tâc
 | S1-T1 | Noyau partagé et persistance (spécification détaillée dans `plan-S1.md` ; décisions D40 à D43 ; noms dans `docs/reference/naming.md`) | S1-T0 | À faire | | |
 | S1-T2 | Pays et localités (spécification détaillée dans `plan-S1.md`, noms dans `naming.md` ; attend OP-41, OP-45 et OP-46) | S1-T1, OP-09 | À faire | | |
 | S1-T3 | Authentification (spécification détaillée dans `plan-S1.md`, décisions D46 à D48, noms dans `naming.md` ; attend S1-T1, OP-38 et OP-33) | S1-T1 | À faire | | |
-| S1-T4 | Compte et appareils | S1-T3 | À faire | | |
-| S1-T5 | Permissions et journal | S1-T3 | À faire | | |
+| S1-T4 | Compte et appareils (spécification détaillée dans `plan-S1.md`, décisions D50, noms dans `naming.md` ; attend S1-T3, OP-48 et OP-49) | S1-T3 | À faire | | |
+| S1-T5 | Permissions et journal (spécification détaillée dans `plan-S1.md`, décisions D49, données `seed/permissions.csv` ; attend S1-T3 et S1-T4) | S1-T3 | À faire | | |
 | S1-T6 | Catégories et attributs | S1-T5 | À faire | | |
 | S1-T7 | Fichiers | S1-T3 | À faire | | |
 | S1-T8 | Profil prestataire | S1-T2, S1-T6, S1-T7 | À faire | | |

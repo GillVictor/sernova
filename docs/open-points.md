@@ -37,6 +37,9 @@ Les points OP-01 à OP-14 ont été arbitrés le 2026-11-14 (voir `decisions.md`
 | OP-45 | Colonne `coord_status` du fichier de départ : aucun attribut du dictionnaire ne la porte. Elle sert de contrôle de qualité avant le chargement | Architecte | Avant S1-T2 |
 | OP-46 | Unicité des localités : le dictionnaire la définit sur (pays, ville, quartier) bruts, donc « Pointe-Noire » et « Pointe Noire » seraient deux villes ; le quartier n'a pas de clé normalisée | Architecte | Avant S1-T2 |
 | OP-47 | Niveau d'un utilisateur sans profil : la note d'EP-002 dit « passe le niveau N0 à N1 », mais seul `ProfilPrestataire` porte un `niveau` ; un client n'a aucun attribut de niveau, alors que `minVerificationLevel` d'une catégorie s'applique aussi à la publication d'une demande | Architecte | Avant S1-T6 |
+| OP-48 | `emailVerifie` : l'attribut existe, mais aucune route du contrat ne vérifie une adresse e-mail | Architecte | Avant S1-T4 |
+| OP-49 | Le champ `platform` d'EP-012 n'a pas d'énumération au dictionnaire | Architecte | Avant S1-T4 |
+| OP-50 | Le dernier gestionnaire de permissions : le contrat n'avait aucun code pour refuser le retrait de `permissions.manage` au dernier titulaire | Architecte | Avant S1-T5 |
 
 ## Propositions de l'architecte (2026-11-30, à valider par le responsable produit)
 
@@ -69,3 +72,6 @@ Les points OP-01 à OP-14 ont été arbitrés le 2026-11-14 (voir `decisions.md`
 | OP-45 | Ne pas persister `coord_status` : c'est une colonne du fichier de départ, contrôlée par le chargeur, qui refuse `a verifier` hors développement | Aucun attribut ajouté |
 | OP-46 | Ajouter `quartierCle` (même calcul que `villeCle`) et porter l'unicité sur (pays, `villeCle`, `quartierCle`) avec `NULLS NOT DISTINCT` : « Pointe-Noire » et « Pointe Noire » deviennent un doublon (`DUPLICATE_LOCATION`) | Dictionnaire : un attribut (M19) ; table `locations` : colonne `district_key` |
 | OP-47 | Niveau dérivé, non stocké, pour un utilisateur sans profil : N0 tant que `phone_verified` est faux, N1 ensuite ; pour un prestataire, le niveau du profil (qui démarre à N1 si le numéro est vérifié). Les règles de catégorie comparent ce niveau | Aucun attribut ajouté ; règle à écrire en S1-T6 |
+| OP-48 | Garder l'attribut, toujours faux en V1 ; la vérification d'adresse est hors V1. Le formulaire d'inscription dit seulement que l'adresse est facultative et jamais montrée aux autres | Dictionnaire A valider, point 17 |
+| OP-49 | Énumération `PlateformeAppareil` : `Android`, `iOS`, `Web` | Dictionnaire A valider, point 16 |
+| OP-50 | **Traité** : code `LAST_PERMISSION_MANAGER` (409) ajouté à la feuille Erreurs et à EP-082 (D49) | |

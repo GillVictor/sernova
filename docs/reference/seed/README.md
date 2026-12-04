@@ -4,3 +4,5 @@
 Les noms sont conservés avec leurs accents ; la recherche utilise la clé normalisée `villeCle` (minuscules, sans accents ni tirets).
 
 `countries.csv` : le pays de lancement (code, nom, devise, indicatif, actif). Une seule ligne, le Congo, tant qu'OP-41 n'est pas tranché ; le Sénégal (XOF, +221) s'ajoutera avec son propre fichier de localités s'il est retenu. À charger avant les localités.
+
+`permissions.csv` : les dix permissions d'administration du contrat (code, description), à charger par S1-T5 ; le chargement est rejouable (mise à jour de la description, aucun doublon).

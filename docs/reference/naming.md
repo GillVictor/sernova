@@ -28,12 +28,12 @@ Règle D41 : le code, les identifiants, les tables et les colonnes sont en angla
 ## 3. Classes et tables (toutes les classes, au niveau de la table)
 | Module du dictionnaire | Schéma | Classe → table |
 |---|---|---|
-| Comptes et localisation | `accounts` | Pays → `countries`, Localite → `locations`, Utilisateur → `users`, Permission → `permissions` (+ `user_permissions`), ProfilPrestataire → `providers` (+ `provider_categories`), Verification → `verifications`, RefreshToken → `refresh_tokens`, CodeSms → `sms_codes` |
+| Comptes et localisation | `accounts` | Pays → `countries`, Localite → `locations`, Utilisateur → `users`, Permission → `permissions` (+ `user_permissions`), ProfilPrestataire → `providers` (+ `provider_categories`), Verification → `verifications`, RefreshToken → `refresh_tokens`, CodeSms → `sms_codes`, JetonAppareil → `device_tokens` (D50) |
 | Catalogue | `catalog` | Categorie → `categories`, DefinitionAttribut → `attribute_definitions`, ValeurAttribut → `attribute_values`, Offre → `offers`, Article → `items`, Creneau → `slots` |
 | Mise en relation | `matching` | Demande → `requests`, Proposition → `proposals`, Conversation → `conversations`, Message → `messages` |
 | Transaction | `transactions` | Transaction → `transactions`, LigneTransaction → `transaction_lines`, ConditionsFigees → `frozen_terms`, HistoriqueStatut → `status_history`, Justificatif → `evidence`, Livraison → `deliveries` |
 | Paiement et clôture | `payments` | Paiement → `payments`, Reversement → `payouts`, Evaluation → `reviews`, Litige → `disputes`, EvenementWebhook → `webhook_events` |
-| Notification et supervision | `notifications` | Notification → `notifications`, JetonAppareil → `device_tokens` |
+| Notification et supervision | `notifications` | Notification → `notifications` |
 | Transverse | `platform` | JournalAction → `action_log`, Fichier → `files`, ParametrePlateforme → `parameters` |
 
 JournalAction est rangée dans `platform` et non dans `notifications` : tous les modules l'écrivent (D40).
@@ -114,4 +114,24 @@ CodeSms → `accounts.sms_codes` :
 | utiliseLe | `used_at` | `timestamptz`, nul permis |
 
 Contrainte de CodeSms : une seule ligne active (non utilisée, non périmée) par (`phone`, `purpose`), par index unique partiel sur `used_at IS NULL`. Permission, UtilisateurPermission et JetonAppareil : sections de S1-T5 et S1-T4. Le `password_hash` n'est jamais sélectionné par les requêtes de lecture générales (projection explicite).
+
+### S1-T4
+JetonAppareil → `accounts.device_tokens` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| utilisateur | `user_id` | `uuid`, clé étrangère |
+| jetonFcm | `fcm_token` | `varchar(1024)`, unique |
+| plateforme | `platform` | texte (`PlateformeAppareil` : `Android`, `iOS`, `Web`) avec `CHECK` (OP-49) |
+| dernierUsage | `last_used_at` | `timestamptz` |
+
+Index sur (`user_id`, `last_used_at`) pour retirer le moins récent au-delà de dix appareils.
+
+### S1-T5
+Permission → `accounts.permissions` :
+| Attribut | Colonne | Type |
+|---|---|---|
+| code | `code` | `varchar(50)`, unique |
+| description | `description` | `varchar(200)` |
+
+UtilisateurPermission → `accounts.user_permissions` : `user_id` (clé étrangère vers `users`) et `permission_id` (clé étrangère vers `permissions`), clé primaire composée (`user_id`, `permission_id`), suppression en cascade côté utilisateur.
 
