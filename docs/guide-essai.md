@@ -8,13 +8,18 @@ fournisseur SMS réel : les codes s'affichent dans le journal de l'API (D48).
 - Pour un téléphone Android : le câble USB, le mode développeur et `adb` (fourni avec Android Studio).
 
 ## 1. Base de données et API
-```
-cd backend
-copy .env.example .env                 # Windows (cp sous macOS/Linux), puis choisir POSTGRES_PASSWORD
-docker compose up -d                   # PostgreSQL 17 sur 127.0.0.1:5432
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=<POSTGRES_PASSWORD>" --project src/ServNova.Api
+Windows (PowerShell), dans le dossier `backend` :
+```powershell
+Copy-Item .env.example .env
+notepad .env                           # remplacer change-me-locally par un mot de passe, ex. servnova-dev, puis enregistrer
+docker compose up -d                   # PostgreSQL 17 sur 127.0.0.1:5432 (Docker Desktop doit être lancé)
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=servnova-dev" --project src/ServNova.Api
 dotnet run --project src/ServNova.Api
 ```
+macOS ou Linux : `cp .env.example .env` à la place de `Copy-Item`, le reste est identique.
+Le mot de passe doit être le même dans `.env` et dans la commande `user-secrets`. Sans `.env`, Docker
+répond « required variable POSTGRES_PASSWORD is missing a value ».
+
 Le profil `dev` (`src/ServNova.Api/Properties/launchSettings.json`) démarre l'API sur
 `http://localhost:5080` en Development, applique les migrations, charge les données de départ (Congo,
 localités, catégories, permissions, paramètres) et autorise l'administration (port 3000) et
@@ -33,7 +38,7 @@ dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.ma
 ```
 cd apps/admin-web
 npm install
-set NEXT_PUBLIC_API_BASE_URL=http://localhost:5080/api/v1      # PowerShell : $env:NEXT_PUBLIC_API_BASE_URL="http://localhost:5080/api/v1"
+$env:NEXT_PUBLIC_API_BASE_URL="http://localhost:5080/api/v1"   # PowerShell (bash : export NEXT_PUBLIC_API_BASE_URL=...)
 npm run dev                                                      # http://localhost:3000
 ```
 À essayer : connexion, « Gérer les catégories », créer une catégorie, ajouter une caractéristique
