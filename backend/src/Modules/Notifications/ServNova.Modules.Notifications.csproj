@@ -9,4 +9,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Texts of the notifications, one file per language (AGENTS.md: texts shown to users come from resource files).
+         WithCulture=false keeps "fr" in the main assembly instead of a satellite one. -->
+    <EmbeddedResource Include="Resources\notifications.*.json" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
 </Project>

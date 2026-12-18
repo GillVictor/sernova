@@ -14,6 +14,7 @@
     <ProjectReference Include="..\..\src\Modules\Notifications\ServNova.Modules.Notifications.csproj" />
     <ProjectReference Include="..\..\src\Modules\Accounts\ServNova.Modules.Accounts.csproj" />
     <ProjectReference Include="..\..\src\ServNova.Platform\ServNova.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Transactions\ServNova.Modules.Transactions.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

@@ -365,6 +365,11 @@
     "title": "Créneau déjà réservé"
   },
   {
+    "code": "START_NOT_REACHED",
+    "status": 409,
+    "title": "La date de début n'est pas encore atteinte."
+  },
+  {
     "code": "TOKEN_EXPIRED",
     "status": 401,
     "title": "Jeton expiré"

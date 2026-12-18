@@ -35,3 +35,16 @@ public sealed class StoredFileConfiguration : IEntityTypeConfiguration<StoredFil
         builder.HasIndex(e => e.OwnerId);
     }
 }
+
+public sealed class IdempotencyRecordConfiguration : IEntityTypeConfiguration<ServNova.Platform.Idempotency.IdempotencyRecord>
+{
+    public void Configure(EntityTypeBuilder<ServNova.Platform.Idempotency.IdempotencyRecord> builder)
+    {
+        builder.ToTable("idempotency_records", PlatformSchema.Name);
+        builder.Key();
+        builder.Property(e => e.Key).IsRequired().HasMaxLength(ServNova.Platform.Idempotency.IdempotencyRecord.MaxKeyLength);
+        builder.HasIndex(e => new { e.UserId, e.Key }).IsUnique();
+        builder.Property(e => e.RequestHash).IsRequired().HasMaxLength(64).IsFixedLength();
+        builder.Property(e => e.ResponseBody).IsRequired();
+    }
+}

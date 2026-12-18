@@ -25,6 +25,8 @@ public static class PersistenceRegistration
         services.AddScoped<ServNova.Modules.Catalog.Infrastructure.ICatalogDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddScoped<ServNova.Modules.Notifications.Infrastructure.INotificationsDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddScoped<IPlatformDb>(p => p.GetRequiredService<ServNovaDbContext>());
+        services.AddScoped<ServNova.Modules.Matching.Infrastructure.IMatchingDb>(p => p.GetRequiredService<ServNovaDbContext>());
+        services.AddScoped<ServNova.Modules.Transactions.Infrastructure.ITransactionsDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddSingleton<IDatabaseErrors, PostgresErrors>();
         services.AddScoped<IActionLog, EfActionLog>();
         services.AddScoped<ReferenceDataSeeder>();

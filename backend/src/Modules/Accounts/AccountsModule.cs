@@ -31,6 +31,7 @@ public static class AccountsModule
         services.AddScoped<PermissionService>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ProviderDirectory>();
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.IUserDirectory, UserDirectory>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderDirectory>(p => p.GetRequiredService<ProviderDirectory>());
         services.AddScoped<ServNova.Modules.Accounts.Contracts.ILocationDirectory>(p => p.GetRequiredService<ProviderDirectory>());
 

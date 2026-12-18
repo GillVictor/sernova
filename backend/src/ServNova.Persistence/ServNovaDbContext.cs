@@ -14,7 +14,8 @@ namespace ServNova.Persistence;
 /// <c>Configurations/&lt;Module&gt;</c>, in the module's own PostgreSQL schema. Each module sees only its
 /// own tables, through its interface (<see cref="IAccountsDb"/>, <see cref="ICatalogDb"/>, <see cref="IPlatformDb"/>, D64).
 /// </summary>
-public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, ICatalogDb, IPlatformDb, ServNova.Modules.Notifications.Infrastructure.INotificationsDb
+public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, ICatalogDb, IPlatformDb, ServNova.Modules.Notifications.Infrastructure.INotificationsDb,
+    ServNova.Modules.Matching.Infrastructure.IMatchingDb, ServNova.Modules.Transactions.Infrastructure.ITransactionsDb
 {
     public DbSet<Country> Countries => Set<Country>();
 
@@ -52,14 +53,27 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
 
     public DbSet<ServNova.Modules.Notifications.Domain.Notification> Notifications => Set<ServNova.Modules.Notifications.Domain.Notification>();
 
+    public DbSet<ServNova.Modules.Matching.Domain.Order> Orders => Set<ServNova.Modules.Matching.Domain.Order>();
+
+    public DbSet<ServNova.Modules.Transactions.Domain.Prestation> Prestations => Set<ServNova.Modules.Transactions.Domain.Prestation>();
+
+    public DbSet<ServNova.Modules.Transactions.Domain.Evidence> Evidence => Set<ServNova.Modules.Transactions.Domain.Evidence>();
+
+    public DbSet<ServNova.Modules.Transactions.Domain.StatusHistoryEntry> StatusHistory => Set<ServNova.Modules.Transactions.Domain.StatusHistoryEntry>();
+
     public DbSet<PlatformParameter> Parameters => Set<PlatformParameter>();
 
     public DbSet<StoredFile> Files => Set<StoredFile>();
+
+    public DbSet<ServNova.Platform.Idempotency.IdempotencyRecord> IdempotencyRecords => Set<ServNova.Platform.Idempotency.IdempotencyRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ServNovaDbContext).Assembly);
+        // Readable references (« CMD-2026-000123 », « SN-2026-000123 »), never reused.
+        modelBuilder.HasSequence<long>("order_number", ServNova.SharedKernel.ModuleSchemas.Matching);
+        modelBuilder.HasSequence<long>("prestation_number", ServNova.SharedKernel.ModuleSchemas.Transactions);
         modelBuilder.ApplySnakeCaseNames(); // after the configurations, so it renames what they declared
     }
 }

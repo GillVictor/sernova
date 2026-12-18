@@ -8,6 +8,7 @@ public enum NotificationType
 {
     NouvelleDemande, NouvelleProposition, PropositionRetenue, PropositionNonRetenue, CommandeRecue, CommandeAcceptee,
     FondsReserves, PrestationTerminee, PrestationConfirmee, LitigeOuvert, LitigeDecide, NouveauMessage, ProfilVerifie,
+    CommandeRefusee, CommandeExpiree, ConditionsValidees, ConditionsRefusees, PrestationDemarree, PrestationRevoquee,
 }
 
 /// <summary>Canal (dictionary).</summary>
