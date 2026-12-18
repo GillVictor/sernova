@@ -1,0 +1,24 @@
+path,family,order,min_level
+Services numériques,Numerique,1,N0
+Services numériques/Création de sites web,,1,N0
+Services numériques/Graphisme et visuels,,2,N0
+Services numériques/Saisie et bureautique,,3,N0
+Services numériques/Réparation de téléphones,,4,N0
+Services à domicile,Domicile,2,N0
+Services à domicile/Couture et retouches,,1,N0
+Services à domicile/Couture et retouches/Retouches de vêtements,,1,N0
+Services à domicile/Couture et retouches/Confection sur mesure,,2,N0
+Services à domicile/Ménage et repassage,,2,N1
+Services à domicile/Coiffure et beauté,,3,N0
+Services à domicile/Cours particuliers,,4,N0
+Travaux,Travaux,3,N0
+Travaux/Plomberie,,1,N1
+Travaux/Électricité,,2,N1
+Travaux/Maçonnerie,,3,N1
+Travaux/Menuiserie,,4,N1
+Travaux/Peinture,,5,N0
+Vente de biens,Vente,4,N0
+Vente de biens/Vide-grenier,,1,N0
+Vente de biens/Vêtements et accessoires,,2,N0
+Vente de biens/Électronique,,3,N0
+Vente de biens/Produits alimentaires,,4,N0

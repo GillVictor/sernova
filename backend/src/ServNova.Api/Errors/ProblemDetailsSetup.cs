@@ -32,7 +32,8 @@ public static class ProblemDetailsSetup
             problem.Extensions.Clear();
         }
 
-        if (Known.TryGetValue(status, out var known))
+        // A business refusal already carries its own code (DomainExceptionHandler): keep it.
+        if (!problem.Extensions.ContainsKey("code") && Known.TryGetValue(status, out var known))
         {
             problem.Title = known.Title;
             problem.Extensions["code"] = known.Code;

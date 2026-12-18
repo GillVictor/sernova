@@ -3,7 +3,8 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
   <PropertyGroup>
     <!-- CA1707: test names are written as sentences with underscores, on purpose.
-         CA1822: test-only controllers are instances, as ASP.NET Core actions must be. -->
-    <NoWarn>$(NoWarn);CA1707;CA1822</NoWarn>
+         CA1822: test-only controllers are instances, as ASP.NET Core actions must be.
+         CA1861: literal arrays in assertions read better than static fields. -->
+    <NoWarn>$(NoWarn);CA1707;CA1822;CA1861</NoWarn>
   </PropertyGroup>
 </Project>

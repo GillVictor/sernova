@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/ServNova.Api/ServNova.Api.csproj" />
     <Project Path="src/ServNova.Persistence/ServNova.Persistence.csproj" />
+    <Project Path="src/ServNova.Platform/ServNova.Platform.csproj" />
     <Project Path="src/ServNova.SharedKernel/ServNova.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />

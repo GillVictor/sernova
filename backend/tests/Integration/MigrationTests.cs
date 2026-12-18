@@ -29,9 +29,10 @@ public class MigrationTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         await context.Database.MigrateAsync();
 
         var applied = (await context.Database.GetAppliedMigrationsAsync()).ToList();
-        Assert.Equal(2, applied.Count);
+        Assert.Equal(3, applied.Count);
         Assert.EndsWith("_Initial", applied[0], StringComparison.Ordinal);
         Assert.EndsWith("_AddActionLog", applied[1], StringComparison.Ordinal);
+        Assert.EndsWith("_AddAccountsCatalogAndPlatform", applied[2], StringComparison.Ordinal);
     }
 
     [Fact]

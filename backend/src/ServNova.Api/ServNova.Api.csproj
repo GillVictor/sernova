@@ -2,15 +2,21 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
     <ProjectReference Include="..\ServNova.Persistence\ServNova.Persistence.csproj" />
+    <ProjectReference Include="..\ServNova.Platform\ServNova.Platform.csproj" />
     <ProjectReference Include="..\Modules\Accounts\ServNova.Modules.Accounts.csproj" />
     <ProjectReference Include="..\Modules\Catalog\ServNova.Modules.Catalog.csproj" />
     <ProjectReference Include="..\Modules\Matching\ServNova.Modules.Matching.csproj" />
     <ProjectReference Include="..\Modules\Notifications\ServNova.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Modules\Payments\ServNova.Modules.Payments.csproj" />
     <ProjectReference Include="..\Modules\Transactions\ServNova.Modules.Transactions.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The error catalogue of the contract: one source for codes, statuses and French titles. -->
+    <EmbeddedResource Include="..\..\..\docs\reference\error-codes.json" LogicalName="ServNova.Api.error-codes.json" />
   </ItemGroup>
 </Project>

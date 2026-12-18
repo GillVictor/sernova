@@ -1,5 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\common-passwords.txt" LogicalName="ServNova.Modules.Accounts.common-passwords.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- D64: queries through EF Core abstractions; the mappings and the PostgreSQL provider stay in ServNova.Persistence. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\ServNova.Platform\ServNova.Platform.csproj" />
+    <ProjectReference Include="..\Notifications\ServNova.Modules.Notifications.csproj" />
   </ItemGroup>
 </Project>

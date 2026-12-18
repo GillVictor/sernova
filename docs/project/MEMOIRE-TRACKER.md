@@ -33,3 +33,4 @@ Le mémoire n'est pas modifié avant le dépôt final ; ce registre liste tout c
 | M21 | Ch. 4, tableaux 23 et 25, § 2.4 | Retirer SignalR et la messagerie F18 (hors V1, D57) ; remplacer les routes du tableau 25 par celles du contrat (ex. /orders/{id}/accept, /payments/{id}/confirm) | D56, D57 | À faire |
 | M22 | Ch. 5, tableaux 32 et 33 | Renseigner les statuts réels et les résultats AT-01 à AT-13 à la fin de la réalisation | Recette | À faire |
 | M23 | Ch. 4, § 2.1 et 2.3 | Remplacer « (Texte à insérer ici) » | | À faire |
+| M24 | Ch. 4, architecture (modules) | Le projet transverse `ServNova.Platform` (paramètres de la plateforme, fichiers) s'ajoute aux six modules ; les services d'un prestataire (ProfilCategorie) sont rangés dans le module Catalogue, qui dépend des Comptes. À mentionner si le schéma des modules est détaillé | D64, D65 | À faire |

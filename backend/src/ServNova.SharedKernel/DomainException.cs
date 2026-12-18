@@ -6,10 +6,28 @@ namespace ServNova.SharedKernel;
 /// </summary>
 public class DomainException : Exception
 {
+    public DomainException(string code)
+        : this(code, code, innerException: null)
+    {
+    }
+
     public DomainException(string code, string message)
         : this(code, message, innerException: null)
     {
     }
+
+    /// <summary>A refusal tied to fields of the input (answered with <c>errors[{field, code}]</c>).</summary>
+    public DomainException(string code, IReadOnlyList<FieldError> fieldErrors)
+        : this(code, code, innerException: null)
+    {
+        FieldErrors = fieldErrors;
+    }
+
+    /// <summary>Shortcut for <c>VALIDATION_FAILED</c> on one field (field codes of D45).</summary>
+    public static DomainException Invalid(string field, string fieldCode = FieldCodes.Invalid) =>
+        new("VALIDATION_FAILED", [new FieldError(field, fieldCode)]);
+
+    public IReadOnlyList<FieldError> FieldErrors { get; } = [];
 
     public DomainException(string code, string message, Exception? innerException)
         : base(message, innerException)
