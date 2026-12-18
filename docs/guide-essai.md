@@ -31,7 +31,7 @@ l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health r
 3. Saisir ce code dans l'application.
 4. Donner les droits d'administration (API arrêtée ou dans une autre fenêtre) :
 ```
-dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.manage users.manage settings.manage permissions.manage
+dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.manage offers.review users.manage settings.manage permissions.manage
 ```
 
 ## 3. Administration web
@@ -43,6 +43,7 @@ npm run dev                                                      # http://localh
 ```
 À essayer : connexion, « Gérer les catégories », créer une catégorie, ajouter une caractéristique
 de type Liste, désactiver une catégorie, créer un doublon (message « Ce nom existe déjà »).
+Avec la permission `offers.review` : « Valider les offres » (valider et publier, ou refuser avec un motif).
 Les jetons restent en mémoire : recharger la page demande une nouvelle connexion (OP-15).
 
 ## 4. Application mobile
@@ -65,8 +66,17 @@ code SMS, se déconnecter et se reconnecter, mot de passe oublié, « Devenir pr
 localité, 1 à 3 services), puis dans l'espace prestataire : modifier le profil, changer les services,
 demander une vérification d'identité avec une photo ou un PDF.
 
-Les écrans de recherche d'offres, de commandes, de demandes et de notifications affichent
-« Impossible de charger » tant que les lots 2 à 9 ne sont pas livrés : c'est attendu.
+Offres (lot 2), dans l'espace prestataire : « Mes offres », « Nouvelle offre » (service à prix fixe,
+horaire ou sur devis ; ou vente d'un bien avec ses articles et ses modes de remise), publier,
+désactiver, republier. Côté client : l'accueil liste les offres publiées, la fiche s'ouvre avec le
+prestataire et « Voir le profil ». Si le prestataire couvre tout le pays, l'offre passe « En
+vérification » : l'administrateur la valide ou la refuse (avec un motif) dans « Valider les offres »
+de l'administration web, et le prestataire voit le motif dans « Mes offres ».
+Notifications : la cloche et le bloc du tableau de bord lisent la vraie API (vides pour l'instant).
+
+Les onglets « Demandes » et « Commandes » affichent « Bientôt disponible » et les compteurs du tableau
+de bord restent à 0 : ces parcours arrivent aux lots 3 (commande) et 6 (demande) et aucune commande
+ne peut exister avant (D70).
 
 ## Ce qui est vérifié automatiquement
 - Backend : `cd backend && dotnet test` (Docker requis).
