@@ -28,7 +28,8 @@ const defaultAttributes: AttributesLoader = async (id) =>
 
 function setup(loader: AttributesLoader = defaultAttributes) {
   const client = {
-    listCategories: vi.fn().mockResolvedValue(tree),
+    me: vi.fn().mockResolvedValue({ user: { displayName: "Admin" }, permissions: ["categories.manage"] }),
+    listAllCategories: vi.fn().mockResolvedValue(tree),
     categoryAttributes: vi.fn<AttributesLoader>(loader),
     createCategory: vi.fn().mockResolvedValue({}),
     updateCategory: vi.fn().mockResolvedValue({}),

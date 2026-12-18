@@ -25,19 +25,9 @@
     "title": "Proposition déjà envoyée"
   },
   {
-    "code": "AMOUNT_MISMATCH",
-    "status": 422,
-    "title": "Montant incorrect"
-  },
-  {
     "code": "ATTRIBUTE_REQUIRED",
     "status": 422,
     "title": "Caractéristique obligatoire manquante"
-  },
-  {
-    "code": "CANCEL_NOT_ALLOWED_IN_PROGRESS",
-    "status": 409,
-    "title": "Annulation impossible en cours de prestation"
   },
   {
     "code": "CANNOT_SUSPEND_SELF",
@@ -75,14 +65,29 @@
     "title": "Code de remise verrouillé"
   },
   {
-    "code": "CONVERSATION_READ_ONLY",
+    "code": "COMMISSION_UNPAID",
     "status": 409,
-    "title": "Conversation en lecture seule"
+    "title": "Une commission est impayée : régularisez-la pour accepter de nouvelles commandes."
+  },
+  {
+    "code": "COURIER_ALREADY_ACTIVE",
+    "status": 409,
+    "title": "Vous êtes déjà livreur."
   },
   {
     "code": "DELIVERY_EXPIRED",
     "status": 410,
     "title": "Demande de livraison expirée"
+  },
+  {
+    "code": "DELIVERY_NOT_CONFIRMED",
+    "status": 409,
+    "title": "La livraison n'est pas confirmée."
+  },
+  {
+    "code": "DEPOSIT_NOT_CONFIRMED",
+    "status": 409,
+    "title": "L'acompte n'est pas encore confirmé."
   },
   {
     "code": "DISPUTE_ALREADY_OPEN",
@@ -108,11 +113,6 @@
     "code": "DISPUTE_WINDOW_CLOSED",
     "status": 409,
     "title": "Fenêtre de contestation close"
-  },
-  {
-    "code": "DOMAIN_LIMIT_EXCEEDED",
-    "status": 422,
-    "title": "Trop de domaines"
   },
   {
     "code": "DUPLICATE_LOCATION",
@@ -155,11 +155,6 @@
     "title": "Accès refusé"
   },
   {
-    "code": "FUNDS_NOT_RESERVED",
-    "status": 409,
-    "title": "Fonds non réservés"
-  },
-  {
     "code": "HANDOVER_IS_PICKUP",
     "status": 422,
     "title": "Mode retrait"
@@ -178,11 +173,6 @@
     "code": "INTERNAL_ERROR",
     "status": 500,
     "title": "Erreur interne"
-  },
-  {
-    "code": "INTERNATIONAL_NOT_VALIDATED",
-    "status": 409,
-    "title": "Ouverture internationale non validée"
   },
   {
     "code": "INVALID_CODE",
@@ -215,6 +205,11 @@
     "title": "Localisation requise"
   },
   {
+    "code": "MANDATE_ALREADY_ACTIVE",
+    "status": 409,
+    "title": "Un mandat est déjà actif ou en attente."
+  },
+  {
     "code": "NOT_A_DELIVERY",
     "status": 404,
     "title": "Pas une livraison"
@@ -223,6 +218,11 @@
     "code": "NOT_A_SALE",
     "status": 422,
     "title": "Pas une vente"
+  },
+  {
+    "code": "NOT_BENEFICIARY",
+    "status": 403,
+    "title": "Seul le bénéficiaire peut confirmer ce paiement."
   },
   {
     "code": "NOT_ELIGIBLE",
@@ -270,19 +270,9 @@
     "title": "Demande personnelle"
   },
   {
-    "code": "PAYMENT_ALREADY_RESERVED",
-    "status": 409,
-    "title": "Fonds déjà réservés"
-  },
-  {
     "code": "PAYMENT_NOT_ALLOWED_STATE",
     "status": 409,
     "title": "Paiement impossible dans cet état"
-  },
-  {
-    "code": "PAYOUT_NOT_RETRYABLE",
-    "status": 409,
-    "title": "Reversement non relançable"
   },
   {
     "code": "PHONE_ALREADY_USED",
@@ -293,6 +283,11 @@
     "code": "PHONE_NOT_VERIFIED",
     "status": 403,
     "title": "Téléphone non vérifié"
+  },
+  {
+    "code": "PRESTATION_NOT_VALIDATED",
+    "status": 409,
+    "title": "La prestation n'est pas encore validée."
   },
   {
     "code": "PROFILE_NOT_ACTIVE",
@@ -330,11 +325,6 @@
     "title": "Trop de requêtes"
   },
   {
-    "code": "REFUND_EXCEEDS_PAID",
-    "status": 422,
-    "title": "Remboursement supérieur au montant payé"
-  },
-  {
     "code": "REQUEST_NOT_OPEN",
     "status": 409,
     "title": "Demande non ouverte"
@@ -348,6 +338,11 @@
     "code": "REVIEW_ALREADY_SUBMITTED",
     "status": 409,
     "title": "Évaluation déjà déposée"
+  },
+  {
+    "code": "SERVICE_LIMIT_EXCEEDED",
+    "status": 422,
+    "title": "Trois services au plus."
   },
   {
     "code": "SIGNATURE_INVALID",
@@ -388,11 +383,6 @@
     "code": "TOO_MANY_PENDING_ORDERS",
     "status": 429,
     "title": "Trop de commandes en attente"
-  },
-  {
-    "code": "TRANSACTION_NOT_CONFIRMED",
-    "status": 409,
-    "title": "Transaction non confirmée"
   },
   {
     "code": "UNAUTHENTICATED",

@@ -1,18 +1,34 @@
 # Tableau des tâches
 
-Statuts : À faire, En cours, En revue, Bloqué, Terminé. Pour prendre une tâche : changer le statut, renseigner propriétaire et branche, committer et pousser avant de coder.
+Depuis le 2026-12-18, une seule instance (Claude) porte le projet pour Marly (D63), et le mémoire déposé fait foi (D52). Plan par lots : chaque lot se termine par un essai réel (mobile ou web) contre le backend. Statuts : À faire, En cours, En revue, Terminé.
 
-## Pilotage
-| ID | Tâche | Dépend de | Statut | Propriétaire | Branche |
-|---|---|---|---|---|---|
-| PM-01 | Fournir le calendrier (jalons en heures : dépôt 720, moyenne 840, application terminée 960 ; capacité 160 h par semaine) | | Terminé | Humain | |
-| PM-02 | Trancher les points ouverts OP-01 à OP-14 | | Terminé | Humain + architecte | |
-| PM-03 | Ajouter CodeSms au dictionnaire et la route de contenu signé au contrat (OP-12, OP-13) | PM-02 | Terminé | Architecte | |
-| PM-04 | Dépôt GitHub créé (https://github.com/GillVictor/sernova) ; décider de sa visibilité, protéger la branche principale, activer la CI | | Terminé | Humain | |
-| PM-06 | Arbitrer OP-15 à OP-17 et les catégories désactivées (D32 à D35) ; PR docs : contrat (EP-009, EP-089, EP-091, EP-115), dictionnaire, décisions, points ouverts | | En revue | Claude (développeur backend) | docs/op-15-17-29-arbitrage |
-| PM-05 | Adapter les maquettes du prestataire à Flutter (OP-11, D26) | PM-02 | À faire | Humain + architecte | |
+| Lot | Contenu | Maquettes | Statut | Branche |
+|---|---|---|---|---|
+| 0 | Remise en ordre : fusion des branches en attente, décisions D52 à D63, machines à états, dictionnaire (30 classes), contrat (117 routes) et OpenAPI réalignés sur le mémoire ; versions EF Core figées ; vérification du contrat en CI | — | En revue | chore/lot0-realign-memoire |
+| 1 | Socle backend : authentification (EP-001 à EP-008), compte et capacités client / prestataire / livreur, localités du Congo, catégories et services, fichiers, paramètres, permissions ; brancher l'authentification mobile et les catégories admin sur la vraie API | D01, D03 | À faire | |
+| 2 | Catalogue : profil prestataire (3 services, couverture), offres et articles, modes de remise, recherche, fiche, profil public, carte | D03, D05 | À faire | |
+| 3 | Voie A : commande, acceptation sous 48 h, créneaux, prestation aux conditions figées, 7 statuts, historique, justificatifs | D09, D10, D11, D16 | À faire | |
+| 4 | Règlement direct et commission : déclaration, confirmation, « rien reçu », commission 5 %, exonération, mandat et encaissement simulés, blocage | D20, D21, D23 | À faire | |
+| 5 | Clôture : validation et validation automatique 72 h, évaluation croisée, contestation | D25, D26, D27 | À faire | |
+| 6 | Voie B : demande, diffusion par service et couverture, proposition privée (acompte + solde), comparaison, sélection | D12, D13 | À faire | |
+| 7 | Livraison : livraisons disponibles, prise en charge, remise par code | D18, D19 | À faire | |
+| 8 | Administration web : supervision, profils et vérifications, utilisateurs, litiges, journal, offres en vérification | D32 | À faire | |
+| 9 | Recette : notifications, docker-compose complet, AT-01 à AT-13, revue OWASP, test de charge, captures et tableaux 32 et 33 du mémoire | — | À faire | |
 
-## Tranche S1 : socle (voir `docs/plan-S1.md`)
+## Branches traitées au lot 0
+
+| Branche | Sort |
+|---|---|
+| docs/openapi-p07-r2 (avec docs/contract-v0.2-schemas) | Fusionnée (contrat v0.2, OpenAPI, codes d'erreur), puis réalignée |
+| docs/architecte-s1-t1 | Fusionnée (spécifications S1-T1 à S1-T5, D36 à D50) ; persistance livrée renumérotée D51 |
+| fix/fw01-admin-review | Fusionnée (correctifs de l'administration web) |
+| feat/fr12 à fr16, feat/s1-t0-backend-skeleton | Déjà intégrées à main (aucun commit propre) : à supprimer |
+| feat/p04-mobile-l10n | Abandonnée (D37) |
+| docs/architecte-2026-11-24 | Obsolète (contenu repris par les branches plus récentes) |
+
+## Historique avant le 2026-12-18
+
+### Tranche S1 : socle (voir `docs/plan-S1.md`)
 | ID | Tâche | Dépend de | Statut | Propriétaire | Branche |
 |---|---|---|---|---|---|
 | S1-T0 | Initialisation de la solution, santé, erreurs, CI | PM-04 | Terminé | Claude (développeur backend) | feat/s1-t0-backend-skeleton |
@@ -27,7 +43,7 @@ Statuts : À faire, En cours, En revue, Bloqué, Terminé. Pour prendre une tâc
 | S1-T9 | Paramètres | S1-T5 | À faire | | |
 | S1-T10 | Durcissement et recette | S1-T0 à S1-T9 | À faire | | |
 
-## Fronts (à détailler après PM-02)
+### Fronts (à détailler après PM-02)
 | ID | Tâche | Dépend de | Statut | Propriétaire | Branche |
 |---|---|---|---|---|---|
 | FR-01 | Mobile : authentification. Tranche 1 : connexion (EP-004), renouvellement avec rotation (EP-005), déconnexion (EP-006), session, jeton derrière une interface de stockage. Tranche 2 : inscription et vérification du téléphone (EP-001 à EP-003), écrite sur feat/fr01-signup ; flutter analyze « No issues found » et flutter test 271 tests réussis le 2026-11-27 (poste de Gilles, avec FR-09) ; pas d'essai à l'écran ni contre le backend ; stockage sécurisé (D31) validé et écrit | S1-T3 | En cours | Claude (développeur mobile) | feat/fr01-mobile-auth (tranche 1 faite : flutter test 172 réussis le 2026-11-24, poste de Gilles ; D31 validée : stockage sécurisé du jeton écrit le 2026-11-25, pas encore exécuté) |
@@ -49,7 +65,7 @@ Statuts : À faire, En cours, En revue, Bloqué, Terminé. Pour prendre une tâc
 | FR-06 | Profil professionnel prestataire (mobile) : EP-014, EP-015, EP-018, EP-023 ; la demande de vérification (fichier) reste à faire | FR-05 | En revue | Claude (développeur mobile) | feat/fr06-mobile-provider-profile |
 | FR-07 | Coque de navigation mobile : barre de navigation (barre verticale à droite, provisoire), bascule Client / Prestataire (providerStatus de EP-009), onglet mémorisé par rôle | FR-06 | En revue | Claude (développeur mobile) | feat/fr07-mobile-shell |
 
-## Voies parallèles (voir `LANES.md`)
+### Voies parallèles (voir `LANES.md`)
 | ID | Tâche | Voie | Dépend de | Statut | Propriétaire | Branche |
 |---|---|---|---|---|---|---|
 | P-01 | Machine à états de la transaction, logique pure, tests par table de la matrice | B | S1-T1 | À faire | | |
@@ -61,7 +77,7 @@ Statuts : À faire, En cours, En revue, Bloqué, Terminé. Pour prendre une tâc
 | P-07 | Génération du schéma OpenAPI et du serveur factice à partir du contrat | H | | À faire | | |
 | P-08 | Fichier des quartiers de Brazzaville et de Pointe-Noire | Humain | | À faire | | |
 
-## Tranches suivantes (plan détaillé à rédiger avant démarrage)
+### Tranches suivantes (plan détaillé à rédiger avant démarrage)
 | ID | Tranche | Plan | Statut |
 |---|---|---|---|
 | S2 | Catalogue, recherche, carte | docs/plan-S2.md | À faire |
@@ -70,7 +86,7 @@ Statuts : À faire, En cours, En revue, Bloqué, Terminé. Pour prendre une tâc
 | S5 | Clôture et administration | docs/plan-S5.md | À faire |
 | S6 | Notifications, livraison, messagerie | docs/plan-S6.md | À faire |
 
-## Mémoire
+### Mémoire
 | ID | Tâche | Dépend de | Statut | Propriétaire |
 |---|---|---|---|---|
 | M-01 | Reporter les modifications du registre `MEMOIRE-TRACKER.md` | P7 terminée | À faire | Humain + architecte |

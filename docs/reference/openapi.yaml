@@ -16,13 +16,14 @@ tags:
 - name: offers
 - name: requests
 - name: proposals
-- name: transactions
+- name: orders
+- name: prestations
 - name: payments
 - name: webhooks
-- name: admin
+- name: me
 - name: disputes
+- name: admin
 - name: deliveries
-- name: conversations
 - name: notifications
 - name: health
 paths:
@@ -36,8 +37,9 @@ paths:
       x-useCase: UC01
       x-tranche: S1 Socle
       x-access: Public
-      description: 'Entrée : phone, password, displayName, language, countryCode, email?. Réponse : 201 {userId} ; code SMS
-        envoyé. Notes : Compte en attente de vérification du téléphone'
+      description: 'Entrée : phone, password, displayName, language, countryCode, email? ; capabilities[] (Client toujours,
+        Prestataire, Livreur : D61). Réponse : 201 {userId} ; code SMS envoyé. Notes : Compte en attente de vérification du
+        téléphone'
       requestBody:
         required: true
         content:
@@ -50,7 +52,6 @@ paths:
                 displayName: {}
                 language: {}
                 countryCode: {}
-                email: {}
               x-schema-status: indicative
               required:
               - phone
@@ -58,6 +59,8 @@ paths:
               - displayName
               - language
               - countryCode
+              description: 'Autres éléments de l''entrée (forme libre) : email? ; capabilities[] (Client toujours, Prestataire,
+                Livreur : D61)'
       security: []
       responses:
         '201':
@@ -436,7 +439,7 @@ paths:
       x-useCase: UC01
       x-tranche: S1 Socle
       x-access: Authentifié
-      description: 'Entrée : businessName, workLocationId, coverageMode, radiusKm?, categoryIds[1..5]. Réponse : 201 providerProfile.
+      description: 'Entrée : businessName, workLocationId, coverageMode, radiusKm?, serviceIds[1..3]. Réponse : 201 providerProfile.
         Notes : Profil créé en statut Actif si le minimum est renseigné'
       requestBody:
         required: true
@@ -456,7 +459,7 @@ paths:
               - businessName
               - workLocationId
               - coverageMode
-              description: 'Autres éléments de l''entrée (forme libre) : categoryIds[1..5]'
+              description: 'Autres éléments de l''entrée (forme libre) : serviceIds[1..3]'
       security:
       - bearerAuth: []
       responses:
@@ -475,7 +478,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : DOMAIN_LIMIT_EXCEEDED, LOCATION_REQUIRED'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : LOCATION_REQUIRED, SERVICE_LIMIT_EXCEEDED'
           content:
             application/problem+json:
               schema:
@@ -620,17 +623,17 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /providers/me/domains:
+  /providers/me/services:
     put:
-      operationId: putProvidersMeDomains
-      summary: Remplacer ses domaines d'activité
+      operationId: putProvidersMeServices
+      summary: Remplacer ses services (3 au plus, D55)
       tags:
       - providers
       x-ep: EP-016
       x-useCase: UC02
       x-tranche: S1 Socle
       x-access: Prestataire
-      description: 'Entrée : categoryIds[1..5]. Réponse : 200 domains.'
+      description: 'Entrée : serviceIds[1..3]. Réponse : 200 services.'
       requestBody:
         required: true
         content:
@@ -639,24 +642,24 @@ paths:
               type: object
               properties: {}
               x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : categoryIds[1..5]'
+              description: 'Autres éléments de l''entrée (forme libre) : serviceIds[1..3]'
       security:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 domains
+          description: 200 services
           content:
             application/json:
               schema:
                 type: object
-                description: 200 domains
+                description: 200 services
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : CATEGORY_INACTIVE, DOMAIN_LIMIT_EXCEEDED'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : CATEGORY_INACTIVE, CATEGORY_NOT_LEAF, SERVICE_LIMIT_EXCEEDED'
           content:
             application/problem+json:
               schema:
@@ -1165,8 +1168,8 @@ paths:
       x-useCase: UC03
       x-tranche: S2 Catalogue
       x-access: Prestataire propriétaire
-      description: 'Entrée : champs modifiables ci-dessus. Réponse : 200 offer. Notes : Les transactions en cours gardent
-        leurs conditions figées'
+      description: 'Entrée : champs modifiables ci-dessus. Réponse : 200 offer. Notes : Les prestations en cours gardent leurs
+        conditions figées'
       parameters:
       - name: id
         in: path
@@ -2189,8 +2192,8 @@ paths:
       x-useCase: UC07
       x-tranche: S4 Voie B
       x-access: Demandeur
-      description: 'Réponse : 201 transaction (Acceptee). Notes : Crée la transaction voie B ; les autres propositions passent
-        à NonRetenue ; Idempotency-Key'
+      description: 'Réponse : 201 prestation (Planifiee). Notes : Crée la prestation voie B (Planifiee) ; les autres propositions
+        passent à NonRetenue ; Idempotency-Key'
       parameters:
       - name: id
         in: path
@@ -2208,12 +2211,12 @@ paths:
       - bearerAuth: []
       responses:
         '201':
-          description: 201 transaction (Acceptee)
+          description: 201 prestation (Planifiee)
           content:
             application/json:
               schema:
                 type: object
-                description: 201 transaction (Acceptee)
+                description: 201 prestation (Planifiee)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -2237,8 +2240,9 @@ paths:
       x-useCase: UC08
       x-tranche: S3 Voie A et paiement
       x-access: Client (authentifié)
-      description: 'Entrée : slotId?, items[{itemId, quantity}]?, handoverMode?, interventionAddress?, deliveryLocationId?.
-        Réponse : 201 transaction (EnAttente). Notes : Fige les conditions ; ouvre la conversation ; Idempotency-Key'
+      description: 'Entrée : items[{itemId, quantity}]?, handoverMode?, address?, locationId?, desiredStart?, plannedPaymentMode?,
+        details?. Réponse : 201 order (EnAttente). Notes : Commande (D56) ; mode prévu = mode préféré par défaut ; prestataire
+        notifié ; Idempotency-Key'
       parameters:
       - name: id
         in: path
@@ -2259,26 +2263,26 @@ paths:
             schema:
               type: object
               properties:
-                slotId:
-                  type: string
-                  format: uuid
                 handoverMode: {}
-                interventionAddress: {}
-                deliveryLocationId:
+                address: {}
+                locationId:
                   type: string
                   format: uuid
+                desiredStart: {}
+                plannedPaymentMode: {}
+                details: {}
               x-schema-status: indicative
               description: 'Autres éléments de l''entrée (forme libre) : items[{itemId, quantity}]?'
       security:
       - bearerAuth: []
       responses:
         '201':
-          description: 201 transaction (EnAttente)
+          description: 201 order (EnAttente)
           content:
             application/json:
               schema:
                 type: object
-                description: 201 transaction (EnAttente)
+                description: 201 order (EnAttente)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -2289,7 +2293,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: 'Codes : ITEM_UNAVAILABLE, OFFER_NOT_AVAILABLE, SLOT_TAKEN'
+          description: 'Codes : ITEM_UNAVAILABLE, OFFER_NOT_AVAILABLE'
           content:
             application/problem+json:
               schema:
@@ -2306,64 +2310,18 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /transactions/{id}/accept:
+  /orders/{id}/accept:
     post:
-      operationId: postTransactionsByIdAccept
-      summary: Accepter la commande
+      operationId: postOrdersByIdAccept
+      summary: Accepter la commande et renseigner les conditions
       tags:
-      - transactions
+      - orders
       x-ep: EP-052
       x-useCase: UC09
       x-tranche: S3 Voie A et paiement
-      x-access: Prestataire de la transaction
-      description: 'Réponse : 200 transaction (Acceptee). Notes : Demande au client de réserver les fonds ; If-Match: version'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: 200 transaction (Acceptee)
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 transaction (Acceptee)
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          description: 'Codes : INVALID_TRANSITION, RESPONSE_WINDOW_EXPIRED'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '412':
-          description: 'Codes : VERSION_CONFLICT'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/decline:
-    post:
-      operationId: postTransactionsByIdDecline
-      summary: Refuser la commande
-      tags:
-      - transactions
-      x-ep: EP-053
-      x-useCase: UC09
-      x-tranche: S3 Voie A et paiement
-      x-access: Prestataire de la transaction
-      description: 'Entrée : reason?. Réponse : 200 transaction (Annulee). Notes : Libère le créneau'
+      x-access: Prestataire de la commande
+      description: 'Entrée : price, deposit?, delay?, startDate?, description. Réponse : 201 prestation (EnAttenteDeValidation).
+        Notes : Crée la prestation, fige les conditions ; alerte de conflit de créneau'
       parameters:
       - name: id
         in: path
@@ -2378,43 +2336,55 @@ paths:
             schema:
               type: object
               properties:
-                reason: {}
+                price: {}
+                deposit: {}
+                delay: {}
+                startDate: {}
+                description: {}
               x-schema-status: indicative
+              required:
+              - price
+              - description
       security:
       - bearerAuth: []
       responses:
-        '200':
-          description: 200 transaction (Annulee)
+        '201':
+          description: 201 prestation (EnAttenteDeValidation)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 transaction (Annulee)
+                description: 201 prestation (EnAttenteDeValidation)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : INVALID_TRANSITION'
+          description: 'Codes : COMMISSION_UNPAID, INVALID_TRANSITION, RESPONSE_WINDOW_EXPIRED, SLOT_TAKEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: 'Codes : VERSION_CONFLICT'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/cancel:
+  /orders/{id}/decline:
     post:
-      operationId: postTransactionsByIdCancel
-      summary: Annuler
+      operationId: postOrdersByIdDecline
+      summary: Refuser la commande
       tags:
-      - transactions
-      x-ep: EP-054
+      - orders
+      x-ep: EP-053
       x-useCase: UC09
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction ou Prestataire de la transaction
-      description: 'Entrée : reason. Réponse : 200 transaction (Annulee). Notes : Remboursement automatique si fonds réservés
-        ; En cours : passer par l''administrateur'
+      x-access: Prestataire de la commande
+      description: 'Entrée : reason. Réponse : 200 order (Annulee).'
       parameters:
       - name: id
         in: path
@@ -2437,37 +2407,36 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 transaction (Annulee)
+          description: 200 order (Annulee)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 transaction (Annulee)
+                description: 200 order (Annulee)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : CANCEL_NOT_ALLOWED_IN_PROGRESS, INVALID_TRANSITION'
+          description: 'Codes : INVALID_TRANSITION'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/payments:
+  /orders/{id}/cancel:
     post:
-      operationId: postTransactionsByIdPayments
-      summary: Réserver les fonds
+      operationId: postOrdersByIdCancel
+      summary: Retirer sa commande
       tags:
-      - transactions
-      x-ep: EP-055
-      x-useCase: UC10
+      - orders
+      x-ep: EP-054
+      x-useCase: UC09
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction
-      description: 'Entrée : operator, payerPhone?. Réponse : 202 {paymentId, status Initie, nextAction}. Notes : Asynchrone
-        ; Idempotency-Key obligatoire'
+      x-access: Client de la commande
+      description: 'Réponse : 200 order (Annulee).'
       parameters:
       - name: id
         in: path
@@ -2475,61 +2444,40 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-        description: 'Même clé avec un corps différent : 422 IDEMPOTENCY_KEY_REUSED'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                operator: {}
-                payerPhone: {}
-              x-schema-status: indicative
-              required:
-              - operator
       security:
       - bearerAuth: []
       responses:
-        '202':
-          description: 202 {paymentId, status Initie, nextAction}
+        '200':
+          description: 200 order (Annulee)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 order (Annulee)
+                x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : PAYMENT_ALREADY_RESERVED, PAYMENT_NOT_ALLOWED_STATE'
+          description: 'Codes : INVALID_TRANSITION'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : AMOUNT_MISMATCH'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: 'Codes : OPERATOR_UNAVAILABLE'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/ValidationFailed'
+  /prestations/{id}/payments:
     get:
-      operationId: getTransactionsByIdPayments
-      summary: Lister les tentatives
+      operationId: getPrestationsByIdPayments
+      summary: Lister les paiements de la prestation
       tags:
-      - transactions
-      x-ep: EP-057
+      - prestations
+      x-ep: EP-055
       x-useCase: UC10
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction ou admin
-      description: 'Réponse : 200 payment[].'
+      x-access: Partie à la prestation ou admin
+      description: 'Réponse : 200 payment[]. Notes : Acompte, solde, frais de livraison (D53)'
       parameters:
       - name: id
         in: path
@@ -2552,17 +2500,80 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /payments/{id}:
-    get:
-      operationId: getPaymentsById
-      summary: Suivre un paiement
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /payments/{id}/declare:
+    post:
+      operationId: postPaymentsByIdDeclare
+      summary: Déclarer avoir payé
       tags:
       - payments
       x-ep: EP-056
       x-useCase: UC10
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction
-      description: 'Réponse : 200 {status, operator, amount}. Notes : Interrogation à intervalle en attendant le rappel'
+      x-access: Client de la prestation
+      description: 'Entrée : mode (Especes, MobileMoney), operator?. Réponse : 200 payment (Declare). Notes : Maquette D20'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: 'Même clé avec un corps différent : 422 IDEMPOTENCY_KEY_REUSED'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operator: {}
+              x-schema-status: indicative
+              description: 'Autres éléments de l''entrée (forme libre) : mode (Especes, MobileMoney)'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 payment (Declare)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 payment (Declare)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : PAYMENT_NOT_ALLOWED_STATE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /payments/{id}/confirm:
+    post:
+      operationId: postPaymentsByIdConfirm
+      summary: Confirmer la réception
+      tags:
+      - payments
+      x-ep: EP-057
+      x-useCase: UC10
+      x-tranche: S3 Voie A et paiement
+      x-access: Bénéficiaire du paiement
+      description: 'Réponse : 200 payment (Confirme) + commission. Notes : Calcule la commission (D54) ; maquette D21'
       parameters:
       - name: id
         in: path
@@ -2574,35 +2585,40 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {status, operator, amount}
+          description: 200 payment (Confirme) + commission
           content:
             application/json:
               schema:
                 type: object
-                description: 200 {status, operator, amount}
+                description: 200 payment (Confirme) + commission
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          description: 'Codes : NOT_FOUND'
+          description: 'Droit manquant ; Codes : NOT_BENEFICIARY'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /webhooks/payments/{operator}:
+        '409':
+          description: 'Codes : PAYMENT_NOT_ALLOWED_STATE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /webhooks/mobile-money/{operator}:
     post:
-      operationId: postWebhooksPaymentsByOperator
-      summary: Recevoir le rappel du fournisseur
+      operationId: postWebhooksMobilemoneyByOperator
+      summary: Rappel de l'opérateur (mandat, encaissement)
       tags:
       - webhooks
       x-ep: EP-058
       x-useCase: UC15
       x-tranche: S3 Voie A et paiement
       x-access: Partenaire (signature vérifiée)
-      description: 'Entrée : charge du fournisseur. Réponse : 200 (toujours, après enregistrement). Notes : Idempotent ; journalisé
-        dans EvenementWebhook ; effet : Initie → Reserve ou Echoue'
+      description: 'Entrée : événement opérateur. Réponse : 204. Notes : Rejeu sans effet (EvenementWebhook)'
       parameters:
       - name: operator
         in: path
@@ -2617,17 +2633,11 @@ paths:
               type: object
               properties: {}
               x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : charge du fournisseur'
+              description: 'Autres éléments de l''entrée (forme libre) : événement opérateur'
       security: []
       responses:
-        '200':
-          description: 200 (toujours, après enregistrement)
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 (toujours, après enregistrement)
-                x-schema-status: indicative
+        '204':
+          description: '204'
         '401':
           description: 'Codes : SIGNATURE_INVALID'
           content:
@@ -2636,141 +2646,134 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/payout:
+  /me/commissions:
     get:
-      operationId: getTransactionsByIdPayout
-      summary: Lire le reversement
+      operationId: getMeCommissions
+      summary: Mes commissions et exonérations
       tags:
-      - transactions
+      - me
       x-ep: EP-059
       x-useCase: UC16
-      x-tranche: S5 Clôture et admin
-      x-access: Prestataire de la transaction ou admin
-      description: 'Réponse : 200 {amount, commission, status}. Notes : Reversement envisagé selon le partenaire'
+      x-tranche: S3 Voie A et paiement
+      x-access: Prestataire ou livreur
+      description: 'Entrée : status?, cursor. Réponse : 200 {exemptionsUsed, exemptionsTotal, mandate, items: page<commission>}.
+        Notes : Maquette D23'
       parameters:
-      - name: id
-        in: path
-        required: true
+      - name: status
+        in: query
+        required: false
         schema:
           type: string
-          format: uuid
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
       security:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {amount, commission, status}
+          description: '200 {exemptionsUsed, exemptionsTotal, mandate, items: page<commission>}'
           content:
             application/json:
               schema:
                 type: object
-                description: 200 {amount, commission, status}
+                description: '200 {exemptionsUsed, exemptionsTotal, mandate, items: page<commission>}'
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
-          description: 'Codes : NOT_FOUND'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-  /admin/payouts/{id}/retry:
+  /me/mandate:
     post:
-      operationId: postAdminPayoutsByIdRetry
-      summary: Relancer un reversement échoué
+      operationId: postMeMandate
+      summary: Demander le mandat de prélèvement
       tags:
-      - admin
+      - me
       x-ep: EP-060
       x-useCase: UC16
-      x-tranche: S5 Clôture et admin
-      x-access: 'Admin : payouts.manage'
-      description: 'Réponse : 202.'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      security:
-      - bearerAuth: []
-      responses:
-        '202':
-          description: '202'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          description: 'Codes : PAYOUT_NOT_RETRYABLE'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/schedule:
-    post:
-      operationId: postTransactionsByIdSchedule
-      summary: Planifier la prestation
-      tags:
-      - transactions
-      x-ep: EP-061
-      x-useCase: UC11
       x-tranche: S3 Voie A et paiement
-      x-access: Prestataire de la transaction
-      description: 'Entrée : slotId ou scheduledAt. Réponse : 200 transaction (Planifiee). Notes : Exige des fonds réservés'
+      x-access: Prestataire ou livreur
+      description: 'Entrée : operator, phone. Réponse : 202 mandate (EnAttenteApprobation). Notes : Opérateur simulé en V1'
       parameters:
-      - name: id
-        in: path
+      - name: Idempotency-Key
+        in: header
         required: true
         schema:
           type: string
-          format: uuid
+        description: 'Même clé avec un corps différent : 422 IDEMPOTENCY_KEY_REUSED'
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              properties: {}
+              properties:
+                operator: {}
+                phone: {}
               x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : slotId ou scheduledAt'
+              required:
+              - operator
+              - phone
       security:
       - bearerAuth: []
       responses:
-        '200':
-          description: 200 transaction (Planifiee)
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 transaction (Planifiee)
-                x-schema-status: indicative
+        '202':
+          description: 202 mandate (EnAttenteApprobation)
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : FUNDS_NOT_RESERVED, INVALID_TRANSITION, SLOT_TAKEN'
+          description: 'Codes : MANDATE_ALREADY_ACTIVE'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/start:
+        '503':
+          description: 'Codes : OPERATOR_UNAVAILABLE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      operationId: getMeMandate
+      summary: Lire son mandat
+      tags:
+      - me
+      x-ep: EP-122
+      x-useCase: UC16
+      x-tranche: S3 Voie A et paiement
+      x-access: Prestataire ou livreur
+      description: 'Réponse : 200 mandate.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 mandate
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 mandate
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /prestations/{id}/start:
     post:
-      operationId: postTransactionsByIdStart
+      operationId: postPrestationsByIdStart
       summary: Démarrer la prestation
       tags:
-      - transactions
+      - prestations
       x-ep: EP-062
       x-useCase: UC11
       x-tranche: S3 Voie A et paiement
-      x-access: Prestataire de la transaction
-      description: 'Réponse : 200 transaction (EnCours).'
+      x-access: Prestataire de la prestation
+      description: 'Réponse : 200 prestation (EnCours). Notes : Garde : date de début, acompte confirmé s''il est convenu'
       parameters:
       - name: id
         in: path
@@ -2782,42 +2785,36 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 transaction (EnCours)
+          description: 200 prestation (EnCours)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 transaction (EnCours)
+                description: 200 prestation (EnCours)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : FUNDS_NOT_RESERVED, INVALID_TRANSITION'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '412':
-          description: 'Codes : VERSION_CONFLICT'
+          description: 'Codes : DEPOSIT_NOT_CONFIRMED, INVALID_TRANSITION'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/evidence:
+  /prestations/{id}/evidence:
     post:
-      operationId: postTransactionsByIdEvidence
-      summary: Ajouter un justificatif ou un livrable
+      operationId: postPrestationsByIdEvidence
+      summary: Déposer un justificatif ou un livrable
       tags:
-      - transactions
+      - prestations
       x-ep: EP-063
       x-useCase: UC11
       x-tranche: S3 Voie A et paiement
-      x-access: Prestataire de la transaction ou Client de la transaction
-      description: 'Entrée : type, fileId ou link, description?. Réponse : 201 evidence.'
+      x-access: Partie à la prestation
+      description: 'Entrée : type, fileId? | url?, description?. Réponse : 201 evidence. Notes : Maquette D16'
       parameters:
       - name: id
         in: path
@@ -2837,7 +2834,7 @@ paths:
               x-schema-status: indicative
               required:
               - type
-              description: 'Autres éléments de l''entrée (forme libre) : fileId ou link'
+              description: 'Autres éléments de l''entrée (forme libre) : fileId? | url?'
       security:
       - bearerAuth: []
       responses:
@@ -2849,10 +2846,16 @@ paths:
                 type: object
                 description: 201 evidence
                 x-schema-status: indicative
+        '400':
+          description: 'Codes : VALIDATION_FAILED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: 'Droit manquant ; Codes : FILE_NOT_OWNED, FORBIDDEN'
+          description: 'Droit manquant ; Codes : FILE_NOT_OWNED'
           content:
             application/problem+json:
               schema:
@@ -2860,14 +2863,14 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationFailed'
     get:
-      operationId: getTransactionsByIdEvidence
+      operationId: getPrestationsByIdEvidence
       summary: Justificatifs
       tags:
-      - transactions
+      - prestations
       x-ep: EP-068
       x-useCase: UC12
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction ou Prestataire de la transaction ou admin
+      x-access: Partie à la prestation ou admin
       description: 'Réponse : 200 evidence[].'
       parameters:
       - name: id
@@ -2891,18 +2894,23 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /transactions/{id}/complete:
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /prestations/{id}/complete:
     post:
-      operationId: postTransactionsByIdComplete
+      operationId: postPrestationsByIdComplete
       summary: Déclarer la prestation terminée
       tags:
-      - transactions
+      - prestations
       x-ep: EP-064
       x-useCase: UC11
       x-tranche: S3 Voie A et paiement
-      x-access: Prestataire de la transaction
-      description: 'Entrée : evidenceFileIds[]?, note?. Réponse : 200 transaction (Terminee). Notes : Ouvre la fenêtre de
-        contestation (72 h)'
+      x-access: Prestataire de la prestation
+      description: 'Réponse : 200 prestation (Terminee). Notes : Ouvre la fenêtre de 72 h'
       parameters:
       - name: id
         in: path
@@ -2910,33 +2918,23 @@ paths:
         schema:
           type: string
           format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                note: {}
-              x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : evidenceFileIds[]?'
       security:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 transaction (Terminee)
+          description: 200 prestation (Terminee)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 transaction (Terminee)
+                description: 200 prestation (Terminee)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : INVALID_TRANSITION'
+          description: 'Codes : DELIVERY_NOT_CONFIRMED, INVALID_TRANSITION'
           content:
             application/problem+json:
               schema:
@@ -2947,41 +2945,28 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /transactions:
+  /prestations:
     get:
-      operationId: getTransactions
-      summary: Lister mes transactions
+      operationId: getPrestations
+      summary: Lister mes prestations
       tags:
-      - transactions
+      - prestations
       x-ep: EP-065
       x-useCase: UC12
       x-tranche: S3 Voie A et paiement
       x-access: Authentifié
-      description: 'Entrée : role (client, provider), status, type, limit, cursor. Réponse : 200 {items, nextCursor}.'
+      description: 'Entrée : role, status?, cursor. Réponse : 200 page<prestationSummary>.'
       parameters:
       - name: role
         in: query
         required: false
         schema:
           type: string
-          enum:
-          - client
-          - provider
       - name: status
         in: query
         required: false
         schema:
           type: string
-      - name: type
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
       - name: cursor
         in: query
         required: false
@@ -2991,24 +2976,24 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {items, nextCursor}
+          description: 200 page<prestationSummary>
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PageOf_transactionSummary'
+                $ref: '#/components/schemas/PageOf_prestationSummary'
         '401':
           $ref: '#/components/responses/Unauthorized'
-  /transactions/{id}:
+  /prestations/{id}:
     get:
-      operationId: getTransactionsById
+      operationId: getPrestationsById
       summary: Détail et suivi
       tags:
-      - transactions
+      - prestations
       x-ep: EP-066
       x-useCase: UC12
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction ou Prestataire de la transaction ou admin
-      description: 'Réponse : 200 transaction + frozenConditions + lines + payment summary + deadlines. Notes : ETag = version'
+      x-access: Partie à la prestation ou admin
+      description: 'Réponse : 200 prestation (conditions figées, statut, paiements). Notes : Maquette D11'
       parameters:
       - name: id
         in: path
@@ -3020,12 +3005,12 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 transaction + frozenConditions + lines + payment summary + deadlines
+          description: 200 prestation (conditions figées, statut, paiements)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 transaction + frozenConditions + lines + payment summary + deadlines
+                description: 200 prestation (conditions figées, statut, paiements)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -3037,16 +3022,16 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /transactions/{id}/history:
+  /prestations/{id}/history:
     get:
-      operationId: getTransactionsByIdHistory
+      operationId: getPrestationsByIdHistory
       summary: Historique des statuts
       tags:
-      - transactions
+      - prestations
       x-ep: EP-067
       x-useCase: UC12
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction ou Prestataire de la transaction ou admin
+      x-access: Partie à la prestation ou admin
       description: 'Réponse : 200 statusHistory[].'
       parameters:
       - name: id
@@ -3070,17 +3055,23 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /transactions/{id}/confirm:
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /prestations/{id}/validate:
     post:
-      operationId: postTransactionsByIdConfirm
+      operationId: postPrestationsByIdValidate
       summary: Valider la prestation
       tags:
-      - transactions
+      - prestations
       x-ep: EP-069
       x-useCase: UC13
       x-tranche: S3 Voie A et paiement
-      x-access: Client de la transaction
-      description: 'Réponse : 200 transaction (Confirmee). Notes : Libère les fonds (Reversement) ; ouvre les évaluations'
+      x-access: Client de la prestation
+      description: 'Réponse : 200 prestation (Validee). Notes : Ouvre le solde et les évaluations ; maquette D25'
       parameters:
       - name: id
         in: path
@@ -3092,12 +3083,12 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 transaction (Confirmee)
+          description: 200 prestation (Validee)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 transaction (Confirmee)
+                description: 200 prestation (Validee)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -3109,26 +3100,20 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '412':
-          description: 'Codes : VERSION_CONFLICT'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/disputes:
+  /prestations/{id}/disputes:
     post:
-      operationId: postTransactionsByIdDisputes
+      operationId: postPrestationsByIdDisputes
       summary: Contester la prestation
       tags:
-      - transactions
+      - prestations
       x-ep: EP-070
       x-useCase: UC14
       x-tranche: S5 Clôture et admin
-      x-access: Client de la transaction
-      description: 'Entrée : reason, description, evidenceFileIds[]?. Réponse : 201 dispute (Ouvert). Notes : Fonds gelés
-        ; conversation en lecture seule'
+      x-access: Partie à la prestation
+      description: 'Entrée : reason (MotifLitige), description, evidenceFileIds[]?. Réponse : 201 dispute (Ouvert). Notes
+        : Maquette D27 ; suspend la validation automatique'
       parameters:
       - name: id
         in: path
@@ -3143,13 +3128,11 @@ paths:
             schema:
               type: object
               properties:
-                reason: {}
                 description: {}
               x-schema-status: indicative
               required:
-              - reason
               - description
-              description: 'Autres éléments de l''entrée (forme libre) : evidenceFileIds[]?'
+              description: 'Autres éléments de l''entrée (forme libre) : reason (MotifLitige) ; evidenceFileIds[]?'
       security:
       - bearerAuth: []
       responses:
@@ -3182,7 +3165,7 @@ paths:
       x-ep: EP-071
       x-useCase: UC14
       x-tranche: S5 Clôture et admin
-      x-access: Client de la transaction ou Prestataire de la transaction
+      x-access: Partie à la prestation
       description: 'Entrée : fileId ou link, description?. Réponse : 201 evidence.'
       parameters:
       - name: id
@@ -3233,7 +3216,7 @@ paths:
       x-ep: EP-072
       x-useCase: UC14
       x-tranche: S5 Clôture et admin
-      x-access: Client de la transaction ou Prestataire de la transaction ou admin
+      x-access: Partie à la prestation ou admin
       description: 'Réponse : 200 dispute + evidence[].'
       parameters:
       - name: id
@@ -3261,17 +3244,17 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /transactions/{id}/reviews:
+  /prestations/{id}/reviews:
     post:
-      operationId: postTransactionsByIdReviews
+      operationId: postPrestationsByIdReviews
       summary: Évaluer l'autre partie
       tags:
-      - transactions
+      - prestations
       x-ep: EP-073
       x-useCase: UC17
       x-tranche: S5 Clôture et admin
-      x-access: Client de la transaction ou Prestataire de la transaction
-      description: 'Entrée : rating 1..5, comment?. Réponse : 201 review. Notes : Une évaluation par auteur et par transaction'
+      x-access: Partie à la prestation
+      description: 'Entrée : rating 1..5, comment?. Réponse : 201 review. Notes : Évaluation croisée ; maquette D26'
       parameters:
       - name: id
         in: path
@@ -3305,7 +3288,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : REVIEW_ALREADY_SUBMITTED, TRANSACTION_NOT_CONFIRMED'
+          description: 'Codes : PRESTATION_NOT_VALIDATED, REVIEW_ALREADY_SUBMITTED'
           content:
             application/problem+json:
               schema:
@@ -3395,44 +3378,6 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /admin/disputes/{id}/conversation:
-    get:
-      operationId: getAdminDisputesByIdConversation
-      summary: Lire la conversation du litige
-      tags:
-      - admin
-      x-ep: EP-076
-      x-useCase: UC18
-      x-tranche: S5 Clôture et admin
-      x-access: 'Admin : disputes.resolve'
-      description: 'Entrée : cursor. Réponse : 200 message[]. Notes : Chaque lecture est journalisée'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: cursor
-        in: query
-        required: false
-        schema:
-          type: string
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: 200 message[]
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 message[]
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
   /admin/disputes/{id}/decide:
     post:
       operationId: postAdminDisputesByIdDecide
@@ -3443,8 +3388,8 @@ paths:
       x-useCase: UC18
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : disputes.resolve'
-      description: 'Entrée : decision, refundedAmount?, comment. Réponse : 200 dispute (Decide). Notes : Pilote paiement et
-        reversement ; transaction → Cloturee'
+      description: 'Entrée : decision (DecisionLitige), reason. Réponse : 200 dispute (Decide). Notes : Contestée → Validée
+        ou Révoquée selon la décision ; journalisé ; maquette D32'
       parameters:
       - name: id
         in: path
@@ -3459,13 +3404,11 @@ paths:
             schema:
               type: object
               properties:
-                decision: {}
-                refundedAmount: {}
-                comment: {}
+                reason: {}
               x-schema-status: indicative
               required:
-              - decision
-              - comment
+              - reason
+              description: 'Autres éléments de l''entrée (forme libre) : decision (DecisionLitige)'
       security:
       - bearerAuth: []
       responses:
@@ -3493,62 +3436,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /admin/transactions/{id}/cancel:
-    post:
-      operationId: postAdminTransactionsByIdCancel
-      summary: Annuler une transaction en cours
-      tags:
-      - admin
-      x-ep: EP-078
-      x-useCase: UC18
-      x-tranche: S5 Clôture et admin
-      x-access: 'Admin : disputes.resolve'
-      description: 'Entrée : decision, refundedAmount?, comment. Réponse : 200 transaction (Annulee). Notes : V1 : l''annulation
-        d''accord entre les parties passe par l''administrateur (écart avec la matrice, à valider)'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                decision: {}
-                refundedAmount: {}
-                comment: {}
-              x-schema-status: indicative
-              required:
-              - decision
-              - comment
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: 200 transaction (Annulee)
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 transaction (Annulee)
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          description: 'Codes : INVALID_TRANSITION'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
   /admin/users:
     get:
       operationId: getAdminUsers
@@ -3874,56 +3761,40 @@ paths:
   /admin/offers:
     get:
       operationId: getAdminOffers
-      summary: Offres internationales à valider
+      summary: Offres en vérification (couverture Pays)
       tags:
       - admin
       x-ep: EP-086
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
-      x-access: 'Admin : international.validate'
-      description: 'Entrée : status, limit, cursor. Réponse : 200 {items, nextCursor}.'
-      parameters:
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-      - name: cursor
-        in: query
-        required: false
-        schema:
-          type: string
+      x-access: 'Admin : offers.review'
+      description: 'Entrée : status=EnVerification. Réponse : 200 page<offer>. Notes : D58'
       security:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {items, nextCursor}
+          description: 200 page<offer>
           content:
             application/json:
               schema:
                 type: object
-                description: 200 {items, nextCursor}
+                description: 200 page<offer>
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-  /admin/offers/{id}/international/approve:
+  /admin/offers/{id}/approve:
     post:
-      operationId: postAdminOffersByIdInternationalApprove
-      summary: Valider l'ouverture internationale
+      operationId: postAdminOffersByIdApprove
+      summary: Valider une offre en vérification
       tags:
       - admin
       x-ep: EP-087
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
-      x-access: 'Admin : international.validate'
-      description: 'Réponse : 200 offer.'
+      x-access: 'Admin : offers.review'
+      description: 'Réponse : 200 offer (Publiee).'
       parameters:
       - name: id
         in: path
@@ -3935,30 +3806,36 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 offer
+          description: 200 offer (Publiee)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 offer
+                description: 200 offer (Publiee)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : INVALID_TRANSITION'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
-  /admin/offers/{id}/international/reject:
+  /admin/offers/{id}/reject:
     post:
-      operationId: postAdminOffersByIdInternationalReject
-      summary: Refuser l'ouverture internationale
+      operationId: postAdminOffersByIdReject
+      summary: Refuser une offre en vérification
       tags:
       - admin
       x-ep: EP-088
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
-      x-access: 'Admin : international.validate'
-      description: 'Entrée : reason. Réponse : 200 offer.'
+      x-access: 'Admin : offers.review'
+      description: 'Entrée : reason. Réponse : 200 offer (Brouillon).'
       parameters:
       - name: id
         in: path
@@ -3981,17 +3858,23 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 offer
+          description: 200 offer (Brouillon)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 offer
+                description: 200 offer (Brouillon)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : INVALID_TRANSITION'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
   /admin/categories:
@@ -4329,8 +4212,7 @@ paths:
       x-useCase: UC19
       x-tranche: S1 Socle
       x-access: 'Admin : settings.manage'
-      description: 'Entrée : value. Réponse : 200 parameter. Notes : S''applique aux nouvelles demandes et transactions ;
-        journalisé'
+      description: 'Entrée : value. Réponse : 200 parameter. Notes : S''applique aux nouvelles demandes et prestations ; journalisé'
       parameters:
       - name: key
         in: path
@@ -4369,72 +4251,17 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /transactions/{id}/handover:
-    patch:
-      operationId: patchTransactionsByIdHandover
-      summary: Choisir ou changer le mode de remise
-      tags:
-      - transactions
-      x-ep: EP-096
-      x-useCase: UC20
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Client de la transaction
-      description: 'Entrée : mode (Retrait, Livraison), deliveryAddress?, deliveryLocationId?. Réponse : 200 transaction.
-        Notes : Possible avant « En cours »'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                deliveryAddress: {}
-                deliveryLocationId:
-                  type: string
-                  format: uuid
-              x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : mode (Retrait, Livraison)'
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: 200 transaction
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 transaction
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          description: 'Codes : HANDOVER_LOCKED, INVALID_TRANSITION'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-  /transactions/{id}/delivery-code:
+  /prestations/{id}/delivery-code:
     get:
-      operationId: getTransactionsByIdDeliverycode
+      operationId: getPrestationsByIdDeliverycode
       summary: Afficher le code de remise
       tags:
-      - transactions
+      - prestations
       x-ep: EP-097
       x-useCase: UC20
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Client de la transaction
-      description: 'Réponse : 200 {code, expiresAt}. Notes : Le code n''est affiché qu''au client'
+      x-tranche: S6 Notifications et livraison
+      x-access: Client de la prestation
+      description: 'Réponse : 200 {code}. Notes : Maquette D19 ; jamais montré au livreur'
       parameters:
       - name: id
         in: path
@@ -4446,35 +4273,35 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {code, expiresAt}
+          description: 200 {code}
           content:
             application/json:
               schema:
                 type: object
-                description: 200 {code, expiresAt}
+                description: 200 {code}
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
+        '422':
           description: 'Codes : NOT_A_DELIVERY'
           content:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /transactions/{id}/ready:
+  /prestations/{id}/ready:
     post:
-      operationId: postTransactionsByIdReady
+      operationId: postPrestationsByIdReady
       summary: Déclarer l'article prêt
       tags:
-      - transactions
+      - prestations
       x-ep: EP-098
       x-useCase: UC21
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Prestataire de la transaction (vendeur)
-      description: 'Entrée : pickupNote?. Réponse : 201 delivery (demande de livraison diffusée). Notes : Crée la transaction
-        de livraison et notifie les livreurs dont la couverture inclut le point de ramassage'
+      x-tranche: S6 Notifications et livraison
+      x-access: Prestataire de la prestation (vendeur)
+      description: 'Entrée : pickupNote?. Réponse : 201 delivery (EnAttenteLivreur). Notes : Publiée aux livreurs dont la
+        couverture contient le point de ramassage'
       parameters:
       - name: id
         in: path
@@ -4495,19 +4322,19 @@ paths:
       - bearerAuth: []
       responses:
         '201':
-          description: 201 delivery (demande de livraison diffusée)
+          description: 201 delivery (EnAttenteLivreur)
           content:
             application/json:
               schema:
                 type: object
-                description: 201 delivery (demande de livraison diffusée)
+                description: 201 delivery (EnAttenteLivreur)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : FUNDS_NOT_RESERVED'
+          description: 'Codes : INVALID_TRANSITION'
           content:
             application/problem+json:
               schema:
@@ -4526,10 +4353,9 @@ paths:
       - deliveries
       x-ep: EP-099
       x-useCase: UC22
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Prestataire (famille Livraison)
-      description: 'Entrée : limit, cursor. Réponse : 200 {items, nextCursor}. Notes : Filtrées par couverture au point de
-        ramassage'
+      x-tranche: S6 Notifications et livraison
+      x-access: Livreur
+      description: 'Entrée : limit, cursor. Réponse : 200 {items, nextCursor}. Notes : Maquette D18'
       parameters:
       - name: limit
         in: query
@@ -4564,8 +4390,8 @@ paths:
       - deliveries
       x-ep: EP-100
       x-useCase: UC22
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Prestataire livreur
+      x-tranche: S6 Notifications et livraison
+      x-access: Livreur
       description: 'Réponse : 200 delivery. Notes : Le premier qui accepte la prend'
       parameters:
       - name: id
@@ -4588,19 +4414,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: 'Droit manquant ; Codes : NOT_ELIGIBLE'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : ALREADY_CLAIMED'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '410':
-          description: 'Codes : DELIVERY_EXPIRED'
+          description: 'Codes : ALREADY_CLAIMED, COMMISSION_UNPAID, DELIVERY_EXPIRED'
           content:
             application/problem+json:
               schema:
@@ -4615,7 +4431,7 @@ paths:
       - deliveries
       x-ep: EP-101
       x-useCase: UC22
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-tranche: S6 Notifications et livraison
       x-access: Livreur de la livraison
       description: 'Réponse : 200 delivery (EnCours).'
       parameters:
@@ -4656,7 +4472,7 @@ paths:
       - deliveries
       x-ep: EP-102
       x-useCase: UC22
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-tranche: S6 Notifications et livraison
       x-access: Livreur de la livraison
       description: 'Réponse : 200 delivery (Terminee).'
       parameters:
@@ -4697,7 +4513,7 @@ paths:
       - deliveries
       x-ep: EP-103
       x-useCase: UC22
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-tranche: S6 Notifications et livraison
       x-access: Livreur de la livraison
       description: 'Entrée : code. Réponse : 200 delivery (Confirmee). Notes : Essais limités ; la vente passe à Terminée'
       parameters:
@@ -4751,253 +4567,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /conversations:
-    get:
-      operationId: getConversations
-      summary: Lister mes conversations
-      tags:
-      - conversations
-      x-ep: EP-104
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Authentifié
-      description: 'Entrée : limit, cursor. Réponse : 200 {items[{conversation, unreadCount, lastMessage}], nextCursor}.'
-      parameters:
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-      - name: cursor
-        in: query
-        required: false
-        schema:
-          type: string
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: 200 {items[{conversation, unreadCount, lastMessage}], nextCursor}
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 {items[{conversation, unreadCount, lastMessage}], nextCursor}
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /requests/{id}/conversations:
-    post:
-      operationId: postRequestsByIdConversations
-      summary: Ouvrir une conversation sur une demande
-      tags:
-      - requests
-      x-ep: EP-105
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Prestataire éligible, ou demandeur avec un prestataire ayant proposé
-      description: 'Entrée : providerId? (côté demandeur). Réponse : 201 conversation (ou 200 si existante). Notes : Aucune
-        conversation n''est créée par une simple recherche'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties: {}
-              x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : providerId? (côté demandeur)'
-      security:
-      - bearerAuth: []
-      responses:
-        '201':
-          description: 201 conversation (ou 200 si existante)
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 201 conversation (ou 200 si existante)
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          description: 'Droit manquant ; Codes : NOT_ELIGIBLE'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: 'Codes : REQUEST_NOT_OPEN'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
-  /conversations/{id}/messages:
-    get:
-      operationId: getConversationsByIdMessages
-      summary: Lire les messages
-      tags:
-      - conversations
-      x-ep: EP-106
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Authentifié (participant)
-      description: 'Entrée : after?, limit, cursor. Réponse : 200 {items, nextCursor}. Notes : Repli par interrogation si
-        le temps réel est indisponible'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      - name: after
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: limit
-        in: query
-        required: false
-        schema:
-          type: integer
-      - name: cursor
-        in: query
-        required: false
-        schema:
-          type: string
-      security:
-      - bearerAuth: []
-      responses:
-        '200':
-          description: 200 {items, nextCursor}
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          description: 'Droit manquant ; Codes : FORBIDDEN'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-    post:
-      operationId: postConversationsByIdMessages
-      summary: Envoyer un message
-      tags:
-      - conversations
-      x-ep: EP-107
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Authentifié (participant)
-      description: 'Entrée : type (Texte, Fichier), content?, fileId?. Réponse : 201 message. Notes : Messages système générés
-        par le backend uniquement'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                content: {}
-                fileId:
-                  type: string
-                  format: uuid
-              x-schema-status: indicative
-              description: 'Autres éléments de l''entrée (forme libre) : type (Texte, Fichier)'
-      security:
-      - bearerAuth: []
-      responses:
-        '201':
-          description: 201 message
-          content:
-            application/json:
-              schema:
-                type: object
-                description: 201 message
-                x-schema-status: indicative
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          description: 'Droit manquant ; Codes : FORBIDDEN'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: 'Codes : CONVERSATION_READ_ONLY'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : VALIDATION_FAILED'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-  /conversations/{id}/read:
-    post:
-      operationId: postConversationsByIdRead
-      summary: Marquer comme lu
-      tags:
-      - conversations
-      x-ep: EP-108
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
-      x-access: Authentifié (participant)
-      description: 'Entrée : upToMessageId. Réponse : 204.'
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                upToMessageId:
-                  type: string
-                  format: uuid
-              x-schema-status: indicative
-              required:
-              - upToMessageId
-      security:
-      - bearerAuth: []
-      responses:
-        '204':
-          description: '204'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '422':
-          $ref: '#/components/responses/ValidationFailed'
   /notifications:
     get:
       operationId: getNotifications
@@ -5005,8 +4574,8 @@ paths:
       tags:
       - notifications
       x-ep: EP-109
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-useCase: F16
+      x-tranche: S6 Notifications et livraison
       x-access: Authentifié
       description: 'Entrée : unread?, limit, cursor. Réponse : 200 {items, nextCursor}.'
       parameters:
@@ -5043,8 +4612,8 @@ paths:
       tags:
       - notifications
       x-ep: EP-110
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-useCase: F16
+      x-tranche: S6 Notifications et livraison
       x-access: Authentifié
       description: 'Réponse : 200 {count}.'
       security:
@@ -5065,8 +4634,8 @@ paths:
       tags:
       - notifications
       x-ep: EP-111
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-useCase: F16
+      x-tranche: S6 Notifications et livraison
       x-access: Authentifié
       description: 'Réponse : 204.'
       parameters:
@@ -5092,8 +4661,8 @@ paths:
       tags:
       - notifications
       x-ep: EP-112
-      x-useCase: F18
-      x-tranche: S6 Notifications, livraison, messagerie
+      x-useCase: F16
+      x-tranche: S6 Notifications et livraison
       x-access: Authentifié
       description: 'Réponse : 204.'
       security:
@@ -5165,6 +4734,446 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /orders:
+    get:
+      operationId: getOrders
+      summary: Lister mes commandes (envoyées ou reçues)
+      tags:
+      - orders
+      x-ep: EP-116
+      x-useCase: UC12
+      x-tranche: S3 Voie A et paiement
+      x-access: Authentifié
+      description: 'Entrée : role (client|provider), status?, cursor. Réponse : 200 page<order>.'
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - client|provider
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 page<order>
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 page<order>
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /orders/{id}:
+    get:
+      operationId: getOrdersById
+      summary: Lire une commande
+      tags:
+      - orders
+      x-ep: EP-117
+      x-useCase: UC12
+      x-tranche: S3 Voie A et paiement
+      x-access: Client ou prestataire de la commande
+      description: 'Réponse : 200 order. Notes : Maquettes D09, D10'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 order
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 order
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /prestations/{id}/conditions/accept:
+    post:
+      operationId: postPrestationsByIdConditionsAccept
+      summary: Valider les conditions
+      tags:
+      - prestations
+      x-ep: EP-118
+      x-useCase: UC09
+      x-tranche: S3 Voie A et paiement
+      x-access: Client de la prestation
+      description: 'Réponse : 200 prestation (Planifiee). Notes : Créneau réservé ; paiement d''acompte « Attendu » créé s''il
+        est convenu'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 prestation (Planifiee)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 prestation (Planifiee)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : INVALID_TRANSITION, SLOT_TAKEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /prestations/{id}/conditions/refuse:
+    post:
+      operationId: postPrestationsByIdConditionsRefuse
+      summary: Refuser les conditions
+      tags:
+      - prestations
+      x-ep: EP-119
+      x-useCase: UC09
+      x-tranche: S3 Voie A et paiement
+      x-access: Client de la prestation
+      description: 'Entrée : reason. Réponse : 200 prestation (Revoquee).'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: {}
+              x-schema-status: indicative
+              required:
+              - reason
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 prestation (Revoquee)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 prestation (Revoquee)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : INVALID_TRANSITION'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /prestations/{id}/revoke:
+    post:
+      operationId: postPrestationsByIdRevoke
+      summary: Révoquer la prestation
+      tags:
+      - prestations
+      x-ep: EP-120
+      x-useCase: UC11
+      x-tranche: S3 Voie A et paiement
+      x-access: Partie à la prestation
+      description: 'Entrée : reason. Réponse : 200 prestation (Revoquee). Notes : D56 ; voie B : la demande rouvre si avant
+        démarrage'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: {}
+              x-schema-status: indicative
+              required:
+              - reason
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 prestation (Revoquee)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 prestation (Revoquee)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: 'Codes : DISPUTE_ALREADY_OPEN, INVALID_TRANSITION'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /payments/{id}/not-received:
+    post:
+      operationId: postPaymentsByIdNotreceived
+      summary: Signaler un paiement non reçu
+      tags:
+      - payments
+      x-ep: EP-121
+      x-useCase: UC10
+      x-tranche: S3 Voie A et paiement
+      x-access: Bénéficiaire du paiement
+      description: 'Réponse : 200 payment (Conteste).'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 payment (Conteste)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 payment (Conteste)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 'Droit manquant ; Codes : NOT_BENEFICIARY'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : PAYMENT_NOT_ALLOWED_STATE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /admin/commissions:
+    get:
+      operationId: getAdminCommissions
+      summary: Superviser commissions et encaissements
+      tags:
+      - admin
+      x-ep: EP-123
+      x-useCase: UC16
+      x-tranche: S5 Clôture et admin
+      x-access: 'Admin : payments.supervise'
+      description: 'Entrée : status?, cursor. Réponse : 200 page<commission>.'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 page<commission>
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 page<commission>
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /users/me/courier:
+    post:
+      operationId: postUsersMeCourier
+      summary: Activer la capacité livreur
+      tags:
+      - users
+      x-ep: EP-124
+      x-useCase: UC01
+      x-tranche: S1 Socle
+      x-access: Authentifié
+      description: 'Entrée : locationId, coverageMode, radiusKm?. Réponse : 201 courierProfile. Notes : D61'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locationId:
+                  type: string
+                  format: uuid
+                coverageMode: {}
+                radiusKm: {}
+              x-schema-status: indicative
+              required:
+              - locationId
+              - coverageMode
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 201 courierProfile
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 201 courierProfile
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: 'Codes : COURIER_ALREADY_ACTIVE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : LOCATION_REQUIRED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /users/me/payment-preference:
+    patch:
+      operationId: patchUsersMePaymentpreference
+      summary: Choisir son mode de paiement préféré
+      tags:
+      - users
+      x-ep: EP-125
+      x-useCase: UC01
+      x-tranche: S1 Socle
+      x-access: Authentifié
+      description: 'Entrée : preferredPaymentMode (Especes, MobileMoney). Réponse : 200 user. Notes : D62'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+              x-schema-status: indicative
+              description: 'Autres éléments de l''entrée (forme libre) : preferredPaymentMode (Especes, MobileMoney)'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 user
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 user
+                x-schema-status: indicative
+        '400':
+          description: 'Codes : VALIDATION_FAILED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /admin/prestations:
+    get:
+      operationId: getAdminPrestations
+      summary: Superviser les prestations
+      tags:
+      - admin
+      x-ep: EP-126
+      x-useCase: UC19
+      x-tranche: S5 Clôture et admin
+      x-access: 'Admin : prestations.supervise'
+      description: 'Entrée : status?, cursor. Réponse : 200 page<prestationSummary>. Notes : F25'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 page<prestationSummary>
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 page<prestationSummary>
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
 components:
   securitySchemes:
     bearerAuth:
@@ -5228,6 +5237,7 @@ components:
       enum:
       - Client
       - Prestataire
+      - Livreur
     StatutProfil:
       type: string
       enum:
@@ -5273,7 +5283,6 @@ components:
       - Domicile
       - Travaux
       - Vente
-      - Livraison
     TypeValeur:
       type: string
       enum:
@@ -5298,15 +5307,11 @@ components:
       - Fixe
       - Horaire
       - SurDevis
-    Portee:
-      type: string
-      enum:
-      - Locale
-      - Internationale
     StatutOffre:
       type: string
       enum:
       - Brouillon
+      - EnVerification
       - Publiee
       - Desactivee
     EtatCreneau:
@@ -5325,93 +5330,55 @@ components:
       type: string
       enum:
       - Active
-      - Retiree
-      - Refusee
       - Retenue
       - NonRetenue
-    TypeTransaction:
-      type: string
-      enum:
-      - Prestation
-      - Vente
-      - Livraison
-    OrigineTransaction:
-      type: string
-      enum:
-      - Offre
-      - Demande
-    StatutTransaction:
-      type: string
-      enum:
-      - EnAttente
-      - Acceptee
-      - Planifiee
-      - EnCours
-      - Terminee
-      - Confirmee
-      - Cloturee
-      - Annulee
-      - Contestee
+      - Retiree
     ModeRemise:
       type: string
       enum:
-      - Retrait
-      - Livraison
-    StatutConversation:
-      type: string
-      enum:
-      - Ouverte
-      - LectureSeule
-    TypeMessage:
-      type: string
-      enum:
-      - Texte
-      - Fichier
-      - Systeme
+      - RetraitClient
+      - LivraisonVendeur
+      - LivraisonPlateforme
     TypeJustificatif:
       type: string
       enum:
+      - Livrable
       - Photo
       - Document
-      - Livrable
-      - Autre
+      - Lien
     StatutPaiement:
       type: string
       enum:
-      - Initie
-      - Reserve
-      - Libere
-      - Rembourse
-      - Echoue
-    StatutReversement:
-      type: string
-      enum:
-      - EnAttente
-      - Effectue
-      - Echoue
+      - Attendu
+      - Declare
+      - Confirme
+      - Conteste
     MotifLitige:
       type: string
       enum:
       - NonConforme
+      - Incomplet
       - Retard
-      - Absence
       - Autre
     StatutLitige:
       type: string
       enum:
       - Ouvert
-      - EnInstruction
-      - Decide
+      - EnTraitement
+      - Resolu
     DecisionLitige:
       type: string
       enum:
-      - LiberationTotale
-      - LiberationPartielle
-      - Remboursement
+      - ClasseSansSuite
+      - Avertissement
+      - CorrectionAvis
+      - Suspension
+      - RevocationPrestation
     StatutEvaluation:
       type: string
       enum:
       - Publiee
+      - Signalee
       - Masquee
     Canal:
       type: string
@@ -5446,6 +5413,82 @@ components:
       enum:
       - Prive
       - Public
+    StatutCommande:
+      type: string
+      enum:
+      - EnAttente
+      - Acceptee
+      - Annulee
+      - Expiree
+    StatutPrestation:
+      type: string
+      enum:
+      - EnAttenteDeValidation
+      - Planifiee
+      - EnCours
+      - Terminee
+      - Validee
+      - Contestee
+      - Revoquee
+    OriginePrestation:
+      type: string
+      enum:
+      - Commande
+      - Proposition
+    NaturePaiement:
+      type: string
+      enum:
+      - Acompte
+      - Solde
+      - FraisLivraison
+    ModePaiement:
+      type: string
+      enum:
+      - Especes
+      - MobileMoney
+    OperateurMobileMoney:
+      type: string
+      enum:
+      - MTN
+      - Airtel
+    StatutCommission:
+      type: string
+      enum:
+      - Exoneree
+      - Due
+      - Reglee
+    StatutMandat:
+      type: string
+      enum:
+      - NonDemande
+      - EnAttenteApprobation
+      - Approuve
+      - Refuse
+      - Revoque
+      - Expire
+    StatutEncaissement:
+      type: string
+      enum:
+      - Initie
+      - Reussi
+      - Echoue
+    StatutLivraison:
+      type: string
+      enum:
+      - EnAttenteLivreur
+      - PriseEnCharge
+      - Ramassee
+      - Livree
+      - Confirmee
+      - Expiree
+      - Annulee
+    ObjetSuivi:
+      type: string
+      enum:
+      - Commande
+      - Prestation
+      - Paiement
+      - Livraison
     user:
       type: object
       required:
@@ -5957,7 +6000,7 @@ components:
       - content
       - read
       - createdAt
-      - transactionId
+      - prestationId
       - requestId
       properties:
         id:
@@ -5979,7 +6022,7 @@ components:
           type: string
           format: date-time
           description: None
-        transactionId:
+        prestationId:
           type:
           - string
           - 'null'
@@ -5999,12 +6042,11 @@ components:
         count:
           type: integer
           description: None
-    transactionSummary:
+    prestationSummary:
       type: object
       required:
       - id
       - reference
-      - type
       - origin
       - title
       - status
@@ -6021,20 +6063,16 @@ components:
           type: string
           maxLength: 20
           description: Ex. SN-2026-000123
-        type:
-          allOf:
-          - $ref: '#/components/schemas/TypeTransaction'
-          description: None
         origin:
           allOf:
-          - $ref: '#/components/schemas/OrigineTransaction'
+          - $ref: '#/components/schemas/OriginePrestation'
           description: None
         title:
           type: string
           description: Titre de l'offre (voie A) ou de la demande (voie B), figé à l'accord
         status:
           allOf:
-          - $ref: '#/components/schemas/StatutTransaction'
+          - $ref: '#/components/schemas/StatutPrestation'
           description: None
         counterpartName:
           type:
@@ -6190,6 +6228,21 @@ components:
           - string
           - 'null'
           description: Opaque ; null = dernière page
+    PageOf_prestationSummary:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/prestationSummary'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
     PageOf_requestFeedItem:
       type: object
       required:
@@ -6200,21 +6253,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/requestFeedItem'
-        nextCursor:
-          type:
-          - string
-          - 'null'
-          description: Opaque ; null = dernière page
-    PageOf_transactionSummary:
-      type: object
-      required:
-      - items
-      - nextCursor
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/transactionSummary'
         nextCursor:
           type:
           - string
@@ -6304,10 +6342,6 @@ components:
       status: 409
       title: Capacité déjà active
       when: Activation prestataire
-    DOMAIN_LIMIT_EXCEEDED:
-      status: 422
-      title: Trop de domaines
-      when: Plus de 5 domaines ou aucun
     PROFILE_NOT_ACTIVE:
       status: 403
       title: Profil prestataire inactif
@@ -6352,14 +6386,10 @@ components:
       status: 403
       title: Prestataire non éligible
       when: Domaine, couverture ou niveau de vérification
-    FUNDS_NOT_RESERVED:
-      status: 409
-      title: Fonds non réservés
-      when: Planification, démarrage ou préparation de livraison
     PAYMENT_NOT_ALLOWED_STATE:
       status: 409
       title: Paiement impossible dans cet état
-      when: Transaction non acceptée
+      when: Prestation non acceptée
     OPERATOR_UNAVAILABLE:
       status: 503
       title: Opérateur de paiement indisponible
@@ -6375,19 +6405,11 @@ components:
     DISPUTE_ALREADY_OPEN:
       status: 409
       title: Litige déjà ouvert
-      when: Un litige par transaction
-    TRANSACTION_NOT_CONFIRMED:
-      status: 409
-      title: Transaction non confirmée
-      when: Évaluation prématurée
+      when: Un litige par prestation
     REVIEW_ALREADY_SUBMITTED:
       status: 409
       title: Évaluation déjà déposée
       when: Une par auteur
-    REFUND_EXCEEDS_PAID:
-      status: 422
-      title: Remboursement supérieur au montant payé
-      when: Décision de litige
     INVALID_CODE:
       status: 422
       title: Code de remise incorrect
@@ -6404,10 +6426,6 @@ components:
       status: 410
       title: Demande de livraison expirée
       when: Aucun preneur dans le délai
-    CONVERSATION_READ_ONLY:
-      status: 409
-      title: Conversation en lecture seule
-      when: Litige ouvert ou transaction clôturée
     FILE_TOO_LARGE:
       status: 413
       title: Fichier trop volumineux
@@ -6424,18 +6442,10 @@ components:
       status: 422
       title: Adresse requise
       when: Commande à domicile ou travaux sans adresse d'intervention
-    AMOUNT_MISMATCH:
-      status: 422
-      title: Montant incorrect
-      when: Le montant du paiement ne correspond pas au total de la transaction
     ATTRIBUTE_REQUIRED:
       status: 422
       title: Caractéristique obligatoire manquante
       when: Une caractéristique obligatoire de la catégorie n'est pas renseignée
-    CANCEL_NOT_ALLOWED_IN_PROGRESS:
-      status: 409
-      title: Annulation impossible en cours de prestation
-      when: 'Annulation par le client d''une transaction déjà en cours : passer par l''administrateur (D25)'
     CANNOT_SUSPEND_SELF:
       status: 403
       title: Auto-suspension interdite
@@ -6492,10 +6502,6 @@ components:
       status: 409
       title: Mode de remise verrouillé
       when: Changement de mode après la prise en charge de la livraison
-    INTERNATIONAL_NOT_VALIDATED:
-      status: 409
-      title: Ouverture internationale non validée
-      when: Publication d'une offre internationale sans validation administrateur
     LOCATION_REQUIRED:
       status: 422
       title: Localisation requise
@@ -6503,7 +6509,7 @@ components:
     NOT_A_DELIVERY:
       status: 404
       title: Pas une livraison
-      when: La transaction n'est pas de type Livraison
+      when: La prestation n'est pas de type Livraison
     NOT_A_SALE:
       status: 422
       title: Pas une vente
@@ -6515,7 +6521,7 @@ components:
     OFFER_LOCKED:
       status: 409
       title: Offre verrouillée
-      when: Modification d'un champ figé par une transaction en cours
+      when: Modification d'un champ figé par une prestation en cours
     OFFER_NOT_A_GOOD:
       status: 422
       title: Offre sans articles
@@ -6528,14 +6534,6 @@ components:
       status: 403
       title: Demande personnelle
       when: Proposition sur sa propre demande
-    PAYMENT_ALREADY_RESERVED:
-      status: 409
-      title: Fonds déjà réservés
-      when: Nouvelle tentative de paiement alors que les fonds sont déjà réservés
-    PAYOUT_NOT_RETRYABLE:
-      status: 409
-      title: Reversement non relançable
-      when: Relance d'un reversement qui n'est pas en échec
     PHONE_NOT_VERIFIED:
       status: 403
       title: Téléphone non vérifié
@@ -6584,3 +6582,35 @@ components:
       status: 409
       title: Dernier gestionnaire de permissions
       when: 'Retrait de `permissions.manage` au dernier utilisateur actif qui la détient : il doit toujours en rester un'
+    SERVICE_LIMIT_EXCEEDED:
+      status: 422
+      title: Trois services au plus.
+      when: Plus de maxServicesPrestataire services (D55)
+    COURIER_ALREADY_ACTIVE:
+      status: 409
+      title: Vous êtes déjà livreur.
+      when: EP-124
+    COMMISSION_UNPAID:
+      status: 409
+      title: 'Une commission est impayée : régularisez-la pour accepter de nouvelles commandes.'
+      when: Commission exigible impayée (D54)
+    DEPOSIT_NOT_CONFIRMED:
+      status: 409
+      title: L'acompte n'est pas encore confirmé.
+      when: Démarrage sans acompte confirmé
+    DELIVERY_NOT_CONFIRMED:
+      status: 409
+      title: La livraison n'est pas confirmée.
+      when: Vente livrée non remise
+    NOT_BENEFICIARY:
+      status: 403
+      title: Seul le bénéficiaire peut confirmer ce paiement.
+      when: Confirmation par un tiers
+    MANDATE_ALREADY_ACTIVE:
+      status: 409
+      title: Un mandat est déjà actif ou en attente.
+      when: EP-060
+    PRESTATION_NOT_VALIDATED:
+      status: 409
+      title: La prestation n'est pas encore validée.
+      when: Évaluation prématurée
