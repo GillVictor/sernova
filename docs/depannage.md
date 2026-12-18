@@ -1,0 +1,88 @@
+# Résolution des problèmes
+
+Fiche tenue au fil des essais : chaque problème rencontré sur un poste y est ajouté avec son
+symptôme exact, sa cause et la marche à suivre. Commandes en PowerShell (Windows), lancées depuis le
+dossier indiqué. Voir aussi le [guide d'essai](guide-essai.md).
+
+| N° | Symptôme (extrait du message) | Où |
+|---|---|---|
+| P-01 | `required variable POSTGRES_PASSWORD is missing a value` | `docker compose up -d` |
+| P-02 | `ports are not available: exposing port TCP 127.0.0.1:5432` … `bind: Une tentative d'accès à un socket de manière interdite` | `docker compose up -d` |
+| P-03 | `Could not find the global property 'UserSecretsId'` | `dotnet user-secrets set` |
+| P-04 | `The secret Auth__SigningKey is required in Production` | `dotnet run` |
+| P-05 | `password authentication failed for user "servnova"` | démarrage de l'API |
+| P-06 | Écran blanc ou « Impossible de charger » dans l'application web | navigateur |
+
+---
+
+## P-01 : mot de passe de la base absent
+**Cause** : le fichier `backend/.env` n'existe pas. Aucun mot de passe n'est écrit dans le dépôt.
+**Solution** (dossier `backend`) :
+```powershell
+Copy-Item .env.example .env
+notepad .env        # remplacer change-me-locally par servnova-dev, enregistrer
+docker compose up -d
+```
+
+## P-02 : Windows refuse le port 5432
+**Cause** : soit Windows réserve une plage de ports qui contient 5432 (Hyper-V, WSL ou Docker
+Desktop le font, la plage change à chaque redémarrage), soit un PostgreSQL installé sur le poste
+utilise déjà ce port.
+**Vérifier** :
+```powershell
+netsh interface ipv4 show excludedportrange protocol=tcp   # 5432 est-il dans une plage ?
+Get-NetTCPConnection -LocalPort 5432 -ErrorAction SilentlyContinue   # un programme l'utilise-t-il ?
+```
+**Solution simple** : prendre un autre port pour la base sur le poste (dossier `backend`).
+1. Dans `.env`, ajouter la ligne `DB_PORT=55432`.
+2. Relancer :
+```powershell
+docker compose down
+docker compose up -d
+```
+3. Utiliser ce même port dans la chaîne de connexion (P-03) : `Port=55432`.
+
+Autre solution, si l'on tient à 5432 et que c'est une plage réservée : dans PowerShell lancé en
+administrateur, `net stop winnat`, puis `docker compose up -d`, puis `net start winnat`.
+
+## P-03 : UserSecretsId introuvable
+**Cause** : la branche ouverte sur le poste est trop ancienne (avant le lot 1b, le projet de l'API
+n'avait pas de `UserSecretsId`). C'est le cas de `main` tant que la PR #23 n'est pas fusionnée.
+**Solution** (dossier `backend`) :
+```powershell
+git fetch
+git checkout feat/lot2-offers-notifications
+git pull
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=servnova-dev" --project src/ServNova.Api
+```
+Remplacer `5432` par `55432` si P-02 s'est produit, et `servnova-dev` par le mot de passe de `.env`.
+Vérifier : `dotnet user-secrets list --project src/ServNova.Api`.
+
+## P-04 : l'API démarre en Production
+**Cause** : sans profil de lancement, l'API se croit en production et exige de vrais secrets (clé de
+signature des jetons, etc.). C'est voulu : un serveur réel ne doit jamais démarrer avec des clés de
+test. Sur `main` avant la PR #23, le profil `dev` n'existe pas encore (P-03).
+**Solution** (dossier `backend`, sur la bonne branche) :
+```powershell
+dotnet run --project src/ServNova.Api --launch-profile dev
+```
+L'API écoute alors sur http://localhost:5080, en Development : migrations appliquées et données de
+départ chargées. Vérifier : http://localhost:5080/api/v1/health répond `{"status":"ok"}`.
+
+## P-05 : mot de passe refusé par la base
+**Cause** : le mot de passe de la chaîne de connexion (P-03) n'est pas celui de `.env`, ou `.env` a
+été modifié après le premier `docker compose up` (PostgreSQL garde le mot de passe de sa création).
+**Solution** : remettre le même mot de passe aux deux endroits. Si `.env` a changé, recréer la base
+(efface les données locales) :
+```powershell
+docker compose down -v
+docker compose up -d
+```
+
+## P-06 : l'application web n'affiche rien ou « Impossible de charger »
+**Vérifier** dans l'ordre :
+1. L'API tourne (P-04) et http://localhost:5080/api/v1/health répond.
+2. L'application est lancée avec l'adresse de l'API :
+   `flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5080/api/v1`.
+3. Le port web est bien 8080 (seul autorisé par le profil `dev`, avec 3000 pour l'administration).
+4. Onglets « Demandes » et « Commandes » : « Bientôt disponible » est normal jusqu'aux lots 3 et 6.

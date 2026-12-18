@@ -4,6 +4,7 @@ Ce guide lance toute la plateforme sur un poste de développement (Windows, macO
 fournisseur SMS réel : les codes s'affichent dans le journal de l'API (D48).
 
 ## Prérequis
+- La bonne branche : tant que la PR #23 n'est pas fusionnée, `git fetch` puis `git checkout feat/lot2-offers-notifications`.
 - SDK .NET 10, Docker Desktop, Node 22 ou plus récent, Flutter (canal stable) et Chrome.
 - Pour un téléphone Android : le câble USB, le mode développeur et `adb` (fourni avec Android Studio).
 
@@ -14,11 +15,12 @@ Copy-Item .env.example .env
 notepad .env                           # remplacer change-me-locally par un mot de passe, ex. servnova-dev, puis enregistrer
 docker compose up -d                   # PostgreSQL 17 sur 127.0.0.1:5432 (Docker Desktop doit être lancé)
 dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=servnova-dev" --project src/ServNova.Api
-dotnet run --project src/ServNova.Api
+dotnet run --project src/ServNova.Api --launch-profile dev
 ```
 macOS ou Linux : `cp .env.example .env` à la place de `Copy-Item`, le reste est identique.
 Le mot de passe doit être le même dans `.env` et dans la commande `user-secrets`. Sans `.env`, Docker
 répond « required variable POSTGRES_PASSWORD is missing a value ».
+En cas d'erreur, voir la fiche [Résolution des problèmes](depannage.md).
 
 Le profil `dev` (`src/ServNova.Api/Properties/launchSettings.json`) démarre l'API sur
 `http://localhost:5080` en Development, applique les migrations, charge les données de départ (Congo,

@@ -11,7 +11,9 @@ services:
       # No password in the repository: copy .env.example to .env and choose one.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env (see .env.example)}
     ports:
-      - "127.0.0.1:5432:5432" # reachable from this machine only
+      # Reachable from this machine only. DB_PORT (.env) changes the port on the host, e.g. when Windows
+      # reserves 5432 or a local PostgreSQL already uses it (docs/depannage.md, P-02).
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     volumes:
       - servnova-db:/var/lib/postgresql/data
     healthcheck:
