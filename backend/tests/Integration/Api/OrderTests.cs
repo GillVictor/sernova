@@ -68,7 +68,7 @@ public sealed class OrderTests(PostgresFixture postgres) : IClassFixture<Postgre
     {
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == status, $"{(int)response.StatusCode}: {body}");
-        return JsonDocument.Parse(body).RootElement.Clone();
+        return JsonElement.Parse(body);
     }
 
     private static object Terms(long? deposit = null) => new
