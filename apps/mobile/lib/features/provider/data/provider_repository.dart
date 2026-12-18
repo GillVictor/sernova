@@ -58,7 +58,7 @@ class HttpProviderRepository implements ProviderRepository {
     return parseBody(() => ProviderProfile.fromJson(body as Map<String, dynamic>));
   }
 
-  /// Value of `purpose` for EP-024: assumption OP-48.
+  /// Value of `purpose` for EP-024: assumption OP-60.
   static const filePurpose = 'verification';
 
   @override

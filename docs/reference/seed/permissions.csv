@@ -1,0 +1,11 @@
+code,description
+users.manage,"Consulter, suspendre et réactiver les comptes"
+permissions.manage,"Attribuer et retirer les permissions des administrateurs"
+profiles.verify,"Examiner et décider les demandes de vérification des prestataires"
+international.validate,"Valider l'ouverture d'une offre ou d'une couverture à l'international"
+categories.manage,"Créer, modifier et désactiver les catégories et leurs caractéristiques"
+locations.manage,"Ajouter des villes et des quartiers au référentiel"
+disputes.resolve,"Instruire et décider les litiges"
+payouts.manage,"Suivre et relancer les reversements aux prestataires"
+journal.read,"Consulter le journal des actions"
+settings.manage,"Modifier les paramètres de la plateforme"

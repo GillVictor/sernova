@@ -26,7 +26,7 @@ enum OfferStatus {
 }
 
 /// One item of EP-030 (the provider's own offers). The contract gives no item
-/// schema: the fields are assumptions listed in OP-49.
+/// schema: the fields are assumptions listed in OP-61.
 class MyOffer {
   const MyOffer({
     required this.id,
@@ -55,7 +55,7 @@ class MyOffer {
   /// `validationInternationale`, when the offer is international.
   final ValidationState? internationalState;
 
-  /// `type` is Bien (OP-51): only goods have items (EP-031).
+  /// `type` is Bien (OP-63): only goods have items (EP-031).
   final bool isGood;
 
   /// An international offer stays invisible until an administrator validates it.

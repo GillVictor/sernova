@@ -54,7 +54,7 @@ enum ValidationState {
       };
 }
 
-/// A domain of activity of the provider (a category): `{id, name}` (OP-47).
+/// A domain of activity of the provider (a category): `{id, name}` (OP-59).
 class CategoryRef {
   const CategoryRef({required this.id, required this.name});
 

@@ -40,7 +40,7 @@ ligne de journal de la requête. Aucun secret n'est dans le dépôt.
 
 ## Migrations de la base
 
-Le modèle et les migrations sont dans `src/ServNova.Persistence` (D36). Les migrations ne s'appliquent jamais au démarrage de l'API.
+Le modèle et les migrations sont dans `src/ServNova.Persistence` (D51). Les migrations ne s'appliquent jamais au démarrage de l'API.
 
 ```
 dotnet tool install --global dotnet-ef        # une seule fois

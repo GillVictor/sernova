@@ -86,7 +86,7 @@ class MyOffersController extends ChangeNotifier {
     var ok = false;
     try {
       await call();
-      // The answer is not read (OP-49): the status is the one the action sets.
+      // The answer is not read (OP-61): the status is the one the action sets.
       items = [
         for (final o in items)
           if (o.id != id)

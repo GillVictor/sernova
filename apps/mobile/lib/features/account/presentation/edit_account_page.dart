@@ -9,7 +9,7 @@ import '../domain/account_summary.dart';
 import 'edit_account_controller.dart';
 
 /// "Modifier mes informations" (EP-010): display name and e-mail. The phone
-/// number and the language cannot be changed here (OP-46).
+/// number and the language cannot be changed here (OP-58).
 class EditAccountPage extends StatefulWidget {
   const EditAccountPage({super.key, required this.account, required this.current});
 

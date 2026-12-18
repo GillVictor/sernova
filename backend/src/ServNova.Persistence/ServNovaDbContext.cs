@@ -4,7 +4,7 @@ using ServNova.Persistence.Conventions;
 namespace ServNova.Persistence;
 
 /// <summary>
-/// The one database context of the modular monolith (D36). Each module's tables are configured in
+/// The one database context of the modular monolith (D51). Each module's tables are configured in
 /// <c>Configurations/&lt;Module&gt;</c>, in the module's own PostgreSQL schema.
 /// </summary>
 public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options)

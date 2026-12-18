@@ -140,7 +140,7 @@ void main() {
     });
   });
 
-  test('defaultCurrencyFor: CFA franc zones, XAF when unknown (OP-50)', () {
+  test('defaultCurrencyFor: CFA franc zones, XAF when unknown (OP-62)', () {
     expect(defaultCurrencyFor('CG'), 'XAF');
     expect(defaultCurrencyFor('cm'), 'XAF');
     expect(defaultCurrencyFor('SN'), 'XOF');
