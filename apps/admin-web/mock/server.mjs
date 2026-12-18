@@ -22,7 +22,7 @@ function addCategory({ parentId = null, name, order = 0, family, minVerification
   return c;
 }
 const roots = Object.fromEntries(
-  [["Numerique", "Services numériques"], ["Domicile", "Services à domicile"], ["Travaux", "Travaux"], ["Vente", "Vente"], ["Livraison", "Livraison"]]
+  [["Numerique", "Services numériques"], ["Domicile", "Services à domicile"], ["Travaux", "Travaux"], ["Vente", "Vente"]]
     .map(([family, name], i) => [family, addCategory({ name, order: i, family })]),
 );
 addCategory({ parentId: roots.Domicile.id, name: "Plomberie", order: 1 });
@@ -45,7 +45,7 @@ function optionsErrors(b) {
   b.options = items.join(", ");
   return [];
 }
-const FAMILIES = ["Numerique", "Domicile", "Travaux", "Vente", "Livraison"];
+const FAMILIES = ["Numerique", "Domicile", "Travaux", "Vente"];
 const LEVELS = ["N0", "N1", "N2", "N3"];
 const TYPES = ["Texte", "Nombre", "Booleen", "Liste"];
 

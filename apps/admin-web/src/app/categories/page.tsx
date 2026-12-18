@@ -21,7 +21,11 @@ function Tree({ nodes, selectedId, onSelect }: { nodes: Category[]; selectedId?:
             <button type="button" aria-current={c.id === selectedId} onClick={() => onSelect(c)}>
               {c.name}
             </button>
-            <span className="muted">{c.active ? c.family : `${c.family}, ${t("category.inactive")}`}</span>
+            <span className="muted">
+              {c.active
+                ? t(`category.options.family.${c.family}`)
+                : `${t(`category.options.family.${c.family}`)}, ${t("category.inactive")}`}
+            </span>
           </div>
           {c.children?.length ? <Tree nodes={c.children} selectedId={selectedId} onSelect={onSelect} /> : null}
         </li>

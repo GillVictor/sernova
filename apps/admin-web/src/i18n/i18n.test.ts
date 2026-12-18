@@ -24,7 +24,7 @@ describe("French resources", () => {
   });
 
   it("every enum value shown in a list has a French label", () => {
-    expect(Object.keys(messages.category.options.family)).toEqual(["Numerique", "Domicile", "Travaux", "Vente", "Livraison"]);
+    expect(Object.keys(messages.category.options.family)).toEqual(["Numerique", "Domicile", "Travaux", "Vente"]);
     expect(Object.keys(messages.category.options.level)).toEqual(["N0", "N1", "N2", "N3"]);
     expect(Object.keys(messages.attribute.options.valueType)).toEqual(["Texte", "Nombre", "Booleen", "Liste"]);
   });
