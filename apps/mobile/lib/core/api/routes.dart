@@ -25,7 +25,7 @@ class ApiRoutes {
       '${offerItems(id)}/${Uri.encodeComponent(itemId)}'; // EP-032
   static String offerPublish(String id) => '${offer(id)}/publish'; // EP-028
   static String offerDeactivate(String id) => '${offer(id)}/deactivate'; // EP-029
-  static const myTransactions = '/transactions'; // EP-065
+  static const myPrestations = '/prestations'; // EP-065
   static const requestFeed = '/requests/feed'; // EP-043
   static const notifications = '/notifications'; // EP-109
   static const notificationsUnreadCount = '/notifications/unread-count'; // EP-110

@@ -69,7 +69,7 @@ void main() {
           'nextCursor': 'c2',
         }), log));
     final page = await repo.listMine(role: 'provider', status: TransactionStatus.inProgress, limit: 100);
-    expect(log.last.url.path, '/api/v1/transactions');
+    expect(log.last.url.path, '/api/v1/prestations');
     expect(log.last.url.queryParameters, {'role': 'provider', 'status': 'EnCours', 'limit': '100'});
     expect(page.items.single.counterpartName, 'Marie L.');
     expect(page.nextCursor, 'c2');

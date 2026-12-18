@@ -10,9 +10,12 @@ enum ItemsStatus { loading, ready, error }
 
 /// State of "Articles" of a goods offer (EP-037 read, EP-031, EP-032).
 class OfferItemsController extends ChangeNotifier {
-  OfferItemsController(this._repo, this.offerId);
+  OfferItemsController(this._repo, this.offerId, {this.currency = 'XAF'});
   final MyOffersRepository _repo;
   final String offerId;
+
+  /// The offer's currency: articles are priced in it.
+  final String currency;
 
   ItemsStatus status = ItemsStatus.loading;
   List<OfferItem> items = const [];
@@ -56,7 +59,7 @@ class OfferItemsController extends ChangeNotifier {
     required bool available,
   }) =>
       _save(designation, priceText, (d, p) => _repo.addItem(offerId,
-          designation: d, price: p, available: available));
+          designation: d, price: p, available: available, currency: currency));
 
   /// Sends only the changed fields; nothing changed = no call, true.
   Future<bool> edit(OfferItem original, {required String designation, required String priceText}) =>
@@ -65,7 +68,7 @@ class OfferItemsController extends ChangeNotifier {
           designation: d == original.designation ? null : d,
           price: p == original.price?.amount ? null : p,
         );
-        if (!changes.isEmpty) await _repo.updateItem(offerId, original.id, changes);
+        if (!changes.isEmpty) await _repo.updateItem(offerId, original.id, changes, currency: currency);
       });
 
   Future<bool> _save(
@@ -112,7 +115,7 @@ class OfferItemsController extends ChangeNotifier {
     _notify();
     var ok = false;
     try {
-      await _repo.updateItem(offerId, itemId, ItemChanges(available: available));
+      await _repo.updateItem(offerId, itemId, ItemChanges(available: available), currency: currency);
       items = [
         for (final i in items)
           if (i.id == itemId)

@@ -73,7 +73,7 @@ class StubMyOffers implements MyOffersRepository {
 
   @override
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available}) async {
+      {required String designation, required int price, required bool available, required String currency}) async {
     if (itemError != null) throw itemError!;
     addedItems.add((offerId: offerId, designation: designation, price: price, available: available));
     (itemsByOffer[offerId] ??= []).add(OfferItem(
@@ -85,7 +85,7 @@ class StubMyOffers implements MyOffersRepository {
   }
 
   @override
-  Future<void> updateItem(String offerId, String itemId, ItemChanges changes) async {
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes, {required String currency}) async {
     if (itemError != null) throw itemError!;
     itemUpdates.add((offerId: offerId, itemId: itemId, changes: changes));
     final list = itemsByOffer[offerId] ?? [];
@@ -122,7 +122,7 @@ void main() {
   });
 
   group('model', () {
-    test('MyOffer reads the assumed EP-030 item (OP-61) and tolerates unknown enums', () {
+    test('MyOffer reads the EP-030 item and tolerates unknown enums', () {
       final o = MyOffer.fromJson({
         'id': 'o1',
         'title': 'Réparation',
@@ -131,18 +131,19 @@ void main() {
         'modality': 'EnLocal',
         'price': {'amount': 5000, 'currency': 'XAF'},
         'categoryName': 'Électricité',
-        'scope': 'Internationale',
-        'internationalValidation': 'EnAttente',
+        'currency': 'XAF',
+        'rejectionReason': null,
       });
       expect(o.status, OfferStatus.published);
       expect(o.pricingMode, PricingMode.hourly);
       expect(o.price?.amount, 5000);
-      expect(o.waitsForInternationalValidation, isTrue);
+      expect(o.currency, 'XAF');
+      expect(MyOffer.fromJson({'id': 'o3', 'status': 'EnVerification'}).status, OfferStatus.underReview);
 
       final u = MyOffer.fromJson({'id': 'o2', 'status': 'Nouveau', 'pricingMode': 'X'});
       expect(u.status, OfferStatus.unknown);
       expect(u.title, '');
-      expect(u.waitsForInternationalValidation, isFalse);
+      expect(u.rejectionReason, isNull);
     });
 
     test('status wire values', () {
