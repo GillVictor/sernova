@@ -119,7 +119,7 @@ const handler = async (req, res) => {
 
   if (route === `GET ${BASE}/users/me`) {
     if (!accessTokens.has((req.headers.authorization ?? "").replace("Bearer ", ""))) return problem(res, 401, "UNAUTHENTICATED");
-    return json(res, 200, { user: { displayName: "Admin de démonstration" }, capacities: ["Client"], providerStatus: null, permissions: process.env.MOCK_NO_PERMISSION === "1" ? [] : ["categories.manage"] });
+    return json(res, 200, { user: { displayName: "Admin de démonstration" }, capacities: ["Client"], providerStatus: null, permissions: process.env.MOCK_NO_PERMISSION === "1" ? [] : ["categories.manage", "offers.review"] });
   }
 
   // --- Categories (EP-021, EP-022: public) ---
@@ -128,6 +128,20 @@ const handler = async (req, res) => {
   if (m && req.method === "GET") {
     if (!categories.some((c) => c.id === m[1])) return problem(res, 404, "NOT_FOUND");
     return json(res, 200, attributes.get(m[1]) ?? []);
+  }
+
+  // --- Offers to review (EP-086, EP-087, EP-088): one demo offer, gone once handled ---
+  if (path.startsWith(`${BASE}/admin/offers`)) {
+    if (!accessTokens.has((req.headers.authorization ?? "").replace("Bearer ", ""))) return problem(res, 401, "UNAUTHENTICATED");
+    if (process.env.MOCK_NO_PERMISSION === "1") return problem(res, 403, "FORBIDDEN");
+    if (route === `GET ${BASE}/admin/offers`) return json(res, 200, { items: offersToReview, nextCursor: null });
+    const r = path.match(new RegExp(`^${BASE}/admin/offers/([^/]+)/(approve|reject)$`));
+    if (r && req.method === "POST") {
+      const i = offersToReview.findIndex((o) => o.offer.id === r[1]);
+      if (i < 0) return problem(res, 409, "INVALID_TRANSITION");
+      const [done] = offersToReview.splice(i, 1);
+      return json(res, 200, { ...done.offer, status: r[2] === "approve" ? "Publiee" : "Brouillon" });
+    }
   }
 
   // --- Admin category routes (EP-089, EP-090, EP-091) ---
@@ -195,6 +209,15 @@ const handler = async (req, res) => {
 
   return problem(res, 404, "NOT_FOUND");
 };
+
+const offersToReview = [{
+  offer: {
+    id: "demo-offer", title: "Plomberie dans tout le Congo", description: "Dépannage et installation, déplacement dans tout le pays.",
+    categoryName: "Plomberie", type: "Service", modality: "ADomicile", pricingMode: "Fixe",
+    price: { amount: 15000, currency: "XAF" }, items: [],
+  },
+  provider: { id: "demo-provider", businessName: "Plombier Express", level: "N2", city: "Brazzaville" },
+}];
 
 // Listen on both loopback addresses (never on the network): on Windows, "localhost" may
 // resolve to ::1 first, and a server bound to 127.0.0.1 only would look unreachable.

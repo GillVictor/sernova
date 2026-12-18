@@ -24,6 +24,12 @@ export const routes = {
   updateCategory: { id: "EP-090", method: "PATCH", path: "/admin/categories/{id}" },
   /** EP-091 POST /admin/categories/{id}/attributes (Admin : categories.manage) */
   addAttribute: { id: "EP-091", method: "POST", path: "/admin/categories/{id}/attributes" },
+  /** EP-086 GET /admin/offers (Admin : offers.review), offers EnVerification by default (D58) */
+  offersToReview: { id: "EP-086", method: "GET", path: "/admin/offers" },
+  /** EP-087 POST /admin/offers/{id}/approve (Admin : offers.review) */
+  approveOffer: { id: "EP-087", method: "POST", path: "/admin/offers/{id}/approve" },
+  /** EP-088 POST /admin/offers/{id}/reject (Admin : offers.review) */
+  rejectOffer: { id: "EP-088", method: "POST", path: "/admin/offers/{id}/reject" },
 } as const;
 
 export type Route = (typeof routes)[keyof typeof routes];

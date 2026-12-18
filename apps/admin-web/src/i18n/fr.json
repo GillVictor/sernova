@@ -27,11 +27,12 @@
     "title": "Tableau de bord",
     "welcome": "Connecté en tant que {name}.",
     "logout": "Se déconnecter",
-    "categories": "Gérer les catégories"
+    "categories": "Gérer les catégories",
+    "offers": "Valider les offres"
   },
   "permissions": {
     "loading": "Vérification de vos droits…",
-    "denied": "Vous n'avez pas la permission de gérer les catégories."
+    "denied": "Vous n'avez pas la permission d'ouvrir cette page."
   },
   "errors": {
     "INVALID_CREDENTIALS": "Numéro ou mot de passe incorrect.",
@@ -49,7 +50,8 @@
     "NOT_FOUND": "Élément introuvable.",
     "DUPLICATE_NAME": "Ce nom existe déjà dans cette catégorie parente.",
     "CATEGORY_IN_USE": "Cette catégorie est utilisée : elle ne peut pas être désactivée.",
-    "CONFIG": "L'application n'est pas configurée correctement (adresse du serveur). Contactez l'administrateur technique."
+    "CONFIG": "L'application n'est pas configurée correctement (adresse du serveur). Contactez l'administrateur technique.",
+    "INVALID_TRANSITION": "Cette offre n'est plus en attente de vérification. Rechargez la liste."
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -159,6 +161,41 @@
         "Nombre": "Nombre",
         "Booleen": "Oui / non",
         "Liste": "Liste"
+      }
+    }
+  },
+  "review": {
+    "title": "Offres à valider",
+    "back": "Retour au tableau de bord",
+    "intro": "Ces offres viennent de prestataires qui couvrent tout le pays : elles ne sont visibles qu'après votre validation.",
+    "empty": "Aucune offre en attente de validation.",
+    "provider": "Prestataire : {name} ({level})",
+    "place": "Ville : {city}",
+    "category": "Catégorie : {name}",
+    "price": "Prix : {price}",
+    "quote": "Prix sur devis",
+    "items": "{count} article(s)",
+    "approve": "Valider et publier",
+    "reject": "Refuser",
+    "rejecting": "Envoi…",
+    "approved": "« {title} » est publiée.",
+    "rejected": "« {title} » est refusée : le prestataire voit le motif et peut la corriger.",
+    "cancel": "Annuler",
+    "reasonRequired": "Indiquez le motif du refus.",
+    "type": {
+      "Service": "Service",
+      "Bien": "Vente d'un bien"
+    },
+    "modality": {
+      "ADistance": "À distance",
+      "ADomicile": "À domicile",
+      "EnLocal": "Dans les locaux du prestataire"
+    },
+    "fields": {
+      "reason": {
+        "label": "Motif du refus",
+        "placeholder": "Ex. Photos absentes, description trop vague",
+        "help": "Ce texte est montré au prestataire (500 caractères au plus). Expliquez ce qu'il doit corriger pour que l'offre soit acceptée."
       }
     }
   }

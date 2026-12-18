@@ -4,6 +4,7 @@ type Forms = {
   login: typeof messages.login.fields;
   category: typeof messages.category.fields;
   attribute: typeof messages.attribute.fields;
+  review: typeof messages.review.fields;
 };
 
 export type FormName = keyof Forms;
