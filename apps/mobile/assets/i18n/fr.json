@@ -52,7 +52,22 @@
     "FILE_TOO_LARGE": "Ce fichier est trop volumineux. Choisissez un fichier plus léger.",
     "FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté. Envoyez une photo (JPG, PNG) ou un PDF.",
     "FILE_NOT_OWNED": "Ce fichier ne vous appartient pas. Choisissez-le de nouveau.",
-    "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen."
+    "VERIFICATION_PENDING": "Une demande du même type est déjà en cours d'examen.",
+    "OWN_OFFER": "Vous ne pouvez pas commander votre propre offre.",
+    "OFFER_NOT_AVAILABLE": "Cette offre n'est plus disponible à la commande.",
+    "TOO_MANY_PENDING_ORDERS": "Vous avez trop de commandes en attente de réponse. Attendez une réponse ou retirez-en une.",
+    "ITEM_UNAVAILABLE": "Un des articles choisis n'est plus disponible.",
+    "ADDRESS_REQUIRED": "Indiquez votre adresse et votre localité.",
+    "RESPONSE_WINDOW_EXPIRED": "Le délai de réponse à cette commande est dépassé.",
+    "COMMISSION_UNPAID": "Une commission est due : réglez-la avant d'accepter une nouvelle commande.",
+    "SLOT_TAKEN": "Ce créneau est déjà réservé. Proposez une autre date de début.",
+    "START_NOT_REACHED": "La date de début convenue n'est pas encore atteinte.",
+    "DEPOSIT_NOT_CONFIRMED": "L'acompte convenu n'est pas encore confirmé.",
+    "EVIDENCE_REQUIRED": "Ajoutez au moins un justificatif avant de déclarer la prestation terminée.",
+    "DELIVERY_NOT_CONFIRMED": "La livraison n'est pas encore confirmée.",
+    "DISPUTE_ALREADY_OPEN": "Un litige est ouvert : seule l'administration peut décider.",
+    "IDEMPOTENCY_KEY_REUSED": "Cette commande a déjà été envoyée avec d'autres informations. Rouvrez le formulaire.",
+    "VERSION_CONFLICT": "La prestation a changé entre-temps. Actualisez la page."
   },
   "offers": {
     "items": {
@@ -85,8 +100,14 @@
         }
       },
       "errors": {
-        "designation": { "required": "Saisissez une désignation.", "tooLong": "La désignation est trop longue (120 caractères au plus)." },
-        "price": { "required": "Saisissez un prix.", "invalid": "Saisissez un prix entier supérieur à 0." }
+        "designation": {
+          "required": "Saisissez une désignation.",
+          "tooLong": "La désignation est trop longue (120 caractères au plus)."
+        },
+        "price": {
+          "required": "Saisissez un prix.",
+          "invalid": "Saisissez un prix entier supérieur à 0."
+        }
       }
     },
     "form": {
@@ -145,19 +166,45 @@
           "help": "Comment le client reçoit le bien : retrait chez vous, livraison, ou les deux."
         }
       },
-      "type": { "Service": "Service", "Bien": "Bien" },
-      "modality": { "ADomicile": "À domicile", "EnLocal": "En local", "ADistance": "À distance" },
-      "pricing": { "Fixe": "Prix fixe", "Horaire": "Tarif horaire", "SurDevis": "Sur devis" },
-      "handover": { "RetraitClient": "Retrait par le client", "LivraisonVendeur": "Je livre", "LivraisonPlateforme": "Livreur ServNova" },
+      "type": {
+        "Service": "Service",
+        "Bien": "Bien"
+      },
+      "modality": {
+        "ADomicile": "À domicile",
+        "EnLocal": "En local",
+        "ADistance": "À distance"
+      },
+      "pricing": {
+        "Fixe": "Prix fixe",
+        "Horaire": "Tarif horaire",
+        "SurDevis": "Sur devis"
+      },
+      "handover": {
+        "RetraitClient": "Retrait par le client",
+        "LivraisonVendeur": "Je livre",
+        "LivraisonPlateforme": "Livreur ServNova"
+      },
       "errors": {
         "category": {
           "required": "Choisissez une catégorie.",
           "notLeaf": "Choisissez une sous-catégorie, plus précise."
         },
-        "title": { "required": "Saisissez un titre.", "tooLong": "Le titre est trop long (120 caractères au plus)." },
-        "description": { "required": "Saisissez une description.", "tooLong": "La description est trop longue (2000 caractères au plus)." },
-        "price": { "required": "Saisissez un prix.", "invalid": "Saisissez un prix entier supérieur à 0." },
-        "deliveryFee": { "invalid": "Saisissez un montant entier, 0 ou plus." },
+        "title": {
+          "required": "Saisissez un titre.",
+          "tooLong": "Le titre est trop long (120 caractères au plus)."
+        },
+        "description": {
+          "required": "Saisissez une description.",
+          "tooLong": "La description est trop longue (2000 caractères au plus)."
+        },
+        "price": {
+          "required": "Saisissez un prix.",
+          "invalid": "Saisissez un prix entier supérieur à 0."
+        },
+        "deliveryFee": {
+          "invalid": "Saisissez un montant entier, 0 ou plus."
+        },
         "attr": {
           "required": "Cette précision est obligatoire.",
           "invalid": "Valeur invalide.",
@@ -351,7 +398,7 @@
       "subtitle": "Vue globale de votre activité",
       "stats": {
         "inProgress": {
-          "label": "Commandes en cours",
+          "label": "Prestations en cours",
           "tag": "Actif"
         },
         "available": {
@@ -371,22 +418,10 @@
       },
       "orders": {
         "title": "Commandes à traiter",
-        "recent": "{n} récentes",
-        "empty": "Aucune commande pour le moment.",
+        "recent": "{n} en attente",
+        "empty": "Aucune commande en attente de réponse.",
         "viewAll": "Voir les commandes",
-        "client": "Client : {name}",
-        "status": {
-          "pending": "En attente",
-          "accepted": "Acceptée",
-          "scheduled": "Planifiée",
-          "inProgress": "En cours",
-          "completed": "Terminée",
-          "confirmed": "Confirmée",
-          "closed": "Clôturée",
-          "cancelled": "Annulée",
-          "disputed": "Contestée",
-          "unknown": "—"
-        }
+        "client": "Client : {name}"
       },
       "notifications": {
         "title": "Notifications",
@@ -681,6 +716,219 @@
       "submit": "Confirmer",
       "resend": "Renvoyer le code",
       "resent": "Un nouveau code vient d'être envoyé."
+    }
+  },
+  "orders": {
+    "status": {
+      "pending": "En attente",
+      "accepted": "Acceptée",
+      "cancelled": "Annulée",
+      "expired": "Expirée",
+      "awaitingTerms": "À valider",
+      "scheduled": "Planifiée",
+      "inProgress": "En cours",
+      "completed": "Terminée",
+      "validated": "Validée",
+      "disputed": "Contestée",
+      "revoked": "Révoquée",
+      "unknown": "—"
+    },
+    "list": {
+      "title": "Commandes",
+      "ordersTab": "Commandes",
+      "prestationsTab": "Prestations",
+      "emptyClientOrders": "Vous n'avez encore passé aucune commande. Trouvez une offre depuis l'accueil et commandez-la.",
+      "emptyProviderOrders": "Aucune commande reçue pour le moment. Elles apparaîtront ici dès qu'un client commandera une de vos offres.",
+      "emptyPrestations": "Aucune prestation pour le moment. Une prestation naît quand le prestataire accepte une commande.",
+      "error": "La liste n'a pas pu être chargée.",
+      "client": "Client : {name}",
+      "provider": "Prestataire : {name}"
+    },
+    "form": {
+      "title": "Commander",
+      "articles": "Articles",
+      "unavailable": "Indisponible",
+      "quantity": "Quantité",
+      "handover": "Mode de remise",
+      "handoverFree": "Gratuit",
+      "handoverToAgree": "À convenir",
+      "handoverSoon": "Bientôt disponible",
+      "handoverPickup": "Retrait par moi-même",
+      "handoverSeller": "Livraison par le vendeur",
+      "handoverPlatform": "Livraison ServNova",
+      "address": "Adresse",
+      "addressHint": "Rue, numéro, repère",
+      "addressHelp": "Votre adresse n'est montrée au prestataire qu'après l'acceptation de la commande.",
+      "location": "Localité",
+      "locationPick": "Choisir la localité",
+      "locationSheet": "Votre localité",
+      "locationHelp": "La ville et le quartier où la prestation ou la livraison a lieu.",
+      "locationSearchHelp": "Tapez le nom de la ville ou du quartier.",
+      "locationPlaceholder": "Ex. Bacongo",
+      "locationEmpty": "Aucune localité trouvée.",
+      "desiredStart": "Date souhaitée (facultatif)",
+      "desiredStartPick": "Choisir une date",
+      "desiredStartClear": "Effacer",
+      "payment": "Règlement prévu",
+      "cash": "Espèces",
+      "mobileMoney": "Mobile Money",
+      "details": "Précisions pour le prestataire (facultatif)",
+      "detailsHint": "Ex. fuite sous l'évier de la cuisine",
+      "itemsTotal": "Articles",
+      "deliveryFee": "Frais de livraison",
+      "total": "Total",
+      "price": "Prix de l'offre",
+      "priceOnAccept": "Le prix définitif est fixé par le prestataire quand il accepte ; vous le validez ensuite.",
+      "settlement": "Le règlement s'effectue directement avec le prestataire, en espèces ou par Mobile Money. ServNova ne détient aucun fonds.",
+      "submit": "Envoyer la commande",
+      "sent": "Commande envoyée. Le prestataire a {hours} h pour répondre.",
+      "chooseItem": "Choisissez au moins un article.",
+      "chooseHandover": "Choisissez un mode de remise.",
+      "desiredStartHelp": "Une préférence pour le prestataire : il fixe la date définitive en acceptant."
+    },
+    "detail": {
+      "title": "Commande",
+      "answerBefore": "Répondez avant : il reste {left}",
+      "waitingAnswer": "En attente de la réponse du prestataire : il reste {left}",
+      "expiredBanner": "Le délai de réponse est dépassé.",
+      "articles": "Articles commandés",
+      "handover": "Mode de remise choisi",
+      "where": "Lieu",
+      "addressHidden": "{place} · l'adresse précise s'affiche après acceptation",
+      "desiredStart": "Date souhaitée",
+      "payment": "Règlement prévu",
+      "details": "Précisions du client",
+      "reason": "Motif",
+      "accept": "Accepter",
+      "decline": "Refuser",
+      "cancel": "Retirer la commande",
+      "cancelConfirm": "Retirer cette commande ? Le prestataire en sera informé.",
+      "cancelYes": "Retirer",
+      "keep": "Garder",
+      "openPrestation": "Voir la prestation",
+      "declined": "Commande refusée.",
+      "cancelled": "Commande retirée.",
+      "acceptNote": "En acceptant, vous créez la prestation : le prix et les conditions sont alors figés. Le client les valide ensuite."
+    },
+    "terms": {
+      "title": "Conditions proposées",
+      "help": "Ce que vous proposez au client. Il les valide avant que la prestation soit planifiée.",
+      "price": "Prix (FCFA)",
+      "deposit": "Acompte (facultatif)",
+      "delay": "Délai de réalisation (facultatif)",
+      "delayHint": "Ex. 2 h, 3 jours",
+      "startDate": "Début de la prestation",
+      "startPick": "Choisir la date et l'heure",
+      "description": "Ce qui est convenu",
+      "descriptionHint": "Ex. remplacement du joint et du siphon, pièces comprises",
+      "submit": "Accepter et proposer",
+      "invalidPrice": "Indiquez un prix supérieur à 0.",
+      "invalidDeposit": "L'acompte doit être inférieur au prix.",
+      "descriptionRequired": "Décrivez ce qui est convenu.",
+      "startRequired": "Choisissez une date de début dans le futur."
+    },
+    "reason": {
+      "declineTitle": "Refuser la commande",
+      "refuseTitle": "Refuser les conditions",
+      "revokeTitle": "Révoquer la prestation",
+      "help": "Le motif est transmis à l'autre partie.",
+      "label": "Motif",
+      "hint": "Ex. indisponible à cette date",
+      "required": "Indiquez un motif.",
+      "send": "Envoyer"
+    },
+    "prestation": {
+      "title": "Suivi de la prestation",
+      "terms": "Conditions convenues",
+      "frozen": "Figées",
+      "price": "Prix convenu",
+      "deposit": "Acompte",
+      "delay": "Délai",
+      "start": "Démarrer la prestation",
+      "place": "Lieu",
+      "handover": "Remise",
+      "deliveryFee": "Frais de livraison",
+      "commission": "Commission ServNova",
+      "commissionValue": "{rate} % de votre part",
+      "frozenNote": "Modifier l'offre ensuite ne change pas ces conditions.",
+      "steps": {
+        "awaitingTerms": "À valider",
+        "scheduled": "Planifiée",
+        "inProgress": "En cours",
+        "completed": "Terminée",
+        "validated": "Validée"
+      },
+      "evidence": "Justificatifs déposés",
+      "evidenceEmpty": "Aucun justificatif pour le moment.",
+      "addEvidence": "+ Ajouter un justificatif",
+      "evidenceTypes": "Livrable · Photo · Document · Lien",
+      "history": "Historique",
+      "historyEmpty": "Aucun événement.",
+      "actor": {
+        "client": "par le client",
+        "provider": "par le prestataire",
+        "system": "par ServNova",
+        "admin": "par l'administration"
+      },
+      "event": {
+        "EnAttente": "Commande envoyée",
+        "Acceptee": "Commande acceptée",
+        "Annulee": "Commande annulée",
+        "Expiree": "Commande expirée",
+        "EnAttenteDeValidation": "Prestation créée, conditions proposées",
+        "Planifiee": "Conditions validées, prestation planifiée",
+        "EnCours": "Prestation démarrée",
+        "Terminee": "Prestation déclarée terminée",
+        "Validee": "Prestation validée",
+        "Contestee": "Prestation contestée",
+        "Revoquee": "Prestation révoquée"
+      },
+      "info": {
+        "awaitingTermsClient": "Le prestataire propose ces conditions. Validez-les avant le {date} pour planifier la prestation, ou refusez-les.",
+        "awaitingTermsProvider": "Le client doit valider vos conditions avant le {date}. Sans réponse, la prestation est révoquée.",
+        "scheduledProvider": "Vous pourrez démarrer à la date de début convenue{deposit}.",
+        "depositNote": ", une fois l'acompte confirmé",
+        "scheduledClient": "La prestation est planifiée. Le prestataire la démarrera à la date convenue.",
+        "inProgressProvider": "Pour terminer, il faut au moins un justificatif. Le client a ensuite {hours} h pour valider.",
+        "inProgressClient": "La prestation est en cours. Vous pouvez ajouter vos propres justificatifs (photos, documents).",
+        "completedClient": "Vérifiez la prestation et validez-la avant le {date}.",
+        "completedProvider": "Le client doit valider avant le {date}.",
+        "validated": "Prestation validée. Le règlement se fait directement entre vous.",
+        "revoked": "Cette prestation est révoquée."
+      },
+      "acceptTerms": "Valider les conditions",
+      "refuseTerms": "Refuser",
+      "complete": "Déclarer la prestation terminée",
+      "validate": "Valider la prestation",
+      "revoke": "Révoquer",
+      "done": {
+        "acceptTerms": "Conditions validées : la prestation est planifiée.",
+        "refuseTerms": "Conditions refusées.",
+        "start": "Prestation démarrée.",
+        "complete": "Prestation déclarée terminée.",
+        "validate": "Prestation validée. Merci !",
+        "revoke": "Prestation révoquée.",
+        "evidence": "Justificatif ajouté."
+      }
+    },
+    "evidence": {
+      "title": "Ajouter un justificatif",
+      "help": "Une photo, un document ou un lien qui montre le travail réalisé.",
+      "link": "Lien",
+      "file": "Fichier",
+      "url": "Adresse du lien (https://…)",
+      "urlInvalid": "Indiquez un lien qui commence par https://",
+      "type": "Type",
+      "description": "Description (facultatif)",
+      "pickFile": "Choisir un fichier",
+      "noFile": "Aucun fichier choisi.",
+      "send": "Ajouter",
+      "types": {
+        "deliverable": "Livrable",
+        "photo": "Photo",
+        "document": "Document",
+        "link": "Lien"
+      }
     }
   }
 }

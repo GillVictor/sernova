@@ -37,11 +37,11 @@ const sampleOrders = [
   OrderSummary(id: 't1', reference: '#1024', title: 'Création de site vitrine',
       status: TransactionStatus.pending, counterpartName: 'Marie L.'),
   OrderSummary(id: 't2', reference: '#1021', title: "Réparation de fuite d'eau",
-      status: TransactionStatus.inProgress, counterpartName: 'Paul T.'),
+      status: TransactionStatus.pending, counterpartName: 'Paul T.'),
   OrderSummary(id: 't3', reference: '#1018', title: 'Cours de soutien en maths',
-      status: TransactionStatus.accepted, counterpartName: 'Awa N.'),
+      status: TransactionStatus.pending, counterpartName: 'Awa N.'),
   OrderSummary(id: 't4', reference: '#1015', title: 'Dépannage informatique',
-      status: TransactionStatus.completed, counterpartName: 'Luc B.'),
+      status: TransactionStatus.pending, counterpartName: 'Luc B.'),
 ];
 
 /// Scriptable implementation of every provider-space repository.
@@ -160,6 +160,21 @@ class StubSpace
     }
     return OrderPage(items: sampleOrders.take(limit).toList());
   }
+
+  @override
+  Future<OrderPage> listOrders({required String role, TransactionStatus? status, int limit = 20}) async {
+    orderCalls.add((role: role, status: status, limit: limit));
+    if (ordersError != null) throw ordersError!;
+    return OrderPage(items: [
+      for (final o in sampleOrders.take(limit))
+        OrderSummary(id: o.id, reference: o.reference, title: o.title, status: o.status,
+            counterpartName: o.counterpartName, kind: RowKind.order),
+    ]);
+  }
+
+  /// The other order and prestation calls are not used by the provider-space tests.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 
   // RequestFeedRepository
   @override

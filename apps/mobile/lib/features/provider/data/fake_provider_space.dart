@@ -6,8 +6,6 @@ import '../../catalog/domain/enums.dart';
 import '../../catalog/domain/offer_models.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../notifications/domain/notification_models.dart';
-import '../../orders/data/order_repository.dart';
-import '../../orders/domain/order_models.dart';
 import '../../requests/data/request_feed_repository.dart';
 import '../domain/provider_activation.dart';
 import '../domain/provider_models.dart';
@@ -19,7 +17,6 @@ class FakeProviderSpace
     implements
         ProviderRepository,
         AccountRepository,
-        OrderRepository,
         RequestFeedRepository,
         NotificationRepository {
   FakeProviderSpace({this.providerActive = true});
@@ -142,28 +139,6 @@ class FakeProviderSpace
     await _latency();
     _displayName = (changes.values['displayName'] as String?) ?? _displayName;
     _email = (changes.values['email'] as String?) ?? _email;
-  }
-
-  // OrderRepository
-  @override
-  Future<OrderPage> listMine({
-    required String role,
-    TransactionStatus? status,
-    int limit = 20,
-  }) async {
-    await _latency();
-    const all = [
-      OrderSummary(id: 't1', reference: '#1024', title: 'Création de site vitrine',
-          status: TransactionStatus.pending, counterpartName: 'Marie L.'),
-      OrderSummary(id: 't2', reference: '#1021', title: "Réparation de fuite d'eau",
-          status: TransactionStatus.inProgress, counterpartName: 'Paul T.'),
-      OrderSummary(id: 't3', reference: '#1018', title: 'Cours de soutien en maths',
-          status: TransactionStatus.accepted, counterpartName: 'Awa N.'),
-      OrderSummary(id: 't4', reference: '#1015', title: 'Dépannage informatique',
-          status: TransactionStatus.completed, counterpartName: 'Luc B.'),
-    ];
-    final filtered = status == null ? all : all.where((o) => o.status == status).toList();
-    return OrderPage(items: filtered.take(limit).toList());
   }
 
   // RequestFeedRepository

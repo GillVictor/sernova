@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:servnova_mobile/features/orders/presentation/orders_page.dart';
 import 'package:servnova_mobile/app_dependencies.dart';
 import 'package:servnova_mobile/core/api/api_exception.dart';
 import 'package:servnova_mobile/core/l10n/strings.dart';
@@ -118,7 +119,7 @@ void main() {
 
   testWidgets('an entry without screen shows the "bientôt disponible" page', (tester) async {
     await pumpShell(tester, simpleClient());
-    await tester.tap(find.text('Commandes'));
+    await tester.tap(find.text('Demandes'));
     await tester.pumpAndSettle();
     expect(find.text(Strings.t('shell.comingSoon.title')), findsOneWidget);
   });
@@ -128,7 +129,7 @@ void main() {
 
     await tester.tap(find.text('Voir les commandes'));
     await tester.pumpAndSettle();
-    expect(find.text(Strings.t('shell.comingSoon.title')), findsOneWidget);
+    expect(find.byType(OrdersPage), findsOneWidget);
   });
 
   testWidgets('the avatar of the dashboard opens the Compte tab (professional profile)',

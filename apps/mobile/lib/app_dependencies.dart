@@ -8,6 +8,7 @@ import 'features/catalog/data/http_catalog_repository.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/offers/data/fake_my_offers_repository.dart';
 import 'features/offers/data/my_offers_repository.dart';
+import 'features/orders/data/fake_order_repository.dart';
 import 'features/orders/data/order_repository.dart';
 import 'features/provider/data/fake_provider_space.dart';
 import 'features/provider/data/provider_repository.dart';
@@ -30,9 +31,8 @@ class AppDependencies {
         catalog: HttpCatalogRepository(api),
         provider: HttpProviderRepository(api),
         account: HttpAccountRepository(api),
-        // Orders (lot 3) and the request feed (lot 6) are not served yet:
-        // swap in HttpOrderRepository / HttpRequestFeedRepository with them.
-        orders: const NotYetServedOrderRepository(),
+        orders: HttpOrderRepository(api),
+        // The request feed (lot 6) is not served yet: swap in HttpRequestFeedRepository with it.
         requests: const NotYetServedRequestFeedRepository(),
         notifications: HttpNotificationRepository(api),
         files: const PlatformFileSource(),
@@ -45,7 +45,7 @@ class AppDependencies {
       catalog: FakeCatalogRepository(),
       provider: space,
       account: space,
-      orders: space,
+      orders: FakeOrderRepository(),
       requests: space,
       notifications: space,
       files: const PlatformFileSource(),

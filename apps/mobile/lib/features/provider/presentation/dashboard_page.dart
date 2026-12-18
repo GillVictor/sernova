@@ -11,6 +11,7 @@ import '../../notifications/data/notification_repository.dart';
 import '../../notifications/domain/notification_models.dart';
 import '../../orders/data/order_repository.dart';
 import '../../orders/domain/order_models.dart';
+import '../../orders/presentation/status_ui.dart';
 import '../../requests/data/request_feed_repository.dart';
 import '../data/provider_repository.dart';
 import 'dashboard_controller.dart';
@@ -27,6 +28,7 @@ class ProviderDashboardPage extends StatefulWidget {
     required this.notifications,
     this.now = DateTime.now,
     this.onOpenOrders,
+    this.onOpenOrder,
     this.onOpenProfile,
   });
 
@@ -41,6 +43,9 @@ class ProviderDashboardPage extends StatefulWidget {
 
   /// "Voir les commandes": orders list (S3). Button hidden while null.
   final VoidCallback? onOpenOrders;
+
+  /// Opens an order waiting for an answer (EP-117).
+  final void Function(OrderSummary order)? onOpenOrder;
 
   /// Avatar tap: "Mon profil professionnel".
   final VoidCallback? onOpenProfile;
@@ -118,7 +123,7 @@ class _ProviderDashboardPageState extends State<ProviderDashboardPage> {
                       const SizedBox(height: 20),
                       _Stats(c: _c),
                       const SizedBox(height: 20),
-                      _OrdersCard(c: _c, onOpenOrders: widget.onOpenOrders),
+                      _OrdersCard(c: _c, onOpenOrders: widget.onOpenOrders, onOpenOrder: widget.onOpenOrder),
                       const SizedBox(height: 20),
                       _NotificationsCard(key: _notificationsKey, c: _c, now: widget.now),
                     ],
@@ -316,9 +321,10 @@ class _SectionError extends StatelessWidget {
 // --------------------------------------------------------------- orders
 
 class _OrdersCard extends StatelessWidget {
-  const _OrdersCard({required this.c, this.onOpenOrders});
+  const _OrdersCard({required this.c, this.onOpenOrders, this.onOpenOrder});
   final DashboardController c;
   final VoidCallback? onOpenOrders;
+  final void Function(OrderSummary order)? onOpenOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -353,7 +359,7 @@ class _OrdersCard extends StatelessWidget {
             ),
           )
         else
-          for (final o in items) _OrderRow(order: o),
+          for (final o in items) _OrderRow(order: o, onTap: onOpenOrder == null ? null : () => onOpenOrder!(o)),
         if (onOpenOrders != null) ...[
           const SizedBox(height: 12),
           OutlinedButton(
@@ -378,14 +384,17 @@ class _OrdersCard extends StatelessWidget {
 }
 
 class _OrderRow extends StatelessWidget {
-  const _OrderRow({required this.order});
+  const _OrderRow({required this.order, this.onTap});
   final OrderSummary order;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final style = orderStatusStyle(order.status);
-    return Container(
+    return InkWell(
+      onTap: onTap,
+      child: Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: const BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.border)),
@@ -420,44 +429,9 @@ class _OrderRow extends StatelessWidget {
               style: t.labelLarge?.copyWith(color: style.foreground, fontWeight: FontWeight.w700)),
         ),
       ]),
+      ),
     );
   }
-}
-
-class OrderStatusStyle {
-  const OrderStatusStyle(this.foreground, this.background, this.border);
-  final Color foreground;
-  final Color background;
-  final Color border;
-}
-
-String orderStatusLabel(TransactionStatus s) => Strings.t(switch (s) {
-      TransactionStatus.pending => 'provider.dashboard.orders.status.pending',
-      TransactionStatus.accepted => 'provider.dashboard.orders.status.accepted',
-      TransactionStatus.scheduled => 'provider.dashboard.orders.status.scheduled',
-      TransactionStatus.inProgress => 'provider.dashboard.orders.status.inProgress',
-      TransactionStatus.completed => 'provider.dashboard.orders.status.completed',
-      TransactionStatus.confirmed => 'provider.dashboard.orders.status.confirmed',
-      TransactionStatus.closed => 'provider.dashboard.orders.status.closed',
-      TransactionStatus.cancelled => 'provider.dashboard.orders.status.cancelled',
-      TransactionStatus.disputed => 'provider.dashboard.orders.status.disputed',
-      TransactionStatus.unknown => 'provider.dashboard.orders.status.unknown',
-    });
-
-/// Colors of the status pill (mockup: amber, blue, green, grey).
-OrderStatusStyle orderStatusStyle(TransactionStatus s) {
-  const amber = OrderStatusStyle(Color(0xFFB45309), Color(0xFFFFF7E0), Color(0xFFF6D77A));
-  const blue = OrderStatusStyle(AppColors.primary, AppColors.tint, Color(0xFFB9CCF4));
-  const green = OrderStatusStyle(AppColors.success, AppColors.successBg, Color(0xFF9ADBC0));
-  const grey = OrderStatusStyle(Color(0xFF475569), Color(0xFFF1F5F9), Color(0xFFCBD5E1));
-  const red = OrderStatusStyle(AppColors.danger, Color(0xFFFDECEF), Color(0xFFF5B5C1));
-  return switch (s) {
-    TransactionStatus.pending => amber,
-    TransactionStatus.inProgress || TransactionStatus.scheduled => blue,
-    TransactionStatus.accepted || TransactionStatus.confirmed => green,
-    TransactionStatus.disputed || TransactionStatus.cancelled => red,
-    TransactionStatus.completed || TransactionStatus.closed || TransactionStatus.unknown => grey,
-  };
 }
 
 // -------------------------------------------------------- notifications

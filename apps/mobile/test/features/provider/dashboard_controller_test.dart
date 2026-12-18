@@ -35,12 +35,12 @@ void main() {
     c.dispose();
   });
 
-  test('asks for the provider role: in-progress count (100) and the 4 latest orders', () async {
+  test('asks for the provider role: in-progress count (100) and the 4 orders waiting for an answer', () async {
     final s = StubSpace();
     final c = make(s);
     await c.load();
     expect(s.orderCalls.any((o) => o.role == 'provider' && o.status == TransactionStatus.inProgress && o.limit == 100), isTrue);
-    expect(s.orderCalls.any((o) => o.status == null && o.limit == 4), isTrue);
+    expect(s.orderCalls.any((o) => o.status == TransactionStatus.pending && o.limit == 4), isTrue);
     c.dispose();
   });
 
