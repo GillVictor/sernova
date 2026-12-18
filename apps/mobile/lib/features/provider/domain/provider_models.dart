@@ -79,7 +79,7 @@ class ProviderProfile {
     this.completionRate,
     this.rating,
     this.reviewCount = 0,
-    this.domains = const [],
+    this.services = const [],
   });
 
   final String businessName;
@@ -95,10 +95,10 @@ class ProviderProfile {
   final double? rating;
   final int reviewCount;
 
-  /// Domains of activity, 1 to 5 once the profile is complete (EP-016).
-  final List<CategoryRef> domains;
+  /// Services offered (categories), 1 to 3 once the profile is complete (EP-016).
+  final List<CategoryRef> services;
 
-  ProviderProfile withDomains(List<CategoryRef> domains) => ProviderProfile(
+  ProviderProfile withServices(List<CategoryRef> services) => ProviderProfile(
         businessName: businessName,
         description: description,
         level: level,
@@ -109,7 +109,7 @@ class ProviderProfile {
         completionRate: completionRate,
         rating: rating,
         reviewCount: reviewCount,
-        domains: domains,
+        services: services,
       );
 
   factory ProviderProfile.fromJson(Map<String, dynamic> j) {
@@ -125,8 +125,8 @@ class ProviderProfile {
       completionRate: (j['completionRate'] as num?)?.toDouble(),
       rating: (j['rating'] as num?)?.toDouble(),
       reviewCount: (j['reviewCount'] as num?)?.toInt() ?? 0,
-      domains: [
-        for (final d in (j['domains'] as List? ?? const []))
+      services: [
+        for (final d in (j['services'] as List? ?? const []))
           if (d is Map<String, dynamic>) CategoryRef.fromJson(d),
       ],
     );

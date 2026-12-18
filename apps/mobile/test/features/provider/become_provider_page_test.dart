@@ -122,7 +122,7 @@ void main() {
     expect(a.workLocationId, 'l1');
     expect(a.coverageMode, CoverageMode.city);
     expect(a.radiusKm, isNull);
-    expect(a.categoryIds, unorderedEquals(['c1', 'c3']));
+    expect(a.serviceIds, unorderedEquals(['c1', 'c3']));
     expect(activated, 1);
     expect(popped, [true]);
     expect(find.byType(BecomeProviderPage), findsNothing);
@@ -149,16 +149,16 @@ void main() {
     expect(s.activations.single.radiusKm, 25);
   });
 
-  testWidgets('at most 5 domains can be chosen', (tester) async {
+  testWidgets('at most 3 services can be chosen (maxServicesPrestataire)', (tester) async {
     await pumpPage(tester, StubSpace());
     await tester.tap(find.byKey(const Key('become-categories')));
     await tester.pumpAndSettle();
-    for (final id in ['c1', 'c2', 'c3', 'c4', 'c5']) {
+    for (final id in ['c1', 'c2', 'c3']) {
       await tester.tap(find.byKey(Key('category-$id')));
       await tester.pumpAndSettle();
     }
-    final sixth = tester.widget<CheckboxListTile>(find.byKey(const Key('category-c6')));
-    expect(sixth.onChanged, isNull); // disabled once 5 are chosen
+    final fourth = tester.widget<CheckboxListTile>(find.byKey(const Key('category-c4')));
+    expect(fourth.onChanged, isNull); // disabled once 3 are chosen
     final first = tester.widget<CheckboxListTile>(find.byKey(const Key('category-c1')));
     expect(first.onChanged, isNotNull); // a chosen one can still be removed
   });

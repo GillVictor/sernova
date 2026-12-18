@@ -14,7 +14,7 @@ import '../domain/provider_activation.dart';
 import 'become_provider_controller.dart';
 
 /// "Devenir prestataire" (UC01, EP-011): business name, main location,
-/// coverage and 1 to 5 domains. Calls [onActivated] once the server accepted.
+/// coverage and 1 to 3 services. Calls [onActivated] once the server accepted.
 class BecomeProviderPage extends StatefulWidget {
   const BecomeProviderPage({
     super.key,
@@ -34,7 +34,8 @@ class BecomeProviderPage extends StatefulWidget {
 }
 
 class _BecomeProviderPageState extends State<BecomeProviderPage> {
-  static const maxCategories = 5;
+  // Mirrors maxServicesPrestataire (D58); the server checks the current value.
+  static const maxCategories = 3;
 
   late final BecomeProviderController _c = BecomeProviderController(widget.provider);
   final _name = TextEditingController();
@@ -119,7 +120,7 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
       workLocationId: _location!.id,
       coverageMode: _coverage,
       radiusKm: _coverage == CoverageMode.radius ? _radiusValue : null,
-      categoryIds: [for (final n in _picked) n.id],
+      serviceIds: [for (final n in _picked) n.id],
     ));
     if (!ok || !mounted) return;
     widget.onActivated?.call();
@@ -248,7 +249,7 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
                             : _picked.map((n) => n.name).join(', '),
                         empty: _picked.isEmpty,
                         onTap: _c.busy ? null : _pickCategories,
-                        error: _issue(_categoriesIssue, 'categoryIds'),
+                        error: _issue(_categoriesIssue, 'serviceIds'),
                       ),
                       if (failure != null) ...[
                         const SizedBox(height: 16),

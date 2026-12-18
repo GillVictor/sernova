@@ -31,13 +31,13 @@ void main() {
         workLocationId: 'l1',
         coverageMode: CoverageMode.city,
         radiusKm: 30, // ignored: not a radius mode
-        categoryIds: ['c1', 'c2'],
+        serviceIds: ['c1', 'c2'],
       ).toJson();
       expect(j, {
         'businessName': 'Jean M. – Plomberie',
         'workLocationId': 'l1',
         'coverageMode': 'Ville',
-        'categoryIds': ['c1', 'c2'],
+        'serviceIds': ['c1', 'c2'],
       });
     });
 
@@ -47,7 +47,7 @@ void main() {
         workLocationId: 'l1',
         coverageMode: CoverageMode.radius,
         radiusKm: 25,
-        categoryIds: ['c1'],
+        serviceIds: ['c1'],
       ).toJson();
       expect(j['coverageMode'], 'Rayon');
       expect(j['radiusKm'], 25);
@@ -59,7 +59,7 @@ void main() {
       businessName: 'Jean',
       workLocationId: 'l1',
       coverageMode: CoverageMode.country,
-      categoryIds: ['c1'],
+      serviceIds: ['c1'],
     );
 
     test('POST /users/me/provider with the activation body', () async {
