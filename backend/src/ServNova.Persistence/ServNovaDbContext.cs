@@ -14,7 +14,7 @@ namespace ServNova.Persistence;
 /// <c>Configurations/&lt;Module&gt;</c>, in the module's own PostgreSQL schema. Each module sees only its
 /// own tables, through its interface (<see cref="IAccountsDb"/>, <see cref="ICatalogDb"/>, <see cref="IPlatformDb"/>, D64).
 /// </summary>
-public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, ICatalogDb, IPlatformDb
+public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, ICatalogDb, IPlatformDb, ServNova.Modules.Notifications.Infrastructure.INotificationsDb
 {
     public DbSet<Country> Countries => Set<Country>();
 
@@ -43,6 +43,14 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
     public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
 
     public DbSet<ProviderService> ProviderServices => Set<ProviderService>();
+
+    public DbSet<Offer> Offers => Set<Offer>();
+
+    public DbSet<OfferItem> OfferItems => Set<OfferItem>();
+
+    public DbSet<Slot> Slots => Set<Slot>();
+
+    public DbSet<ServNova.Modules.Notifications.Domain.Notification> Notifications => Set<ServNova.Modules.Notifications.Domain.Notification>();
 
     public DbSet<PlatformParameter> Parameters => Set<PlatformParameter>();
 

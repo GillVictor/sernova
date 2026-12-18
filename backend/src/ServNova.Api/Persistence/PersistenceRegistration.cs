@@ -23,6 +23,7 @@ public static class PersistenceRegistration
         // Each module sees its own tables only (D64), all served by the one context of the request.
         services.AddScoped<IAccountsDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddScoped<ServNova.Modules.Catalog.Infrastructure.ICatalogDb>(p => p.GetRequiredService<ServNovaDbContext>());
+        services.AddScoped<ServNova.Modules.Notifications.Infrastructure.INotificationsDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddScoped<IPlatformDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddSingleton<IDatabaseErrors, PostgresErrors>();
         services.AddScoped<IActionLog, EfActionLog>();

@@ -30,7 +30,9 @@ public static class AccountsModule
         services.AddScoped<TokenService>();
         services.AddScoped<PermissionService>();
         services.AddScoped<ICurrentUser, CurrentUser>();
-        services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderDirectory, ProviderDirectory>();
+        services.AddScoped<ProviderDirectory>();
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderDirectory>(p => p.GetRequiredService<ProviderDirectory>());
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.ILocationDirectory>(p => p.GetRequiredService<ProviderDirectory>());
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

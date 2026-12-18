@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using ServNova.Modules.Catalog.Features.Categories;
+using ServNova.Modules.Catalog.Features.Offers;
 using ServNova.Modules.Catalog.Features.Services;
 using ServNova.Modules.Catalog.Infrastructure;
 
@@ -12,6 +14,10 @@ public static class CatalogModule
         services.AddScoped<CategoryTree>();
         services.AddScoped<ProviderServiceBook>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderServices>(p => p.GetRequiredService<ProviderServiceBook>());
+        services.AddScoped<OfferRules>();
+        services.AddScoped<OfferAvailability>();
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderOffers, ProviderOfferList>();
+        services.AddScoped<ICategoryUsage, OfferCategoryUsage>();
         return services;
     }
 }

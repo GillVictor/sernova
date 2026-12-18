@@ -15,3 +15,12 @@ public interface IProviderServices
 
     Task<IReadOnlyList<ProviderServiceInfo>> ListAsync(Guid providerId, CancellationToken cancellationToken);
 }
+
+/// <summary>
+/// The published offers of a provider (schema offerSummary), implemented by Catalog for the public profile
+/// (EP-019). Typed as objects: Accounts shows them without knowing the catalogue's types.
+/// </summary>
+public interface IProviderOffers
+{
+    Task<IReadOnlyList<object>> PublishedAsync(Guid providerId, CancellationToken cancellationToken);
+}

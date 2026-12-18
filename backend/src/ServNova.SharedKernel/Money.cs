@@ -75,6 +75,6 @@ public readonly record struct Money : IComparable<Money>
             throw new InvalidOperationException($"Cannot combine {Currency} and {other.Currency}: they are different currencies.");
     }
 
-    private static bool IsIsoCurrencyCode(string value) =>
+    public static bool IsIsoCurrencyCode(string value) =>
         value.Length == 3 && value.All(c => c is >= 'A' and <= 'Z');
 }
