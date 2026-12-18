@@ -38,6 +38,20 @@ l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health r
 dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.manage offers.review users.manage settings.manage permissions.manage
 ```
 
+## 2 bis. Essayer l'API avec Postman
+1. Import, Link : `http://localhost:5080/openapi/v1.json` (routes réellement codées).
+2. Sur la collection, onglet Variables : `baseUrl` = `http://localhost:5080`. Onglet Authorization :
+   type Bearer Token, Token = `{{token}}`. Chaque requête protégée garde « Inherit auth from parent ».
+3. `POST /api/v1/auth/register`, corps JSON :
+   `{"phone":"+242061234567","password":"Servnova-Essai-2026","displayName":"Marly Test","language":"fr","countryCode":"CG"}`
+   (mot de passe de 10 caractères au moins ; réponse 202, le code s'affiche dans la fenêtre de l'API).
+4. `POST /api/v1/auth/verify-phone` : `{"phone":"+242061234567","code":"428775"}`. Réponse : `accessToken`.
+5. Ensuite, se connecter avec `POST /api/v1/auth/login` : `{"phone":"+242061234567","password":"Servnova-Essai-2026"}`.
+   Pour enregistrer le jeton tout seul, onglet Scripts, « Post-response » de cette requête :
+   `pm.collectionVariables.set("token", pm.response.json().accessToken);`
+6. Le jeton dure 15 minutes : relancer la connexion quand une route répond 401. Les routes de connexion
+   et d'inscription sont limitées à 5 appels par minute (429 sinon : attendre une minute).
+
 ## 3. Administration web
 ```
 cd apps/admin-web
