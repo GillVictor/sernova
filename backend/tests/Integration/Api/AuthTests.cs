@@ -42,7 +42,7 @@ public sealed class AuthTests(PostgresFixture postgres) : IClassFixture<Postgres
         var text = await me.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
         Assert.DoesNotContain("password", text, StringComparison.OrdinalIgnoreCase);
-        var account = JsonDocument.Parse(text).RootElement;
+        var account = JsonElement.Parse(text);
         Assert.Equal(["Client"], account.GetProperty("capacities").EnumerateArray().Select(c => c.GetString()));
         Assert.Equal(JsonValueKind.Null, account.GetProperty("providerStatus").ValueKind);
         Assert.Empty(account.GetProperty("permissions").EnumerateArray());

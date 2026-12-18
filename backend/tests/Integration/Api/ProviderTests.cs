@@ -102,7 +102,7 @@ public sealed class ProviderTests(PostgresFixture postgres) : IClassFixture<Post
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.DoesNotContain(provider.Phone, text);
         Assert.DoesNotContain("homeLocation", text);
-        var profile = JsonDocument.Parse(text).RootElement;
+        var profile = JsonElement.Parse(text);
         Assert.Equal("Pointe-Noire", profile.GetProperty("city").GetString());
         Assert.Equal(JsonValueKind.Null, profile.GetProperty("quartier").ValueKind);
         Assert.Equal(1, profile.GetProperty("services").GetArrayLength());

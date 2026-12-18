@@ -13,7 +13,7 @@ public static class ProblemAssert
         var body = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == status, $"Expected {(int)status} {code}, got {(int)response.StatusCode}: {body}");
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var json = JsonDocument.Parse(body).RootElement;
+        var json = JsonElement.Parse(body);
         Assert.Equal(code, json.GetProperty("code").GetString());
         return json;
     }
