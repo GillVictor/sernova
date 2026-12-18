@@ -12,12 +12,13 @@ Prérequis : SDK .NET 10 et Docker.
 cd backend
 copy .env.example .env          # puis choisir POSTGRES_PASSWORD (Windows ; cp sous Linux/macOS)
 docker compose up -d            # base PostgreSQL locale
-dotnet run --project src/ServNova.Api -- db:migrate     # schéma de la base
-dotnet run --project src/ServNova.Api -- db:seed        # Congo, localités, permissions, paramètres
-dotnet run --project src/ServNova.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=<POSTGRES_PASSWORD>" --project src/ServNova.Api
+dotnet run --project src/ServNova.Api   # profil « dev » : http://localhost:5080, migrations et données de départ
 ```
 
-En développement, `Seed__OnStartup=true` fait les deux premières étapes au démarrage. Les codes SMS
+Le profil `dev` (`Properties/launchSettings.json`) active Development et `Seed__OnStartup=true` (migrations
+et données de départ au démarrage) ; hors de ce profil, utiliser `db:migrate` puis `db:seed`. Guide
+complet avec l'administration et l'application mobile : `docs/guide-essai.md`. Les codes SMS
 s'affichent dans le journal de l'API (expéditeur « console », refusé en Production, D48).
 
 Premier administrateur (D49) : créer un compte par l'application, puis

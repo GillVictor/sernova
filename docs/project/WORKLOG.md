@@ -141,3 +141,10 @@ Fait : modules Accounts, Catalog et Platform branchés sur la base (D64, D65) ; 
 Décisions : D64 à D67. Contrat : `providerProfile.services` remplace `domains`, permissions admin alignées (D66).
 Suit : lot 1b, brancher l'authentification mobile et les écrans admin (catégories, utilisateurs, paramètres) sur la vraie API ; puis lot 2 (offres).
 À signaler : Kintélé n'a pas de coordonnées dans le fichier de départ, elle n'est pas chargée ; les coordonnées des neuf autres villes restent « à vérifier » (refusées hors développement, OP-45).
+
+## 2026-12-18 : lot 1b, fronts branchés sur la vraie API
+Instance : Claude (instance unique, D63), branche `feat/lot1b-fronts-api` (issue de `feat/lot1-backend-socle`).
+Fait : administration web essayée dans Chromium contre l'API locale (connexion, EP-009, arbre, création, caractéristique Liste, modification et désactivation, doublon 409) ; famille « Livraison » retirée, familles affichées en français. Mobile : Flutter 3.50.3 installé, `pubspec.lock` complété (file_picker, flutter_secure_storage), « domaines » renommés « services » (route `/providers/me/services`, `serviceIds`, 3 au plus, `SERVICE_LIMIT_EXCEEDED`), numéro du Congo accepté sans indicatif (D68), test réel `test/live` (connexion, renouvellement, compte, catégories, localités, devenir prestataire, services, profil public, justificatif) au vert, version web debug essayée dans Chromium (connexion, espace prestataire). API : profil `dev` et `dotnet user-secrets` ; job CI `mobile` (D69) ; guide `docs/guide-essai.md`. Tests : mobile 423, administration 70.
+Suit : retour de Marly sur l'essai, fusion des PR #21 puis lot 1b, puis lot 2 (catalogue et offres).
+À signaler : une version web en mode profile ou release refuse le HTTP local (voulu) : utiliser `flutter run` en debug pour les essais.
+
