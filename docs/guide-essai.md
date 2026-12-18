@@ -100,9 +100,21 @@ vérification » : l'administrateur la valide ou la refuse (avec un motif) dans 
 de l'administration web, et le prestataire voit le motif dans « Mes offres ».
 Notifications : la cloche et le bloc du tableau de bord lisent la vraie API (vides pour l'instant).
 
-Les onglets « Demandes » et « Commandes » affichent « Bientôt disponible » et les compteurs du tableau
-de bord restent à 0 : ces parcours arrivent aux lots 3 (commande) et 6 (demande) et aucune commande
-ne peut exister avant (D70).
+Voie A (lot 3), avec deux comptes (par exemple le compte administrateur, qui est aussi prestataire,
+et un compte client créé dans une autre fenêtre de navigation privée) :
+1. Client : ouvrir une offre, « Commander cette offre », remplir l'adresse et la localité (service à
+   domicile) ou choisir les articles et le mode de remise (vente), puis « Envoyer la commande ».
+2. Prestataire : la commande apparaît dans « Commandes à traiter » du tableau de bord et dans l'onglet
+   Commandes. L'adresse précise n'est pas visible avant l'acceptation. « Accepter » : prix, acompte
+   (facultatif), délai, date de début, ce qui est convenu. Ou « Refuser » avec un motif.
+3. Client : onglet Commandes, « Prestations », ouvrir la prestation et « Valider les conditions ».
+4. Prestataire : « Démarrer la prestation » (à partir de la date de début), « Ajouter un justificatif »
+   (un lien https ou un fichier), puis « Déclarer la prestation terminée ».
+5. Client : « Valider la prestation ». L'historique montre chaque étape, avec qui l'a faite.
+À noter : un acompte bloque le démarrage tant que le règlement (lot 4) n'existe pas, et la
+« Livraison ServNova » est affichée mais pas encore proposée (lot 7) ; D72.
+
+L'onglet « Demandes » affiche « Bientôt disponible » : ce parcours arrive au lot 6.
 
 ## Ce qui est vérifié automatiquement
 - Backend : `cd backend && dotnet test` (Docker requis).

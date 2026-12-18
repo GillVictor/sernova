@@ -5401,6 +5401,12 @@ components:
       - LitigeDecide
       - NouveauMessage
       - ProfilVerifie
+      - CommandeRefusee
+      - CommandeExpiree
+      - ConditionsValidees
+      - ConditionsRefusees
+      - PrestationDemarree
+      - PrestationRevoquee
     StatutEnvoi:
       type: string
       enum:
