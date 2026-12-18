@@ -1,19 +1,20 @@
 # Consignes pour les agents IA (ServNova)
 
 ## Contexte
-ServNova est une marketplace où les clients trouvent des offres de prestataires (ou publient une demande) et paient via des fonds réservés libérés à la validation. Projet de mémoire d'ingénieur : le code doit être clair, testé et défendable devant un jury.
+ServNova est une plateforme de mise en relation (Congo, V1) : le client trouve une offre et commande (voie A) ou publie une demande et choisit une proposition privée (voie B). Le règlement se fait **directement** entre les parties (espèces ou Mobile Money) ; la plateforme ne détient aucun fonds et perçoit une commission de 5 % sur la part du bénéficiaire (D53, D54). Projet de mémoire d'ingénieur : le code doit être clair, testé et défendable devant un jury.
 
 ## Sources de vérité (lire avant de coder)
+0. Le mémoire déposé prime sur tout le reste (D52). Les décisions D52 à D63 résument ce qu'il impose.
 1. `docs/reference/data-dictionary.xlsx` : tables, types, contraintes, énumérations, paramètres.
 2. `docs/reference/api-contract.xlsx` : chemins, accès, erreurs. Ne pas inventer de route ni de champ : proposer le changement dans `docs/open-points.md` d'abord.
-3. `docs/transaction-state-machine.md` : seules transitions autorisées.
+3. `docs/transaction-state-machine.md` : seules transitions autorisées (commande, proposition, prestation, paiement, commission, livraison).
 4. `docs/decisions.md` : décisions déjà prises, à respecter.
 
 ## Pile technique
-Backend : ASP.NET Core (dernière version LTS), EF Core avec Npgsql, PostgreSQL 17. Application client mobile : Flutter. Administration : Next.js. Conteneurs : Docker. Le front du prestataire est un point ouvert (voir `docs/open-points.md`).
+Backend : ASP.NET Core (dernière version LTS), EF Core avec Npgsql, PostgreSQL 17. Application mobile Flutter pour le client, le prestataire et le livreur (D26). Administration : Next.js. Conteneurs : Docker.
 
 ## Architecture
-Monolithe modulaire, six modules alignés sur le mémoire : Accounts, Catalog, Matching, Transactions, Payments, Notifications. Détails et règles de dépendance dans `docs/architecture.md`.
+Monolithe modulaire, six modules alignés sur le mémoire : Accounts (comptes et localisation), Catalog, Matching (demandes, propositions, commandes), Transactions (prestation, historique, justificatifs, livraison), Payments (paiement, commission, mandat, évaluation, litige), Notifications (notifications, journal). Détails et règles de dépendance dans `docs/architecture.md`.
 - Un module n'accède jamais au DbContext ou aux tables d'un autre module : il passe par une interface publique du module ou par un événement interne.
 - La logique métier vit dans le domaine (entités, objets valeur, machine à états), pas dans les contrôleurs.
 - Une fonctionnalité = un dossier de cas d'utilisation (requête, validation, gestionnaire, route).
@@ -48,15 +49,15 @@ Monolithe modulaire, six modules alignés sur le mémoire : Accounts, Catalog, M
 Routes conformes au contrat (chemin, accès, erreurs), tests verts, migrations appliquées sur base vide, aucune alerte de sécurité évidente, documentation à jour.
 
 ## Interdits
-- Modifier un statut de transaction autrement que par une action de la machine à états.
+- Modifier un statut (commande, prestation, paiement, livraison…) autrement que par une action de la machine à états.
 - Supprimer ou modifier `HistoriqueStatut` et `JournalAction`.
 - Calculer de l'argent en flottants ; écrire des montants en dur ; coder en dur les délais et plafonds (ils viennent de `ParametrePlateforme`).
 - Ajouter une dépendance sans la justifier dans `docs/decisions.md`.
 
-## Travail à plusieurs instances (obligatoire)
-Plusieurs instances d'IA et un humain (PDG Gilles, responsable produit) travaillent sur ce dépôt. Le dépôt est la mémoire commune : rien d'important ne doit exister seulement dans une conversation.
-- Début de session : lire `docs/project/PROTOCOL.md`, `docs/project/BOARD.md`, les dix dernières entrées de `docs/project/WORKLOG.md`, puis la fiche de la tâche.
-- Prendre une tâche = la marquer « En cours » dans `BOARD.md` (propriétaire, branche) dans un commit poussé avant de coder.
-- Fin de session : mettre à jour `BOARD.md`, ajouter une entrée au `WORKLOG.md`, rédiger un passage de relais si la tâche est inachevée.
-- Toute décision de conception qui touche un diagramme ou un tableau du mémoire : ajouter une ligne à `docs/project/MEMOIRE-TRACKER.md`.
-- En cas de doute sur la sécurité, l'argent ou les données personnelles : s'arrêter, marquer la tâche « Bloqué », poser la question à l'humain.
+## Organisation du travail (D63)
+Une seule instance (Claude) porte l'ensemble du projet pour Marly, avec Gilles comme auteur du mémoire.
+- Début de session : lire `docs/project/BOARD.md` et les dernières entrées de `docs/project/WORKLOG.md`.
+- Une branche par lot ou par fonctionnalité, fusionnée par pull request après CI verte ; jamais de push direct sur `main`.
+- Fin de session : mettre à jour `BOARD.md` et ajouter une entrée au `WORKLOG.md`.
+- Toute décision qui touche un diagramme ou un tableau du mémoire : une ligne dans `docs/project/MEMOIRE-TRACKER.md`.
+- En cas de doute sur la sécurité, l'argent ou les données personnelles : s'arrêter et poser la question à l'humain.
