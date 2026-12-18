@@ -72,12 +72,18 @@ départ chargées. Vérifier : http://localhost:5080/api/v1/health répond `{"st
 ## P-05 : mot de passe refusé par la base
 **Cause** : le mot de passe de la chaîne de connexion (P-03) n'est pas celui de `.env`, ou `.env` a
 été modifié après le premier `docker compose up` (PostgreSQL garde le mot de passe de sa création).
-**Solution** : remettre le même mot de passe aux deux endroits. Si `.env` a changé, recréer la base
-(efface les données locales) :
+Cas vu le 2026-12-18 : `.env` copié de `.env.example` sans remplacer `change-me-locally` au premier
+`docker compose up -d`, puis chaîne de connexion avec `servnova-dev`.
+**Solution** (dossier `backend`) :
 ```powershell
-docker compose down -v
+Select-String POSTGRES_PASSWORD .env     # doit afficher POSTGRES_PASSWORD=servnova-dev
+notepad .env                             # sinon corriger la ligne et enregistrer
+docker compose down -v                   # -v efface la base locale, recréée avec le bon mot de passe
 docker compose up -d
+dotnet run --project src/ServNova.Api --launch-profile dev
 ```
+`docker compose down` sans `-v` ne suffit pas : le volume garde l'ancien mot de passe. Le compte et
+les offres de test sont à recréer ensuite (les données de départ se rechargent seules).
 
 ## P-06 : l'application web n'affiche rien ou « Impossible de charger »
 **Vérifier** dans l'ordre :
