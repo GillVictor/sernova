@@ -44,7 +44,7 @@ dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.ma
    type Bearer Token, Token = `{{token}}`. Chaque requête protégée garde « Inherit auth from parent ».
 3. `POST /api/v1/auth/register`, corps JSON :
    `{"phone":"+242061234567","password":"Servnova-Essai-2026","displayName":"Marly Test","language":"fr","countryCode":"CG"}`
-   (mot de passe de 10 caractères au moins ; réponse 202, le code s'affiche dans la fenêtre de l'API).
+   (mot de passe de 10 caractères au moins ; réponse 201, le code s'affiche dans la fenêtre de l'API).
 4. `POST /api/v1/auth/verify-phone` : `{"phone":"+242061234567","code":"428775"}`. Réponse : `accessToken`.
 5. Ensuite, se connecter avec `POST /api/v1/auth/login` : `{"phone":"+242061234567","password":"Servnova-Essai-2026"}`.
    Pour enregistrer le jeton tout seul, onglet Scripts, « Post-response » de cette requête :
