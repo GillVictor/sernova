@@ -47,7 +47,7 @@ void main() {
     });
   });
 
-  test('MyOffer reads the type (OP-51): isGood only for Bien', () {
+  test('MyOffer reads the type (OP-63): isGood only for Bien', () {
     MyOffer from(Object? type) => MyOffer.fromJson({'id': 'o', 'type': type});
     expect(from('Bien').isGood, isTrue);
     expect(from('Service').isGood, isFalse);

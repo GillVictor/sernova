@@ -1,33 +1,112 @@
-# Machine à états de la transaction
+# Machines à états (commande, proposition, prestation, paiement, commission, livraison)
 
-États : EnAttente, Acceptee, Planifiee, EnCours, Terminee, Confirmee, Cloturee, Annulee, Contestee. Finals : Cloturee, Annulee.
-Voie A : création en EnAttente. Voie B : création directe en Acceptee (la proposition retenue vaut engagement).
+Référence : mémoire déposé, chapitre 3, section 3.3 (figures 25 à 28, tableaux 20 à 22) et tableau 18 (énumérations) ; décisions D52 à D62. Ce fichier remplace l'ancienne machine « Transaction » à fonds réservés (D09, remplacée).
 
-| De → Vers | Déclencheur | Condition | Effets |
+Règles communes à toutes les machines :
+- une transition n'est appliquée que par le composant de machine à états du module ; tout autre chemin est interdit ;
+- chaque transition vérifie l'état de départ, l'acteur et la garde ; une transition non prévue répond **409** `INVALID_TRANSITION`, un acteur non autorisé **403** ;
+- chaque transition acceptée incrémente `version` (concurrence optimiste), écrit une ligne `status_history` (de, vers, acteur, motif, horodatage UTC) et une ligne `action_log` si elle est sensible, puis émet un événement interne (notifications) ;
+- les délais viennent de `ParametrePlateforme` (voir la fin du fichier), jamais du code.
+
+## 1. Commande (voie A)
+
+États : `Pending` (En attente), `Accepted` (Acceptée), `Cancelled` (Annulée), `Expired` (Expirée). Finals : tous sauf `Pending`.
+
+| De → Vers | Acteur | Garde | Effets |
 |---|---|---|---|
-| (création) → EnAttente | client (voie A) | offre valable | conditions figées, conversation ouverte, prestataire notifié |
-| (création) → Acceptee | système (voie B) | proposition retenue | |
-| EnAttente → Acceptee | prestataire | réponse sous 48 h | client invité à réserver les fonds |
-| EnAttente → Annulee | client, prestataire (refus) ou système | délai dépassé | créneau libéré |
-| Acceptee → Planifiee | système ou prestataire | fonds réservés et créneau confirmé | créneau verrouillé |
-| Acceptee → EnCours | prestataire | fonds réservés (offres sans créneau) | |
-| Acceptee → Annulee | client, prestataire ou système | fonds non réservés sous 24 h | créneau libéré |
-| Planifiee → EnCours | prestataire | fonds réservés | |
-| Planifiee → Annulee | client, prestataire ou système | prestataire absent après délai + 24 h | remboursement intégral |
-| EnCours → Terminee | prestataire | justificatifs ; vente : remise validée par code | fenêtre de 72 h ouverte |
-| EnCours → Annulee | administrateur | décision tracée | remboursement total ou partiel (V1 : pas de double accord) |
-| Terminee → Confirmee | client, ou système après 72 h | pas de contestation | fonds libérés, évaluations ouvertes |
-| Terminee → Contestee | client | dans les 72 h, avec motif | litige ouvert, fonds gelés, conversation en lecture seule |
-| Contestee → Cloturee | administrateur | décision rendue | libération, partielle ou remboursement |
-| Confirmee → Cloturee | système | évaluations faites ou 7 jours écoulés | reversement effectué |
+| (création) → Pending | client | offre valable (Publiée, prestataire actif, articles choisis disponibles) ; le client n'est pas le prestataire | lignes de commande, adresse, mode de remise, créneau souhaité, mode de paiement prévu (repris du mode préféré) enregistrés ; prestataire notifié |
+| Pending → Accepted | prestataire | dans les 48 h ; **aucune commission exigible impayée** (D54) ; conflit de créneau signalé (refus si le créneau est déjà occupé par une prestation planifiée) | le prestataire renseigne les conditions (prix, acompte éventuel, délai, date de début) ; crée la prestation `PendingValidation` |
+| Pending → Cancelled | client (retrait) ou prestataire (refus, motif) | | `cancelledBy` et `reason` enregistrés |
+| Pending → Expired | système | 48 h sans réponse | client notifié |
 
-Chaque transition : vérifie la garde, incrémente `version`, écrit `HistoriqueStatut` et `JournalAction`, émet un événement interne (notifications).
+## 2. Demande et proposition (voie B)
 
-## Paiement (Paiement.statut)
-Initie → Reserve (confirmation idempotente du fournisseur) ou Echoue. Reserve → Libere (Confirmee ou décision de litige) ou Rembourse (annulation avec remboursement ou décision). Echoue : nouvelle tentative possible (nouveau Paiement). `Reversement` = libération au prestataire, déclenchée par Confirmee ; montant + commission = montant libéré.
+Demande : `Open` (Ouverte), `Assigned` (Attribuée), `Expired` (Expirée), `Closed` (Fermée). Une demande est liée à un service ; seuls les prestataires qui ont ce service **et** dont la couverture contient le lieu de la demande la voient (une demande à distance n'a pas de filtre géographique).
 
-## Livraison
-Même matrice. Confirmee = remise validée par le code (haché, expirant, essais limités). La vente liée ne passe à Terminee que lorsque la livraison associée est Confirmee.
+Proposition : `Active`, `Selected` (Retenue), `NotSelected` (NonRetenue), `Withdrawn` (Retirée).
 
-## Délais (ParametrePlateforme)
-delaiReponsePrestataire 48 h ; delaiReservationFonds 24 h ; toleranceDemarrage 24 h ; fenetreContestation 72 h ; fenetreEvaluation 7 jours.
+| De → Vers | Acteur | Garde | Effets |
+|---|---|---|---|
+| (création) → Active | prestataire | demande `Open`, prestataire éligible, une seule proposition active par prestataire et par demande, aucune commission exigible impayée | prix, délai, arrangement de règlement (paiement unique ou acompte + solde), message |
+| Active → Withdrawn | prestataire | avant le choix du client | |
+| Active → Selected | client | demande `Open` | crée la prestation **`Scheduled`** (la proposition vaut accord) ; la demande passe `Assigned` ; les autres propositions actives passent `NotSelected` |
+| Active → NotSelected | système | une autre proposition est retenue, ou la demande expire | |
+| NotSelected → Active | système | la prestation issue de la demande est révoquée **avant** son démarrage et la demande n'a pas expiré | la demande rouvre (`Assigned` → `Open`), prestataires notifiés |
+
+## 3. Prestation
+
+États : `PendingValidation` (En attente de validation), `Scheduled` (Planifiée), `InProgress` (En cours), `Completed` (Terminée), `Validated` (Validée), `Disputed` (Contestée), `Revoked` (Révoquée). Finals : `Validated`, `Revoked`.
+
+Les conditions (prix, acompte, délai, lieu, modalité, mode de remise, arrangement de règlement) sont **figées** à la naissance de la prestation et ne changent plus, même si l'offre est modifiée.
+
+| De → Vers | Acteur | Garde | Effets |
+|---|---|---|---|
+| (naissance) → PendingValidation | système | commande acceptée (voie A) | client invité à valider les conditions |
+| PendingValidation → Scheduled | client | | créneau réservé |
+| PendingValidation → Revoked | client (refus, motif) ou système | refus, ou 48 h sans réponse | créneau libéré |
+| (naissance) → Scheduled | système | proposition retenue (voie B) | |
+| Scheduled → InProgress | prestataire | date de début atteinte ; si un acompte est convenu, paiement d'acompte `Confirmed` | rappel envoyé à la date |
+| Scheduled → Revoked | client ou prestataire | motif obligatoire | créneau libéré ; l'acompte éventuel se règle entre les parties ; si l'origine est une proposition, la demande rouvre |
+| InProgress → Completed | prestataire | au moins un justificatif déposé ; pour une vente livrée par ServNova, livraison `Confirmed` | fenêtre de 72 h ouverte, client notifié |
+| InProgress → Revoked | client ou prestataire | motif obligatoire ; aucun litige ouvert | arrêt acté, sans litige |
+| InProgress → Disputed | client ou prestataire | désaccord pendant l'exécution | litige ouvert ; plus de révocation par les parties |
+| Completed → Validated | client, ou système après 72 h sans contestation | | ouvre la phase de paiement (solde) et les évaluations |
+| Completed → Disputed | client | dans les 72 h, motif obligatoire | litige ouvert, validation automatique suspendue |
+| Disputed → Validated | administrateur | décision : classement sans suite, avertissement ou correction d'avis | décision et motif journalisés, parties notifiées |
+| Disputed → Revoked | administrateur | décision : révocation de la prestation | idem |
+
+Le paiement n'est **pas** un statut de la prestation : il est porté par `Paiement` (section 4).
+
+## 4. Paiement (règlement direct, D53)
+
+États : `Expected` (Attendu), `Declared` (Déclaré), `Confirmed` (Confirmé), `Contested` (Contesté : « rien reçu »). Nature : `Deposit` (Acompte) ou `Balance` (Solde). Un paiement par bénéficiaire et par nature : la vente livrée en a deux (vendeur, livreur).
+
+| De → Vers | Acteur | Garde | Effets |
+|---|---|---|---|
+| (création) → Expected | système | acompte convenu (à la planification) ; solde (à la validation) ; frais de livraison (à la remise) | montant issu des conditions figées |
+| Expected → Declared | client | mode effectif choisi (Espèces ou MobileMoney) | bénéficiaire notifié |
+| Declared → Confirmed | bénéficiaire uniquement | | mode effectif enregistré ; **commission calculée** (section 5) |
+| Declared → Contested | bénéficiaire | « je n'ai rien reçu » | client notifié ; peut déclarer à nouveau (Contested → Declared) ; l'administrateur voit le signalement |
+| Contested → Declared | client | nouvelle déclaration | |
+
+Aucun paiement n'est confirmé sans l'action du bénéficiaire. La plateforme ne détient, ne réserve et ne rembourse aucun fonds.
+
+## 5. Commission, mandat et encaissement (D54)
+
+À chaque paiement `Confirmed` : `commission = part du bénéficiaire × tauxCommission` (entier, arrondi au franc inférieur). Si le compteur d'opérations confirmées du bénéficiaire est ≤ `nombreExonerations` (2), la commission est `Exempted` (Exonérée), sinon `Due`.
+
+Mandat : `NotRequested`, `PendingApproval`, `Approved`, `Refused`, `Revoked`, `Expired`. La demande de mandat part à la première commission `Due`.
+
+Encaissement (tentative de prélèvement) : `Initiated`, `Succeeded`, `Failed` (cause : solde insuffisant, mandat invalide, erreur technique). Une commission `Due` avec mandat `Approved` déclenche un encaissement ; `Succeeded` → commission `Settled` (Réglée) ; `Failed` → nouvelle tentative selon `nombreRelances` et `intervalleRelance`. Une réponse incertaine de l'opérateur est rejouée avec la **même clé d'idempotence** : jamais deux prélèvements pour une commission.
+
+Blocage : tant qu'un bénéficiaire a une commission `Due` exigible (mandat non approuvé, refusé, révoqué, expiré, ou prélèvements en échec au-delà de `delaiRegularisation`), il ne peut plus accepter de commande, envoyer de proposition ni prendre de livraison. Les prestations en cours continuent.
+
+## 6. Livraison (D60)
+
+États : `AwaitingCourier` (EnAttenteLivreur), `TakenOver` (PriseEnCharge), `PickedUp` (Ramassée), `Delivered` (Livrée), `Confirmed` (Confirmée), `Expired` (Expirée), `Cancelled` (Annulée).
+
+| De → Vers | Acteur | Garde | Effets |
+|---|---|---|---|
+| (création) → AwaitingCourier | système | vente avec remise « Livraison ServNova », vendeur déclare l'article prêt | publiée aux livreurs dont la couverture contient le point de ramassage ; code de remise généré (montré au client seul, stocké haché) |
+| AwaitingCourier → TakenOver | livreur | premier arrivé ; aucune commission exigible impayée | disparaît de la liste des autres livreurs |
+| TakenOver → PickedUp | livreur | | client notifié |
+| PickedUp → Delivered → Confirmed | livreur | saisie du bon code (essais limités, `essaisCodeRemise`) | la vente peut passer `Completed` ; paiement des frais au livreur attendu |
+| AwaitingCourier → Expired | système | aucun preneur après `delaiLivraisonSansPreneur` | vendeur et client notifiés |
+| TakenOver/PickedUp → Cancelled | administrateur | décision tracée | |
+
+## 7. Tâches planifiées
+
+| Tâche | Effet | Paramètre |
+|---|---|---|
+| Expiration des commandes | Pending → Expired | `delaiReponsePrestataire` = 48 h |
+| Expiration des conditions non validées | PendingValidation → Revoked | `delaiValidationConditions` = 48 h |
+| Validation automatique | Completed → Validated | `fenetreContestation` = 72 h |
+| Expiration des demandes | Open → Expired, propositions → NotSelected | `dureeDemande` = 72 h |
+| Expiration des livraisons sans preneur | AwaitingCourier → Expired | `delaiLivraisonSansPreneur` |
+| Relance des prélèvements | nouvel encaissement | `nombreRelances`, `intervalleRelance` |
+
+## 8. Paramètres (ParametrePlateforme)
+
+`tauxCommission` 5 % ; `nombreExonerations` 2 ; `maxServicesPrestataire` 3 ; `delaiReponsePrestataire` 48 h ; `delaiValidationConditions` 48 h ; `fenetreContestation` 72 h ; `fenetreEvaluation` 7 jours ; `dureeDemande` 72 h ; `plafondPropositions` 10 ; `nombreRelances` 3 ; `intervalleRelance` 24 h ; `delaiRegularisation` 7 jours ; `essaisCodeRemise` 5 ; `delaiLivraisonSansPreneur` 24 h ; `fraisLivraisonZone` (par ville).
+
+Valeurs fixées par le mémoire : 5 %, 2 exonérations, 3 services, 48 h, 72 h. Les autres sont des valeurs de départ proposées, modifiables par l'administrateur.

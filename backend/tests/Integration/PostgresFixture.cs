@@ -6,7 +6,7 @@ using Testcontainers.PostgreSql;
 namespace ServNova.Integration.Tests;
 
 /// <summary>
-/// A real PostgreSQL in a container (D36: never an in-memory database). Docker is required; the CI has it.
+/// A real PostgreSQL in a container (D51: never an in-memory database). Docker is required; the CI has it.
 /// Every test asks for its own empty database, so tests never see each other's data.
 /// </summary>
 #pragma warning disable CA1001 // the container is released by DisposeAsync, the xUnit way

@@ -15,7 +15,7 @@ enum AttributeValueType {
       };
 }
 
-/// EP-022 item. Assumed fields (OP-50), as the administration web reads them:
+/// EP-022 item. Assumed fields (OP-62), as the administration web reads them:
 /// `{id, name, valueType, required, options}` with `options` a comma separated
 /// text (D34).
 class AttributeDefinition {

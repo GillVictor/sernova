@@ -6,9 +6,9 @@ Le mémoire n'est pas modifié avant le dépôt final ; ce registre liste tout c
 |---|---|---|---|---|
 | M01 | Ch. 3, figure 26 | `Utilisateur–Permission` 0..* ; `ProfilPrestataire` : lieuTravail, domicile, localisationActive, modeCouverture, rayonKm (tauxAchèvement et noteMoyenne dérivés) ; association avec `Catégorie` (domaines) ; supprimer `Offre–Localité` ; `Offre` : devise, statut ; ajouter `Offre–ValeurAttribut` ; rattacher `Créneau` au `ProfilPrestataire` (plus à l'offre) ; `Catégorie` : famille, niveauVérificationMin ; renommer l'étiquette « parent » en « décrite par » | decisions D04 à D06 | À faire |
 | M02 | Ch. 3, figure 27 | Scinder en deux figures (mise en relation, transaction) ; ajouter `LigneTransaction`, `Conversation`, `Message` ; `Transaction` : type, dateLimiteConfirmation, adresseIntervention, prestataire vers `ProfilPrestataire`, contrainte xor ; `Livraison` : codeRemiseHaché ; associations Créneau–Transaction et Transaction réflexive ; `Demande` : nbDestinataires, maxPropositions ; `Justificatif` : auteur | D07, D08, D14 | À faire |
-| M03 | Ch. 3, figure 28 | `Paiement` : dateConfirmation, motifÉchec, statuts Initié/Réservé/Libéré/Remboursé/Échoué ; `Litige` : montantRembourse, preuves ; `Notification–Demande` | D09 | À faire |
+| M03 | Ch. 3, figure 28 | `Paiement` : dateConfirmation, motifÉchec, statuts Initié/Réservé/Libéré/Remboursé/Échoué ; `Litige` : montantRembourse, preuves ; `Notification–Demande` | D09 | Annulée (D52 : le mémoire déposé fait foi) |
 | M04 | Ch. 3, texte | « vingt-quatre classes » devient « vingt-huit classes » ; texte annonçant trois vues devient quatre | | À faire |
-| M05 | Ch. 3, tableau des choix de conception | Remplacer « Localité portée par l'offre » ; ajouter fonds réservés, diffusion des demandes et plafond, conversation rattachée au contexte | D04 à D09 | À faire |
+| M05 | Ch. 3, tableau des choix de conception | Remplacer « Localité portée par l'offre » ; ajouter fonds réservés, diffusion des demandes et plafond, conversation rattachée au contexte | D04 à D09 | Annulée (D52 : le mémoire déposé fait foi) |
 | M06 | Ch. 2, section 1 et Tableau 15 | Remplacer par le tableau fondé sur les fonctionnalités F01 à F29 (fichier Chapitre2_comparaison_fonctionnalites.docx) ; compléter les cellules « ? » ; supprimer le score /18 | | À faire |
 | M07 | Ch. 2, conclusion | Réécrire à partir du nouveau tableau ; mettre à jour F18 si la messagerie est livrée | | À faire |
 | M08 | Ch. 1, résultats attendus | « Cinq familles modélisées, quatre livrées de bout en bout, la cinquième selon l'avancement » ; corriger « quatre » ou cinq services pilotes | D11 | À faire |
@@ -22,3 +22,14 @@ Le mémoire n'est pas modifié avant le dépôt final ; ce registre liste tout c
 | M16 | Bibliographie | Ajouter des références académiques sur les plateformes et le cadre réglementaire | | À faire |
 | M17 | Ch. 4 et 5 | À rédiger après la réalisation : architecture, choix de la pile, copies d'écran, mesures, conclusion et perspectives (acompte, jalons, réservation différée) | | À faire |
 | M18 | Ch. 3, outils utilisés | Aligner la liste (Figma, Lucidchart, Mermaid, outils de la pile) | | À faire |
+| M19 | Ch. 3, diagrammes de classes (fig. 26) et dictionnaire | ProfilPrestataire : `tauxAchevement` redéfini (prestations achevées) et ajout de `completudeProfil` ; photo de profil ; relation OffrePhoto si OP-39 est accepté | OP-24, OP-39 | À faire |
+| M20 | Ch. 3, conception de l'API | Le contrat devient la source des schémas (feuille Schémas, 22 objets), du fichier OpenAPI généré (115 opérations) et de 86 codes d'erreur stables ; principe « un front ne devine pas un schéma » (D38) | Contrat v0.2 | À faire |
+| M21 | Ch. 4, méthode de réalisation | Fronts développés avant le backend, sur serveur factice ; leçons : écarts maquettes et contrat (OP-40), collisions de numéros de décisions et de tâches, branches annoncées mais non poussées | État des lieux du 2026-11-30 | À faire |
+| M22 | Ch. 1 et 2, périmètre géographique | Selon OP-41 : Congo (adapter les maquettes, Dakar devient Brazzaville) ou Sénégal (jeu de départ, enquête, devise XOF) | OP-41 | À faire |
+| M23 | Ch. 4, recherche, carte et persistance | Choix sans PostGIS en V1 (Haversine, pg_trgm), cible de performance et mesure (D39) ; un schéma par module et un DbContext par module (D40) | D39, D40, plan S2 | À faire |
+
+| M19 | Ch. 3, tableau 19 et texte « 24 classes » | Le dictionnaire compte 30 classes (ajout de ProfilLivreur, LigneCommande, ConditionsFigees, MandatPrelevement, TransactionEncaissement, Verification) : corriger le nombre ou préciser « classes métier » | D54, D60, D61 | À faire |
+| M20 | Ch. 4, tableau 23 | PostgreSQL 17 (et non 16) | docker-compose | À faire |
+| M21 | Ch. 4, tableaux 23 et 25, § 2.4 | Retirer SignalR et la messagerie F18 (hors V1, D57) ; remplacer les routes du tableau 25 par celles du contrat (ex. /orders/{id}/accept, /payments/{id}/confirm) | D56, D57 | À faire |
+| M22 | Ch. 5, tableaux 32 et 33 | Renseigner les statuts réels et les résultats AT-01 à AT-13 à la fin de la réalisation | Recette | À faire |
+| M23 | Ch. 4, § 2.1 et 2.3 | Remplacer « (Texte à insérer ici) » | | À faire |

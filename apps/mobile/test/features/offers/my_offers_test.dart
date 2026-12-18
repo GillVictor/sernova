@@ -122,7 +122,7 @@ void main() {
   });
 
   group('model', () {
-    test('MyOffer reads the assumed EP-030 item (OP-49) and tolerates unknown enums', () {
+    test('MyOffer reads the assumed EP-030 item (OP-61) and tolerates unknown enums', () {
       final o = MyOffer.fromJson({
         'id': 'o1',
         'title': 'Réparation',

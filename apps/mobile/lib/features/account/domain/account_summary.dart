@@ -6,7 +6,7 @@ class AccountSummary {
 
   final String displayName;
 
-  /// The user's own e-mail, when EP-009 returns it (assumed `user.email`, OP-46).
+  /// The user's own e-mail, when EP-009 returns it (assumed `user.email`, OP-58).
   final String? email;
   final ProviderStatus providerStatus;
 
@@ -36,7 +36,7 @@ class AccountChanges {
   bool get isEmpty => values.isEmpty;
 
   /// What differs between [current] and the form. An empty e-mail is "no
-  /// change": the contract gives no way to remove one (OP-46).
+  /// change": the contract gives no way to remove one (OP-58).
   factory AccountChanges.between(
     AccountSummary current, {
     required String displayName,

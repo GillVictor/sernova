@@ -151,7 +151,7 @@ Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) 
 }
 
 /// Currency of the country of the profile (the contract's default for `currency`):
-/// CFA franc BEAC (XAF) or BCEAO (XOF); XAF when the country is not listed (OP-50).
+/// CFA franc BEAC (XAF) or BCEAO (XOF); XAF when the country is not listed (OP-62).
 String defaultCurrencyFor(String countryCode) =>
     const {'SN', 'CI', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GW'}.contains(countryCode.toUpperCase())
         ? 'XOF'

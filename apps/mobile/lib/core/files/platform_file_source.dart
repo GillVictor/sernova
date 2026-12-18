@@ -7,7 +7,7 @@ class PlatformFileSource implements FileSource {
   const PlatformFileSource();
 
   /// Types offered to the user. The contract only says "liste blanche de types"
-  /// (OP-48): the server stays the judge (FILE_TYPE_NOT_ALLOWED).
+  /// (OP-60): the server stays the judge (FILE_TYPE_NOT_ALLOWED).
   static const extensions = ['jpg', 'jpeg', 'png', 'pdf'];
 
   @override

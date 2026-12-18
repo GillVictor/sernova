@@ -10,7 +10,7 @@ public static class PersistenceRegistration
     /// <summary>
     /// Registers the database context. The connection string (<c>ConnectionStrings__Default</c>) is read when the
     /// context is first used, so the API still starts, and the routes that need no database still answer, without one.
-    /// Migrations are never applied here: they run as an explicit deployment step (D36).
+    /// Migrations are never applied here: they run as an explicit deployment step (D51).
     /// </summary>
     public static IServiceCollection AddServNovaPersistence(this IServiceCollection services)
     {
