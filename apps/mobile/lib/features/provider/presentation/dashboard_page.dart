@@ -392,7 +392,11 @@ class _OrderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final style = orderStatusStyle(order.status);
-    return InkWell(
+    // Its own node, so that a screen reader (and the tests) can open each order.
+    return Semantics(
+      container: true,
+      button: onTap != null,
+      child: InkWell(
       onTap: onTap,
       child: Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -429,6 +433,7 @@ class _OrderRow extends StatelessWidget {
               style: t.labelLarge?.copyWith(color: style.foreground, fontWeight: FontWeight.w700)),
         ),
       ]),
+      ),
       ),
     );
   }

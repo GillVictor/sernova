@@ -61,7 +61,7 @@ class KeyValueRow extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(child: Text(label, style: strong ? style : t.bodyLarge?.copyWith(color: AppColors.muted))),
         const SizedBox(width: 12),
-        Flexible(child: Text(value, textAlign: TextAlign.end, style: style)),
+        Flexible(child: Align(alignment: Alignment.centerRight, child: Text(value, textAlign: TextAlign.end, style: style))),
       ]),
     );
   }

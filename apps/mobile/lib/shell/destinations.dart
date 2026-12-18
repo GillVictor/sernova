@@ -93,7 +93,7 @@ void _openOffer(BuildContext context, ShellContext shell, String offerId) =>
           if (order == null) return;
           messenger.showSnackBar(SnackBar(
             content: Text(Strings.t('orders.form.sent',
-                params: {'hours': order.expiresAt.difference(order.createdAt ?? order.expiresAt).inHours})),
+                params: {'hours': (order.expiresAt.difference(order.createdAt ?? order.expiresAt).inMinutes / 60).round()})),
           ));
           if (context.mounted) await _openOrder(context, shell, order.id);
         },
