@@ -1,6 +1,6 @@
 using ServNova.SharedKernel;
 
-namespace ServNova.Platform;
+namespace ServNova.Platform.Files;
 
 /// <summary>What a file is for: it sets who may read it (files are private by default).</summary>
 #pragma warning disable CA1707
@@ -49,7 +49,7 @@ public interface IFileStorage
     Task<Stream?> OpenAsync(string key, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Read access to files for the modules (ownership checks).</summary>
+/// <summary>Read access to files for the modules (an owner check before linking a file to an object).</summary>
 public interface IFileDirectory
 {
     Task<StoredFile?> FindAsync(Guid id, CancellationToken cancellationToken = default);

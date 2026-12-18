@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ServNova.Modules.Accounts.Domain;
+using ServNova.Modules.Catalog.Domain;
 using ServNova.Platform;
 
 namespace ServNova.Persistence.Seed;
@@ -22,6 +23,7 @@ public sealed class ReferenceDataSeeder(ServNovaDbContext db, TimeProvider clock
             await SeedLocalitiesAsync(allowUnverifiedCoordinates, cancellationToken);
             await SeedPermissionsAsync(cancellationToken);
             await SeedParametersAsync(cancellationToken);
+            await SeedCategoriesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         });
     }
@@ -75,6 +77,38 @@ public sealed class ReferenceDataSeeder(ServNovaDbContext db, TimeProvider clock
         foreach (var row in Csv.Read("parameters.csv"))
             if (!existing.ContainsKey(row["key"])) // a value changed by an administrator is never overwritten
                 db.Parameters.Add(new PlatformParameter(clock, row["key"], row["value"], row["unit"], row["description"]));
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Categories by path ("Services à domicile/Couture et retouches"); a category renamed or added by an administrator stays.</summary>
+    private async Task SeedCategoriesAsync(CancellationToken cancellationToken)
+    {
+        var all = await db.Categories.ToListAsync(cancellationToken);
+        foreach (var row in Csv.Read("categories.csv"))
+        {
+            var names = row["path"].Split('/');
+            Category? parent = null;
+            for (var i = 0; i < names.Length; i++)
+            {
+                var key = names[i].Trim().ToLowerInvariant();
+                var existing = all.SingleOrDefault(c => c.ParentId == parent?.Id && c.NameKey == key);
+                if (existing is null)
+                {
+                    if (i < names.Length - 1)
+                        throw new InvalidOperationException($"categories.csv: the parent of {row["path"]} comes first.");
+                    var order = int.Parse(row["order"], CultureInfo.InvariantCulture);
+                    var level = Enum.Parse<RequiredLevel>(row["min_level"]);
+                    existing = parent is null
+                        ? Category.Root(clock, names[i], order, Enum.Parse<ServiceFamily>(row["family"]), level)
+                        : Category.Under(clock, parent, names[i], order, level);
+                    db.Categories.Add(existing);
+                    all.Add(existing);
+                }
+
+                parent = existing;
+            }
+        }
+
         await db.SaveChangesAsync(cancellationToken);
     }
 }

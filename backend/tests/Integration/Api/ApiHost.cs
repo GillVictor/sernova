@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -54,6 +55,8 @@ public sealed class ApiHost : WebApplicationFactory<Program>
         builder.UseSetting("Auth:PasswordIterations", "1000"); // fast tests; production keeps 210 000 (D46)
         builder.UseSetting("RateLimiting:Strict:PermitLimit", "1000");
         builder.UseSetting("Cors:AllowedOrigins:0", "https://admin.servnova.test");
+        builder.UseSetting("Files:Root", FilesRoot);
+        builder.UseSetting("Files:MaxBytes", "100000");
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<TimeProvider>();
@@ -62,6 +65,8 @@ public sealed class ApiHost : WebApplicationFactory<Program>
             services.AddSingleton<ISmsSender>(Sms);
         });
     }
+
+    public string FilesRoot { get; } = Path.Combine(Path.GetTempPath(), "servnova-tests", Guid.NewGuid().ToString("N"));
 
     public ServNovaDbContext NewContext() => PostgresFixture.ContextFor(_connectionString);
 
@@ -96,6 +101,42 @@ public sealed class ApiHost : WebApplicationFactory<Program>
     }
 
     public HttpClient Authorized(Session session) => Authorized(session.Tokens.AccessToken);
+
+    /// <summary>Id of a seeded category, by its path ("Services à domicile/Couture et retouches").</summary>
+    public async Task<Guid> CategoryAsync(string path)
+    {
+        await using var db = NewContext();
+        Guid? parent = null;
+        foreach (var name in path.Split('/'))
+        {
+            var key = name.ToLowerInvariant();
+            parent = (await db.Categories.SingleAsync(c => c.ParentId == parent && c.NameKey == key)).Id;
+        }
+
+        return parent!.Value;
+    }
+
+    /// <summary>A location id of the seed (city level).</summary>
+    public async Task<Guid> CityAsync(string city)
+    {
+        await using var db = NewContext();
+        return (await db.Locations.SingleAsync(l => l.City == city && l.District == null)).Id;
+    }
+
+    /// <summary>Signs up and activates the provider capacity with one service.</summary>
+    public async Task<Session> ProviderAsync(string service = "Vente de biens/Vide-grenier")
+    {
+        var session = await SignUpAsync();
+        var response = await Authorized(session).PostAsJsonAsync("/api/v1/users/me/provider", new
+        {
+            businessName = "Atelier Test",
+            workLocationId = await CityAsync("Brazzaville"),
+            coverageMode = "Ville",
+            serviceIds = new[] { await CategoryAsync(service) },
+        });
+        response.EnsureSuccessStatusCode();
+        return session;
+    }
 
     /// <summary>Gives permissions directly in the database (the API offers no way to create an admin, D49).</summary>
     public async Task GrantAsync(Session session, params string[] codes)

@@ -11,6 +11,7 @@
     <ProjectReference Include="..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
     <ProjectReference Include="..\Modules\Notifications\ServNova.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Modules\Accounts\ServNova.Modules.Accounts.csproj" />
+    <ProjectReference Include="..\Modules\Catalog\ServNova.Modules.Catalog.csproj" />
     <ProjectReference Include="..\ServNova.Platform\ServNova.Platform.csproj" />
   </ItemGroup>
   <ItemGroup>

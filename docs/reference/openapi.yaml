@@ -5873,7 +5873,7 @@ components:
       - coverageMode
       - radiusKm
       - workLandmark
-      - domains
+      - services
       - rating
       - reviewCount
       - completionRate
@@ -5942,9 +5942,13 @@ components:
           - 'null'
           maxLength: 200
           description: Visible du client après acceptation seulement
-        domains:
-          type: object
-          description: '[{id, name}] : 1 à 5 catégories'
+        services:
+          type: array
+          items:
+            type: object
+            description: object
+          description: '[{id, name, path}] : 1 à 3 catégories feuilles (D55) ; path = chemin des catégories (« Services à
+            domicile › Couture et retouches »)'
         rating:
           type:
           - number

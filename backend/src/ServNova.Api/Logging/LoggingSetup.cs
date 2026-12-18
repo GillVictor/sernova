@@ -54,7 +54,26 @@ public static class LoggingSetup
                     : http.Request.Path.StartsWithSegments(HealthPath)
                         ? LogEventLevel.Verbose
                         : LogEventLevel.Information;
+            // Secrets passed in a path (signed file link EP-114, device token EP-013) never reach the logs.
+            options.GetMessageTemplateProperties = (http, requestPath, elapsedMs, statusCode) =>
+            [
+                new LogEventProperty("RequestMethod", new ScalarValue(http.Request.Method)),
+                new LogEventProperty("RequestPath", new ScalarValue(MaskSecrets(requestPath))),
+                new LogEventProperty("StatusCode", new ScalarValue(statusCode)),
+                new LogEventProperty("Elapsed", new ScalarValue(elapsedMs)),
+            ];
         });
         return app;
+    }
+
+    private static readonly string[] SecretPathPrefixes = ["/api/v1/files/content/", "/api/v1/users/me/devices/"];
+
+    public static string MaskSecrets(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        foreach (var prefix in SecretPathPrefixes)
+            if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && path.Length > prefix.Length)
+                return prefix + "***";
+        return path;
     }
 }

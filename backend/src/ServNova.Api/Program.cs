@@ -8,6 +8,7 @@ using ServNova.Api.Persistence;
 using ServNova.Api.RateLimiting;
 using ServNova.Api.Startup;
 using ServNova.Modules.Accounts;
+using ServNova.Modules.Catalog;
 using ServNova.Platform;
 using ServNova.SharedKernel;
 
@@ -16,6 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServNovaLogging();
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
     .AddApplicationPart(typeof(AccountsModule).Assembly)
+    .AddApplicationPart(typeof(CatalogModule).Assembly)
     .AddApplicationPart(typeof(PlatformModule).Assembly)
     .AddJsonOptions(options =>
     {
@@ -24,6 +26,7 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>
     })
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ModelStateProblems.Create);
 builder.Services.AddValidatorsFromAssembly(typeof(AccountsModule).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(CatalogModule).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(PlatformModule).Assembly);
 builder.Services.AddExceptionHandler<DomainExceptionHandler>(); // business refusals first
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
@@ -32,8 +35,9 @@ builder.Services.AddServNovaCors(builder.Configuration);
 builder.Services.AddServNovaRateLimiting(builder.Configuration);
 builder.Services.AddServNovaOpenApi();
 builder.Services.AddServNovaPersistence();
-builder.Services.AddPlatformModule();
+builder.Services.AddPlatformModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);
+builder.Services.AddCatalogModule();
 
 var app = builder.Build();
 
@@ -41,6 +45,7 @@ if (Commands.IsCommand(args))
     return await Commands.RunAsync(app, args);
 
 AccountsModule.CheckSecrets(app.Services);
+app.Services.GetRequiredService<ServNova.Platform.Files.FileLinks>(); // Files__LinkKey, required in Production
 await Commands.RunStartupTasksAsync(app);
 
 app.UseServNovaRequestLogging(); // first: every later line carries the TraceId

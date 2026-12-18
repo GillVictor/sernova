@@ -412,22 +412,6 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("ServNova.Modules.Accounts.Domain.ProviderService", b =>
-                {
-                    b.Property<Guid>("ProviderId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("provider_id");
-
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("category_id");
-
-                    b.HasKey("ProviderId", "CategoryId")
-                        .HasName("pk_provider_services");
-
-                    b.ToTable("provider_services", "accounts");
-                });
-
             modelBuilder.Entity("ServNova.Modules.Accounts.Domain.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -726,6 +710,154 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Catalog.Domain.AttributeDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name_key");
+
+                    b.Property<string>("Options")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("options");
+
+                    b.Property<bool>("Required")
+                        .HasColumnType("boolean")
+                        .HasColumnName("required");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("value_type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_attribute_definitions");
+
+                    b.HasIndex("CategoryId", "NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_attribute_definitions_category_id_name_key");
+
+                    b.ToTable("attribute_definitions", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_attribute_definitions_value_type", "value_type IN ('Texte', 'Nombre', 'Booleen', 'Liste')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Catalog.Domain.Category", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("boolean")
+                        .HasColumnName("active");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Family")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("family");
+
+                    b.Property<string>("MinVerificationLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("min_verification_level");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name_key");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("parent_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_categories");
+
+                    b.HasIndex("ParentId", "NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_categories_parent_id_name_key");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("ParentId", "NameKey"), false);
+
+                    b.ToTable("categories", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_categories_family", "family IN ('Numerique', 'Domicile', 'Travaux', 'Vente')");
+
+                            t.HasCheckConstraint("ck_categories_min_verification_level", "min_verification_level IN ('N0', 'N1', 'N2', 'N3')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Catalog.Domain.ProviderService", b =>
+                {
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.HasKey("ProviderId", "CategoryId")
+                        .HasName("pk_provider_services");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_provider_services_category_id");
+
+                    b.ToTable("provider_services", "catalog");
+                });
+
             modelBuilder.Entity("ServNova.Modules.Notifications.Domain.ActionLogEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -784,55 +916,7 @@ namespace ServNova.Persistence.Migrations
                     b.ToTable("action_log", "notifications");
                 });
 
-            modelBuilder.Entity("ServNova.Platform.PlatformParameter", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
-                        .HasColumnName("description");
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)")
-                        .HasColumnName("key");
-
-                    b.Property<DateTimeOffset>("ModifiedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("modified_at");
-
-                    b.Property<string>("Unit")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("unit");
-
-                    b.Property<string>("Value")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
-                        .HasColumnName("value");
-
-                    b.HasKey("Id")
-                        .HasName("pk_parameters");
-
-                    b.HasIndex("Key")
-                        .IsUnique()
-                        .HasDatabaseName("ix_parameters_key");
-
-                    b.ToTable("parameters", "platform");
-                });
-
-            modelBuilder.Entity("ServNova.Platform.StoredFile", b =>
+            modelBuilder.Entity("ServNova.Platform.Files.StoredFile", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
@@ -901,6 +985,54 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Platform.PlatformParameter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("unit");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_parameters");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_parameters_key");
+
+                    b.ToTable("parameters", "platform");
+                });
+
             modelBuilder.Entity("ServNova.Modules.Accounts.Domain.CourierProfile", b =>
                 {
                     b.HasOne("ServNova.Modules.Accounts.Domain.User", null)
@@ -962,16 +1094,6 @@ namespace ServNova.Persistence.Migrations
                         .HasConstraintName("fk_provider_profiles_locations_work_location_id");
                 });
 
-            modelBuilder.Entity("ServNova.Modules.Accounts.Domain.ProviderService", b =>
-                {
-                    b.HasOne("ServNova.Modules.Accounts.Domain.ProviderProfile", null)
-                        .WithMany("Services")
-                        .HasForeignKey("ProviderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_provider_services_provider_profiles_provider_id");
-                });
-
             modelBuilder.Entity("ServNova.Modules.Accounts.Domain.RefreshToken", b =>
                 {
                     b.HasOne("ServNova.Modules.Accounts.Domain.User", null)
@@ -1020,9 +1142,33 @@ namespace ServNova.Persistence.Migrations
                         .HasConstraintName("fk_verifications_provider_profiles_provider_id");
                 });
 
-            modelBuilder.Entity("ServNova.Modules.Accounts.Domain.ProviderProfile", b =>
+            modelBuilder.Entity("ServNova.Modules.Catalog.Domain.AttributeDefinition", b =>
                 {
-                    b.Navigation("Services");
+                    b.HasOne("ServNova.Modules.Catalog.Domain.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_attribute_definitions_categories_category_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Catalog.Domain.Category", b =>
+                {
+                    b.HasOne("ServNova.Modules.Catalog.Domain.Category", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_categories_categories_parent_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Catalog.Domain.ProviderService", b =>
+                {
+                    b.HasOne("ServNova.Modules.Catalog.Domain.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_provider_services_categories_category_id");
                 });
 #pragma warning restore 612, 618
         }

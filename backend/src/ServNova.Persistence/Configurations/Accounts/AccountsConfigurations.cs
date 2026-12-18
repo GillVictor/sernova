@@ -152,18 +152,6 @@ public sealed class ProviderProfileConfiguration : IEntityTypeConfiguration<Prov
         builder.AsText(e => e.Status, "status");
         builder.Property(e => e.MobileMoneyNumber).HasMaxLength(16);
         builder.AsText(e => e.MobileMoneyOperator, "mobile_money_operator");
-        builder.HasMany(e => e.Services).WithOne().HasForeignKey(s => s.ProviderId).OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation(e => e.Services).HasField("_services").UsePropertyAccessMode(PropertyAccessMode.Field);
-    }
-}
-
-public sealed class ProviderServiceConfiguration : IEntityTypeConfiguration<ProviderService>
-{
-    public void Configure(EntityTypeBuilder<ProviderService> builder)
-    {
-        // The category lives in the Catalog module: no foreign key across modules, the handler checks it.
-        builder.ToTable("provider_services", ModuleSchemas.Accounts);
-        builder.HasKey(e => new { e.ProviderId, e.CategoryId });
     }
 }
 

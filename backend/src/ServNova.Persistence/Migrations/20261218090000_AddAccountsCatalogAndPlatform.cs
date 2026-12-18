@@ -6,16 +6,49 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ServNova.Persistence.Migrations
 {
     /// <inheritdoc />
-    public partial class AddAccountsAndPlatform : Migration
+    public partial class AddAccountsCatalogAndPlatform : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.EnsureSchema(
+                name: "catalog");
+
+            migrationBuilder.EnsureSchema(
                 name: "accounts");
 
             migrationBuilder.EnsureSchema(
                 name: "platform");
+
+            migrationBuilder.CreateTable(
+                name: "categories",
+                schema: "catalog",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    parent_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    name_key = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    display_order = table.Column<int>(type: "integer", nullable: false),
+                    active = table.Column<bool>(type: "boolean", nullable: false),
+                    family = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    min_verification_level = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    modified_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_categories", x => x.id);
+                    table.CheckConstraint("ck_categories_family", "family IN ('Numerique', 'Domicile', 'Travaux', 'Vente')");
+                    table.CheckConstraint("ck_categories_min_verification_level", "min_verification_level IN ('N0', 'N1', 'N2', 'N3')");
+                    table.ForeignKey(
+                        name: "fk_categories_categories_parent_id",
+                        column: x => x.parent_id,
+                        principalSchema: "catalog",
+                        principalTable: "categories",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
 
             migrationBuilder.CreateTable(
                 name: "countries",
@@ -111,6 +144,55 @@ namespace ServNova.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_sms_codes", x => x.id);
                     table.CheckConstraint("ck_sms_codes_purpose", "purpose IN ('Verification', 'Reinitialisation')");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "attribute_definitions",
+                schema: "catalog",
+                columns: table => new
+                {
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
+                    category_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    name = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    name_key = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
+                    value_type = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    required = table.Column<bool>(type: "boolean", nullable: false),
+                    options = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    modified_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_attribute_definitions", x => x.id);
+                    table.CheckConstraint("ck_attribute_definitions_value_type", "value_type IN ('Texte', 'Nombre', 'Booleen', 'Liste')");
+                    table.ForeignKey(
+                        name: "fk_attribute_definitions_categories_category_id",
+                        column: x => x.category_id,
+                        principalSchema: "catalog",
+                        principalTable: "categories",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "provider_services",
+                schema: "catalog",
+                columns: table => new
+                {
+                    provider_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    category_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    added_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("pk_provider_services", x => new { x.provider_id, x.category_id });
+                    table.ForeignKey(
+                        name: "fk_provider_services_categories_category_id",
+                        column: x => x.category_id,
+                        principalSchema: "catalog",
+                        principalTable: "categories",
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -354,26 +436,6 @@ namespace ServNova.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "provider_services",
-                schema: "accounts",
-                columns: table => new
-                {
-                    provider_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    category_id = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_provider_services", x => new { x.provider_id, x.category_id });
-                    table.ForeignKey(
-                        name: "fk_provider_services_provider_profiles_provider_id",
-                        column: x => x.provider_id,
-                        principalSchema: "accounts",
-                        principalTable: "provider_profiles",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "verifications",
                 schema: "accounts",
                 columns: table => new
@@ -402,6 +464,21 @@ namespace ServNova.Persistence.Migrations
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "ix_attribute_definitions_category_id_name_key",
+                schema: "catalog",
+                table: "attribute_definitions",
+                columns: new[] { "category_id", "name_key" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "ix_categories_parent_id_name_key",
+                schema: "catalog",
+                table: "categories",
+                columns: new[] { "parent_id", "name_key" },
+                unique: true)
+                .Annotation("Npgsql:NullsDistinct", false);
 
             migrationBuilder.CreateIndex(
                 name: "ix_countries_code",
@@ -477,6 +554,12 @@ namespace ServNova.Persistence.Migrations
                 column: "work_location_id");
 
             migrationBuilder.CreateIndex(
+                name: "ix_provider_services_category_id",
+                schema: "catalog",
+                table: "provider_services",
+                column: "category_id");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_refresh_tokens_family_id",
                 schema: "accounts",
                 table: "refresh_tokens",
@@ -537,6 +620,10 @@ namespace ServNova.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "attribute_definitions",
+                schema: "catalog");
+
+            migrationBuilder.DropTable(
                 name: "courier_profiles",
                 schema: "accounts");
 
@@ -554,7 +641,7 @@ namespace ServNova.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "provider_services",
-                schema: "accounts");
+                schema: "catalog");
 
             migrationBuilder.DropTable(
                 name: "refresh_tokens",
@@ -571,6 +658,10 @@ namespace ServNova.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "verifications",
                 schema: "accounts");
+
+            migrationBuilder.DropTable(
+                name: "categories",
+                schema: "catalog");
 
             migrationBuilder.DropTable(
                 name: "permissions",

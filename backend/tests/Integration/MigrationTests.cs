@@ -32,7 +32,7 @@ public class MigrationTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         Assert.Equal(3, applied.Count);
         Assert.EndsWith("_Initial", applied[0], StringComparison.Ordinal);
         Assert.EndsWith("_AddActionLog", applied[1], StringComparison.Ordinal);
-        Assert.EndsWith("_AddAccountsAndPlatform", applied[2], StringComparison.Ordinal);
+        Assert.EndsWith("_AddAccountsCatalogAndPlatform", applied[2], StringComparison.Ordinal);
     }
 
     [Fact]

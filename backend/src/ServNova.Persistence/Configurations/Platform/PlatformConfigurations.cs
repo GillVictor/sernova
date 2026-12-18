@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ServNova.Persistence.Conventions;
 using ServNova.Platform;
+using ServNova.Platform.Files;
 
 namespace ServNova.Persistence.Configurations.Platform;
 

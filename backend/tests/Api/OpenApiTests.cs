@@ -15,6 +15,7 @@ public class OpenApiTests
             // Production refuses to start without its secrets: test values, never used elsewhere.
             builder.UseSetting("Auth:SigningKey", Convert.ToBase64String(new byte[32]));
             builder.UseSetting("Auth:SmsCodePepper", Convert.ToBase64String(new byte[32]));
+            builder.UseSetting("Files:LinkKey", Convert.ToBase64String(new byte[32]));
             if (enabled is not null) builder.UseSetting("OpenApi:Enabled", enabled);
         }
     }

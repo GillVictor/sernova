@@ -1,17 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using ServNova.Modules.Accounts.Domain;
 using ServNova.Modules.Accounts.Infrastructure;
+using ServNova.Modules.Catalog.Domain;
+using ServNova.Modules.Catalog.Infrastructure;
 using ServNova.Persistence.Conventions;
 using ServNova.Platform;
+using ServNova.Platform.Files;
 
 namespace ServNova.Persistence;
 
 /// <summary>
 /// The one database context of the modular monolith (D51). Each module's tables are configured in
 /// <c>Configurations/&lt;Module&gt;</c>, in the module's own PostgreSQL schema. Each module sees only its
-/// own tables, through its interface (<see cref="IAccountsDb"/>, <see cref="IPlatformDb"/>, D64).
+/// own tables, through its interface (<see cref="IAccountsDb"/>, <see cref="ICatalogDb"/>, <see cref="IPlatformDb"/>, D64).
 /// </summary>
-public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, IPlatformDb
+public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, ICatalogDb, IPlatformDb
 {
     public DbSet<Country> Countries => Set<Country>();
 
@@ -34,6 +37,12 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
     public DbSet<CourierProfile> CourierProfiles => Set<CourierProfile>();
 
     public DbSet<Verification> Verifications => Set<Verification>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    public DbSet<AttributeDefinition> AttributeDefinitions => Set<AttributeDefinition>();
+
+    public DbSet<ProviderService> ProviderServices => Set<ProviderService>();
 
     public DbSet<PlatformParameter> Parameters => Set<PlatformParameter>();
 
