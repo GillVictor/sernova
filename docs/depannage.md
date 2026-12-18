@@ -22,6 +22,7 @@ Si une étape échoue, le message renvoie au bon point de cette fiche.
 | P-03 | `Could not find the global property 'UserSecretsId'` | `dotnet user-secrets set` |
 | P-04 | `The secret Auth__SigningKey is required in Production` | `dotnet run` |
 | P-05 | `password authentication failed for user "servnova"` | démarrage de l'API |
+| P-07 | `403` et `"code": "PHONE_NOT_VERIFIED"` à la connexion | Postman, Swagger |
 | P-06 | Écran blanc ou « Impossible de charger » dans l'application web | navigateur |
 
 ---
@@ -103,3 +104,10 @@ les offres de test sont à recréer ensuite (les données de départ se recharge
    `flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5080/api/v1`.
 3. Le port web est bien 8080 (seul autorisé par le profil `dev`, avec 3000 pour l'administration).
 4. Onglets « Demandes » et « Commandes » : « Bientôt disponible » est normal jusqu'aux lots 3 et 6.
+
+## P-07 : PHONE_NOT_VERIFIED à la connexion
+**Cause** : le compte a été créé (`POST /api/v1/auth/register`) mais le code SMS n'a pas été saisi.
+**Solution** : chercher dans la fenêtre de l'API la ligne `DEV SMS to ... (Verification): code 123456`,
+puis `POST /api/v1/auth/verify-phone` avec `{"phone":"+242...","code":"123456"}`. Le code expire :
+s'il est refusé, en redemander un avec `POST /api/v1/auth/resend-code` et `{"phone":"+242..."}`.
+Ensuite la connexion répond 200 avec `accessToken`. Swagger : http://localhost:5080/swagger (guide, 2 bis).

@@ -38,7 +38,15 @@ l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health r
 dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.manage offers.review users.manage settings.manage permissions.manage
 ```
 
-## 2 bis. Essayer l'API avec Postman
+## 2 bis. Essayer l'API avec Swagger (le plus simple)
+API lancée avec le profil `dev`, ouvrir http://localhost:5080/swagger (développement seulement, D71).
+1. Ouvrir `POST /api/v1/auth/login`, « Try it out », saisir le numéro et le mot de passe, « Execute ».
+   Un compte qui vient d'être créé doit d'abord passer par `POST /api/v1/auth/verify-phone` (sinon
+   403 `PHONE_NOT_VERIFIED`) avec le code affiché dans la fenêtre de l'API.
+2. Copier la valeur de `accessToken` (sans les guillemets), cliquer sur « Authorize » en haut, la coller, « Authorize ».
+3. Toutes les routes protégées partent alors avec le jeton. Il dure 15 minutes : recommencer en cas de 401.
+
+## 2 ter. Essayer l'API avec Postman
 1. Import, Link : `http://localhost:5080/openapi/v1.json` (routes réellement codées).
 2. Sur la collection, onglet Variables : `baseUrl` = `http://localhost:5080`. Onglet Authorization :
    type Bearer Token, Token = `{{token}}`. Chaque requête protégée garde « Inherit auth from parent ».
