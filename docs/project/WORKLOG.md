@@ -141,3 +141,22 @@ Fait : modules Accounts, Catalog et Platform branchés sur la base (D64, D65) ; 
 Décisions : D64 à D67. Contrat : `providerProfile.services` remplace `domains`, permissions admin alignées (D66).
 Suit : lot 1b, brancher l'authentification mobile et les écrans admin (catégories, utilisateurs, paramètres) sur la vraie API ; puis lot 2 (offres).
 À signaler : Kintélé n'a pas de coordonnées dans le fichier de départ, elle n'est pas chargée ; les coordonnées des neuf autres villes restent « à vérifier » (refusées hors développement, OP-45).
+
+## 2026-12-18 : lot 1b, fronts branchés sur la vraie API
+Instance : Claude (instance unique, D63), branche `feat/lot1b-fronts-api` (issue de `feat/lot1-backend-socle`).
+Fait : administration web essayée dans Chromium contre l'API locale (connexion, EP-009, arbre, création, caractéristique Liste, modification et désactivation, doublon 409) ; famille « Livraison » retirée, familles affichées en français. Mobile : Flutter 3.50.3 installé, `pubspec.lock` complété (file_picker, flutter_secure_storage), « domaines » renommés « services » (route `/providers/me/services`, `serviceIds`, 3 au plus, `SERVICE_LIMIT_EXCEEDED`), numéro du Congo accepté sans indicatif (D68), test réel `test/live` (connexion, renouvellement, compte, catégories, localités, devenir prestataire, services, profil public, justificatif) au vert, version web debug essayée dans Chromium (connexion, espace prestataire). API : profil `dev` et `dotnet user-secrets` ; job CI `mobile` (D69) ; guide `docs/guide-essai.md`. Tests : mobile 423, administration 70.
+Suit : retour de Marly sur l'essai, fusion des PR #21 puis lot 1b, puis lot 2 (catalogue et offres).
+À signaler : une version web en mode profile ou release refuse le HTTP local (voulu) : utiliser `flutter run` en debug pour les essais.
+
+
+## 2026-12-18 : lot 2, offres et notifications
+Instance : Claude (instance unique, D63), branche `feat/lot2-offers-notifications` (issue de `feat/lot1b-fronts-api`).
+Pourquoi : Marly a vu « Impossible de charger » sur la recherche, Mes offres, Commandes, Demandes et Notifications ; ces écrans appelaient des routes absentes. Le guide disait « c'est attendu » : ce n'était pas acceptable.
+Fait : serveur des offres (EP-026 à EP-035, EP-037 : brouillon, articles, publication, désactivation, créneaux avec verrou consultatif, recherche avec couverture, fiche, offres publiées du profil public EP-019), validation admin (EP-086 à EP-088, `offers.review`), module Notifications (EP-109 à EP-112, `INotifier` pour les lots suivants) ; migration `AddOffersSlotsAndNotifications` ; mobile aligné (Money en entrée, modes de remise du dictionnaire, statut EnVérification et motif de refus, plus de portée internationale, EP-065 = `/prestations`) ; Commandes et Demandes en état vide tant que les lots 3 et 6 manquent ; administration web : écran « Offres à valider » ; `ApiFactory` des tests en environnement Testing (les secrets utilisateur du poste faisaient échouer un test). Essai dans Chromium contre l'API : connexion, recherche, fiche, profil, tableau de bord, Mes offres, Demandes, Commandes, Compte, sans aucune erreur.
+Décision : D70. Contrat : EP-026 sans `scope`, EP-028 sans `INTERNATIONAL_NOT_VALIDATED`, élément d'EP-030 décrit, `OFFER_LOCKED` = offre en vérification.
+Suit : retour de Marly, fusions #21, #22 puis ce lot ; lot 3 (voie A : commande, prestation).
+À signaler : la carte (EP-036) reste à faire ; la recherche filtre en mémoire (2 000 offres au plus, D70 d).
+
+## 2026-12-18 : premier essai sur le poste de Marly, dépannage
+Instance : Claude, branche `feat/lot2-offers-notifications`.
+Problèmes vus sur Windows : `.env` absent, port 5432 refusé, branche `main` sans le lot 1b (ni `UserSecretsId` ni profil `dev`), mot de passe gardé par le volume. Fait : fiche `docs/depannage.md` (P-01 à P-06), port de la base réglable (`DB_PORT`), messages d'erreur de démarrage qui donnent la commande, script `backend/scripts/dev.ps1` (essayé avec PowerShell 7 sous Linux : création de `.env`, base, alignement du mot de passe sans perte de données, secrets, API qui répond). Résultat : l'API tourne chez Marly.

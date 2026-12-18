@@ -13,6 +13,7 @@ const known = new Set([
   "NOT_FOUND",
   "DUPLICATE_NAME",
   "CATEGORY_IN_USE",
+  "INVALID_TRANSITION",
 ]);
 
 /** Turns an error into a French message. Stable codes only: server texts are never shown. */

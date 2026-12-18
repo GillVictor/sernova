@@ -145,7 +145,7 @@ public sealed record PublicProviderView(
 /// <summary>EP-019: GET /providers/{id}. Public. An inactive or unknown profile: 404.</summary>
 [ApiController]
 [Route(Policies.ApiBase + "/providers")]
-public sealed class PublicProviderEndpoint(IAccountsDb db, IProviderServices services) : ControllerBase
+public sealed class PublicProviderEndpoint(IAccountsDb db, IProviderServices services, IProviderOffers offers) : ControllerBase
 {
     [HttpGet("{id:guid}")]
     public async Task<PublicProviderView> Get(Guid id, CancellationToken cancellationToken)
@@ -156,7 +156,8 @@ public sealed class PublicProviderEndpoint(IAccountsDb db, IProviderServices ser
         // A provider working from home shows the city only (S1-06).
         var quartier = profile.ActiveLocation == ActiveLocation.Domicile ? null : location?.District;
         return new PublicProviderView(profile.Id, profile.BusinessName, profile.Description, profile.Level, null, 0,
-            location?.City, quartier, await services.ListAsync(profile.Id, cancellationToken), []); // offers: lot 2; reviews: lot 5
+            location?.City, quartier, await services.ListAsync(profile.Id, cancellationToken),
+            await offers.PublishedAsync(profile.Id, cancellationToken)); // reviews: lot 5
     }
 }
 

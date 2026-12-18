@@ -29,3 +29,6 @@ button:disabled { opacity:.6; cursor:progress; }
 .notice { color:var(--accent); margin:.5rem 0; }
 .page button[type="submit"] { padding:.5rem 1rem; border:0; border-radius:.375rem; background:var(--accent); color:#fff; font:inherit; cursor:pointer; }
 .field-help__bubble::before { content:""; position:absolute; left:0; right:0; top:-.5rem; height:.5rem; }
+button.primary, button.secondary { padding:.5rem 1rem; border-radius:.375rem; font:inherit; cursor:pointer; }
+button.primary { border:0; background:var(--accent); color:#fff; }
+button.secondary { border:1px solid var(--accent); background:transparent; color:var(--accent); }

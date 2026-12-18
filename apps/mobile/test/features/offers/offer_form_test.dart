@@ -35,7 +35,6 @@ OfferDraft draft({
   String fee = '',
   Set<HandoverMode> handover = const {},
   Map<String, String> attributes = const {},
-  bool international = false,
 }) =>
     OfferDraft(
       categoryId: categoryId,
@@ -47,7 +46,6 @@ OfferDraft draft({
       deliveryFeeText: fee,
       handoverModes: handover,
       attributes: attributes,
-      international: international,
     );
 
 const leaf = CategoryNode(id: 'c1', name: 'Plomberie');
@@ -111,31 +109,29 @@ void main() {
         'type': 'Service',
         'modality': 'ADomicile',
         'pricingMode': 'Fixe',
-        'price': 15000,
+        'price': {'amount': 15000, 'currency': 'XAF'},
         'currency': 'XAF',
-        'scope': 'Locale',
         'attributes': [
           {'definitionId': 'a1', 'value': 'Grohe'}
         ],
       });
     });
 
-    test('good: fee and handover modes; quote: no price; international scope', () {
+    test('good: fee and handover modes as amounts; quote: no price', () {
       final j = offerDraftToJson(
         draft(
           type: OfferType.good,
           pricing: PricingMode.onQuote,
           price: '',
           fee: '2 500',
-          handover: {HandoverMode.delivery, HandoverMode.pickup},
-          international: true,
+          handover: {HandoverMode.sellerDelivery, HandoverMode.pickup},
         ),
         currency: 'XAF',
       );
       expect(j.containsKey('price'), isFalse);
-      expect(j['deliveryFee'], 2500);
-      expect(j['handoverModes'], ['Retrait', 'Livraison']);
-      expect(j['scope'], 'Internationale');
+      expect(j['deliveryFee'], {'amount': 2500, 'currency': 'XAF'});
+      expect(j['handoverModes'], ['RetraitClient', 'LivraisonVendeur']);
+      expect(j.containsKey('scope'), isFalse);
       expect(j['type'], 'Bien');
     });
   });
@@ -188,7 +184,7 @@ void main() {
       expect(log.single.method, 'POST');
       expect(log.single.url.path, '/api/v1/offers');
       expect(jsonDecode(log.single.body)['categoryId'], 'c1');
-      expect(jsonDecode(log.single.body)['price'], 15000);
+      expect(jsonDecode(log.single.body)['price'], {'amount': 15000, 'currency': 'XAF'});
     });
   });
 
@@ -338,7 +334,7 @@ void main() {
       await tester.tap(find.byKey(const Key('offer-form-type-Bien')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('offer-form-delivery-fee')), findsOneWidget);
-      expect(find.byKey(const Key('offer-form-handover-Retrait')), findsOneWidget);
+      expect(find.byKey(const Key('offer-form-handover-RetraitClient')), findsOneWidget);
 
       await tester.ensureVisible(find.byKey(const Key('offer-form-pricing-SurDevis')));
       await tester.tap(find.byKey(const Key('offer-form-pricing-SurDevis')));

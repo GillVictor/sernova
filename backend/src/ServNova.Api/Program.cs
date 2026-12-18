@@ -19,6 +19,7 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>
     .AddApplicationPart(typeof(AccountsModule).Assembly)
     .AddApplicationPart(typeof(CatalogModule).Assembly)
     .AddApplicationPart(typeof(PlatformModule).Assembly)
+    .AddApplicationPart(typeof(ServNova.Modules.Notifications.NotificationsModule).Assembly)
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); // enumerations by name, as in the contract
@@ -38,6 +39,7 @@ builder.Services.AddServNovaPersistence();
 builder.Services.AddPlatformModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);
 builder.Services.AddCatalogModule();
+ServNova.Modules.Notifications.NotificationsModule.AddNotificationsModule(builder.Services);
 
 var app = builder.Build();
 

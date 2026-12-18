@@ -65,18 +65,18 @@ class FakeMyOffersRepository implements MyOffersRepository {
 
   @override
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available}) async {
+      {required String designation, required int price, required bool available, required String currency}) async {
     final list = _items.putIfAbsent(offerId, () => []);
     list.add(OfferItem(
       id: 'it${list.length + 1}',
       designation: designation,
       available: available,
-      price: Money(amount: price, currency: 'XAF'),
+      price: Money(amount: price, currency: currency),
     ));
   }
 
   @override
-  Future<void> updateItem(String offerId, String itemId, ItemChanges changes) async {
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes, {required String currency}) async {
     final list = _items[offerId] ?? [];
     for (var i = 0; i < list.length; i++) {
       if (list[i].id != itemId) continue;
@@ -86,7 +86,7 @@ class FakeMyOffersRepository implements MyOffersRepository {
         available: changes.available ?? list[i].available,
         price: changes.price == null
             ? list[i].price
-            : Money(amount: changes.price!, currency: 'XAF'),
+            : Money(amount: changes.price!, currency: currency),
       );
     }
   }
@@ -112,7 +112,7 @@ class FakeMyOffersRepository implements MyOffersRepository {
         pricingMode: draft.pricingMode,
         modality: draft.modality,
         price: draft.pricingMode.needsPrice && price != null ? Money(amount: price, currency: currency) : null,
-        international: draft.international,
+        currency: currency,
       ),
     );
   }

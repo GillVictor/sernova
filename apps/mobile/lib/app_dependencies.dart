@@ -30,8 +30,10 @@ class AppDependencies {
         catalog: HttpCatalogRepository(api),
         provider: HttpProviderRepository(api),
         account: HttpAccountRepository(api),
-        orders: HttpOrderRepository(api),
-        requests: HttpRequestFeedRepository(api),
+        // Orders (lot 3) and the request feed (lot 6) are not served yet:
+        // swap in HttpOrderRepository / HttpRequestFeedRepository with them.
+        orders: const NotYetServedOrderRepository(),
+        requests: const NotYetServedRequestFeedRepository(),
         notifications: HttpNotificationRepository(api),
         files: const PlatformFileSource(),
         myOffers: HttpMyOffersRepository(api),

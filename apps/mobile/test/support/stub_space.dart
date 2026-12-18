@@ -68,8 +68,8 @@ class StubSpace
   Object? profileError;
   Object? updateError;
   Object? activateError;
-  Object? domainsError;
-  final List<List<String>> domainCalls = [];
+  Object? servicesError;
+  final List<List<String>> serviceCalls = [];
   Object? verificationsError;
   Object? verificationError;
   final List<({VerificationType type, PickedFile file})> verificationRequests = [];
@@ -86,9 +86,9 @@ class StubSpace
 
   // ProviderRepository
   @override
-  Future<void> setDomains(List<String> categoryIds) async {
-    domainCalls.add(categoryIds);
-    if (domainsError != null) throw domainsError!;
+  Future<void> setServices(List<String> serviceIds) async {
+    serviceCalls.add(serviceIds);
+    if (servicesError != null) throw servicesError!;
   }
 
   @override

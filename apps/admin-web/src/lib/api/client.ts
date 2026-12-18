@@ -18,7 +18,7 @@ export interface CurrentUser {
  * Shapes below follow the contract's indicative field names (sheet "Endpoints");
  * see OP-17 in docs/open-points.md.
  */
-export type Family = "Numerique" | "Domicile" | "Travaux" | "Vente" | "Livraison";
+export type Family = "Numerique" | "Domicile" | "Travaux" | "Vente";
 export type VerificationLevel = "N0" | "N1" | "N2" | "N3";
 export type ValueType = "Texte" | "Nombre" | "Booleen" | "Liste";
 
@@ -61,6 +61,32 @@ export interface AddAttributeInput {
   valueType: ValueType;
   required: boolean;
   options?: string;
+}
+
+export interface Money {
+  amount: number;
+  currency: string;
+}
+
+/** EP-086 element: the offer as its owner sees it, and its provider (no contact detail). */
+export interface OfferToReview {
+  offer: {
+    id: string;
+    title: string;
+    description: string;
+    categoryName?: string | null;
+    type: "Service" | "Bien";
+    modality: "ADistance" | "ADomicile" | "EnLocal";
+    pricingMode: "Fixe" | "Horaire" | "SurDevis";
+    price?: Money | null;
+    items: unknown[];
+  };
+  provider: { id: string; businessName: string; level: VerificationLevel; city?: string | null };
+}
+
+export interface Page<T> {
+  items: T[];
+  nextCursor?: string | null;
 }
 
 type Fetch = typeof fetch;
@@ -151,6 +177,21 @@ export class ApiClient {
       auth: true,
       params: { id: categoryId },
     });
+  }
+
+  // EP-086
+  listOffersToReview(): Promise<Page<OfferToReview>> {
+    return this.send<Page<OfferToReview>>(routes.offersToReview, { auth: true });
+  }
+
+  // EP-087
+  approveOffer(id: string): Promise<void> {
+    return this.send<void>(routes.approveOffer, { auth: true, params: { id } });
+  }
+
+  // EP-088
+  rejectOffer(id: string, reason: string): Promise<void> {
+    return this.send<void>(routes.rejectOffer, { body: { reason }, auth: true, params: { id } });
   }
 
   private async send<T>(

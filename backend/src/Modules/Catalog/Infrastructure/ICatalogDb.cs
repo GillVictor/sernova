@@ -13,6 +13,12 @@ public interface ICatalogDb
 
     DbSet<ProviderService> ProviderServices { get; }
 
+    DbSet<Offer> Offers { get; }
+
+    DbSet<OfferItem> OfferItems { get; }
+
+    DbSet<Slot> Slots { get; }
+
     DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

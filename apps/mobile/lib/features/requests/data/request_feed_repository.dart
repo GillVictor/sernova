@@ -23,3 +23,12 @@ class HttpRequestFeedRepository implements RequestFeedRepository {
     return Count(items.length, atLeast: parseNextCursor(body) != null);
   }
 }
+
+/// Used until the server serves EP-043 (lot 6, voie B). No request can exist
+/// before that lot, so zero is the truth, not a placeholder error.
+class NotYetServedRequestFeedRepository implements RequestFeedRepository {
+  const NotYetServedRequestFeedRepository();
+
+  @override
+  Future<Count> countOpenRequests() async => const Count(0);
+}

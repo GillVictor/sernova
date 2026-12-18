@@ -1,0 +1,111 @@
+# Guide d'essai local (backend, administration web, application mobile)
+
+Ce guide lance toute la plateforme sur un poste de développement (Windows, macOS ou Linux), sans
+fournisseur SMS réel : les codes s'affichent dans le journal de l'API (D48).
+
+## Prérequis
+- La bonne branche : tant que la PR #23 n'est pas fusionnée, `git fetch` puis `git checkout feat/lot2-offers-notifications`.
+- SDK .NET 10, Docker Desktop, Node 22 ou plus récent, Flutter (canal stable) et Chrome.
+- Pour un téléphone Android : le câble USB, le mode développeur et `adb` (fourni avec Android Studio).
+
+## 1. Base de données et API
+Le plus simple (Windows, dans le dossier `backend`, Docker Desktop lancé) :
+`powershell -ExecutionPolicy Bypass -File scripts\dev.ps1` fait toutes les étapes ci-dessous
+(voir la [fiche de dépannage](depannage.md)). Pas à pas, Windows (PowerShell), dans le dossier `backend` :
+```powershell
+Copy-Item .env.example .env
+notepad .env                           # remplacer change-me-locally par un mot de passe, ex. servnova-dev, puis enregistrer
+docker compose up -d                   # PostgreSQL 17 sur 127.0.0.1:5432 (Docker Desktop doit être lancé)
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=servnova-dev" --project src/ServNova.Api
+dotnet run --project src/ServNova.Api --launch-profile dev
+```
+macOS ou Linux : `cp .env.example .env` à la place de `Copy-Item`, le reste est identique.
+Le mot de passe doit être le même dans `.env` et dans la commande `user-secrets`. Sans `.env`, Docker
+répond « required variable POSTGRES_PASSWORD is missing a value ».
+En cas d'erreur, voir la fiche [Résolution des problèmes](depannage.md).
+
+Le profil `dev` (`src/ServNova.Api/Properties/launchSettings.json`) démarre l'API sur
+`http://localhost:5080` en Development, applique les migrations, charge les données de départ (Congo,
+localités, catégories, permissions, paramètres) et autorise l'administration (port 3000) et
+l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health répond `{"status":"ok"}`.
+
+## 2. Créer un compte et le rendre administrateur
+1. Créer un compte dans l'application mobile (étape 4) ou avec la requête EP-001.
+2. Le code SMS apparaît dans la fenêtre de l'API : `DEV SMS to *********0001 (Verification): code 428775`.
+3. Saisir ce code dans l'application.
+4. Donner les droits d'administration (API arrêtée ou dans une autre fenêtre) :
+```
+dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.manage offers.review users.manage settings.manage permissions.manage
+```
+
+## 2 bis. Essayer l'API avec Swagger (le plus simple)
+API lancée avec le profil `dev`, ouvrir http://localhost:5080/swagger (développement seulement, D71).
+1. Ouvrir `POST /api/v1/auth/login`, « Try it out », saisir le numéro et le mot de passe, « Execute ».
+   Un compte qui vient d'être créé doit d'abord passer par `POST /api/v1/auth/verify-phone` (sinon
+   403 `PHONE_NOT_VERIFIED`) avec le code affiché dans la fenêtre de l'API.
+2. Copier la valeur de `accessToken` (sans les guillemets), cliquer sur « Authorize » en haut, la coller, « Authorize ».
+3. Toutes les routes protégées partent alors avec le jeton. Il dure 15 minutes : recommencer en cas de 401.
+
+## 2 ter. Essayer l'API avec Postman
+1. Import, Link : `http://localhost:5080/openapi/v1.json` (routes réellement codées).
+2. Sur la collection, onglet Variables : `baseUrl` = `http://localhost:5080`. Onglet Authorization :
+   type Bearer Token, Token = `{{token}}`. Chaque requête protégée garde « Inherit auth from parent ».
+3. `POST /api/v1/auth/register`, corps JSON :
+   `{"phone":"+242061234567","password":"Servnova-Essai-2026","displayName":"Marly Test","language":"fr","countryCode":"CG"}`
+   (mot de passe de 10 caractères au moins ; réponse 201, le code s'affiche dans la fenêtre de l'API).
+4. `POST /api/v1/auth/verify-phone` : `{"phone":"+242061234567","code":"428775"}`. Réponse : `accessToken`.
+5. Ensuite, se connecter avec `POST /api/v1/auth/login` : `{"phone":"+242061234567","password":"Servnova-Essai-2026"}`.
+   Pour enregistrer le jeton tout seul, onglet Scripts, « Post-response » de cette requête :
+   `pm.collectionVariables.set("token", pm.response.json().accessToken);`
+6. Le jeton dure 15 minutes : relancer la connexion quand une route répond 401. Les routes de connexion
+   et d'inscription sont limitées à 5 appels par minute (429 sinon : attendre une minute).
+
+## 3. Administration web
+```
+cd apps/admin-web
+npm install
+$env:NEXT_PUBLIC_API_BASE_URL="http://localhost:5080/api/v1"   # PowerShell (bash : export NEXT_PUBLIC_API_BASE_URL=...)
+npm run dev                                                      # http://localhost:3000
+```
+À essayer : connexion, « Gérer les catégories », créer une catégorie, ajouter une caractéristique
+de type Liste, désactiver une catégorie, créer un doublon (message « Ce nom existe déjà »).
+Avec la permission `offers.review` : « Valider les offres » (valider et publier, ou refuser avec un motif).
+Les jetons restent en mémoire : recharger la page demande une nouvelle connexion (OP-15).
+
+## 4. Application mobile
+Dans le navigateur :
+```
+cd apps/mobile
+flutter pub get
+flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5080/api/v1
+```
+Sur un téléphone Android branché en USB (débogage USB activé) :
+```
+adb reverse tcp:5080 tcp:5080
+flutter run --dart-define=API_BASE_URL=http://localhost:5080/api/v1
+```
+Sur l'émulateur Android : `--dart-define=API_BASE_URL=http://10.0.2.2:5080/api/v1`.
+Le HTTP n'est accepté que pour l'API locale et en mode debug ; une version release exige HTTPS.
+
+À essayer : créer un compte (un numéro du Congo s'écrit sans indicatif : `06 123 45 67`), saisir le
+code SMS, se déconnecter et se reconnecter, mot de passe oublié, « Devenir prestataire » (nom commercial,
+localité, 1 à 3 services), puis dans l'espace prestataire : modifier le profil, changer les services,
+demander une vérification d'identité avec une photo ou un PDF.
+
+Offres (lot 2), dans l'espace prestataire : « Mes offres », « Nouvelle offre » (service à prix fixe,
+horaire ou sur devis ; ou vente d'un bien avec ses articles et ses modes de remise), publier,
+désactiver, republier. Côté client : l'accueil liste les offres publiées, la fiche s'ouvre avec le
+prestataire et « Voir le profil ». Si le prestataire couvre tout le pays, l'offre passe « En
+vérification » : l'administrateur la valide ou la refuse (avec un motif) dans « Valider les offres »
+de l'administration web, et le prestataire voit le motif dans « Mes offres ».
+Notifications : la cloche et le bloc du tableau de bord lisent la vraie API (vides pour l'instant).
+
+Les onglets « Demandes » et « Commandes » affichent « Bientôt disponible » et les compteurs du tableau
+de bord restent à 0 : ces parcours arrivent aux lots 3 (commande) et 6 (demande) et aucune commande
+ne peut exister avant (D70).
+
+## Ce qui est vérifié automatiquement
+- Backend : `cd backend && dotnet test` (Docker requis).
+- Administration : `cd apps/admin-web && npm run typecheck && npm test`.
+- Mobile : `cd apps/mobile && flutter analyze && flutter test` ; contre une API qui tourne :
+  `LIVE_API_BASE_URL=http://localhost:5080/api/v1 LIVE_PHONE=+242... LIVE_PASSWORD=... flutter test test/live`.

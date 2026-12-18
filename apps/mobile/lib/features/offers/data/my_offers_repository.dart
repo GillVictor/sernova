@@ -23,14 +23,15 @@ abstract class MyOffersRepository {
   /// EP-031 `POST /offers/{id}/items`. OFFER_NOT_A_GOOD (422). The 201 body is
   /// not read: the app reloads the items.
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available});
+      {required String designation, required int price, required bool available, required String currency});
 
   /// EP-032 `PATCH /offers/{id}/items/{itemId}`: only the changed fields.
-  Future<void> updateItem(String offerId, String itemId, ItemChanges changes);
+  /// Prices are in the offer's [currency].
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes, {required String currency});
 
   /// EP-028 `POST /offers/{id}/publish`. PROFILE_NOT_ACTIVE (403),
-  /// OFFER_INCOMPLETE (422), INTERNATIONAL_NOT_VALIDATED (409). The 200 body
-  /// is not read.
+  /// OFFER_INCOMPLETE (422). A provider covering the whole country gets
+  /// EnVerification (D58). The 200 body is not read.
   Future<void> publish(String id);
 
   /// EP-029 `POST /offers/{id}/deactivate`. The 200 body is not read.
@@ -67,14 +68,17 @@ class HttpMyOffersRepository implements MyOffersRepository {
 
   @override
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available}) async {
-    await _api.postJson(ApiRoutes.offerItems(offerId),
-        body: {'designation': designation, 'price': price, 'available': available});
+      {required String designation, required int price, required bool available, required String currency}) async {
+    await _api.postJson(ApiRoutes.offerItems(offerId), body: {
+      'designation': designation,
+      'price': {'amount': price, 'currency': currency},
+      'available': available,
+    });
   }
 
   @override
-  Future<void> updateItem(String offerId, String itemId, ItemChanges changes) async {
-    await _api.patchJson(ApiRoutes.offerItem(offerId, itemId), body: changes.toJson());
+  Future<void> updateItem(String offerId, String itemId, ItemChanges changes, {required String currency}) async {
+    await _api.patchJson(ApiRoutes.offerItem(offerId, itemId), body: changes.toJson(currency: currency));
   }
 
   @override

@@ -24,7 +24,7 @@ class OfferItemsPage extends StatefulWidget {
 }
 
 class _OfferItemsPageState extends State<OfferItemsPage> {
-  late final OfferItemsController _c = OfferItemsController(widget.repository, widget.offer.id);
+  late final OfferItemsController _c = OfferItemsController(widget.repository, widget.offer.id, currency: widget.offer.currency);
 
   @override
   void initState() {
