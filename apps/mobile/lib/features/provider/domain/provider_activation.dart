@@ -28,7 +28,7 @@ class ProviderActivation {
     required this.businessName,
     required this.workLocationId,
     required this.coverageMode,
-    required this.categoryIds,
+    required this.serviceIds,
     this.radiusKm,
   });
 
@@ -39,14 +39,14 @@ class ProviderActivation {
   /// Only sent in the [CoverageMode.radius] mode (1 to 500).
   final int? radiusKm;
 
-  /// 1 to 5 domains.
-  final List<String> categoryIds;
+  /// 1 to 3 services (maxServicesPrestataire).
+  final List<String> serviceIds;
 
   Map<String, Object?> toJson() => {
         'businessName': businessName.trim(),
         'workLocationId': workLocationId,
         'coverageMode': coverageMode.wire,
         if (coverageMode == CoverageMode.radius && radiusKm != null) 'radiusKm': radiusKm,
-        'categoryIds': categoryIds,
+        'serviceIds': serviceIds,
       };
 }

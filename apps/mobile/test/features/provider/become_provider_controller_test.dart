@@ -9,7 +9,7 @@ const activation = ProviderActivation(
   businessName: 'Jean',
   workLocationId: 'l1',
   coverageMode: CoverageMode.city,
-  categoryIds: ['c1'],
+  serviceIds: ['c1'],
 );
 
 void main() {

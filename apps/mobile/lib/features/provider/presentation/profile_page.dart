@@ -91,8 +91,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     }
   }
 
-  Future<void> _pickDomains() async {
-    final current = _c.profile?.domains ?? const [];
+  Future<void> _pickServices() async {
+    final current = _c.profile?.services ?? const [];
     final picked = await showModalBottomSheet<List<CategoryNode>>(
       context: context,
       isScrollControlled: true,
@@ -100,13 +100,14 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
       builder: (_) => CategoriesPickerSheet(
         catalog: widget.catalog,
         initial: [for (final d in current) CategoryNode(id: d.id, name: d.name)],
-        title: Strings.t('provider.profile.fields.domains.sheetTitle'),
-        help: Strings.t('provider.profile.fields.domains.help'),
-        doneLabel: Strings.t('provider.profile.fields.domains.done'),
+        title: Strings.t('provider.profile.fields.services.sheetTitle'),
+        help: Strings.t('provider.profile.fields.services.help'),
+        doneLabel: Strings.t('provider.profile.fields.services.done'),
+        max: ProfileController.maxServices,
       ),
     );
     if (picked == null) return;
-    await _c.saveDomains([for (final n in picked) CategoryRef(id: n.id, name: n.name)]);
+    await _c.saveServices([for (final n in picked) CategoryRef(id: n.id, name: n.name)]);
   }
 
   @override
@@ -282,34 +283,34 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
             ),
             const SizedBox(height: 16),
             FieldLabel(
-              label: Strings.t('provider.profile.fields.domains.label'),
-              help: Strings.t('provider.profile.fields.domains.help'),
+              label: Strings.t('provider.profile.fields.services.label'),
+              help: Strings.t('provider.profile.fields.services.help'),
             ),
             const SizedBox(height: 6),
             InkWell(
-              key: const Key('profile-domains'),
+              key: const Key('profile-services'),
               borderRadius: BorderRadius.circular(14),
-              onTap: _c.domainsSaving ? null : _pickDomains,
+              onTap: _c.servicesSaving ? null : _pickServices,
               child: InputDecorator(
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.category_outlined),
-                  suffixIcon: _c.domainsSaving
+                  suffixIcon: _c.servicesSaving
                       ? const Padding(
                           padding: EdgeInsets.all(14),
                           child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
                         )
                       : const Icon(Icons.keyboard_arrow_down),
-                  errorText: _c.domainsFailure == null
+                  errorText: _c.servicesFailure == null
                       ? null
-                      : Strings.error(_c.domainsFailure!.code,
-                          retryAfterSeconds: _c.domainsFailure!.retryAfterSeconds),
+                      : Strings.error(_c.servicesFailure!.code,
+                          retryAfterSeconds: _c.servicesFailure!.retryAfterSeconds),
                 ),
                 child: Text(
-                  (_c.profile?.domains.isEmpty ?? true)
-                      ? Strings.t('provider.profile.fields.domains.placeholder')
-                      : _c.profile!.domains.map((d) => d.name).join(', '),
+                  (_c.profile?.services.isEmpty ?? true)
+                      ? Strings.t('provider.profile.fields.services.placeholder')
+                      : _c.profile!.services.map((d) => d.name).join(', '),
                   style: TextStyle(
-                      color: (_c.profile?.domains.isEmpty ?? true) ? AppColors.muted : AppColors.ink),
+                      color: (_c.profile?.services.isEmpty ?? true) ? AppColors.muted : AppColors.ink),
                 ),
               ),
             ),

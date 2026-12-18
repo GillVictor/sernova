@@ -1,0 +1,70 @@
+# Guide d'essai local (backend, administration web, application mobile)
+
+Ce guide lance toute la plateforme sur un poste de développement (Windows, macOS ou Linux), sans
+fournisseur SMS réel : les codes s'affichent dans le journal de l'API (D48).
+
+## Prérequis
+- SDK .NET 10, Docker Desktop, Node 22 ou plus récent, Flutter (canal stable) et Chrome.
+- Pour un téléphone Android : le câble USB, le mode développeur et `adb` (fourni avec Android Studio).
+
+## 1. Base de données et API
+```
+cd backend
+copy .env.example .env                 # Windows (cp sous macOS/Linux), puis choisir POSTGRES_PASSWORD
+docker compose up -d                   # PostgreSQL 17 sur 127.0.0.1:5432
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5432;Database=servnova;Username=servnova;Password=<POSTGRES_PASSWORD>" --project src/ServNova.Api
+dotnet run --project src/ServNova.Api
+```
+Le profil `dev` (`src/ServNova.Api/Properties/launchSettings.json`) démarre l'API sur
+`http://localhost:5080` en Development, applique les migrations, charge les données de départ (Congo,
+localités, catégories, permissions, paramètres) et autorise l'administration (port 3000) et
+l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health répond `{"status":"ok"}`.
+
+## 2. Créer un compte et le rendre administrateur
+1. Créer un compte dans l'application mobile (étape 4) ou avec la requête EP-001.
+2. Le code SMS apparaît dans la fenêtre de l'API : `DEV SMS to *********0001 (Verification): code 428775`.
+3. Saisir ce code dans l'application.
+4. Donner les droits d'administration (API arrêtée ou dans une autre fenêtre) :
+```
+dotnet run --project src/ServNova.Api -- admin:grant +242061234567 categories.manage users.manage settings.manage permissions.manage
+```
+
+## 3. Administration web
+```
+cd apps/admin-web
+npm install
+set NEXT_PUBLIC_API_BASE_URL=http://localhost:5080/api/v1      # PowerShell : $env:NEXT_PUBLIC_API_BASE_URL="http://localhost:5080/api/v1"
+npm run dev                                                      # http://localhost:3000
+```
+À essayer : connexion, « Gérer les catégories », créer une catégorie, ajouter une caractéristique
+de type Liste, désactiver une catégorie, créer un doublon (message « Ce nom existe déjà »).
+Les jetons restent en mémoire : recharger la page demande une nouvelle connexion (OP-15).
+
+## 4. Application mobile
+Dans le navigateur :
+```
+cd apps/mobile
+flutter pub get
+flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5080/api/v1
+```
+Sur un téléphone Android branché en USB (débogage USB activé) :
+```
+adb reverse tcp:5080 tcp:5080
+flutter run --dart-define=API_BASE_URL=http://localhost:5080/api/v1
+```
+Sur l'émulateur Android : `--dart-define=API_BASE_URL=http://10.0.2.2:5080/api/v1`.
+Le HTTP n'est accepté que pour l'API locale et en mode debug ; une version release exige HTTPS.
+
+À essayer : créer un compte (un numéro du Congo s'écrit sans indicatif : `06 123 45 67`), saisir le
+code SMS, se déconnecter et se reconnecter, mot de passe oublié, « Devenir prestataire » (nom commercial,
+localité, 1 à 3 services), puis dans l'espace prestataire : modifier le profil, changer les services,
+demander une vérification d'identité avec une photo ou un PDF.
+
+Les écrans de recherche d'offres, de commandes, de demandes et de notifications affichent
+« Impossible de charger » tant que les lots 2 à 9 ne sont pas livrés : c'est attendu.
+
+## Ce qui est vérifié automatiquement
+- Backend : `cd backend && dotnet test` (Docker requis).
+- Administration : `cd apps/admin-web && npm run typecheck && npm test`.
+- Mobile : `cd apps/mobile && flutter analyze && flutter test` ; contre une API qui tourne :
+  `LIVE_API_BASE_URL=http://localhost:5080/api/v1 LIVE_PHONE=+242... LIVE_PASSWORD=... flutter test test/live`.

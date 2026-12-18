@@ -19,6 +19,9 @@ class FieldIssue {
 
 /// State of "Mon profil professionnel" (EP-014, EP-015, EP-018, EP-009).
 class ProfileController extends ChangeNotifier {
+  /// Mirrors maxServicesPrestataire (D58); the server checks the current value.
+  static const maxServices = 3;
+
   ProfileController({required ProviderRepository provider, required AccountRepository account})
       : _provider = provider,
         _account = account;
@@ -39,9 +42,9 @@ class ProfileController extends ChangeNotifier {
   Map<String, FieldIssue> issues = const {};
   ApiFailure? saveFailure;
 
-  /// Domains of activity are saved on their own (EP-016), not with the form.
-  bool domainsSaving = false;
-  ApiFailure? domainsFailure;
+  /// Services are saved on their own (EP-016), not with the form.
+  bool servicesSaving = false;
+  ApiFailure? servicesFailure;
 
   bool _disposed = false;
 
@@ -112,9 +115,9 @@ class ProfileController extends ChangeNotifier {
     _notify();
     try {
       final updated = await _provider.updateProfile(changes);
-      // The domains have their own route (EP-016): keep the ones shown if the
+      // The services have their own route (EP-016): keep the ones shown if the
       // answer does not list them.
-      profile = updated.domains.isEmpty ? updated.withDomains(saved.domains) : updated;
+      profile = updated.services.isEmpty ? updated.withServices(saved.services) : updated;
       justSaved = true;
       saving = false;
       _notify();
@@ -138,28 +141,28 @@ class ProfileController extends ChangeNotifier {
     return false;
   }
 
-  /// EP-016. 1 to 5 domains: anything else is refused here (no call). On a
-  /// refusal the previous domains stay. True when saved.
-  Future<bool> saveDomains(List<CategoryRef> domains) async {
+  /// EP-016. 1 to [maxServices] services: anything else is refused here (no call). On a
+  /// refusal the previous services stay. True when saved.
+  Future<bool> saveServices(List<CategoryRef> services) async {
     final saved = profile;
-    if (saved == null || domainsSaving) return false;
-    domainsFailure = null;
-    if (domains.isEmpty || domains.length > 5) {
-      domainsFailure = const ApiFailure('DOMAIN_LIMIT_EXCEEDED');
+    if (saved == null || servicesSaving) return false;
+    servicesFailure = null;
+    if (services.isEmpty || services.length > maxServices) {
+      servicesFailure = const ApiFailure('SERVICE_LIMIT_EXCEEDED');
       _notify();
       return false;
     }
-    domainsSaving = true;
+    servicesSaving = true;
     _notify();
     try {
-      await _provider.setDomains([for (final d in domains) d.id]);
-      profile = saved.withDomains(domains);
-      domainsSaving = false;
+      await _provider.setServices([for (final d in services) d.id]);
+      profile = saved.withServices(services);
+      servicesSaving = false;
       _notify();
       return true;
     } catch (e) {
-      domainsFailure = ApiFailure.from(e);
-      domainsSaving = false;
+      servicesFailure = ApiFailure.from(e);
+      servicesSaving = false;
       _notify();
       return false;
     }

@@ -12,6 +12,12 @@ void main() {
       expect(PhoneNumber.normalize('+242abc'), '+242abc');
     });
 
+    test('a Congolese national number gets +242 and keeps its zero', () {
+      expect(PhoneNumber.normalize('06 123 45 67'), '+242061234567');
+      expect(PhoneNumber.normalize('055551234'), '+242055551234');
+      expect(PhoneNumber.isE164(PhoneNumber.normalize('06 123 45 67')), isTrue);
+    });
+
     test('blank stays blank', () {
       expect(PhoneNumber.normalize('   '), '');
     });

@@ -18,7 +18,7 @@ export interface CurrentUser {
  * Shapes below follow the contract's indicative field names (sheet "Endpoints");
  * see OP-17 in docs/open-points.md.
  */
-export type Family = "Numerique" | "Domicile" | "Travaux" | "Vente" | "Livraison";
+export type Family = "Numerique" | "Domicile" | "Travaux" | "Vente";
 export type VerificationLevel = "N0" | "N1" | "N2" | "N3";
 export type ValueType = "Texte" | "Nombre" | "Booleen" | "Liste";
 

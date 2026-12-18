@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "dev": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Seed__OnStartup": "true",
+        "Cors__AllowedOrigins__0": "http://localhost:3000",
+        "Cors__AllowedOrigins__1": "http://localhost:8080"
+      }
+    }
+  }
+}

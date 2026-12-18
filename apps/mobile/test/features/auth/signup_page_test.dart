@@ -84,9 +84,9 @@ void main() {
     expect(auth.registerCalls, isEmpty);
   });
 
-  testWidgets('a number without the country code is refused locally', (tester) async {
+  testWidgets('a malformed number is refused locally', (tester) async {
     final auth = await pumpSignup(tester, StubAuthRepository());
-    await fillAndSubmit(tester, phone: '06 123 45 67');
+    await fillAndSubmit(tester, phone: '6123');
     expect(find.text(Strings.t('auth.signup.validation.phoneFormat')), findsOneWidget);
     expect(auth.registerCalls, isEmpty);
   });
@@ -118,6 +118,12 @@ void main() {
     ));
     expect(find.byType(VerifyPhonePage), findsOneWidget);
     expect(find.text(Strings.t('auth.verify.intro', params: {'phone': '+242061234567'})), findsOneWidget);
+  });
+
+  testWidgets('a Congolese number typed without +242 is sent in E.164', (tester) async {
+    final auth = await pumpSignup(tester, StubAuthRepository());
+    await fillAndSubmit(tester, phone: '06 123 45 67');
+    expect(auth.registerCalls.single.phone, '+242061234567');
   });
 
   testWidgets('PHONE_ALREADY_USED: message shown, stays on the form', (tester) async {
