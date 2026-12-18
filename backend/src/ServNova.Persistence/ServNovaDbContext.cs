@@ -1,14 +1,44 @@
 using Microsoft.EntityFrameworkCore;
+using ServNova.Modules.Accounts.Domain;
+using ServNova.Modules.Accounts.Infrastructure;
 using ServNova.Persistence.Conventions;
+using ServNova.Platform;
 
 namespace ServNova.Persistence;
 
 /// <summary>
 /// The one database context of the modular monolith (D51). Each module's tables are configured in
-/// <c>Configurations/&lt;Module&gt;</c>, in the module's own PostgreSQL schema.
+/// <c>Configurations/&lt;Module&gt;</c>, in the module's own PostgreSQL schema. Each module sees only its
+/// own tables, through its interface (<see cref="IAccountsDb"/>, <see cref="IPlatformDb"/>, D64).
 /// </summary>
-public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options)
+public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, IPlatformDb
 {
+    public DbSet<Country> Countries => Set<Country>();
+
+    public DbSet<Location> Locations => Set<Location>();
+
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<SmsCode> SmsCodes => Set<SmsCode>();
+
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
+
+    public DbSet<Permission> Permissions => Set<Permission>();
+
+    public DbSet<UserPermission> UserPermissions => Set<UserPermission>();
+
+    public DbSet<ProviderProfile> ProviderProfiles => Set<ProviderProfile>();
+
+    public DbSet<CourierProfile> CourierProfiles => Set<CourierProfile>();
+
+    public DbSet<Verification> Verifications => Set<Verification>();
+
+    public DbSet<PlatformParameter> Parameters => Set<PlatformParameter>();
+
+    public DbSet<StoredFile> Files => Set<StoredFile>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

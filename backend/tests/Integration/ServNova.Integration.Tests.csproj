@@ -9,9 +9,11 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ServNova.Persistence\ServNova.Persistence.csproj" />
+    <ProjectReference Include="..\..\src\ServNova.Api\ServNova.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

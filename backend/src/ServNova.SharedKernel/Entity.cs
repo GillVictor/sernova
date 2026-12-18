@@ -21,6 +21,17 @@ public abstract class Entity : IEquatable<Entity>
         ModifiedAt = now;
     }
 
+    /// <summary>
+    /// For an entity whose key is another entity's key (a profile shares the key of its user).
+    /// </summary>
+    protected Entity(Guid id, TimeProvider clock)
+        : this(clock)
+    {
+        if (id == Guid.Empty)
+            throw new ArgumentException("The key of an entity is never empty.", nameof(id));
+        Id = id;
+    }
+
     public Guid Id { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }

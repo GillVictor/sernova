@@ -1,0 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace ServNova.Platform;
+
+/// <summary>The transverse tables (schema <c>platform</c>), as the platform code sees them.</summary>
+public interface IPlatformDb
+{
+    DbSet<PlatformParameter> Parameters { get; }
+
+    DbSet<StoredFile> Files { get; }
+
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

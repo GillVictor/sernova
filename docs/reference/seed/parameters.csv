@@ -1,0 +1,18 @@
+key,value,unit,description
+tauxCommission,5,%,Commission sur la part du bénéficiaire
+nombreExonerations,2,opérations,Opérations confirmées exonérées par bénéficiaire
+maxServicesPrestataire,3,services,Services par prestataire
+delaiReponsePrestataire,48,heures,Réponse à une commande avant expiration
+delaiValidationConditions,48,heures,Validation des conditions par le client avant révocation
+fenetreContestation,72,heures,Contestation ou validation automatique
+fenetreEvaluation,7,jours,Délai pour évaluer
+dureeDemande,72,heures,Durée d'une demande ouverte
+maxPropositionsParDemande,10,propositions,Plafond de propositions actives
+nombreRelances,3,tentatives,Nouvelles tentatives de prélèvement
+intervalleRelance,24,heures,Intervalle entre deux tentatives
+delaiRegularisation,7,jours,Délai avant blocage pour commission impayée
+essaisCodeRemise,5,essais,Saisies du code de remise
+delaiLivraisonSansPreneur,24,heures,Expiration d'une livraison sans livreur
+fraisLivraisonParVille,1500,XAF,"Forfait de livraison (par ville, surchargeable)"
+maxCommandesEnAttenteParClient,5,commandes,Limite anti-abus
+maxDemandesOuvertesParClient,5,demandes,Limite anti-abus

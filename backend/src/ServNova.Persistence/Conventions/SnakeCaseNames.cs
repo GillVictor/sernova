@@ -6,7 +6,7 @@ namespace ServNova.Persistence.Conventions;
 
 /// <summary>
 /// Database names in snake_case (PostgreSQL habit): tables, columns, keys and indexes. The C# names stay
-/// PascalCase. Foreign keys will join this when the first one exists.
+/// PascalCase. Foreign keys included.
 /// </summary>
 internal static class SnakeCaseNamesExtensions
 {
@@ -27,6 +27,12 @@ internal static class SnakeCaseNamesExtensions
             {
                 var name = key.GetName();
                 if (name is not null) key.SetName(SnakeCase.Convert(name));
+            }
+
+            foreach (var foreignKey in entity.GetForeignKeys())
+            {
+                var name = foreignKey.GetConstraintName();
+                if (name is not null) foreignKey.SetConstraintName(SnakeCase.Convert(name));
             }
 
             foreach (var index in entity.GetIndexes())

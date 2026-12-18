@@ -11,9 +11,17 @@ Prérequis : SDK .NET 10 et Docker.
 ```
 cd backend
 copy .env.example .env          # puis choisir POSTGRES_PASSWORD (Windows ; cp sous Linux/macOS)
-docker compose up -d            # base PostgreSQL locale (pas encore utilisée par l'API avant S1-T1)
+docker compose up -d            # base PostgreSQL locale
+dotnet run --project src/ServNova.Api -- db:migrate     # schéma de la base
+dotnet run --project src/ServNova.Api -- db:seed        # Congo, localités, permissions, paramètres
 dotnet run --project src/ServNova.Api
 ```
+
+En développement, `Seed__OnStartup=true` fait les deux premières étapes au démarrage. Les codes SMS
+s'affichent dans le journal de l'API (expéditeur « console », refusé en Production, D48).
+
+Premier administrateur (D49) : créer un compte par l'application, puis
+`dotnet run --project src/ServNova.Api -- admin:grant +2420XXXXXXXX permissions.manage users.manage`.
 
 Vérifier : `GET /api/v1/health` répond `200 {"status":"ok"}` (l'adresse affichée au démarrage).
 
@@ -34,6 +42,14 @@ Les tests d'intégration avec base de données (à partir de S1-T1) utilisent Te
 | `RateLimiting__Strict__PermitLimit` / `WindowSeconds` | Limite des routes sensibles | 5 / 60 s |
 | `Serilog__MinimumLevel__Default` | Niveau des journaux | Information |
 | `OpenApi__Enabled` | Publier `/openapi/v1.json` hors Development | false |
+| `ConnectionStrings__Default` | Base PostgreSQL | aucune |
+| `Auth__SigningKey` | Clé HMAC des jetons d'accès, base64, 32 octets au moins (D47) ; obligatoire en Production | aléatoire hors Production |
+| `Auth__SmsCodePepper` | Poivre des codes SMS, base64, 32 octets au moins (D48) ; obligatoire en Production | aléatoire hors Production |
+| `Auth__PasswordIterations` | Itérations PBKDF2 (D46) | 210 000 |
+| `Auth__LoginFailuresPerPhone` / `SmsPerPhonePerHour` | Limites par numéro (OP-38) | 5 par 15 min / 3 par heure |
+| `Seed__OnStartup`, `Bootstrap__AdminPhone` | Développement seulement (D49, D67) | désactivés |
+
+Les limites par numéro sont tenues en mémoire : la V1 tourne sur une seule instance de l'API.
 
 Les erreurs sont en `application/problem+json` avec `code` et `traceId` ; le `traceId` est aussi dans chaque
 ligne de journal de la requête. Aucun secret n'est dans le dépôt.
