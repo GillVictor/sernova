@@ -156,3 +156,7 @@ Fait : serveur des offres (EP-026 à EP-035, EP-037 : brouillon, articles, publi
 Décision : D70. Contrat : EP-026 sans `scope`, EP-028 sans `INTERNATIONAL_NOT_VALIDATED`, élément d'EP-030 décrit, `OFFER_LOCKED` = offre en vérification.
 Suit : retour de Marly, fusions #21, #22 puis ce lot ; lot 3 (voie A : commande, prestation).
 À signaler : la carte (EP-036) reste à faire ; la recherche filtre en mémoire (2 000 offres au plus, D70 d).
+
+## 2026-12-18 : premier essai sur le poste de Marly, dépannage
+Instance : Claude, branche `feat/lot2-offers-notifications`.
+Problèmes vus sur Windows : `.env` absent, port 5432 refusé, branche `main` sans le lot 1b (ni `UserSecretsId` ni profil `dev`), mot de passe gardé par le volume. Fait : fiche `docs/depannage.md` (P-01 à P-06), port de la base réglable (`DB_PORT`), messages d'erreur de démarrage qui donnent la commande, script `backend/scripts/dev.ps1` (essayé avec PowerShell 7 sous Linux : création de `.env`, base, alignement du mot de passe sans perte de données, secrets, API qui répond). Résultat : l'API tourne chez Marly.

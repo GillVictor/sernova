@@ -4,6 +4,17 @@ Fiche tenue au fil des essais : chaque problème rencontré sur un poste y est a
 symptôme exact, sa cause et la marche à suivre. Commandes en PowerShell (Windows), lancées depuis le
 dossier indiqué. Voir aussi le [guide d'essai](guide-essai.md).
 
+## Le plus simple : un seul script
+Dans le dossier `backend`, Docker Desktop lancé :
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
+```
+Le script crée ou corrige `.env` (mot de passe local `servnova-dev`, port 55432), démarre la base,
+aligne le mot de passe de la base sur `.env` sans effacer les données (P-05), enregistre la chaîne
+de connexion (P-03) et lance l'API avec le profil `dev` (P-04). Options : `-DbPort 56432` pour un
+autre port (P-02), `-Reset` pour effacer la base locale, `-NoRun` pour tout préparer sans lancer l'API.
+Si une étape échoue, le message renvoie au bon point de cette fiche.
+
 | N° | Symptôme (extrait du message) | Où |
 |---|---|---|
 | P-01 | `required variable POSTGRES_PASSWORD is missing a value` | `docker compose up -d` |

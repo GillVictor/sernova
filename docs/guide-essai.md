@@ -9,7 +9,9 @@ fournisseur SMS réel : les codes s'affichent dans le journal de l'API (D48).
 - Pour un téléphone Android : le câble USB, le mode développeur et `adb` (fourni avec Android Studio).
 
 ## 1. Base de données et API
-Windows (PowerShell), dans le dossier `backend` :
+Le plus simple (Windows, dans le dossier `backend`, Docker Desktop lancé) :
+`powershell -ExecutionPolicy Bypass -File scripts\dev.ps1` fait toutes les étapes ci-dessous
+(voir la [fiche de dépannage](depannage.md)). Pas à pas, Windows (PowerShell), dans le dossier `backend` :
 ```powershell
 Copy-Item .env.example .env
 notepad .env                           # remplacer change-me-locally par un mot de passe, ex. servnova-dev, puis enregistrer
