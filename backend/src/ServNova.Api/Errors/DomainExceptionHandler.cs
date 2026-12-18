@@ -11,6 +11,9 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problemDetails
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        // Two transitions of the same object at once: the second write finds another version (contract, "Concurrence").
+        if (exception is Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+            exception = new DomainException("VERSION_CONFLICT");
         if (exception is not DomainException domain)
             return false;
 

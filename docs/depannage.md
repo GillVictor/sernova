@@ -103,7 +103,7 @@ les offres de test sont à recréer ensuite (les données de départ se recharge
 2. L'application est lancée avec l'adresse de l'API :
    `flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5080/api/v1`.
 3. Le port web est bien 8080 (seul autorisé par le profil `dev`, avec 3000 pour l'administration).
-4. Onglets « Demandes » et « Commandes » : « Bientôt disponible » est normal jusqu'aux lots 3 et 6.
+4. Onglet « Demandes » : « Bientôt disponible » est normal jusqu'au lot 6.
 
 ## P-07 : PHONE_NOT_VERIFIED à la connexion
 **Cause** : le compte a été créé (`POST /api/v1/auth/register`) mais le code SMS n'a pas été saisi.
@@ -111,3 +111,11 @@ les offres de test sont à recréer ensuite (les données de départ se recharge
 puis `POST /api/v1/auth/verify-phone` avec `{"phone":"+242...","code":"123456"}`. Le code expire :
 s'il est refusé, en redemander un avec `POST /api/v1/auth/resend-code` et `{"phone":"+242..."}`.
 Ensuite la connexion répond 200 avec `accessToken`. Swagger : http://localhost:5080/swagger (guide, 2 bis).
+
+## P-08 : « Trop de requêtes » (429) en essayant avec deux comptes
+**Cause** : la connexion, les codes SMS et la création d'une commande partagent une limite par adresse
+(5 par minute en production, AGENTS.md). Deux comptes sur le même poste l'atteignent vite.
+**Solution** : attendre une minute. Le profil `dev` relève cette limite à 30 par minute
+(`RateLimiting__Strict__PermitLimit`) ; si l'erreur revient, vérifier que l'API est bien lancée avec
+`--launch-profile dev` (P-04).
+

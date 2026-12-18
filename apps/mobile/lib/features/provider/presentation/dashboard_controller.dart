@@ -69,7 +69,8 @@ class DashboardController extends ChangeNotifier {
         return Count(page.items.length, atLeast: page.nextCursor != null);
       }, (s) => inProgress = s, gen),
       _run(_requests.countOpenRequests, (s) => available = s, gen),
-      _run(() async => (await _orders.listMine(role: 'provider', limit: recentOrders)).items,
+      // "Commandes à traiter": the received orders still waiting for an answer (EP-116).
+      _run(() async => (await _orders.listOrders(role: 'provider', status: TransactionStatus.pending, limit: recentOrders)).items,
           (s) => recent = s, gen),
       _run(() async {
         final items = await _notifications.list(limit: recentNotifications);

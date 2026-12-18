@@ -26,6 +26,16 @@ class ApiRoutes {
   static String offerPublish(String id) => '${offer(id)}/publish'; // EP-028
   static String offerDeactivate(String id) => '${offer(id)}/deactivate'; // EP-029
   static const myPrestations = '/prestations'; // EP-065
+  static const orders = '/orders'; // EP-116
+  static String order(String id) => '$orders/${Uri.encodeComponent(id)}'; // EP-117
+  static String orderAction(String id, String action) => '${order(id)}/$action'; // EP-052 to EP-054
+  static String offerOrders(String offerId) => '${offer(offerId)}/orders'; // EP-051
+  static String prestation(String id) => '$myPrestations/${Uri.encodeComponent(id)}'; // EP-066
+  static String prestationHistory(String id) => '${prestation(id)}/history'; // EP-067
+  static String prestationEvidence(String id) => '${prestation(id)}/evidence'; // EP-063, EP-068
+  static String prestationAction(String id, String action) =>
+      '${prestation(id)}/$action'; // EP-062, EP-064, EP-069, EP-118 to EP-120
+  static String fileLink(String fileId) => '$files/${Uri.encodeComponent(fileId)}/url'; // EP-025
   static const requestFeed = '/requests/feed'; // EP-043
   static const notifications = '/notifications'; // EP-109
   static const notificationsUnreadCount = '/notifications/unread-count'; // EP-110

@@ -44,4 +44,22 @@ public sealed class Slot : Entity
     public SlotState State { get; private set; }
 
     public bool Overlaps(DateTimeOffset start, DateTimeOffset end) => Start < end && start < End;
+
+    public bool Contains(DateTimeOffset instant) => Start <= instant && instant < End;
+
+    /// <summary>Libre to Reserve, when a prestation is scheduled on it; a reserved slot answers SLOT_TAKEN.</summary>
+    public void Reserve(TimeProvider clock)
+    {
+        if (State == SlotState.Reserve)
+            throw new DomainException("SLOT_TAKEN");
+        State = SlotState.Reserve;
+        Touch(clock);
+    }
+
+    /// <summary>Back to Libre when its prestation is revoked.</summary>
+    public void Release(TimeProvider clock)
+    {
+        State = SlotState.Libre;
+        Touch(clock);
+    }
 }

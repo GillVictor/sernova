@@ -160,3 +160,11 @@ Suit : retour de Marly, fusions #21, #22 puis ce lot ; lot 3 (voie A : commande,
 ## 2026-12-18 : premier essai sur le poste de Marly, dépannage
 Instance : Claude, branche `feat/lot2-offers-notifications`.
 Problèmes vus sur Windows : `.env` absent, port 5432 refusé, branche `main` sans le lot 1b (ni `UserSecretsId` ni profil `dev`), mot de passe gardé par le volume. Fait : fiche `docs/depannage.md` (P-01 à P-06), port de la base réglable (`DB_PORT`), messages d'erreur de démarrage qui donnent la commande, script `backend/scripts/dev.ps1` (essayé avec PowerShell 7 sous Linux : création de `.env`, base, alignement du mot de passe sans perte de données, secrets, API qui répond). Résultat : l'API tourne chez Marly.
+
+## 2026-12-18 : lot 3, voie A (commande et prestation)
+Instance : Claude, branche `feat/lot3-voie-a` (issue de `feat/lot2-offers-notifications`).
+Fait : modules Matching (commande, lignes, expiration après `delaiReponsePrestataire`) et Transactions (prestation aux conditions figées, 7 statuts, justificatifs, historique en ajout seul protégé par un déclencheur et numéroté par objet) ; EP-051 à EP-054, EP-062 à EP-069, EP-116 à EP-120 ; `Idempotency-Key` sur EP-051 ; tâches planifiées (commandes sans réponse, conditions non validées) ; textes des notifications dans un fichier de ressources ; migration `AddOrdersAndPrestations`. Mobile : formulaire de commande (articles, mode de remise, adresse, localité, date souhaitée, règlement prévu), onglet Commandes des deux rôles, commande reçue (conditions ou refus motivé), suivi de prestation (étapes, conditions, justificatifs, historique, actions selon le rôle), tableau de bord sur les commandes à traiter. Tests : 105 unitaires, 93 d'intégration, 28 d'API, 439 mobiles. Essai dans Chromium avec deux comptes, contre la vraie API : commande, acceptation, validation des conditions, démarrage, justificatif, fin, validation.
+Corrigé en route : le fichier `notifications.fr.json` partait dans un assemblage satellite « fr » (`WithCulture="false"`) ; l'exécuteur des tâches planifiées arrêtait l'hôte quand la base manquait ; l'ordre de l'historique dépendait de l'horloge.
+Décision : D72. Contrat : START_NOT_REACHED (409) ajouté à EP-062.
+Suit : retour de Marly ; lot 4 (règlement direct et commission), qui lèvera le blocage de l'acompte.
+
