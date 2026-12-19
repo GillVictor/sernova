@@ -165,6 +165,29 @@ la déclaration du client et la confirmation du prestataire (D53, D73).
    de mandat finissant par 99 est refusé, et un numéro finissant par 98 voit ses prélèvements
    échouer (nouvelle tentative 24 h après, blocage après 7 jours).
 
+### Clôture : contestation, décision, évaluations (lot 5)
+Partir d'une prestation « Terminée » (étapes 1 à 4 de la voie A).
+1. Client : ouvrir la prestation. En bas, « Contester » à côté de « Valider la prestation »
+   (maquette D27). Choisir un motif, décrire le problème, « Joindre une preuve » (photo ou PDF),
+   « Ouvrir le litige ». La prestation passe « Contestée » : la validation automatique est suspendue.
+   Pendant l'exécution (« En cours »), chaque partie peut aussi contester depuis la carte « Un problème ? ».
+2. Prestataire : il reçoit une notification ; la carte « Litige » montre le motif, l'exposé et les
+   preuves. « Ajouter une preuve » (fichier ou lien https).
+3. Administrateur (dans Swagger en attendant l'écran web du lot 8), connecté avec le compte
+   administrateur de démonstration : `GET /api/v1/admin/disputes`, copier l'`id` ;
+   `POST /api/v1/admin/disputes/{id}/take` ; puis `POST /api/v1/admin/disputes/{id}/decide` avec
+   `{"decision":"ClasseSansSuite","reason":"…"}`. Décisions possibles : `ClasseSansSuite`,
+   `Avertissement`, `CorrectionAvis`, `Suspension` (suspend le compte de la partie visée) et
+   `RevocationPrestation` (révoque la prestation) ; toutes les autres valident la prestation.
+4. Les deux parties voient la décision et son motif dans la carte « Litige ». Aucun argent ne bouge.
+5. Évaluations (D26) : une fois la prestation « Validée », chaque partie voit « Évaluer … » :
+   1 à 5 étoiles et un avis, une seule fois, pendant 7 jours. La note du prestataire apparaît sur
+   la fiche de l'offre et sur son profil public (« Voir le profil »), avec l'avis du client.
+6. Validation automatique : une prestation « Terminée » non contestée passe « Validée » 72 h plus
+   tard (paramètre `fenetreContestation`, modifiable par `PATCH /api/v1/admin/parameters/fenetreContestation`
+   pour l'essayer plus vite, par exemple `{"value":"1"}` pour une heure ; cela vaut pour les
+   prestations terminées ensuite).
+
 L'onglet « Demandes » affiche « Bientôt disponible » : ce parcours arrive au lot 6.
 
 ## Ce qui est vérifié automatiquement
