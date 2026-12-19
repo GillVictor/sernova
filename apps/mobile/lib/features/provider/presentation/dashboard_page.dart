@@ -1,3 +1,5 @@
+import '../../payments/data/payment_repository.dart';
+import '../../payments/presentation/commissions_summary_card.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/api/load_state.dart';
@@ -30,6 +32,8 @@ class ProviderDashboardPage extends StatefulWidget {
     this.onOpenOrders,
     this.onOpenOrder,
     this.onOpenProfile,
+    this.payments,
+    this.onOpenCommissions,
   });
 
   final ProviderRepository provider;
@@ -49,6 +53,10 @@ class ProviderDashboardPage extends StatefulWidget {
 
   /// Avatar tap: "Mon profil professionnel".
   final VoidCallback? onOpenProfile;
+
+  /// Commissions summary (lot 4); null hides the card.
+  final PaymentRepository? payments;
+  final VoidCallback? onOpenCommissions;
 
   @override
   State<ProviderDashboardPage> createState() => _ProviderDashboardPageState();
@@ -123,6 +131,10 @@ class _ProviderDashboardPageState extends State<ProviderDashboardPage> {
                       const SizedBox(height: 20),
                       _Stats(c: _c),
                       const SizedBox(height: 20),
+                      if (widget.payments != null) ...[
+                        CommissionsSummaryCard(payments: widget.payments!, onOpen: widget.onOpenCommissions),
+                        const SizedBox(height: 20),
+                      ],
                       _OrdersCard(c: _c, onOpenOrders: widget.onOpenOrders, onOpenOrder: widget.onOpenOrder),
                       const SizedBox(height: 20),
                       _NotificationsCard(key: _notificationsKey, c: _c, now: widget.now),

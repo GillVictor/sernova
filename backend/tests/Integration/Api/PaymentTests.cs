@@ -31,6 +31,14 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
         return body.Length == 0 ? default : JsonElement.Parse(body);
     }
 
+    /// <summary>EP-056 and EP-060 require an Idempotency-Key (contract, "Idempotence").</summary>
+    private static Task<HttpResponseMessage> KeyedAsync(HttpClient http, string url, object body)
+    {
+        var message = new HttpRequestMessage(HttpMethod.Post, url) { Content = JsonContent.Create(body) };
+        message.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
+        return http.SendAsync(message);
+    }
+
     private HttpClient? _providerHttp;
     private HttpClient? _clientHttp;
 
@@ -86,7 +94,7 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
     private async Task<JsonElement> SettleAsync(string prestation, string nature)
     {
         var id = (await PaymentAsync(Client, prestation, nature)).GetProperty("id").GetString();
-        await OkAsync(await Client.PostAsJsonAsync($"/api/v1/payments/{id}/declare", new { mode = "Especes" }));
+        await OkAsync(await KeyedAsync(Client, $"/api/v1/payments/{id}/declare", new { mode = "Especes" }));
         return await OkAsync(await Provider.PostAsync($"/api/v1/payments/{id}/confirm", null));
     }
 
@@ -148,18 +156,20 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
 
         // Guards: wrong actor, wrong state, missing operator; a stranger does not see the payment.
         await ProblemAssert.IsAsync(await Provider.PostAsync($"/api/v1/payments/{paymentId}/confirm", null), HttpStatusCode.Conflict, "PAYMENT_NOT_ALLOWED_STATE");
-        await ProblemAssert.IsAsync(await Provider.PostAsJsonAsync($"/api/v1/payments/{paymentId}/declare", new { mode = "Especes" }), HttpStatusCode.Forbidden, "FORBIDDEN");
-        await ProblemAssert.HasFieldErrorAsync(await Client.PostAsJsonAsync($"/api/v1/payments/{paymentId}/declare", new { mode = "MobileMoney" }), "operator", "REQUIRED");
+        await ProblemAssert.IsAsync(await KeyedAsync(Provider, $"/api/v1/payments/{paymentId}/declare", new { mode = "Especes" }), HttpStatusCode.Forbidden, "FORBIDDEN");
+        await ProblemAssert.HasFieldErrorAsync(await KeyedAsync(Client, $"/api/v1/payments/{paymentId}/declare", new { mode = "MobileMoney" }), "operator", "REQUIRED");
         var stranger = _api.Authorized(await _api.SignUpAsync());
-        await ProblemAssert.IsAsync(await stranger.PostAsJsonAsync($"/api/v1/payments/{paymentId}/declare", new { mode = "Especes" }), HttpStatusCode.NotFound, "NOT_FOUND");
+        await ProblemAssert.IsAsync(await KeyedAsync(stranger, $"/api/v1/payments/{paymentId}/declare", new { mode = "Especes" }), HttpStatusCode.NotFound, "NOT_FOUND");
         await ProblemAssert.IsAsync(await stranger.GetAsync($"/api/v1/prestations/{id}/payments"), HttpStatusCode.NotFound, "NOT_FOUND");
 
+        await ProblemAssert.HasFieldErrorAsync(await Client.PostAsJsonAsync($"/api/v1/payments/{paymentId}/declare", new { mode = "Especes" }), "Idempotency-Key", "REQUIRED");
+
         // Declared, « rien reçu », declared again, then confirmed by the provider only.
-        var declared = await OkAsync(await Client.PostAsJsonAsync($"/api/v1/payments/{paymentId}/declare", new { mode = "MobileMoney", @operator = "MTN" }));
+        var declared = await OkAsync(await KeyedAsync(Client, $"/api/v1/payments/{paymentId}/declare", new { mode = "MobileMoney", @operator = "MTN" }));
         Assert.Equal("Declare", declared.GetProperty("status").GetString());
         await ProblemAssert.IsAsync(await Client.PostAsync($"/api/v1/payments/{paymentId}/confirm", null), HttpStatusCode.Forbidden, "NOT_BENEFICIARY");
         Assert.Equal("Conteste", (await OkAsync(await Provider.PostAsync($"/api/v1/payments/{paymentId}/not-received", null))).GetProperty("status").GetString());
-        await OkAsync(await Client.PostAsJsonAsync($"/api/v1/payments/{paymentId}/declare", new { mode = "MobileMoney", @operator = "MTN" }));
+        await OkAsync(await KeyedAsync(Client, $"/api/v1/payments/{paymentId}/declare", new { mode = "MobileMoney", @operator = "MTN" }));
         var confirmed = await OkAsync(await Provider.PostAsync($"/api/v1/payments/{paymentId}/confirm", null));
         Assert.Equal("Confirme", confirmed.GetProperty("status").GetString());
         Assert.Equal("beneficiary", confirmed.GetProperty("role").GetString());
@@ -206,11 +216,11 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
         await ProblemAssert.IsAsync(await Client.GetAsync("/api/v1/me/commissions"), HttpStatusCode.Forbidden, "FORBIDDEN");
 
         // The mandate goes to the (simulated) operator; the number is kept masked.
-        await ProblemAssert.HasFieldErrorAsync(await Provider.PostAsJsonAsync("/api/v1/me/mandate", new { @operator = "MTN", phone = "0612" }), "phone", "INVALID");
-        var mandate = await OkAsync(await Provider.PostAsJsonAsync("/api/v1/me/mandate", new { @operator = "MTN", phone = "+242 06 123 45 67" }), HttpStatusCode.Accepted);
+        await ProblemAssert.HasFieldErrorAsync(await KeyedAsync(Provider, "/api/v1/me/mandate", new { @operator = "MTN", phone = "0612" }), "phone", "INVALID");
+        var mandate = await OkAsync(await KeyedAsync(Provider, "/api/v1/me/mandate", new { @operator = "MTN", phone = "+242 06 123 45 67" }), HttpStatusCode.Accepted);
         Assert.Equal("EnAttenteApprobation", mandate.GetProperty("status").GetString());
         Assert.Equal("06 ••• •• 67", mandate.GetProperty("maskedNumber").GetString());
-        await ProblemAssert.IsAsync(await Provider.PostAsJsonAsync("/api/v1/me/mandate", new { @operator = "Airtel", phone = "+242051234567" }), HttpStatusCode.Conflict, "MANDATE_ALREADY_ACTIVE");
+        await ProblemAssert.IsAsync(await KeyedAsync(Provider, "/api/v1/me/mandate", new { @operator = "Airtel", phone = "+242051234567" }), HttpStatusCode.Conflict, "MANDATE_ALREADY_ACTIVE");
 
         await _api.RunTasksAsync(); // the operator approves
         await _api.RunTasksAsync(); // the debit is sent, then succeeds
@@ -233,7 +243,7 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
     public async Task Failed_debits_are_retried_and_block_after_the_regularisation_delay()
     {
         await ThirdOperationDueAsync();
-        await OkAsync(await Provider.PostAsJsonAsync("/api/v1/me/mandate", new { @operator = "Airtel", phone = "+242051234598" }), HttpStatusCode.Accepted);
+        await OkAsync(await KeyedAsync(Provider, "/api/v1/me/mandate", new { @operator = "Airtel", phone = "+242051234598" }), HttpStatusCode.Accepted);
         await _api.RunTasksAsync();
         await _api.RunTasksAsync();
         var overview = await OkAsync(await Provider.GetAsync("/api/v1/me/commissions?status=Due"));
@@ -256,7 +266,7 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
     public async Task Operator_callbacks_must_be_signed_and_a_replay_has_no_effect()
     {
         await PartiesAsync();
-        await OkAsync(await Provider.PostAsJsonAsync("/api/v1/me/mandate", new { @operator = "MTN", phone = "+242061234567" }), HttpStatusCode.Accepted);
+        await OkAsync(await KeyedAsync(Provider, "/api/v1/me/mandate", new { @operator = "MTN", phone = "+242061234567" }), HttpStatusCode.Accepted);
         string reference;
         await using (var db = _api.NewContext())
             reference = (await db.Mandates.SingleAsync()).OperatorReference!;

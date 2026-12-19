@@ -102,6 +102,7 @@ public sealed class MyCommissionsEndpoint(
     }
 
     [HttpPost("mandate")]
+    [ServNova.Platform.Idempotency.Idempotent]
     public async Task<IActionResult> RequestMandate(RequestMandateRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);

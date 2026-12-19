@@ -50,6 +50,7 @@ public sealed record DeclarePaymentRequest(PaymentMode? Mode, MobileMoneyOperato
 public sealed class PaymentActionsEndpoint(IPaymentsDb db, TimeProvider clock, ICurrentUser current, PaymentMachine machine, PaymentViewer viewer) : ControllerBase
 {
     [HttpPost("{id:guid}/declare")]
+    [ServNova.Platform.Idempotency.Idempotent]
     public Task<PaymentView> Declare(Guid id, DeclarePaymentRequest request, CancellationToken cancellationToken) =>
         ApplyAsync(id, p => p.Declare(clock, current.Id, request?.Mode, request?.Operator), cancellationToken);
 

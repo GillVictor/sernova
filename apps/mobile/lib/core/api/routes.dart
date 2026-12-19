@@ -35,6 +35,11 @@ class ApiRoutes {
   static String prestationEvidence(String id) => '${prestation(id)}/evidence'; // EP-063, EP-068
   static String prestationAction(String id, String action) =>
       '${prestation(id)}/$action'; // EP-062, EP-064, EP-069, EP-118 to EP-120
+  static String prestationPayments(String id) => '${prestation(id)}/payments'; // EP-055
+  static String paymentAction(String id, String action) =>
+      '/payments/${Uri.encodeComponent(id)}/$action'; // EP-056, EP-057, EP-121
+  static const myCommissions = '/me/commissions'; // EP-059
+  static const myMandate = '/me/mandate'; // EP-060, EP-122
   static String fileLink(String fileId) => '$files/${Uri.encodeComponent(fileId)}/url'; // EP-025
   static const requestFeed = '/requests/feed'; // EP-043
   static const notifications = '/notifications'; // EP-109

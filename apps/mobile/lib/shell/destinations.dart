@@ -15,6 +15,7 @@ import '../features/orders/presentation/order_detail_page.dart';
 import '../features/orders/presentation/order_form_page.dart';
 import '../features/orders/presentation/orders_page.dart';
 import '../features/orders/presentation/prestation_page.dart';
+import '../features/payments/presentation/commissions_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
 import 'app_role.dart';
@@ -108,7 +109,7 @@ Future<void> _openOrder(BuildContext context, ShellContext shell, String orderId
         orderId: orderId,
         onOpenPrestation: (id, {bool replace = false}) {
           final route = MaterialPageRoute<void>(
-            builder: (_) => PrestationPage(orders: shell.deps.orders, prestationId: id, files: shell.deps.files),
+            builder: (_) => _prestationPage(context, shell, id),
           );
           final navigator = Navigator.of(pageContext);
           replace ? navigator.pushReplacement(route) : navigator.push(route);
@@ -116,10 +117,25 @@ Future<void> _openOrder(BuildContext context, ShellContext shell, String orderId
       ),
     ));
 
+Widget _prestationPage(BuildContext context, ShellContext shell, String id) => PrestationPage(
+      orders: shell.deps.orders,
+      prestationId: id,
+      files: shell.deps.files,
+      payments: shell.deps.payments,
+      onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
+    );
+
+/// "Mes commissions" (EP-059; mockup D23).
+Future<void> _openCommissions(BuildContext context, ShellContext shell) {
+  final repo = shell.deps.payments;
+  if (repo == null) return Future.value();
+  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CommissionsPage(payments: repo)));
+}
+
 Future<void> _openRow(BuildContext context, ShellContext shell, OrderSummary row) => row.kind == RowKind.order
     ? _openOrder(context, shell, row.id)
     : Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => PrestationPage(orders: shell.deps.orders, prestationId: row.id, files: shell.deps.files),
+        builder: (_) => _prestationPage(context, shell, row.id),
       ));
 
 List<NavDestination> destinationsFor(AppRole role) =>
@@ -189,6 +205,8 @@ final List<NavDestination> _provider = [
       onOpenOrders: () => shell.goToTab('orders'),
       onOpenOrder: (row) => _openRow(context, shell, row),
       onOpenProfile: () => shell.goToTab('account'),
+      payments: shell.deps.payments,
+      onOpenCommissions: () => _openCommissions(context, shell),
     ),
   ),
   NavDestination(

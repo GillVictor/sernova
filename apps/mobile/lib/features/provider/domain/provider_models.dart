@@ -80,6 +80,8 @@ class ProviderProfile {
     this.rating,
     this.reviewCount = 0,
     this.services = const [],
+    this.mobileMoneyOperator,
+    this.mobileMoneyNumber,
   });
 
   final String businessName;
@@ -98,6 +100,11 @@ class ProviderProfile {
   /// Services offered (categories), 1 to 3 once the profile is complete (EP-016).
   final List<CategoryRef> services;
 
+  /// Where clients pay by Mobile Money (D53): `MTN` or `Airtel`, and the number
+  /// (+242...). Shown to a client only while they owe a payment.
+  final String? mobileMoneyOperator;
+  final String? mobileMoneyNumber;
+
   ProviderProfile withServices(List<CategoryRef> services) => ProviderProfile(
         businessName: businessName,
         description: description,
@@ -110,6 +117,8 @@ class ProviderProfile {
         rating: rating,
         reviewCount: reviewCount,
         services: services,
+        mobileMoneyOperator: mobileMoneyOperator,
+        mobileMoneyNumber: mobileMoneyNumber,
       );
 
   factory ProviderProfile.fromJson(Map<String, dynamic> j) {
@@ -129,6 +138,8 @@ class ProviderProfile {
         for (final d in (j['services'] as List? ?? const []))
           if (d is Map<String, dynamic>) CategoryRef.fromJson(d),
       ],
+      mobileMoneyOperator: j['mobileMoneyOperator'] as String?,
+      mobileMoneyNumber: j['mobileMoneyNumber'] as String?,
     );
   }
 }
@@ -171,6 +182,8 @@ class ProfileDraft {
     required this.portfolioUrl,
     required this.videoUrl,
     required this.workLocation,
+    this.mobileMoneyOperator,
+    this.mobileMoneyNumber = '',
   });
 
   final String businessName;
@@ -178,6 +191,15 @@ class ProfileDraft {
   final String portfolioUrl;
   final String videoUrl;
   final LocationSuggestion? workLocation;
+  final String? mobileMoneyOperator;
+  final String mobileMoneyNumber;
+}
+
+/// "+242 06 123 45 41" -> "+242061234541"; null when it is not an
+/// international number.
+String? normalizeMobileNumber(String input) {
+  final compact = input.replaceAll(RegExp(r'[\s.\-]'), '');
+  return RegExp(r'^\+[1-9][0-9]{6,14}$').hasMatch(compact) ? compact : null;
 }
 
 /// Limits from the data dictionary (ProfilPrestataire).
@@ -216,6 +238,14 @@ Map<String, String> validateProfileDraft(ProfileDraft d) {
       errors[field] = 'url';
     }
   }
+  final number = d.mobileMoneyNumber.trim();
+  if (number.isNotEmpty && normalizeMobileNumber(number) == null) {
+    errors['mobileMoneyNumber'] = 'phone';
+  } else if (number.isNotEmpty && d.mobileMoneyOperator == null) {
+    errors['mobileMoneyOperator'] = 'required';
+  } else if (number.isEmpty && d.mobileMoneyOperator != null) {
+    errors['mobileMoneyNumber'] = 'required';
+  }
   return errors;
 }
 
@@ -230,5 +260,11 @@ ProfileChanges diffProfile(ProviderProfile saved, ProfileDraft d) {
   if (orNull(d.videoUrl) != saved.videoUrl) m['videoUrl'] = orNull(d.videoUrl);
   final newLoc = d.workLocation?.id;
   if (newLoc != null && newLoc != saved.workLocation?.id) m['workLocationId'] = newLoc;
+  final number = d.mobileMoneyNumber.trim().isEmpty ? null : normalizeMobileNumber(d.mobileMoneyNumber);
+  final op = number == null ? null : d.mobileMoneyOperator;
+  if (number != saved.mobileMoneyNumber || op != saved.mobileMoneyOperator) {
+    m['mobileMoneyOperator'] = op;
+    m['mobileMoneyNumber'] = number;
+  }
   return ProfileChanges(m);
 }

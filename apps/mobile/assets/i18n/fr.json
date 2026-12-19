@@ -67,7 +67,11 @@
     "DELIVERY_NOT_CONFIRMED": "La livraison n'est pas encore confirmée.",
     "DISPUTE_ALREADY_OPEN": "Un litige est ouvert : seule l'administration peut décider.",
     "IDEMPOTENCY_KEY_REUSED": "Cette commande a déjà été envoyée avec d'autres informations. Rouvrez le formulaire.",
-    "VERSION_CONFLICT": "La prestation a changé entre-temps. Actualisez la page."
+    "VERSION_CONFLICT": "La prestation a changé entre-temps. Actualisez la page.",
+    "PAYMENT_NOT_ALLOWED_STATE": "Ce paiement ne peut pas être traité dans son état actuel. Actualisez l'écran.",
+    "NOT_BENEFICIARY": "Seul le bénéficiaire peut confirmer ce paiement.",
+    "MANDATE_ALREADY_ACTIVE": "Un mandat est déjà actif ou en attente.",
+    "OPERATOR_UNAVAILABLE": "L'opérateur Mobile Money est indisponible. Réessayez plus tard."
   },
   "offers": {
     "items": {
@@ -515,12 +519,18 @@
           "label": "Lien vidéo",
           "placeholder": "https://… (YouTube, Facebook)",
           "help": "Lien vers une vidéo de présentation (YouTube, Facebook…). Il doit commencer par https:// ou http://."
+        },
+        "mobileMoney": {
+          "label": "Mobile Money pour être payé",
+          "help": "L'opérateur et le numéro où vos clients vous règlent. Le numéro complet n'est montré qu'au client qui vous doit un paiement, le temps de ce paiement.",
+          "placeholder": "+242 06 123 45 67"
         }
       },
       "validation": {
         "required": "Ce champ est obligatoire.",
         "tooLong": "Ce texte est trop long.",
-        "url": "Saisissez un lien valide commençant par https:// ou http://."
+        "url": "Saisissez un lien valide commençant par https:// ou http://.",
+        "phone": "Saisissez le numéro au format international, par exemple +242 06 123 45 67."
       },
       "save": "Enregistrer le profil",
       "saved": "Profil enregistré.",
@@ -929,6 +939,140 @@
         "document": "Document",
         "link": "Lien"
       }
+    }
+  },
+  "payments": {
+    "section": "Règlements",
+    "sectionNote": "Le règlement est direct entre vous : ServNova ne reçoit pas cet argent.",
+    "noneYet": "Aucun règlement attendu pour l'instant : l'acompte est attendu à la planification, le solde à la validation.",
+    "noneFree": "Prestation gratuite : aucun règlement.",
+    "titlePay": "Régler le prestataire",
+    "titlePayment": "Règlement",
+    "titleConfirm": "Confirmer le règlement",
+    "titleCommission": "Commission",
+    "theProvider": "le prestataire",
+    "theClient": "Le client",
+    "nature": {
+      "deposit": "Acompte",
+      "balance": "Solde",
+      "deliveryFee": "Frais de livraison"
+    },
+    "status": {
+      "expected": "Attendu",
+      "declared": "Déclaré",
+      "confirmed": "Confirmé",
+      "contested": "Non reçu",
+      "unknown": "Inconnu"
+    },
+    "amountDueTo": "Montant dû à {name}",
+    "amountExpected": "Montant attendu",
+    "howTitle": "Moyen de règlement",
+    "cash": "Espèces à la remise",
+    "mtn": "Mobile Money MTN",
+    "airtel": "Airtel Money",
+    "mobileMoney": "Mobile Money",
+    "mode": "Moyen utilisé",
+    "payeeNumber": "Numéro de {name} : {number}",
+    "directInfo": "Le règlement est direct. ServNova ne reçoit pas cet argent. Vous effectuez le transfert, vous le déclarez ici, puis {name} confirme sa réception.",
+    "declaredBy": "{name} déclare avoir payé",
+    "declaredAt": "Déclaré le {date}",
+    "confirmInfo": "Aucun « payé » sans votre confirmation. ServNova ne reçoit pas cet argent. Vérifiez votre téléphone : confirmez seulement si les {amount} sont arrivés.",
+    "statusLabel": "Statut du paiement",
+    "statusRow": {
+      "toDeclare": "À déclarer",
+      "awaitingClient": "En attente du client",
+      "awaitingConfirmation": "En attente de confirmation",
+      "toConfirm": "À confirmer",
+      "notReceivedPayer": "Non reçu : déclarez à nouveau",
+      "notReceivedBeneficiary": "Signalé non reçu",
+      "confirmed": "Confirmé",
+      "unknown": "Inconnu"
+    },
+    "declare": "J'ai payé : déclarer le règlement",
+    "confirm": "Je confirme avoir reçu {amount}",
+    "notReceived": "Je n'ai rien reçu",
+    "notReceivedTitle": "Rien reçu ?",
+    "notReceivedBody": "Le client sera prévenu que les {amount} ne sont pas arrivés et pourra déclarer à nouveau son paiement.",
+    "done": {
+      "declared": "Règlement déclaré : le prestataire va confirmer sa réception.",
+      "confirmed": "Réception de {amount} confirmée.",
+      "notReceived": "Le client est prévenu : rien n'est arrivé."
+    },
+    "confirmedTitle": "Règlement confirmé",
+    "received": "{amount} reçus",
+    "commission": {
+      "title": "Calcul de la commission",
+      "part": "Votre part",
+      "rate": "Taux unique",
+      "rateValue": "{rate} %",
+      "computed": "Commission calculée",
+      "exemption": "Exonération ({rank} opération)",
+      "toPay": "Commission à payer",
+      "mandateNeeded": "Cette commission est due. Approuvez un mandat de prélèvement Mobile Money : sans mandat approuvé, vous ne pouvez plus accepter de nouvelle commande.",
+      "willBeDebited": "Cette commission sera prélevée par votre mandat Mobile Money.",
+      "fromNext": "À partir de la {n} opération, ServNova vous demandera d'approuver un mandat de prélèvement Mobile Money. Sans mandat approuvé, vous ne pourrez plus accepter de nouvelle commande."
+    },
+    "commissionStatus": {
+      "exempted": "Exonérée",
+      "due": "Due",
+      "settled": "Réglée",
+      "unknown": "Inconnue"
+    },
+    "ordinalFirst": "1re",
+    "ordinal": "{n}e",
+    "exemption": {
+      "title": "Exonération de lancement",
+      "usedOne": "{used} sur {total} utilisée",
+      "usedMany": "{used} sur {total} utilisées",
+      "note": "Vos {total} premières opérations confirmées sont sans commission."
+    },
+    "myCommissions": "Mes commissions",
+    "tile": {
+      "pay": "À régler : touchez pour déclarer",
+      "confirm": "À confirmer : touchez pour répondre"
+    },
+    "commissions": {
+      "title": "Mes commissions",
+      "list": "Commissions",
+      "empty": "Aucune commission pour l'instant : elles naissent quand vous confirmez un règlement.",
+      "blocked": "Une commission de {amount} est impayée : vous ne pouvez plus accepter de commande. Approuvez un mandat de prélèvement pour régulariser.",
+      "line": "{rank} opération · {rate} % de {base}",
+      "debitFailed": "Prélèvement {attempt} échoué : {cause}",
+      "debitPending": "Prélèvement {attempt} en cours",
+      "settledAt": "Réglée le {date}",
+      "note": "La commission (5 %) porte sur votre part, jamais sur le client. Elle est prélevée par l'opérateur Mobile Money, avec votre mandat."
+    },
+    "mandate": {
+      "title": "Mandat de prélèvement",
+      "status": {
+        "none": "Non demandé",
+        "pending": "En attente",
+        "approved": "Approuvé",
+        "refused": "Refusé",
+        "revoked": "Révoqué",
+        "expired": "Expiré"
+      },
+      "explain": {
+        "none": "Le mandat autorise votre opérateur à prélever les commissions dues. Il est demandé à partir de votre 3e opération.",
+        "pending": "Votre opérateur va vous demander d'approuver le mandat sur votre téléphone.",
+        "approved": "Les commissions dues sont prélevées automatiquement.",
+        "refused": "L'opérateur a refusé le mandat. Vous pouvez en demander un nouveau.",
+        "revoked": "Le mandat a été révoqué. Demandez-en un nouveau pour régler les commissions.",
+        "expired": "Le mandat a expiré. Demandez-en un nouveau pour régler les commissions."
+      },
+      "request": "Demander le mandat",
+      "requested": "Demande envoyée à l'opérateur : approuvez-la sur votre téléphone.",
+      "sheetTitle": "Mandat Mobile Money",
+      "help": "ServNova ne garde que le numéro masqué ; le numéro complet est transmis à l'opérateur seulement.",
+      "sheetIntro": "Choisissez l'opérateur et le numéro à prélever. En V1, l'opérateur est simulé : aucun argent ne bouge.",
+      "phone": "Numéro Mobile Money",
+      "phoneInvalid": "Saisissez le numéro au format international, par exemple +242 06 123 45 67.",
+      "send": "Envoyer la demande"
+    },
+    "summary": {
+      "title": "Commissions",
+      "line": "Exonérations : {used} sur {total} · mandat : {mandate}",
+      "blocked": "{amount} impayés : régularisez pour accepter des commandes"
     }
   }
 }
