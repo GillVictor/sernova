@@ -40,6 +40,8 @@ RESPONSE_SCHEMA = {
     "EP-038": "requestCreated",
     "EP-043": ("page", "requestFeedItem"),
     "EP-065": ("page", "prestationSummary"),
+    "EP-055": ("array", "payment"), "EP-056": "payment", "EP-057": "payment", "EP-121": "payment",
+    "EP-059": "commissionsOverview", "EP-060": "mandate", "EP-122": "mandate", "EP-123": ("page", "commission"),
     "EP-109": ("page", "notification"),
     "EP-110": "unreadCount",
     "EP-089": "category", "EP-090": "category", "EP-115": ("array", "category"),

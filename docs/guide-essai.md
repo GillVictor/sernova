@@ -111,8 +111,27 @@ et un compte client créé dans une autre fenêtre de navigation privée) :
 4. Prestataire : « Démarrer la prestation » (à partir de la date de début), « Ajouter un justificatif »
    (un lien https ou un fichier), puis « Déclarer la prestation terminée ».
 5. Client : « Valider la prestation ». L'historique montre chaque étape, avec qui l'a faite.
-À noter : un acompte bloque le démarrage tant que le règlement (lot 4) n'existe pas, et la
-« Livraison ServNova » est affichée mais pas encore proposée (lot 7) ; D72.
+À noter : la « Livraison ServNova » est affichée mais pas encore proposée (lot 7) ; D72.
+
+### Règlement direct et commission (lot 4)
+Le règlement se fait entre le client et le prestataire : ServNova ne reçoit pas l'argent, il note
+la déclaration du client et la confirmation du prestataire (D53, D73).
+1. Prestataire : onglet Compte, champ « Mobile Money pour être payé » : choisir MTN ou Airtel,
+   saisir le numéro (`+242 06 123 45 67`), « Enregistrer ».
+2. Faire une commande puis l'accepter avec un acompte (par exemple 5 000 FCFA sur 15 000).
+   Client : valider les conditions. La prestation montre « Règlements : Acompte, Attendu ».
+3. Client : toucher l'acompte. L'écran « Régler le prestataire » (maquette D20) montre le numéro
+   complet du prestataire tant que le paiement est dû. Choisir le moyen, « J'ai payé ».
+4. Prestataire : ouvrir la prestation, toucher l'acompte : « Je confirme avoir reçu » (D21) ou
+   « Je n'ai rien reçu » (le client peut alors déclarer à nouveau). Après confirmation, l'écran
+   « Commission » (D23) montre le calcul : les deux premières opérations sont exonérées.
+5. Le démarrage est possible une fois l'acompte confirmé ; à la validation, le solde est attendu.
+6. Troisième opération confirmée : la commission (5 %) est due. Sans mandat approuvé, le
+   prestataire ne peut plus accepter de commande (COMMISSION_UNPAID). Tableau de bord, carte
+   « Commissions », puis « Demander le mandat ». L'opérateur est simulé : le mandat est approuvé
+   dans la minute, puis la commission est prélevée (« Réglée »). Pour la démonstration, un numéro
+   de mandat finissant par 99 est refusé, et un numéro finissant par 98 voit ses prélèvements
+   échouer (nouvelle tentative 24 h après, blocage après 7 jours).
 
 L'onglet « Demandes » affiche « Bientôt disponible » : ce parcours arrive au lot 6.
 
