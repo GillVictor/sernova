@@ -151,7 +151,11 @@ class _RequestDetailPageState extends State<RequestDetailPage> {
         Text(r.description, style: t.bodyLarge),
         const SizedBox(height: 8),
         ...requestFacts(r),
-        KeyValueRow(Strings.t('requests.detail.recipients', params: {'count': r.recipientCount}), ''),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(Strings.t('requests.detail.recipients', params: {'count': r.recipientCount}),
+              style: t.bodyLarge?.copyWith(color: AppColors.muted)),
+        ),
         if (open)
           Text(Strings.t('requests.expires', params: {'date': formatDateTime(r.expiresAt.toLocal())}),
               style: t.bodyMedium?.copyWith(color: AppColors.primary)),

@@ -289,7 +289,11 @@ class _ProviderRequestPageState extends State<ProviderRequestPage> {
         Text(r.description, style: t.bodyLarge),
         const SizedBox(height: 8),
         ...requestFacts(r),
-        KeyValueRow(Strings.t('requests.count', params: {'count': r.proposalCount, 'max': r.maxProposals}), ''),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: Text(Strings.t('requests.count', params: {'count': r.proposalCount, 'max': r.maxProposals}),
+              style: t.bodyLarge?.copyWith(color: AppColors.muted)),
+        ),
         if (open)
           Text(Strings.t('requests.expires', params: {'date': formatDateTime(r.expiresAt.toLocal())}),
               style: t.bodyMedium?.copyWith(color: AppColors.primary)),
