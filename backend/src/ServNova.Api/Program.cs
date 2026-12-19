@@ -33,6 +33,7 @@ builder.Services.AddValidatorsFromAssembly(typeof(CatalogModule).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(PlatformModule).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(ServNova.Modules.Transactions.TransactionsModule).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(ServNova.Modules.Matching.MatchingModule).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(ServNova.Modules.Payments.PaymentsModule).Assembly);
 builder.Services.AddExceptionHandler<DomainExceptionHandler>(); // business refusals first
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsSetup.Customize);
@@ -46,6 +47,7 @@ builder.Services.AddCatalogModule();
 ServNova.Modules.Notifications.NotificationsModule.AddNotificationsModule(builder.Services);
 ServNova.Modules.Transactions.TransactionsModule.AddTransactionsModule(builder.Services);
 ServNova.Modules.Matching.MatchingModule.AddMatchingModule(builder.Services);
+ServNova.Modules.Payments.PaymentsModule.AddPaymentsModule(builder.Services, builder.Configuration);
 builder.Services.AddSingleton<ServNova.Api.Startup.ScheduledTaskRunner>();
 builder.Services.AddHostedService(p => p.GetRequiredService<ServNova.Api.Startup.ScheduledTaskRunner>());
 

@@ -25,7 +25,9 @@ public sealed record ProviderProfileView(
     decimal? Rating,
     int ReviewCount,
     decimal? CompletionRate,
-    int ProfileCompleteness);
+    int ProfileCompleteness,
+    MobileMoneyOperator? MobileMoneyOperator = null,
+    string? MobileMoneyNumber = null);
 
 public static class ProviderViews
 {
@@ -44,7 +46,7 @@ public static class ProviderViews
             profile.WorkLocationId is { } w ? locations.GetValueOrDefault(w) : null,
             profile.HomeLocationId is { } h ? locations.GetValueOrDefault(h) : null,
             profile.ActiveLocation, profile.CoverageMode, profile.RadiusKm, profile.WorkLandmark,
-            list, null, 0, null, profile.Completeness(list.Count));
+            list, null, 0, null, profile.Completeness(list.Count), profile.MobileMoneyOperator, profile.MobileMoneyNumber);
     }
 
     public static async Task<Dictionary<Guid, LocationView>> LocationsAsync(IAccountsDb db, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)

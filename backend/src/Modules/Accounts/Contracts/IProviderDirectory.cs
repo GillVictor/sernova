@@ -28,8 +28,14 @@ public sealed record ProviderCard(
     int? RadiusKm,
     string? Currency);
 
+/// <summary>Where a beneficiary receives Mobile Money (provider or courier profile). Shown only to a client who owes them a payment.</summary>
+public sealed record PayeeAccount(MobileMoneyOperator Operator, string Number);
+
 public interface IProviderDirectory
 {
+    /// <summary>The Mobile Money account of a provider or a courier, if they gave one.</summary>
+    Task<PayeeAccount?> PayeeAccountAsync(Guid userId, CancellationToken cancellationToken = default);
+
     Task<ProviderInfo?> FindAsync(Guid userId, CancellationToken cancellationToken = default);
 
     /// <summary>The cards of the given providers, whatever their status (the caller filters).</summary>

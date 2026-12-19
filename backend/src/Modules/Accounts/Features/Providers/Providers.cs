@@ -82,7 +82,9 @@ public sealed record UpdateProviderRequest(
     Patch<ActiveLocation?> ActiveLocation,
     Patch<CoverageMode?> CoverageMode,
     Patch<int?> RadiusKm,
-    Patch<string?> WorkLandmark);
+    Patch<string?> WorkLandmark,
+    Patch<MobileMoneyOperator?> MobileMoneyOperator,
+    Patch<string?> MobileMoneyNumber);
 
 public sealed class UpdateProviderValidator : AbstractValidator<UpdateProviderRequest>
 {
@@ -95,6 +97,9 @@ public sealed class UpdateProviderValidator : AbstractValidator<UpdateProviderRe
         When(r => r.ActiveLocation.IsSet, () => RuleFor(r => r.ActiveLocation.Value).NotNull().IsInEnum().OverridePropertyName("activeLocation"));
         When(r => r.CoverageMode.IsSet, () => RuleFor(r => r.CoverageMode.Value).NotNull().IsInEnum().OverridePropertyName("coverageMode"));
         When(r => r.WorkLandmark.IsSet, () => RuleFor(r => r.WorkLandmark.Value).MaximumLength(ProviderProfile.MaxLandmarkLength).OverridePropertyName("workLandmark"));
+        When(r => r.MobileMoneyOperator.IsSet, () => RuleFor(r => r.MobileMoneyOperator.Value).IsInEnum().OverridePropertyName("mobileMoneyOperator"));
+        When(r => r.MobileMoneyNumber.IsSet && r.MobileMoneyNumber.Value != null, () => RuleFor(r => r.MobileMoneyNumber.Value)
+            .Matches(Infrastructure.Phones.E164()).WithErrorCode(FieldCodes.Invalid).OverridePropertyName("mobileMoneyNumber"));
     }
 
     private static bool BeHttps(string? url) =>
@@ -128,6 +133,10 @@ public sealed class UpdateMyProviderEndpoint(
             request.ActiveLocation.IsSet ? SharedKernel.Patch.Of(request.ActiveLocation.Value!.Value) : default,
             request.CoverageMode.IsSet ? SharedKernel.Patch.Of(request.CoverageMode.Value!.Value) : default,
             request.RadiusKm, Trimmed(request.WorkLandmark));
+        if (request.MobileMoneyOperator.IsSet || request.MobileMoneyNumber.IsSet)
+            profile.SetMobileMoney(clock,
+                request.MobileMoneyOperator.IsSet ? request.MobileMoneyOperator.Value : profile.MobileMoneyOperator,
+                request.MobileMoneyNumber.IsSet ? request.MobileMoneyNumber.Value?.Trim() : profile.MobileMoneyNumber);
         actionLog.Record(new ActionRecord(current.Id, "providers.update", "provider", current.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
         return await ProviderViews.OwnerViewAsync(db, services, profile, cancellationToken);

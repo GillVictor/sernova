@@ -280,3 +280,19 @@ public sealed class EvidenceFilesRule(ITransactionsDb db) : IFileAccessRule
             && (p.ClientId == readerId || p.ProviderId == readerId || readerPermissions.Contains(PrestationPermissions.Supervise)), cancellationToken);
     }
 }
+
+/// <summary>Implements <see cref="IPrestationDirectory"/> for the Payments module.</summary>
+public sealed class PrestationDirectory(ITransactionsDb db) : IPrestationDirectory
+{
+    public async Task<PrestationFacts?> FindAsync(Guid prestationId, CancellationToken cancellationToken = default) =>
+        (await FindManyAsync([prestationId], cancellationToken)).GetValueOrDefault(prestationId);
+
+    public async Task<IReadOnlyDictionary<Guid, PrestationFacts>> FindManyAsync(IReadOnlyCollection<Guid> prestationIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(prestationIds);
+        if (prestationIds.Count == 0)
+            return new Dictionary<Guid, PrestationFacts>();
+        var rows = await db.Prestations.AsNoTracking().Where(p => prestationIds.Contains(p.Id)).ToListAsync(cancellationToken);
+        return rows.ToDictionary(p => p.Id, p => new PrestationFacts(p.Id, p.Reference, p.Title, p.ClientId, p.ProviderId, p.Status.ToString()));
+    }
+}

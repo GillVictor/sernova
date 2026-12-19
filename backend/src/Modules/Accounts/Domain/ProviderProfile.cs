@@ -110,6 +110,16 @@ public sealed class ProviderProfile : Entity
         Touch(clock);
     }
 
+    /// <summary>Where clients pay by Mobile Money (D53): operator and number go together, or neither.</summary>
+    public void SetMobileMoney(TimeProvider clock, MobileMoneyOperator? mobileOperator, string? number)
+    {
+        if ((mobileOperator is null) != (number is null))
+            throw DomainException.Invalid(mobileOperator is null ? "mobileMoneyOperator" : "mobileMoneyNumber", FieldCodes.Required);
+        MobileMoneyOperator = mobileOperator;
+        MobileMoneyNumber = number;
+        Touch(clock);
+    }
+
     public void RaiseLevel(TimeProvider clock, VerificationLevel level)
     {
         if (level > Level)

@@ -19,3 +19,12 @@ public sealed class NoDeliveryYet : IDeliveryGate
 {
     public Task<bool> IsDeliveryConfirmedAsync(Guid prestationId, CancellationToken cancellationToken = default) => Task.FromResult(false);
 }
+
+/// <summary>Without the Payments module: no payment is ever expected.</summary>
+public sealed class NoPayments : IPaymentPlanner, IPaymentLedger
+{
+    public Task ExpectAsync(PaymentExpectation expectation, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task<IReadOnlyList<object>> ForPrestationAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<object>>([]);
+}

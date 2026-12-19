@@ -11,5 +11,16 @@
   "prestation.started": "La prestation {reference} a démarré.",
   "prestation.completed": "La prestation {reference} est terminée. Vérifiez-la et validez-la, ou contestez-la sous {hours} h.",
   "prestation.validated": "Le client a validé la prestation {reference}.",
-  "prestation.revoked": "La prestation {reference} est révoquée : {reason}"
+  "prestation.revoked": "La prestation {reference} est révoquée : {reason}",
+  "payment.expected": "Prestation {reference} : un règlement de {amount} est attendu. Payez directement le prestataire, puis déclarez-le.",
+  "payment.declared": "Prestation {reference} : le client déclare vous avoir réglé {amount}. Confirmez dès réception.",
+  "payment.confirmed": "Prestation {reference} : le prestataire confirme avoir reçu {amount}.",
+  "payment.not-received": "Prestation {reference} : le prestataire n'a pas reçu {amount}. Vérifiez votre paiement et déclarez-le à nouveau.",
+  "commission.due": "Prestation {reference} : une commission de {amount} est due ; elle sera prélevée par votre mandat Mobile Money.",
+  "commission.due.mandate": "Prestation {reference} : une commission de {amount} est due. Approuvez un mandat de prélèvement Mobile Money pour continuer à accepter des commandes.",
+  "commission.settled": "Prestation {reference} : la commission de {amount} est réglée.",
+  "collection.failed": "Prestation {reference} : le prélèvement de la commission de {amount} a échoué ({cause}). Une nouvelle tentative suivra.",
+  "mandate.approved": "Votre mandat de prélèvement Mobile Money est approuvé.",
+  "mandate.refused": "Votre mandat de prélèvement Mobile Money a été refusé par l'opérateur.",
+  "mandate.ended": "Votre mandat de prélèvement Mobile Money n'est plus actif. Demandez-en un nouveau."
 }
