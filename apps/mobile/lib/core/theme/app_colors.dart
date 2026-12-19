@@ -18,4 +18,5 @@ class AppColors {
   static const success = Color(0xFF1F9D6B);
   static const successBg = Color(0xFFE6F7EF);
   static const star = Color(0xFFF5B301);
+  static const warning = Color(0xFFC77700);
 }

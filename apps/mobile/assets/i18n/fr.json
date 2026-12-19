@@ -8,7 +8,8 @@
     "close": "Fermer",
     "back": "Retour",
     "helpButtonLabel": "Aide : {field}",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "remove": "Retirer"
   },
   "nav": {
     "home": "Accueil",
@@ -73,7 +74,14 @@
     "MANDATE_ALREADY_ACTIVE": "Un mandat est déjà actif ou en attente.",
     "OPERATOR_UNAVAILABLE": "L'opérateur Mobile Money est indisponible. Réessayez plus tard.",
     "RESUME_NOT_ALLOWED": "Cette prestation ne peut pas être reprise.",
-    "RESUME_ALREADY_PROPOSED": "Vous avez déjà proposé de reprendre cette prestation."
+    "RESUME_ALREADY_PROPOSED": "Vous avez déjà proposé de reprendre cette prestation.",
+    "DISPUTE_WINDOW_CLOSED": "Le délai pour contester est dépassé.",
+    "DISPUTE_CLOSED": "Ce litige est déjà décidé.",
+    "DISPUTE_ALREADY_TAKEN": "Un autre administrateur traite déjà ce litige.",
+    "DISPUTE_NOT_IN_PROGRESS": "Ce litige n'est pas en traitement.",
+    "REVIEW_ALREADY_SUBMITTED": "Vous avez déjà évalué cette prestation.",
+    "REVIEW_WINDOW_CLOSED": "Le délai pour évaluer est dépassé.",
+    "PRESTATION_NOT_VALIDATED": "La prestation n'est pas encore validée."
   },
   "offers": {
     "items": {
@@ -913,14 +921,16 @@
         "scheduledClient": "La prestation est planifiée. Le prestataire la démarrera à la date convenue.",
         "inProgressProvider": "Pour terminer, il faut au moins un justificatif. Le client a ensuite {hours} h pour valider.",
         "inProgressClient": "La prestation est en cours. Vous pouvez ajouter vos propres justificatifs (photos, documents).",
-        "completedClient": "Vérifiez la prestation et validez-la avant le {date}.",
+        "completedClient": "Vérifiez la prestation et validez-la avant le {date}. Sans contestation de votre part d'ici là, elle sera validée automatiquement.",
         "completedProvider": "Le client doit valider avant le {date}.",
         "validated": "Prestation validée. Le règlement se fait directement entre vous.",
         "revoked": "Cette prestation est révoquée.",
         "revokedClient": "Cette prestation est révoquée. Vous pouvez la commander à nouveau : le formulaire reprend votre commande, et le prestataire devra l'accepter.",
         "revokedProvider": "Cette prestation a été révoquée sans vous. Vous pouvez proposer au client de la reprendre : une notification l'invitera à commander à nouveau.",
         "resumeProposedClient": "Le prestataire propose de reprendre cette prestation (le {date}). Commandez à nouveau si vous le souhaitez.",
-        "resumeProposedProvider": "Vous avez proposé au client de reprendre cette prestation le {date}. Sa nouvelle commande apparaîtra dans vos commandes."
+        "resumeProposedProvider": "Vous avez proposé au client de reprendre cette prestation le {date}. Sa nouvelle commande apparaîtra dans vos commandes.",
+        "disputed": "La prestation est contestée : la validation automatique est suspendue. Un administrateur décidera après avoir lu les preuves des deux parties.",
+        "inProgressContest": "Un problème grave pendant l'exécution ? Vous pouvez contester la prestation : un administrateur tranchera."
       },
       "acceptTerms": "Valider les conditions",
       "refuseTerms": "Refuser",
@@ -935,13 +945,17 @@
         "validate": "Prestation validée. Merci !",
         "revoke": "Prestation révoquée.",
         "evidence": "Justificatif ajouté.",
-        "proposeResume": "Proposition envoyée au client."
+        "proposeResume": "Proposition envoyée au client.",
+        "contest": "Litige ouvert. Un administrateur va l'examiner.",
+        "piece": "Preuve ajoutée au litige.",
+        "review": "Merci pour votre évaluation !"
       },
       "orderAgain": "Commander à nouveau",
       "proposeResume": "Proposer de reprendre",
       "orderAgainSent": "Nouvelle commande envoyée. Le prestataire doit l'accepter.",
       "offerGone": "Cette offre n'est plus disponible : impossible de la commander à nouveau.",
-      "startsAt": "Début"
+      "startsAt": "Début",
+      "contest": "Contester"
     },
     "evidence": {
       "title": "Ajouter un justificatif",
@@ -1095,6 +1109,78 @@
       "title": "Commissions",
       "line": "Exonérations : {used} sur {total} · mandat : {mandate}",
       "blocked": "{amount} impayés : régularisez pour accepter des commandes"
+    }
+  },
+  "closure": {
+    "reasons": {
+      "NonConforme": "Non conforme",
+      "Incomplet": "Incomplète",
+      "Retard": "Retard important",
+      "Autre": "Autre motif"
+    },
+    "decisions": {
+      "ClasseSansSuite": "Classé sans suite",
+      "Avertissement": "Avertissement",
+      "CorrectionAvis": "Correction des avis",
+      "Suspension": "Suspension du compte",
+      "RevocationPrestation": "Révocation de la prestation"
+    },
+    "status": {
+      "Ouvert": "Ouvert",
+      "EnTraitement": "En traitement",
+      "Resolu": "Décidé"
+    },
+    "dispute": {
+      "title": "Litige",
+      "reason": "Motif",
+      "openedBy": "Ouvert",
+      "byYou": "par vous, le {date}",
+      "byOther": "par l'autre partie, le {date}",
+      "waiting": "Un administrateur va prendre ce litige en charge. Ajoutez vos preuves en attendant.",
+      "inProgress": "Un administrateur examine le litige. Vous pouvez encore ajouter des preuves.",
+      "decided": "Décision : {decision}. « {reason} »",
+      "pieces": "Preuves ({count})",
+      "noPiece": "Aucune preuve pour l'instant.",
+      "addPiece": "Ajouter une preuve",
+      "noRefund": "La plateforme ne détient aucun fonds : une décision ne rembourse pas. Si un remboursement est convenu, il se fait directement entre vous."
+    },
+    "contest": {
+      "open": "Contester la prestation",
+      "title": "Contester la prestation",
+      "help": "Expliquez ce qui ne va pas et joignez vos preuves (photos, documents). L'autre partie est prévenue et peut répondre ; un administrateur tranche.",
+      "reason": "Motif",
+      "description": "Ce qui s'est passé",
+      "descriptionHint": "Décrivez précisément le problème constaté",
+      "addFile": "Joindre une preuve",
+      "note": "Pendant le litige, la validation automatique est suspendue.",
+      "noReason": "Choisissez un motif.",
+      "noDescription": "Décrivez le problème.",
+      "send": "Ouvrir le litige"
+    },
+    "piece": {
+      "title": "Ajouter une preuve",
+      "help": "Une photo, un document ou un lien https qui appuie votre position."
+    },
+    "review": {
+      "title": "Évaluations",
+      "mine": "Votre évaluation",
+      "received": "Évaluation reçue",
+      "closed": "Le délai pour évaluer est passé.",
+      "until": "Vous pouvez évaluer jusqu'au {date}.",
+      "rate": "Évaluer l'autre partie",
+      "rateName": "Évaluer {name}",
+      "help": "Votre note (1 à 5 étoiles) et votre avis aident les autres utilisateurs. Une seule évaluation par prestation.",
+      "comment": "Votre avis (facultatif)",
+      "noRating": "Choisissez une note.",
+      "send": "Envoyer l'évaluation",
+      "starTooltip": "{n} étoile(s)",
+      "labels": {
+        "1": "Très décevant",
+        "2": "Décevant",
+        "3": "Correct",
+        "4": "Bien",
+        "5": "Excellent"
+      }
     }
   }
 }

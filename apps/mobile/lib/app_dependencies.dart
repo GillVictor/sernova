@@ -5,6 +5,7 @@ import 'features/account/data/account_repository.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/catalog/data/fake_catalog_repository.dart';
 import 'features/catalog/data/http_catalog_repository.dart';
+import 'features/closure/data/closure_repository.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/offers/data/fake_my_offers_repository.dart';
 import 'features/offers/data/my_offers_repository.dart';
@@ -28,6 +29,7 @@ class AppDependencies {
     this.files,
     this.myOffers,
     this.payments,
+    this.closure,
   });
 
   factory AppDependencies.http(ApiClient api) => AppDependencies(
@@ -41,6 +43,7 @@ class AppDependencies {
         files: const PlatformFileSource(),
         myOffers: HttpMyOffersRepository(api),
         payments: HttpPaymentRepository(api),
+        closure: HttpClosureRepository(api),
       );
 
   factory AppDependencies.fake({bool providerActive = true}) {
@@ -55,6 +58,7 @@ class AppDependencies {
       files: const PlatformFileSource(),
       myOffers: FakeMyOffersRepository(),
       payments: FakePaymentRepository(),
+      closure: FakeClosureRepository(),
     );
   }
 
@@ -74,4 +78,7 @@ class AppDependencies {
   /// Direct settlement and commissions (lot 4). Null in tests: the payments
   /// section of a prestation is hidden.
   final PaymentRepository? payments;
+
+  /// Disputes and reviews (lot 5). Null in tests: contest and review are hidden.
+  final ClosureRepository? closure;
 }

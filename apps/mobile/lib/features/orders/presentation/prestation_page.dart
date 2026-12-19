@@ -6,6 +6,8 @@ import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/sheet_frame.dart';
+import '../../closure/data/closure_repository.dart';
+import '../../closure/presentation/closure_widgets.dart';
 import '../../payments/data/payment_repository.dart';
 import '../../payments/domain/payment_models.dart';
 import '../../payments/presentation/payment_page.dart';
@@ -25,6 +27,7 @@ class PrestationPage extends StatefulWidget {
     required this.prestationId,
     this.files,
     this.payments,
+    this.closure,
     this.onOpenCommissions,
     this.onOrderAgain,
     this.now = DateTime.now,
@@ -39,6 +42,9 @@ class PrestationPage extends StatefulWidget {
 
   /// Direct settlement (lot 4); null hides the payments section.
   final PaymentRepository? payments;
+
+  /// Disputes and reviews (lot 5); null hides them.
+  final ClosureRepository? closure;
 
   /// Opens "Mes commissions" from a confirmed payment (provider).
   final VoidCallback? onOpenCommissions;
@@ -145,6 +151,25 @@ class _PrestationPageState extends State<PrestationPage> {
     }
   }
 
+  Future<void> _sheet(Widget sheet, String done) async {
+    final ok = await showModalBottomSheet<bool>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => sheet);
+    if (ok == true && mounted) {
+      showDone(context, Strings.t(done));
+      await _load();
+    }
+  }
+
+  Future<void> _contest() => _sheet(
+      DisputeSheet(closure: widget.closure!, prestationId: widget.prestationId, files: widget.files), 'orders.prestation.done.contest');
+
+  Future<void> _addPiece(String disputeId) => _sheet(
+      DisputePieceSheet(closure: widget.closure!, disputeId: disputeId, files: widget.files), 'orders.prestation.done.piece');
+
+  Future<void> _review(Prestation p) => _sheet(
+      ReviewSheet(closure: widget.closure!, prestationId: p.id, counterpartName: p.counterpartName), 'orders.prestation.done.review');
+
+  bool _canContest(Prestation p) => widget.closure != null && p.canContest(widget.now());
+
   @override
   Widget build(BuildContext context) {
     final p = _p;
@@ -188,6 +213,7 @@ class _PrestationPageState extends State<PrestationPage> {
       TransactionStatus.inProgress => p.isProvider
           ? Strings.t('orders.prestation.info.inProgressProvider', params: {'hours': widget.disputeWindowHours})
           : Strings.t('orders.prestation.info.inProgressClient'),
+      TransactionStatus.disputed => Strings.t('orders.prestation.info.disputed'),
       TransactionStatus.completed => Strings.t(
           p.isClient ? 'orders.prestation.info.completedClient' : 'orders.prestation.info.completedProvider',
           params: {'date': date(p.validationDeadline)}),
@@ -248,6 +274,29 @@ class _PrestationPageState extends State<PrestationPage> {
           Text(Strings.t('orders.prestation.frozenNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
         ],
       ),
+      if (p.dispute != null)
+        DisputeCard(
+          dispute: p.dispute!,
+          onAddPiece: widget.closure == null || p.dispute!.role == 'admin' ? null : () => _addPiece(p.dispute!.id),
+        ),
+      if (p.status == TransactionStatus.validated && p.reviews != null)
+        ReviewCard(
+          reviews: p.reviews!,
+          counterpartName: p.counterpartName,
+          onReview: widget.closure == null ? null : () => _review(p),
+        ),
+      if (p.status == TransactionStatus.inProgress && _canContest(p))
+        OrderCard(children: [
+          Text(Strings.t('orders.prestation.info.inProgressContest'), style: t.bodyMedium),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('prestation-contest'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), foregroundColor: AppColors.danger),
+            onPressed: _busy ? null : _contest,
+            icon: const Icon(Icons.report_gmailerrorred_outlined),
+            label: Text(Strings.t('closure.contest.open')),
+          ),
+        ]),
       if (widget.payments != null)
         OrderCard(title: Strings.t('payments.section'), children: [
           if (_payments.isEmpty)
@@ -355,7 +404,17 @@ class _PrestationPageState extends State<PrestationPage> {
       TransactionStatus.scheduled || TransactionStatus.inProgress => [
           secondary('orders.prestation.revoke', PrestationAction.revoke),
         ],
-      TransactionStatus.completed when client => [primary('orders.prestation.validate', PrestationAction.validate)],
+      TransactionStatus.completed when client => [
+          if (_canContest(p))
+            OutlinedButton(
+              key: const Key('prestation-contest'),
+              style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56), shape: const StadiumBorder(), foregroundColor: AppColors.danger),
+              onPressed: _busy ? null : _contest,
+              child: Text(Strings.t('orders.prestation.contest')),
+            ),
+          primary('orders.prestation.validate', PrestationAction.validate),
+        ],
       TransactionStatus.revoked when p.canOrderAgain && widget.onOrderAgain != null => [
           FilledButton(
             key: const Key('prestation-orderAgain'),

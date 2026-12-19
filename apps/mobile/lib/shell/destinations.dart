@@ -125,6 +125,7 @@ Widget _prestationPage(BuildContext context, ShellContext shell, String id) => P
       prestationId: id,
       files: shell.deps.files,
       payments: shell.deps.payments,
+      closure: shell.deps.closure,
       onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       onOrderAgain: (p) => _orderAgain(context, shell, p),
     );

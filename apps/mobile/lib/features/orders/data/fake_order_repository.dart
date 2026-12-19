@@ -1,6 +1,7 @@
 import '../../../core/api/api_exception.dart';
 import '../../../core/files/picked_file.dart';
 import '../../../core/format/money.dart';
+import '../../closure/domain/closure_models.dart';
 import '../domain/order_models.dart';
 import 'order_repository.dart';
 
@@ -195,7 +196,14 @@ class FakeOrderRepository implements OrderRepository {
 
   /// A prestation as the client sees it after the provider's answer (tests).
   Prestation seedPrestation(
-      {TransactionStatus status = TransactionStatus.awaitingTerms, String role = 'client', Money? deposit, String? orderId, String? revokedBy}) {
+      {TransactionStatus status = TransactionStatus.awaitingTerms,
+      String role = 'client',
+      Money? deposit,
+      String? orderId,
+      String? revokedBy,
+      DateTime? validationDeadline,
+      Dispute? dispute,
+      PrestationReviews? reviews}) {
     final id = _id('p');
     final p = Prestation(
       id: id, reference: 'SN-2026-000042', title: 'Réparation de fuite', status: status, role: role,
@@ -203,7 +211,7 @@ class FakeOrderRepository implements OrderRepository {
       terms: FrozenTerms(description: 'Remplacement du joint et du siphon.', price: const Money(amount: 15000, currency: 'XAF'),
           deposit: deposit, delay: '2 h', startsAt: _now().toUtc().add(const Duration(days: 1))),
       termsDeadline: _now().toUtc().add(const Duration(hours: 48)), version: 1,
-      orderId: orderId, revokedBy: revokedBy,
+      orderId: orderId, revokedBy: revokedBy, validationDeadline: validationDeadline, dispute: dispute, reviews: reviews,
     );
     _prestations[id] = p;
     _log(id, null, status.wire, 'provider');

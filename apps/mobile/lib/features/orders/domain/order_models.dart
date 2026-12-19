@@ -1,4 +1,5 @@
 import '../../../core/format/money.dart';
+import '../../closure/domain/closure_models.dart';
 
 /// Status of an order (`StatutCommande`) or of a prestation (`StatutPrestation`),
 /// docs/transaction-state-machine.md sections 1 and 2. [wire] is the value of
@@ -347,6 +348,8 @@ class Prestation {
     this.validationDeadline,
     this.revokedBy,
     this.resumeProposedAt,
+    this.dispute,
+    this.reviews,
   });
 
   final String id;
@@ -366,6 +369,19 @@ class Prestation {
 
   /// When the provider proposed to resume it (D75).
   final DateTime? resumeProposedAt;
+
+  /// The dispute on this prestation, if any (D76).
+  final Dispute? dispute;
+
+  /// The cross reviews, for a party (D76).
+  final PrestationReviews? reviews;
+
+  /// D76: during the execution either party may contest; once completed, the
+  /// client only and before the validation deadline (the server decides).
+  bool canContest(DateTime now) =>
+      dispute == null &&
+      (status == TransactionStatus.inProgress ||
+          (status == TransactionStatus.completed && isClient && (validationDeadline == null || now.isBefore(validationDeadline!))));
 
   bool get isClient => role == 'client';
   bool get isProvider => role == 'provider';
@@ -391,6 +407,8 @@ class Prestation {
         version: (j['version'] as num?)?.toInt() ?? 0,
         revokedBy: j['revokedBy'] as String?,
         resumeProposedAt: _date(j['resumeProposedAt']),
+        dispute: j['dispute'] is Map<String, dynamic> ? Dispute.fromJson(j['dispute'] as Map<String, dynamic>) : null,
+        reviews: PrestationReviews.tryParse(j['review']),
       );
 }
 
