@@ -8,6 +8,7 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Seed__OnStartup": "true",
+        "Seed__Demo": "true",
         "Cors__AllowedOrigins__0": "http://localhost:3000",
         "Cors__AllowedOrigins__1": "http://localhost:8080",
         "RateLimiting__Strict__PermitLimit": "30"

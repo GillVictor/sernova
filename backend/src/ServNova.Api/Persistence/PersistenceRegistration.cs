@@ -31,6 +31,7 @@ public static class PersistenceRegistration
         services.AddSingleton<IDatabaseErrors, PostgresErrors>();
         services.AddScoped<IActionLog, EfActionLog>();
         services.AddScoped<ReferenceDataSeeder>();
+        services.AddScoped<ServNova.Api.Startup.DemoDataSeeder>();
         return services;
     }
 }

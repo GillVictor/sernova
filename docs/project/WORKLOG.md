@@ -175,3 +175,8 @@ Décision : D73 ; Marly a choisi de montrer le numéro Mobile Money complet au c
 Suit : essai de Marly (lots 3 et 4), puis lot 5 (clôture : validation automatique, évaluation, contestation).
 À signaler : le compteur d'opérations du profil n'est plus utilisé (le rang des commissions le remplace) ; la supervision web des commissions viendra au lot 8.
 
+
+## 2026-12-19 : données de démonstration
+Instance : Claude, branche `feat/lot4-payments`. Marly n'avait aucune donnée pour essayer les lots 3 et 4.
+Fait : `DemoDataSeeder` (administrateur, prestataire avec deux offres publiées, Mobile Money et créneaux, client), lancé par `Seed__Demo=true` dans le profil `dev` ou par `db:demo` ; refusé en Production ; test d'intégration (rejouable, connexion des trois comptes). Guide d'essai : section 1 bis avec les numéros et mots de passe.
+Décision : D74.

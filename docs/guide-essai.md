@@ -29,6 +29,23 @@ Le profil `dev` (`src/ServNova.Api/Properties/launchSettings.json`) démarre l'A
 localités, catégories, permissions, paramètres) et autorise l'administration (port 3000) et
 l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health répond `{"status":"ok"}`.
 
+## 1 bis. Comptes de démonstration (déjà créés)
+Le profil `dev` charge aussi un jeu de démonstration (`Seed__Demo=true`, D74), sans rien effacer : il
+ajoute seulement ce qui manque, à chaque démarrage. Téléphone vérifié, aucun code SMS à saisir.
+
+| Rôle | Numéro (à saisir dans l'application) | Mot de passe |
+|---|---|---|
+| Prestataire « Démo Plomberie » | `06 000 0001` (+242060000001) | `Marly-Demo-2026!` |
+| Client « Client Démo » | `06 000 0002` (+242060000002) | `Client-Demo-2026!` |
+| Administrateur (toutes les permissions) | `06 000 0003` (+242060000003) | `Admin-Demo-2026!` |
+
+Le prestataire travaille à Brazzaville (Plomberie, Électricité), a deux offres publiées (« Réparation
+de fuite d'eau », 15 000 FCFA ; « Installation de prise ou d'interrupteur », 5 000 FCFA de l'heure),
+un numéro MTN Mobile Money (`+242 06 123 45 41`) et des créneaux libres sur les cinq prochains jours.
+Sans le profil `dev`, la même chose se lance à la main (API arrêtée) :
+`dotnet run --project src/ServNova.Api -- db:demo`. Ces mots de passe sont publics : jamais en
+production (l'API refuse `Seed__Demo` et `db:demo` en Production).
+
 ## 2. Créer un compte et le rendre administrateur
 1. Créer un compte dans l'application mobile (étape 4) ou avec la requête EP-001.
 2. Le code SMS apparaît dans la fenêtre de l'API : `DEV SMS to *********0001 (Verification): code 428775`.
@@ -100,8 +117,8 @@ vérification » : l'administrateur la valide ou la refuse (avec un motif) dans 
 de l'administration web, et le prestataire voit le motif dans « Mes offres ».
 Notifications : la cloche et le bloc du tableau de bord lisent la vraie API (vides pour l'instant).
 
-Voie A (lot 3), avec deux comptes (par exemple le compte administrateur, qui est aussi prestataire,
-et un compte client créé dans une autre fenêtre de navigation privée) :
+Voie A (lot 3), avec deux comptes : les comptes de démonstration Prestataire et Client (section
+1 bis), chacun dans sa fenêtre (par exemple une fenêtre normale et une fenêtre de navigation privée) :
 1. Client : ouvrir une offre, « Commander cette offre », remplir l'adresse et la localité (service à
    domicile) ou choisir les articles et le mode de remise (vente), puis « Envoyer la commande ».
 2. Prestataire : la commande apparaît dans « Commandes à traiter » du tableau de bord et dans l'onglet
