@@ -18,7 +18,8 @@ public sealed record FrozenTerms(
     string? Place,
     HandoverMode? HandoverMode,
     long? DeliveryFee,
-    decimal CommissionRate)
+    decimal CommissionRate,
+    Guid? PlaceLocationId = null)
 {
     public const int MaxDescriptionLength = 2000;
     public const int MaxDelayLength = 100;

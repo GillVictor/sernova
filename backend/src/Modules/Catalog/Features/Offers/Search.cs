@@ -77,39 +77,16 @@ public sealed class OfferAvailability(ICatalogDb db, IProviderDirectory provider
 /// <summary>Coverage of a provider (CouvertureMode) and distances, for the search.</summary>
 public static class Coverage
 {
-    private const double EarthRadiusKm = 6371.0;
-
-    public static double DistanceKm(double lat1, double lng1, double lat2, double lng2)
-    {
-        static double Rad(double d) => d * Math.PI / 180.0;
-        var dLat = Rad(lat2 - lat1);
-        var dLng = Rad(lng2 - lng1);
-        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) + Math.Cos(Rad(lat1)) * Math.Cos(Rad(lat2)) * Math.Sin(dLng / 2) * Math.Sin(dLng / 2);
-        return 2 * EarthRadiusKm * Math.Asin(Math.Min(1, Math.Sqrt(a)));
-    }
+    public static double DistanceKm(double lat1, double lng1, double lat2, double lng2) => CoverageRule.DistanceKm(lat1, lng1, lat2, lng2);
 
     /// <summary>
-    /// True when the provider works at the client's place. A remote offer (ADistance) is reachable from
-    /// anywhere. A reference given as coordinates only has no city: the city and district modes then
-    /// compare distances (15 km for a city, 3 km for a district), see D70.
+    /// True when the provider works at the client's place. A remote offer (ADistance) is reachable from anywhere;
+    /// otherwise the shared rule of <see cref="CoverageRule"/> applies (D70).
     /// </summary>
     public static bool Covers(ProviderCard provider, Modality modality, LocationPoint? place, double? distanceKm)
     {
         ArgumentNullException.ThrowIfNull(provider);
-        if (modality == Modality.ADistance)
-            return true;
-        if (provider.Point is not { } home)
-            return false;
-        return provider.CoverageMode switch
-        {
-            CoverageMode.Pays => place is null || place.CountryCode == home.CountryCode,
-            CoverageMode.Ville => place is not null ? place.CountryCode == home.CountryCode && place.CityKey == home.CityKey : distanceKm <= 15,
-            CoverageMode.Quartier => place is not null
-                ? place.CityKey == home.CityKey && place.DistrictKey is not null && place.DistrictKey == home.DistrictKey
-                : distanceKm <= 3,
-            CoverageMode.Rayon => distanceKm is { } d && provider.RadiusKm is { } r && d <= r,
-            _ => false,
-        };
+        return modality == Modality.ADistance || CoverageRule.Covers(provider.Point, provider.CoverageMode, provider.RadiusKm, place, distanceKm);
     }
 }
 

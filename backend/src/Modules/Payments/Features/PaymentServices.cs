@@ -124,6 +124,9 @@ public sealed class PaymentMachine(IPaymentsDb db, TimeProvider clock, IStatusHi
             PaymentStatus.Confirme => ("payment.confirmed", NotificationType.PaiementConfirme, payment.ClientId),
             _ => ("payment.not-received", NotificationType.PaiementNonRecu, payment.ClientId),
         };
+        // The delivery fee is paid to the courier, not to the provider (lot 7).
+        if (payment.Nature == PaymentNature.FraisLivraison)
+            template += ".delivery";
         await NotifyAsync(recipient, type, template, payment.PrestationReference, payment.Total, payment.PrestationId, null, cancellationToken);
         if (transition.To == PaymentStatus.Confirme)
             await ChargeCommissionAsync(payment, cancellationToken);

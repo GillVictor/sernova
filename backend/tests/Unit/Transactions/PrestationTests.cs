@@ -109,7 +109,7 @@ public sealed class PrestationTests
     [Fact]
     public void Every_notification_text_renders_without_a_missing_placeholder()
     {
-        var values = new Dictionary<string, string> { ["reference"] = "SN-2026-000001", ["title"] = "Fuite", ["reason"] = "Motif", ["hours"] = "48", ["amount"] = "8 000 FCFA", ["cause"] = "solde insuffisant", ["rating"] = "4" };
+        var values = new Dictionary<string, string> { ["reference"] = "SN-2026-000001", ["title"] = "Fuite", ["reason"] = "Motif", ["hours"] = "48", ["amount"] = "8 000 FCFA", ["cause"] = "solde insuffisant", ["rating"] = "4", ["fee"] = "1 500 FCFA" };
         Assert.NotEmpty(NotificationTexts.Keys());
         foreach (var key in NotificationTexts.Keys())
             Assert.DoesNotMatch(new Regex(@"\{\w+\}"), NotificationTexts.Render(key, "fr", values));

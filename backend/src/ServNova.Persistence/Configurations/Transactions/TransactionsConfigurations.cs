@@ -92,3 +92,32 @@ public sealed class StatusHistoryEntryConfiguration : IEntityTypeConfiguration<S
         builder.HasIndex(e => new { e.ObjectType, e.ObjectId });
     }
 }
+
+/// <summary>Table transactions.deliveries (Livraison, D60, D78): one per sale delivered by ServNova.</summary>
+public sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
+{
+    public void Configure(EntityTypeBuilder<Delivery> builder)
+    {
+        // Courier and localities live in Accounts: no foreign key across modules (D51).
+        builder.ToTable("deliveries", ModuleSchemas.Transactions);
+        builder.Key();
+        builder.HasOne<Prestation>().WithMany().HasForeignKey(e => e.PrestationId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(e => e.PrestationId).IsUnique();
+        builder.Property(e => e.PickupPoint).IsRequired().HasMaxLength(Delivery.MaxPointLength);
+        builder.Property(e => e.DropoffPoint).IsRequired().HasMaxLength(Delivery.MaxPointLength);
+        builder.Property(e => e.Currency).IsRequired().HasMaxLength(3).IsFixedLength();
+        builder.AsText(e => e.Status, "status");
+        builder.Property(e => e.CodeSalt).IsRequired().HasMaxLength(Delivery.SaltLength);
+        builder.Property(e => e.Version).IsConcurrencyToken();
+        builder.Ignore(e => e.IsFinal);
+        builder.Ignore(e => e.FeeAmount);
+        builder.HasIndex(e => new { e.Status, e.ExpiresAt });
+        builder.HasIndex(e => e.CourierId);
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("ck_deliveries_fee", "fee >= 0");
+            t.HasCheckConstraint("ck_deliveries_attempts", "code_attempts >= 0");
+            t.HasCheckConstraint("ck_deliveries_courier", "status IN ('EnAttenteLivreur', 'Expiree', 'Annulee') OR courier_id IS NOT NULL");
+        });
+    }
+}

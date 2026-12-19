@@ -29,7 +29,8 @@ public sealed record OrderAgreement(
     Modality Modality,
     string? Place,
     HandoverMode? HandoverMode,
-    long? DeliveryFee);
+    long? DeliveryFee,
+    Guid? PlaceLocationId = null);
 
 /// <summary>What the client selected in voie B (EP-050): the proposal's terms, frozen as they are.</summary>
 public sealed record ProposalAgreement(

@@ -62,7 +62,7 @@ Les conditions (prix, acompte, délai, lieu, modalité, mode de remise, arrangem
 
 **Clôture (D76).** La validation automatique est une tâche planifiée (acteur système). Un litige au plus par prestation ; la décision de l'administrateur ne rembourse rien (D53) : RevocationPrestation mène à Revoked, toute autre décision à Validated ; Suspension suspend en plus le compte de la partie visée, CorrectionAvis masque les avis de la prestation. Les évaluations croisées s'ouvrent à Validated, pour `fenetreEvaluation` jours.
 
-**Reprise après révocation (D75).** `Revoked` reste final. Le client peut commander à nouveau l'offre : c'est une nouvelle commande (EP-051, `resumesPrestationId`) qui suit tout le cycle. Le prestataire peut, une fois, proposer cette reprise au client (EP-124), sauf s'il a lui-même révoqué ; la proposition ne change aucun statut.
+**Reprise après révocation (D75).** `Revoked` reste final. Le client peut commander à nouveau l'offre : c'est une nouvelle commande (EP-051, `resumesPrestationId`) qui suit tout le cycle. Le prestataire peut, une fois, proposer cette reprise au client (EP-127), sauf s'il a lui-même révoqué ; la proposition ne change aucun statut.
 
 Le paiement n'est **pas** un statut de la prestation : il est porté par `Paiement` (section 4).
 

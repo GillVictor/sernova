@@ -13,6 +13,8 @@ public interface ITransactionsDb
 
     DbSet<StatusHistoryEntry> StatusHistory { get; }
 
+    DbSet<Delivery> Deliveries { get; }
+
     DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
