@@ -1185,6 +1185,10 @@ namespace ServNova.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("reference");
 
+                    b.Property<Guid?>("ResumesPrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resumes_prestation_id");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1354,7 +1358,7 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_notifications_status", "status IN ('EnAttente', 'Envoye', 'Echec')");
 
-                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue')");
+                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee')");
                         });
                 });
 
@@ -1886,6 +1890,10 @@ namespace ServNova.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("reference");
+
+                    b.Property<DateTimeOffset?>("ResumeProposedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resume_proposed_at");
 
                     b.Property<Guid?>("SlotId")
                         .HasColumnType("uuid")

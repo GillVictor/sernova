@@ -10,6 +10,7 @@ using ServNova.Modules.Accounts.Domain;
 using ServNova.Modules.Catalog.Domain;
 using ServNova.Modules.Catalog.Infrastructure;
 using ServNova.Modules.Notifications.Contracts;
+using ServNova.Platform.Files;
 using ServNova.SharedKernel;
 using ServNova.SharedKernel.Pagination;
 using ServNova.SharedKernel.Web;
@@ -73,7 +74,7 @@ public sealed class UpdateOfferValidator : AbstractValidator<UpdateOfferRequest>
     }
 }
 
-public sealed record CreateItemRequest(string? Designation, MoneyInput? Price, bool? Available);
+public sealed record CreateItemRequest(string? Designation, MoneyInput? Price, bool? Available, Guid? PhotoFileId);
 
 public sealed class CreateItemValidator : AbstractValidator<CreateItemRequest>
 {
@@ -84,14 +85,26 @@ public sealed class CreateItemValidator : AbstractValidator<CreateItemRequest>
     }
 }
 
-public sealed record UpdateItemRequest(Patch<string?> Designation, Patch<MoneyInput?> Price, Patch<bool?> Available);
+public sealed record UpdateItemRequest(Patch<string?> Designation, Patch<MoneyInput?> Price, Patch<bool?> Available, Patch<Guid?> PhotoFileId);
 
 /// <summary>
 /// Rules shared by the provider's routes: who may act on an offer and what an offer may contain. The category
 /// must be an active leaf among the provider's services (D55), at a verification level the provider has.
 /// </summary>
-public sealed class OfferRules(ICatalogDb db, ICurrentUser current, IProviderDirectory providers)
+public sealed class OfferRules(ICatalogDb db, ICurrentUser current, IProviderDirectory providers, IFileDirectory files)
 {
+    /// <summary>An article photo (D75): a file of the caller, sent with the purpose PhotoArticle.</summary>
+    public async Task CheckPhotoAsync(Guid? fileId, CancellationToken cancellationToken)
+    {
+        if (fileId is not { } id)
+            return;
+        var file = await files.FindAsync(id, cancellationToken) ?? throw DomainException.Invalid("photoFileId");
+        if (file.OwnerId != current.Id)
+            throw new DomainException("FILE_NOT_OWNED");
+        if (file.Purpose != FilePurpose.PhotoArticle)
+            throw DomainException.Invalid("photoFileId", FieldCodes.NotAllowed);
+    }
+
     public async Task<ProviderCard> ActiveProviderAsync(CancellationToken cancellationToken)
     {
         var cards = await providers.CardsAsync([current.Id], cancellationToken);
@@ -161,7 +174,7 @@ public sealed class OfferRules(ICatalogDb db, ICurrentUser current, IProviderDir
 [Authorize]
 [Route(Policies.ApiBase + "/offers")]
 [EnableRateLimiting(Policies.StrictRateLimit)]
-public sealed class CreateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
+public sealed class CreateOfferEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Post(CreateOfferRequest request, CancellationToken cancellationToken)
@@ -180,7 +193,7 @@ public sealed class CreateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurr
         db.Offers.Add(offer);
         actionLog.Record(new ActionRecord(current.Id, "offers.create", "offer", offer.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, await OfferViews.OwnerAsync(db, offer, cancellationToken));
+        return StatusCode(StatusCodes.Status201Created, await OfferViews.OwnerAsync(db, photos, offer, cancellationToken));
     }
 }
 
@@ -188,7 +201,7 @@ public sealed class CreateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurr
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class UpdateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
+public sealed class UpdateOfferEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
 {
     [HttpPatch("{id:guid}")]
     public async Task<OfferView> Patch(Guid id, UpdateOfferRequest request, CancellationToken cancellationToken)
@@ -227,7 +240,7 @@ public sealed class UpdateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurr
 
         actionLog.Record(new ActionRecord(current.Id, "offers.update", "offer", offer.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return await OfferViews.OwnerAsync(db, offer, cancellationToken);
+        return await OfferViews.OwnerAsync(db, photos, offer, cancellationToken);
     }
 }
 
@@ -238,7 +251,7 @@ public sealed class UpdateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurr
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class PublishOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
+public sealed class PublishOfferEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
 {
     [HttpPost("{id:guid}/publish")]
     public async Task<OfferView> Post(Guid id, CancellationToken cancellationToken)
@@ -249,7 +262,7 @@ public sealed class PublishOfferEndpoint(ICatalogDb db, TimeProvider clock, ICur
         offer.Publish(clock, needsReview: provider.CoverageMode == CoverageMode.Pays);
         actionLog.Record(new ActionRecord(current.Id, "offers.publish", "offer", offer.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return await OfferViews.OwnerAsync(db, offer, cancellationToken);
+        return await OfferViews.OwnerAsync(db, photos, offer, cancellationToken);
     }
 }
 
@@ -257,7 +270,7 @@ public sealed class PublishOfferEndpoint(ICatalogDb db, TimeProvider clock, ICur
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class DeactivateOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
+public sealed class DeactivateOfferEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, ICurrentUser current, OfferRules rules, IActionLog actionLog) : ControllerBase
 {
     [HttpPost("{id:guid}/deactivate")]
     public async Task<OfferView> Post(Guid id, CancellationToken cancellationToken)
@@ -266,7 +279,7 @@ public sealed class DeactivateOfferEndpoint(ICatalogDb db, TimeProvider clock, I
         offer.Deactivate(clock);
         actionLog.Record(new ActionRecord(current.Id, "offers.deactivate", "offer", offer.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return await OfferViews.OwnerAsync(db, offer, cancellationToken);
+        return await OfferViews.OwnerAsync(db, photos, offer, cancellationToken);
     }
 }
 
@@ -274,7 +287,7 @@ public sealed class DeactivateOfferEndpoint(ICatalogDb db, TimeProvider clock, I
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/offers/mine")]
-public sealed class MyOffersEndpoint(ICatalogDb db, ICurrentUser current) : ControllerBase
+public sealed class MyOffersEndpoint(ICatalogDb db, OfferPhotos photos, ICurrentUser current) : ControllerBase
 {
     [HttpGet]
     public async Task<CursorPage<MyOfferView>> Get(OfferStatus? status, int? limit, string? cursor, CancellationToken cancellationToken)
@@ -293,7 +306,7 @@ public sealed class MyOffersEndpoint(ICatalogDb db, ICurrentUser current) : Cont
         var offers = await query.OrderByDescending(o => o.Id).Take(take + 1).ToListAsync(cancellationToken);
         var names = await OfferViews.CategoryNamesAsync(db, offers.Select(o => o.CategoryId), cancellationToken);
         var views = offers.Select(o => new MyOfferView(o.Id, o.Title, names.GetValueOrDefault(o.CategoryId), o.Type, o.Modality,
-            o.PricingMode, o.Price, o.Currency, null, o.Status, o.RejectionReason, o.Items.Count, o.ModifiedAt)).ToList();
+            o.PricingMode, o.Price, o.Currency, photos.Cover(o), o.Status, o.RejectionReason, o.Items.Count, o.ModifiedAt)).ToList();
         return CursorPage.From(views, take, v => v.Id.ToString());
     }
 }
@@ -302,7 +315,7 @@ public sealed class MyOffersEndpoint(ICatalogDb db, ICurrentUser current) : Cont
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class CreateItemEndpoint(ICatalogDb db, TimeProvider clock, OfferRules rules) : ControllerBase
+public sealed class CreateItemEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, OfferRules rules) : ControllerBase
 {
     [HttpPost("{id:guid}/items")]
     public async Task<IActionResult> Post(Guid id, CreateItemRequest request, CancellationToken cancellationToken)
@@ -310,9 +323,11 @@ public sealed class CreateItemEndpoint(ICatalogDb db, TimeProvider clock, OfferR
         ArgumentNullException.ThrowIfNull(request);
         var offer = await rules.OwnOfferAsync(id, cancellationToken);
         var item = offer.AddItem(clock, request.Designation!, request.Price!.ToMoney("price"), request.Available ?? true);
+        await rules.CheckPhotoAsync(request.PhotoFileId, cancellationToken);
+        item.SetPhoto(clock, request.PhotoFileId);
         db.OfferItems.Add(item);
         await db.SaveChangesAsync(cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, OfferViews.Item(item, offer.Currency));
+        return StatusCode(StatusCodes.Status201Created, photos.Item(item, offer.Currency));
     }
 }
 
@@ -320,7 +335,7 @@ public sealed class CreateItemEndpoint(ICatalogDb db, TimeProvider clock, OfferR
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class UpdateItemEndpoint(ICatalogDb db, TimeProvider clock, OfferRules rules) : ControllerBase
+public sealed class UpdateItemEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, OfferRules rules) : ControllerBase
 {
     [HttpPatch("{id:guid}/items/{itemId:guid}")]
     public async Task<OfferItemView> Patch(Guid id, Guid itemId, UpdateItemRequest request, CancellationToken cancellationToken)
@@ -340,7 +355,13 @@ public sealed class UpdateItemEndpoint(ICatalogDb db, TimeProvider clock, OfferR
 
         if (request.Available.IsSet)
             item.SetAvailable(clock, request.Available.Value ?? throw DomainException.Invalid("available", FieldCodes.Required));
+        if (request.PhotoFileId.IsSet)
+        {
+            await rules.CheckPhotoAsync(request.PhotoFileId.Value, cancellationToken);
+            item.SetPhoto(clock, request.PhotoFileId.Value);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
-        return OfferViews.Item(item, offer.Currency);
+        return photos.Item(item, offer.Currency);
     }
 }

@@ -21,7 +21,8 @@ public sealed record TermsView(
 public sealed record PrestationView(
     Guid Id, string Reference, PrestationOrigin Origin, Guid? OrderId, string Title, PrestationStatus Status, string Role,
     string? CounterpartName, TermsView Terms, DateTimeOffset? TermsDeadline, DateTimeOffset? ValidationDeadline,
-    IReadOnlyList<object> Payments, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    IReadOnlyList<object> Payments, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    string? RevokedBy = null, DateTimeOffset? ResumeProposedAt = null);
 
 /// <summary>Schema statusHistory (EP-067): who acted is given as a role, never as a person's identity.</summary>
 public sealed record StatusHistoryView(string? From, string To, string Actor, string? Reason, DateTimeOffset At);
@@ -46,7 +47,7 @@ public static class Roles
 }
 
 /// <summary>Builds the views: names of the other party come from Accounts, never their contact details.</summary>
-public sealed class PrestationViewer(IUserDirectory users, IProviderDirectory providers, Platform.IPlatformParameters parameters, Contracts.IPaymentLedger payments)
+public sealed class PrestationViewer(Infrastructure.ITransactionsDb db, IUserDirectory users, IProviderDirectory providers, Platform.IPlatformParameters parameters, Contracts.IPaymentLedger payments)
 {
     public async Task<IReadOnlyDictionary<Guid, string>> CounterpartNamesAsync(IEnumerable<Prestation> prestations, Guid viewerId, CancellationToken cancellationToken)
     {
@@ -76,8 +77,14 @@ public sealed class PrestationViewer(IUserDirectory users, IProviderDirectory pr
             ? p.CreatedAt + TimeSpan.FromHours(await parameters.GetIntAsync(Platform.ParameterKeys.TermsValidationHours, cancellationToken))
             : null;
         return new PrestationView(p.Id, p.Reference, p.Origin, p.OrderId, p.Title, p.Status, Roles.Of(party), names.GetValueOrDefault(p.Id),
-            terms, termsDeadline, p.ValidationDeadline, await payments.ForPrestationAsync(p.Id, viewerId, cancellationToken), p.Version, p.CreatedAt, p.ModifiedAt);
+            terms, termsDeadline, p.ValidationDeadline, await payments.ForPrestationAsync(p.Id, viewerId, cancellationToken), p.Version, p.CreatedAt, p.ModifiedAt,
+            p.Status == PrestationStatus.Revoquee ? ActorRole(p, await RevokerAsync(p.Id, cancellationToken)) : null, p.ResumeProposedAt);
     }
+
+    /// <summary>Who moved the prestation to Revoquee (history); null for the system.</summary>
+    public Task<Guid?> RevokerAsync(Guid prestationId, CancellationToken cancellationToken) =>
+        db.StatusHistory.Where(h => h.ObjectType == TrackedObject.Prestation && h.ObjectId == prestationId && h.To == nameof(PrestationStatus.Revoquee))
+            .Select(h => h.ActorId).FirstOrDefaultAsync(cancellationToken);
 
     public static PrestationSummaryView Summary(Prestation p, string? counterpartName) =>
         new(p.Id, p.Reference, p.Origin, p.Title, p.Status, counterpartName, p.Terms.Total, p.CreatedAt, p.ModifiedAt);

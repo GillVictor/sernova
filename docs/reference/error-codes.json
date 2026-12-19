@@ -335,6 +335,16 @@
     "title": "Délai de réponse dépassé"
   },
   {
+    "code": "RESUME_ALREADY_PROPOSED",
+    "status": 409,
+    "title": "La reprise de cette prestation a déjà été proposée."
+  },
+  {
+    "code": "RESUME_NOT_ALLOWED",
+    "status": 409,
+    "title": "Cette prestation ne peut pas être reprise."
+  },
+  {
     "code": "REVIEW_ALREADY_SUBMITTED",
     "status": 409,
     "title": "Évaluation déjà déposée"

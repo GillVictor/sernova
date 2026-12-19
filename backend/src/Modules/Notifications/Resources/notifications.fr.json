@@ -12,6 +12,7 @@
   "prestation.completed": "La prestation {reference} est terminée. Vérifiez-la et validez-la, ou contestez-la sous {hours} h.",
   "prestation.validated": "Le client a validé la prestation {reference}.",
   "prestation.revoked": "La prestation {reference} est révoquée : {reason}",
+  "prestation.resume-proposed": "Le prestataire propose de reprendre « {title} » ({reference}). Ouvrez la prestation et commandez à nouveau si vous le souhaitez.",
   "payment.expected": "Prestation {reference} : un règlement de {amount} est attendu. Payez directement le prestataire, puis déclarez-le.",
   "payment.declared": "Prestation {reference} : le client déclare vous avoir réglé {amount}. Confirmez dès réception.",
   "payment.confirmed": "Prestation {reference} : le prestataire confirme avoir reçu {amount}.",

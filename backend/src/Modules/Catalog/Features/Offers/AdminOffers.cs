@@ -24,7 +24,7 @@ public sealed record ReviewOfferView(OfferView Offer, ProviderSummaryView Provid
 [ApiController]
 [RequirePermission(OfferPermissions.Review)]
 [Route(Policies.ApiBase + "/admin/offers")]
-public sealed class ListOffersToReviewEndpoint(ICatalogDb db, IProviderDirectory providers) : ControllerBase
+public sealed class ListOffersToReviewEndpoint(ICatalogDb db, OfferPhotos photos, IProviderDirectory providers) : ControllerBase
 {
     [HttpGet]
     public async Task<CursorPage<ReviewOfferView>> Get(OfferStatus? status, int? limit, string? cursor, CancellationToken cancellationToken)
@@ -44,7 +44,7 @@ public sealed class ListOffersToReviewEndpoint(ICatalogDb db, IProviderDirectory
         var views = new List<ReviewOfferView>();
         foreach (var offer in offers)
             if (cards.TryGetValue(offer.ProviderId, out var card))
-                views.Add(new ReviewOfferView(await OfferViews.OwnerAsync(db, offer, cancellationToken), ProviderSummaryView.Of(card)));
+                views.Add(new ReviewOfferView(await OfferViews.OwnerAsync(db, photos, offer, cancellationToken), ProviderSummaryView.Of(card)));
         return CursorPage.From(views, take, v => v.Offer.Id.ToString());
     }
 }
@@ -53,7 +53,7 @@ public sealed class ListOffersToReviewEndpoint(ICatalogDb db, IProviderDirectory
 [ApiController]
 [RequirePermission(OfferPermissions.Review)]
 [Route(Policies.ApiBase + "/admin/offers")]
-public sealed class ApproveOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurrentUser current, IActionLog actionLog) : ControllerBase
+public sealed class ApproveOfferEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, ICurrentUser current, IActionLog actionLog) : ControllerBase
 {
     [HttpPost("{id:guid}/approve")]
     public async Task<OfferView> Post(Guid id, CancellationToken cancellationToken)
@@ -63,7 +63,7 @@ public sealed class ApproveOfferEndpoint(ICatalogDb db, TimeProvider clock, ICur
         offer.Approve(clock);
         actionLog.Record(new ActionRecord(current.Id, "offers.approve", "offer", offer.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return await OfferViews.OwnerAsync(db, offer, cancellationToken);
+        return await OfferViews.OwnerAsync(db, photos, offer, cancellationToken);
     }
 }
 
@@ -78,7 +78,7 @@ public sealed class RejectOfferValidator : AbstractValidator<RejectOfferRequest>
 [ApiController]
 [RequirePermission(OfferPermissions.Review)]
 [Route(Policies.ApiBase + "/admin/offers")]
-public sealed class RejectOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurrentUser current, IActionLog actionLog) : ControllerBase
+public sealed class RejectOfferEndpoint(ICatalogDb db, OfferPhotos photos, TimeProvider clock, ICurrentUser current, IActionLog actionLog) : ControllerBase
 {
     [HttpPost("{id:guid}/reject")]
     public async Task<OfferView> Post(Guid id, RejectOfferRequest request, CancellationToken cancellationToken)
@@ -90,6 +90,6 @@ public sealed class RejectOfferEndpoint(ICatalogDb db, TimeProvider clock, ICurr
         actionLog.Record(new ActionRecord(current.Id, "offers.reject", "offer", offer.Id.ToString(),
             JsonSerializer.Serialize(new { reason = offer.RejectionReason })));
         await db.SaveChangesAsync(cancellationToken);
-        return await OfferViews.OwnerAsync(db, offer, cancellationToken);
+        return await OfferViews.OwnerAsync(db, photos, offer, cancellationToken);
     }
 }

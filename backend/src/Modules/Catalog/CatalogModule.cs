@@ -15,6 +15,7 @@ public static class CatalogModule
         services.AddScoped<ProviderServiceBook>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderServices>(p => p.GetRequiredService<ProviderServiceBook>());
         services.AddScoped<OfferRules>();
+        services.AddSingleton<OfferPhotos>();
         services.AddScoped<OfferAvailability>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderOffers, ProviderOfferList>();
         services.AddScoped<ICategoryUsage, OfferCategoryUsage>();

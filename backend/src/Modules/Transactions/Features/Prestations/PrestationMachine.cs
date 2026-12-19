@@ -62,6 +62,15 @@ public sealed class PrestationMachine(IStatusHistory history, INotifier notifier
         }
     }
 
+    /// <summary>D75: the client is told that the provider proposes to resume a revoked prestation.</summary>
+    public async Task ResumeProposedAsync(Prestation prestation, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prestation);
+        var cards = await users.CardsAsync([prestation.ClientId], cancellationToken);
+        notifier.Notify(prestation.ClientId, cards.GetValueOrDefault(prestation.ClientId)?.Language, NotificationType.RepriseProposee, "prestation.resume-proposed",
+            new Dictionary<string, string> { ["reference"] = prestation.Reference, ["title"] = prestation.Title }, prestation.Id);
+    }
+
     /// <summary>
     /// D53: the client pays the provider directly. The deposit is expected once the prestation is scheduled, the rest
     /// of the price once it is validated (state machine, section 4). A free prestation expects nothing.

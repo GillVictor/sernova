@@ -122,6 +122,9 @@ public sealed class Prestation : Entity
 
     public int Version { get; private set; }
 
+    /// <summary>When the provider invited the client to order again after a revocation (D75); once per prestation.</summary>
+    public DateTimeOffset? ResumeProposedAt { get; private set; }
+
     public bool IsFinal => Status is PrestationStatus.Validee or PrestationStatus.Revoquee;
 
     /// <summary>The party <paramref name="userId"/> plays, or null for a stranger.</summary>
@@ -196,6 +199,23 @@ public sealed class Prestation : Entity
         if (Status is not (PrestationStatus.Planifiee or PrestationStatus.EnCours))
             throw new DomainException("INVALID_TRANSITION");
         return Move(clock, PrestationStatus.Revoquee, by, RequireReason(reason));
+    }
+
+    /// <summary>
+    /// D75: after a revocation that the provider did not make (the client, or the system), the provider may invite
+    /// the client to order again, once. The prestation stays Revoquee: resuming is a new order, linked to this one.
+    /// </summary>
+    public void ProposeResume(TimeProvider clock, Party by, bool revokedByProvider)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (by != Party.Provider)
+            throw new DomainException("FORBIDDEN");
+        if (Status != PrestationStatus.Revoquee || Origin != PrestationOrigin.Commande || revokedByProvider)
+            throw new DomainException("RESUME_NOT_ALLOWED");
+        if (ResumeProposedAt is not null)
+            throw new DomainException("RESUME_ALREADY_PROPOSED");
+        ResumeProposedAt = clock.GetUtcNow();
+        Touch(clock);
     }
 
     /// <summary>Evidence can be added while the prestation is alive (scheduled, in progress, completed or contested).</summary>
