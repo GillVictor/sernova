@@ -1,3 +1,4 @@
+import '../../../core/api/media_urls.dart';
 import '../../../core/format/money.dart';
 import 'enums.dart';
 
@@ -79,7 +80,7 @@ class OfferSummary {
         price: Money.tryParse(j['price']),
         pricingMode: PricingMode.parse(j['pricingMode']),
         modality: Modality.parse(j['modality']),
-        photoUrl: j['photoUrl'] as String?,
+        photoUrl: MediaUrls.resolve(j['photoUrl']),
       );
 }
 
@@ -164,6 +165,7 @@ class OfferItem {
     required this.designation,
     required this.available,
     this.price,
+    this.photoUrl,
   });
 
   final String id;
@@ -171,11 +173,18 @@ class OfferItem {
   final Money? price;
   final bool available;
 
+  /// The article's photo (D75), a short-lived signed link; null without photo.
+  final String? photoUrl;
+
+  OfferItem copyWith({bool? available}) =>
+      OfferItem(id: id, designation: designation, available: available ?? this.available, price: price, photoUrl: photoUrl);
+
   factory OfferItem.fromJson(Map<String, dynamic> j) => OfferItem(
         id: j['id'] as String,
         designation: (j['designation'] as String?) ?? '',
         price: Money.tryParse(j['price']),
         available: (j['available'] as bool?) ?? false,
+        photoUrl: MediaUrls.resolve(j['photoUrl']),
       );
 }
 
@@ -215,6 +224,10 @@ class OfferDetail {
   List<String> get gallery =>
       photoUrls.isNotEmpty ? photoUrls : [if (offer.photoUrl != null) offer.photoUrl!];
 
+  /// The articles that have a photo (D75): the gallery of a sale shows each
+  /// one with its name, price and availability.
+  List<OfferItem> get photographedItems => [for (final i in items) if (i.photoUrl != null) i];
+
   factory OfferDetail.fromJson(Map<String, dynamic> j) {
     final o = j['offer'] as Map<String, dynamic>;
     return OfferDetail(
@@ -223,7 +236,7 @@ class OfferDetail {
       provider: ProviderSummary.fromJson(j['provider'] as Map<String, dynamic>),
       photoUrls: [
         for (final u in (o['photoUrls'] as List? ?? const []))
-          if (u is String) u,
+          if (MediaUrls.resolve(u) case final String url) url,
       ],
       items: [
         for (final e in (j['items'] as List? ?? const []))

@@ -26,6 +26,7 @@ class PrestationPage extends StatefulWidget {
     this.files,
     this.payments,
     this.onOpenCommissions,
+    this.onOrderAgain,
     this.now = DateTime.now,
     this.disputeWindowHours = 72,
   });
@@ -41,6 +42,10 @@ class PrestationPage extends StatefulWidget {
 
   /// Opens "Mes commissions" from a confirmed payment (provider).
   final VoidCallback? onOpenCommissions;
+
+  /// D75: the client orders again after a revocation (a new order linked to
+  /// this prestation); null hides the button.
+  final Future<void> Function(Prestation prestation)? onOrderAgain;
   final DateTime Function() now;
 
   /// `delaiContestation`, shown in the provider's hint (the server enforces it).
@@ -102,6 +107,19 @@ class _PrestationPageState extends State<PrestationPage> {
     } finally {
       if (mounted) setState(() => _busy = false);
       await _load();
+    }
+  }
+
+  Future<void> _orderAgain(Prestation p) async {
+    final open = widget.onOrderAgain;
+    if (open == null || _busy) return;
+    setState(() => _busy = true);
+    try {
+      await open(p);
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -174,6 +192,12 @@ class _PrestationPageState extends State<PrestationPage> {
           p.isClient ? 'orders.prestation.info.completedClient' : 'orders.prestation.info.completedProvider',
           params: {'date': date(p.validationDeadline)}),
       TransactionStatus.validated => Strings.t('orders.prestation.info.validated'),
+      TransactionStatus.revoked when p.resumeProposedAt != null => Strings.t(
+          p.isClient ? 'orders.prestation.info.resumeProposedClient' : 'orders.prestation.info.resumeProposedProvider',
+          params: {'date': date(p.resumeProposedAt)}),
+      TransactionStatus.revoked when p.canOrderAgain && widget.onOrderAgain != null =>
+        Strings.t('orders.prestation.info.revokedClient'),
+      TransactionStatus.revoked when p.canProposeResume => Strings.t('orders.prestation.info.revokedProvider'),
       TransactionStatus.revoked => Strings.t('orders.prestation.info.revoked'),
       _ => null,
     };
@@ -212,7 +236,7 @@ class _PrestationPageState extends State<PrestationPage> {
           KeyValueRow(Strings.t('orders.prestation.price'), terms.price.format(), strong: true),
           if (terms.deposit != null) KeyValueRow(Strings.t('orders.prestation.deposit'), terms.deposit!.format()),
           if (terms.delay != null && terms.delay!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.delay'), terms.delay!),
-          if (terms.startsAt != null) KeyValueRow(Strings.t('orders.prestation.start'), formatDateTime(terms.startsAt!)),
+          if (terms.startsAt != null) KeyValueRow(Strings.t('orders.prestation.startsAt'), formatDateTime(terms.startsAt!)),
           if (terms.place != null && terms.place!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.place'), terms.place!),
           if (terms.deliveryFee != null) KeyValueRow(Strings.t('orders.prestation.deliveryFee'), terms.deliveryFee!.format()),
           if (p.isProvider && terms.commissionRate != null)
@@ -332,6 +356,17 @@ class _PrestationPageState extends State<PrestationPage> {
           secondary('orders.prestation.revoke', PrestationAction.revoke),
         ],
       TransactionStatus.completed when client => [primary('orders.prestation.validate', PrestationAction.validate)],
+      TransactionStatus.revoked when p.canOrderAgain && widget.onOrderAgain != null => [
+          FilledButton(
+            key: const Key('prestation-orderAgain'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+            onPressed: _busy ? null : () => _orderAgain(p),
+            child: Text(Strings.t('orders.prestation.orderAgain')),
+          ),
+        ],
+      TransactionStatus.revoked when p.canProposeResume => [
+          primary('orders.prestation.proposeResume', PrestationAction.proposeResume),
+        ],
       _ => const [],
     };
     if (buttons.isEmpty) return null;

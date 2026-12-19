@@ -38,6 +38,8 @@ public sealed class UploadFileEndpoint(IPlatformDb db, TimeProvider clock, ICurr
         await file.CopyToAsync(buffer, cancellationToken);
         var bytes = buffer.ToArray();
         var mime = FileTypes.Detect(bytes) ?? throw new DomainException("FILE_TYPE_NOT_ALLOWED");
+        if (purpose is FilePurpose.PhotoArticle or FilePurpose.PhotoProfil && !mime.StartsWith("image/", StringComparison.Ordinal))
+            throw new DomainException("FILE_TYPE_NOT_ALLOWED"); // a photo shown to everyone is an image, never a PDF (D75)
 
         var key = $"{clock.GetUtcNow():yyyy/MM}/{Guid.CreateVersion7(clock.GetUtcNow()):N}";
         buffer.Position = 0;

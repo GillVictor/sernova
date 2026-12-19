@@ -25,7 +25,7 @@ class StubFileSource implements FileSource {
   int calls = 0;
 
   @override
-  Future<PickedFile?> pick() async {
+  Future<PickedFile?> pick({bool imagesOnly = false}) async {
     calls++;
     if (error != null) throw error!;
     return next;

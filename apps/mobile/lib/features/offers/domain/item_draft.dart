@@ -23,17 +23,22 @@ Map<String, String> validateItemFields(String designation, String priceText) {
 
 /// Fields of EP-032 that changed; only those are sent.
 class ItemChanges {
-  const ItemChanges({this.designation, this.price, this.available});
+  const ItemChanges({this.designation, this.price, this.available, this.photoFileId, this.removePhoto = false});
   final String? designation;
   final int? price;
   final bool? available;
 
-  bool get isEmpty => designation == null && price == null && available == null;
+  /// A new photo (file id from EP-024), or [removePhoto] to take it off (D75).
+  final String? photoFileId;
+  final bool removePhoto;
+
+  bool get isEmpty => designation == null && price == null && available == null && photoFileId == null && !removePhoto;
 
   /// [currency] is the offer's: an article is priced in it (`{amount, currency}`).
   Map<String, Object?> toJson({required String currency}) => {
         if (designation != null) 'designation': designation,
         if (price != null) 'price': {'amount': price, 'currency': currency},
         if (available != null) 'available': available,
+        if (photoFileId != null) 'photoFileId': photoFileId else if (removePhoto) 'photoFileId': null,
       };
 }

@@ -40,7 +40,8 @@ public sealed class DemoDataTests(PostgresFixture postgres) : IClassFixture<Post
         {
             foreach (var account in DemoDataSeeder.Accounts)
                 Assert.Single(await db.Users.Where(u => u.Phone == account.Phone && u.PhoneVerified).ToListAsync());
-            Assert.Equal(2, await db.Offers.CountAsync());
+            Assert.Equal(3, await db.Offers.CountAsync());
+            Assert.Equal(3, await db.OfferItems.CountAsync());
             Assert.Equal(10, await db.Slots.CountAsync());
         }
 

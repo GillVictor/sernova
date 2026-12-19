@@ -39,8 +39,9 @@ ajoute seulement ce qui manque, à chaque démarrage. Téléphone vérifié, auc
 | Client « Client Démo » | `06 000 0002` (+242060000002) | `Client-Demo-2026!` |
 | Administrateur (toutes les permissions) | `06 000 0003` (+242060000003) | `Admin-Demo-2026!` |
 
-Le prestataire travaille à Brazzaville (Plomberie, Électricité), a deux offres publiées (« Réparation
-de fuite d'eau », 15 000 FCFA ; « Installation de prise ou d'interrupteur », 5 000 FCFA de l'heure),
+Le prestataire travaille à Brazzaville (Plomberie, Électricité, Vide-grenier), a trois offres publiées
+(« Réparation de fuite d'eau », 15 000 FCFA ; « Installation de prise ou d'interrupteur », 5 000 FCFA
+de l'heure ; « Vaisselle et ustensiles », une vente avec trois articles),
 un numéro MTN Mobile Money (`+242 06 123 45 41`) et des créneaux libres sur les cinq prochains jours.
 Sans le profil `dev`, la même chose se lance à la main (API arrêtée) :
 `dotnet run --project src/ServNova.Api -- db:demo`. Ces mots de passe sont publics : jamais en
@@ -129,6 +130,20 @@ Voie A (lot 3), avec deux comptes : les comptes de démonstration Prestataire et
    (un lien https ou un fichier), puis « Déclarer la prestation terminée ».
 5. Client : « Valider la prestation ». L'historique montre chaque étape, avec qui l'a faite.
 À noter : la « Livraison ServNova » est affichée mais pas encore proposée (lot 7) ; D72.
+
+Reprise après révocation (D75) : une prestation révoquée reste révoquée, on la reprend par une
+nouvelle commande.
+1. Client : révoquer une prestation planifiée (motif obligatoire).
+2. Prestataire : ouvrir la prestation, « Proposer de reprendre » (une seule fois ; absent si c'est le
+   prestataire qui a révoqué). Le client reçoit une notification.
+3. Client : ouvrir la prestation, « Commander à nouveau ». Le formulaire reprend l'ancienne commande ;
+   choisir une nouvelle date et envoyer. Le prestataire voit « Reprise » sur la commande et l'accepte
+   comme d'habitude.
+
+Photos des articles (D75) : prestataire, « Mes offres », « Vaisselle et ustensiles », « Articles »,
+crayon d'un article, « Choisir une photo » (JPG ou PNG), « Enregistrer ». Côté client, la fiche de
+l'offre montre une galerie : chaque photo porte le nom de l'article, son prix et « Disponible » ou
+« Indisponible » ; la liste des offres prend la première photo comme vignette.
 
 ### Règlement direct et commission (lot 4)
 Le règlement se fait entre le client et le prestataire : ServNova ne reçoit pas l'argent, il note

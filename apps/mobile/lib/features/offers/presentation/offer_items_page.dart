@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/files/picked_file.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/field_label.dart';
@@ -14,10 +15,13 @@ import 'offer_items_controller.dart';
 /// "Articles" of a goods offer (UC03, EP-031, EP-032): designation, unit price
 /// and availability (stock is not managed).
 class OfferItemsPage extends StatefulWidget {
-  const OfferItemsPage({super.key, required this.repository, required this.offer});
+  const OfferItemsPage({super.key, required this.repository, required this.offer, this.files});
 
   final MyOffersRepository repository;
   final MyOffer offer;
+
+  /// Where an article photo comes from (D75); without it, no photo can be added.
+  final FileSource? files;
 
   @override
   State<OfferItemsPage> createState() => _OfferItemsPageState();
@@ -44,7 +48,7 @@ class _OfferItemsPageState extends State<OfferItemsPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _ItemSheet(c: _c, item: item),
+      builder: (_) => _ItemSheet(c: _c, item: item, files: widget.files),
     );
   }
 
@@ -114,8 +118,10 @@ class _ItemRow extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(top: 12),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
         child: Row(children: [
+          ItemThumbnail(url: item.photoUrl),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(item.designation, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
@@ -145,10 +151,35 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
+/// An article photo, or an image placeholder when there is none.
+class ItemThumbnail extends StatelessWidget {
+  const ItemThumbnail({super.key, required this.url, this.size = 56});
+  final String? url;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = Container(
+      width: size,
+      height: size,
+      color: AppColors.iconBubble,
+      alignment: Alignment.center,
+      child: Icon(Icons.image_outlined, color: AppColors.muted, size: size * 0.45),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: url == null
+          ? placeholder
+          : Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder),
+    );
+  }
+}
+
 class _ItemSheet extends StatefulWidget {
-  const _ItemSheet({required this.c, this.item});
+  const _ItemSheet({required this.c, this.item, this.files});
   final OfferItemsController c;
   final OfferItem? item;
+  final FileSource? files;
 
   @override
   State<_ItemSheet> createState() => _ItemSheetState();
@@ -158,6 +189,18 @@ class _ItemSheetState extends State<_ItemSheet> {
   late final _designation = TextEditingController(text: widget.item?.designation ?? '');
   late final _price = TextEditingController(text: widget.item?.price?.amount.toString() ?? '');
   bool _available = true;
+  PickedFile? _photo;
+  bool _removePhoto = false;
+
+  Future<void> _pickPhoto() async {
+    final picked = await widget.files?.pick(imagesOnly: true);
+    if (picked != null && mounted) {
+      setState(() {
+        _photo = picked;
+        _removePhoto = false;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -171,8 +214,8 @@ class _ItemSheetState extends State<_ItemSheet> {
     final c = widget.c;
     final item = widget.item;
     final ok = item == null
-        ? await c.add(designation: _designation.text, priceText: _price.text, available: _available)
-        : await c.edit(item, designation: _designation.text, priceText: _price.text);
+        ? await c.add(designation: _designation.text, priceText: _price.text, available: _available, photo: _photo)
+        : await c.edit(item, designation: _designation.text, priceText: _price.text, photo: _photo, removePhoto: _removePhoto);
     if (ok && mounted) navigator.pop(true);
   }
 
@@ -227,6 +270,44 @@ class _ItemSheetState extends State<_ItemSheet> {
                   errorText: _error('price'),
                 ),
               ),
+              const SizedBox(height: 16),
+              FieldLabel(
+                label: Strings.t('offers.items.fields.photo.label'),
+                help: Strings.t('offers.items.fields.photo.help'),
+              ),
+              const SizedBox(height: 8),
+              Row(children: [
+                _photo != null
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.memory(_photo!.bytes, key: const Key('item-photo-preview'), width: 72, height: 72, fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => const ItemThumbnail(url: null, size: 72)),
+                      )
+                    : ItemThumbnail(url: _removePhoto ? null : widget.item?.photoUrl, size: 72),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Wrap(spacing: 8, runSpacing: 4, children: [
+                    if (widget.files != null)
+                      OutlinedButton.icon(
+                        key: const Key('item-photo-pick'),
+                        onPressed: c.itemBusy ? null : _pickPhoto,
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: Text(Strings.t('offers.items.fields.photo.pick')),
+                      ),
+                    if (_photo != null || (!_removePhoto && widget.item?.photoUrl != null))
+                      TextButton(
+                        key: const Key('item-photo-remove'),
+                        onPressed: c.itemBusy
+                            ? null
+                            : () => setState(() {
+                                  _photo = null;
+                                  _removePhoto = true;
+                                }),
+                        child: Text(Strings.t('offers.items.fields.photo.remove')),
+                      ),
+                  ]),
+                ),
+              ]),
               if (widget.item == null) ...[
                 const SizedBox(height: 8),
                 SwitchListTile(

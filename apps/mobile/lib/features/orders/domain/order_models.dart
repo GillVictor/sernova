@@ -162,6 +162,8 @@ class Order {
     this.prestationId,
     this.createdAt,
     this.updatedAt,
+    this.locationId,
+    this.resumesPrestationId,
   });
 
   final String id;
@@ -187,6 +189,10 @@ class Order {
   final String? prestationId;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final String? locationId;
+
+  /// The revoked prestation that this order resumes (D75).
+  final String? resumesPrestationId;
 
   bool get isProvider => role == 'provider';
 
@@ -214,6 +220,8 @@ class Order {
         prestationId: j['prestationId'] as String?,
         createdAt: _date(j['createdAt']),
         updatedAt: _date(j['updatedAt']),
+        locationId: j['locationId'] as String?,
+        resumesPrestationId: j['resumesPrestationId'] as String?,
       );
 }
 
@@ -227,6 +235,7 @@ class OrderInput {
     this.locationId,
     this.desiredStart,
     this.details,
+    this.resumesPrestationId,
   });
 
   /// itemId to quantity (goods only).
@@ -237,6 +246,9 @@ class OrderInput {
   final DateTime? desiredStart;
   final PaymentMode paymentMode;
   final String? details;
+
+  /// Set when the client orders again after a revocation (D75).
+  final String? resumesPrestationId;
 
   Map<String, dynamic> toJson() => {
         if (quantities.isNotEmpty)
@@ -250,6 +262,7 @@ class OrderInput {
         if (desiredStart != null) 'desiredStart': desiredStart!.toUtc().toIso8601String(),
         'plannedPaymentMode': paymentMode.wire,
         if (details != null && details!.trim().isNotEmpty) 'details': details!.trim(),
+        if (resumesPrestationId != null) 'resumesPrestationId': resumesPrestationId,
       };
 }
 
@@ -332,6 +345,8 @@ class Prestation {
     this.counterpartName,
     this.termsDeadline,
     this.validationDeadline,
+    this.revokedBy,
+    this.resumeProposedAt,
   });
 
   final String id;
@@ -346,8 +361,21 @@ class Prestation {
   final DateTime? validationDeadline;
   final int version;
 
+  /// Who revoked it (`client`, `provider`, `system`, `admin`); null otherwise.
+  final String? revokedBy;
+
+  /// When the provider proposed to resume it (D75).
+  final DateTime? resumeProposedAt;
+
   bool get isClient => role == 'client';
   bool get isProvider => role == 'provider';
+
+  /// D75: a revoked order can be ordered again by the client (a new order).
+  bool get canOrderAgain => isClient && status == TransactionStatus.revoked && orderId != null;
+
+  /// D75: the provider may invite the client once, unless the provider revoked it.
+  bool get canProposeResume =>
+      isProvider && status == TransactionStatus.revoked && orderId != null && revokedBy != 'provider' && resumeProposedAt == null;
 
   factory Prestation.fromJson(Map<String, dynamic> j) => Prestation(
         id: j['id'] as String,
@@ -361,6 +389,8 @@ class Prestation {
         termsDeadline: _date(j['termsDeadline']),
         validationDeadline: _date(j['validationDeadline']),
         version: (j['version'] as num?)?.toInt() ?? 0,
+        revokedBy: j['revokedBy'] as String?,
+        resumeProposedAt: _date(j['resumeProposedAt']),
       );
 }
 
@@ -429,7 +459,8 @@ enum PrestationAction {
   start('start'),
   complete('complete'),
   validate('validate'),
-  revoke('revoke');
+  revoke('revoke'),
+  proposeResume('resume-proposal');
 
   const PrestationAction(this.path);
   final String path;

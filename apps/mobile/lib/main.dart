@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'app_dependencies.dart';
 import 'core/api/api_client.dart';
 import 'core/api/api_exception.dart';
+import 'core/api/media_urls.dart';
 import 'core/l10n/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
@@ -69,6 +70,7 @@ Future<void> main() async {
 }) _buildHttp() {
   if (_apiBaseUrl.isEmpty) throw const ConfigException();
   final uri = Uri.parse(_apiBaseUrl);
+  MediaUrls.configure(uri);
   // Plain HTTP only for a local backend in debug builds.
   const localHosts = {'localhost', '127.0.0.1', '10.0.2.2'};
   final allowInsecure = !kReleaseMode && localHosts.contains(uri.host);

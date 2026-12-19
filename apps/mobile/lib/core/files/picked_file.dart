@@ -11,6 +11,7 @@ class PickedFile {
 /// Where a file comes from. The screens depend on this interface only, so the
 /// tests need no plugin; production uses `PlatformFileSource` (D36).
 abstract class FileSource {
-  /// Null when the user cancels.
-  Future<PickedFile?> pick();
+  /// Null when the user cancels. [imagesOnly] offers photos only (an article
+  /// photo, D75); otherwise photos and PDF.
+  Future<PickedFile?> pick({bool imagesOnly = false});
 }

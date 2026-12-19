@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/api/api_failure.dart';
+import '../../../core/files/picked_file.dart';
 import '../../catalog/domain/offer_models.dart';
 import '../data/my_offers_repository.dart';
 import '../domain/item_draft.dart';
@@ -52,21 +53,30 @@ class OfferItemsController extends ChangeNotifier {
     itemFailure = null;
   }
 
-  /// True when the item was created.
+  /// True when the item was created. A [photo] is sent first (EP-024,
+  /// purpose PhotoArticle, D75), then linked to the article.
   Future<bool> add({
     required String designation,
     required String priceText,
     required bool available,
+    PickedFile? photo,
   }) =>
-      _save(designation, priceText, (d, p) => _repo.addItem(offerId,
-          designation: d, price: p, available: available, currency: currency));
+      _save(designation, priceText, (d, p) async {
+        final photoId = photo == null ? null : await _repo.uploadItemPhoto(photo);
+        await _repo.addItem(offerId, designation: d, price: p, available: available, currency: currency, photoFileId: photoId);
+      });
 
   /// Sends only the changed fields; nothing changed = no call, true.
-  Future<bool> edit(OfferItem original, {required String designation, required String priceText}) =>
+  /// [photo] replaces the photo, [removePhoto] takes it off.
+  Future<bool> edit(OfferItem original,
+          {required String designation, required String priceText, PickedFile? photo, bool removePhoto = false}) =>
       _save(designation, priceText, (d, p) async {
+        final photoId = photo == null ? null : await _repo.uploadItemPhoto(photo);
         final changes = ItemChanges(
           designation: d == original.designation ? null : d,
           price: p == original.price?.amount ? null : p,
+          photoFileId: photoId,
+          removePhoto: photoId == null && removePhoto && original.photoUrl != null,
         );
         if (!changes.isEmpty) await _repo.updateItem(offerId, original.id, changes, currency: currency);
       });
@@ -118,9 +128,7 @@ class OfferItemsController extends ChangeNotifier {
       await _repo.updateItem(offerId, itemId, ItemChanges(available: available), currency: currency);
       items = [
         for (final i in items)
-          if (i.id == itemId)
-            OfferItem(id: i.id, designation: i.designation, available: available, price: i.price)
-          else
+          if (i.id == itemId) i.copyWith(available: available) else
             i,
       ];
       ok = true;

@@ -83,6 +83,20 @@ public sealed class PrestationTests
     }
 
     [Fact]
+    public void Only_the_provider_proposes_to_resume_once_a_revocation_they_did_not_make()
+    {
+        var p = New();
+        Assert.Equal("RESUME_NOT_ALLOWED", CodeOf(() => p.ProposeResume(_clock, Party.Provider, revokedByProvider: false)));
+        p.AcceptTerms(_clock, Party.Client, null);
+        p.Revoke(_clock, Party.Client, "Empêchement.");
+        Assert.Equal("FORBIDDEN", CodeOf(() => p.ProposeResume(_clock, Party.Client, revokedByProvider: false)));
+        Assert.Equal("RESUME_NOT_ALLOWED", CodeOf(() => p.ProposeResume(_clock, Party.Provider, revokedByProvider: true)));
+        p.ProposeResume(_clock, Party.Provider, revokedByProvider: false);
+        Assert.Equal((PrestationStatus.Revoquee, Start), (p.Status, p.ResumeProposedAt!.Value));
+        Assert.Equal("RESUME_ALREADY_PROPOSED", CodeOf(() => p.ProposeResume(_clock, Party.Provider, revokedByProvider: false)));
+    }
+
+    [Fact]
     public void The_terms_expire_only_after_their_deadline()
     {
         var p = New();

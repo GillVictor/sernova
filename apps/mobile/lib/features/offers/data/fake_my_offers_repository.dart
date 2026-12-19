@@ -1,4 +1,5 @@
 import '../../../core/format/money.dart';
+import '../../../core/files/picked_file.dart';
 import '../../catalog/domain/offer_models.dart';
 import '../../catalog/domain/enums.dart';
 import '../domain/item_draft.dart';
@@ -65,7 +66,7 @@ class FakeMyOffersRepository implements MyOffersRepository {
 
   @override
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available, required String currency}) async {
+      {required String designation, required int price, required bool available, required String currency, String? photoFileId}) async {
     final list = _items.putIfAbsent(offerId, () => []);
     list.add(OfferItem(
       id: 'it${list.length + 1}',
@@ -74,6 +75,10 @@ class FakeMyOffersRepository implements MyOffersRepository {
       price: Money(amount: price, currency: currency),
     ));
   }
+
+  /// The demo has no file server: a photo is accepted but not shown.
+  @override
+  Future<String> uploadItemPhoto(PickedFile file) async => 'demo-photo-${file.name}';
 
   @override
   Future<void> updateItem(String offerId, String itemId, ItemChanges changes, {required String currency}) async {

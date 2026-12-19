@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:servnova_mobile/core/files/picked_file.dart';
 import 'package:http/http.dart' as http;
 import 'package:servnova_mobile/core/api/api_exception.dart';
 import 'package:servnova_mobile/core/format/money.dart';
@@ -73,15 +74,26 @@ class StubMyOffers implements MyOffersRepository {
 
   @override
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available, required String currency}) async {
+      {required String designation, required int price, required bool available, required String currency, String? photoFileId}) async {
     if (itemError != null) throw itemError!;
     addedItems.add((offerId: offerId, designation: designation, price: price, available: available));
+    addedPhotos.add(photoFileId);
     (itemsByOffer[offerId] ??= []).add(OfferItem(
       id: 'n${addedItems.length}',
       designation: designation,
       available: available,
       price: Money(amount: price, currency: 'XAF'),
+      photoUrl: photoFileId == null ? null : 'https://files.test/$photoFileId',
     ));
+  }
+
+  final addedPhotos = <String?>[];
+  final uploadedPhotos = <String>[];
+
+  @override
+  Future<String> uploadItemPhoto(PickedFile file) async {
+    uploadedPhotos.add(file.name);
+    return 'f${uploadedPhotos.length}';
   }
 
   @override
@@ -98,6 +110,11 @@ class StubMyOffers implements MyOffersRepository {
         price: changes.price == null
             ? list[i].price
             : Money(amount: changes.price!, currency: list[i].price?.currency ?? 'XAF'),
+        photoUrl: changes.photoFileId != null
+            ? 'https://files.test/${changes.photoFileId}'
+            : changes.removePhoto
+                ? null
+                : list[i].photoUrl,
       );
     }
   }
