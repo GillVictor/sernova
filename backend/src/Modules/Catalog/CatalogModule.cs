@@ -21,6 +21,7 @@ public static class CatalogModule
         services.AddScoped<ICategoryUsage, OfferCategoryUsage>();
         services.AddScoped<Contracts.IOrderableOffers, OrderableOffers>();
         services.AddScoped<Contracts.ISlotBook, SlotBook>();
+        services.AddScoped<Contracts.IRequestAudience, Features.Services.RequestAudience>();
         return services;
     }
 }

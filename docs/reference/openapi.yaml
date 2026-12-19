@@ -1688,9 +1688,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_request'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1722,9 +1720,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 request (+ proposalCount/maxProposals)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/request'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1776,9 +1772,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 request
-                x-schema-status: indicative
+                $ref: '#/components/schemas/request'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1817,9 +1811,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 request (Fermee)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/request'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1842,8 +1834,9 @@ paths:
       x-useCase: UC06
       x-tranche: S4 Voie B
       x-access: Prestataire
-      description: 'Entrée : categoryId?, status, limit, cursor. Réponse : 200 {items[{request, proposalCount, maxProposals}],
-        nextCursor}. Notes : Éligibilité calculée à la lecture'
+      description: 'Entrée : categoryId?, limit, cursor. Réponse : 200 {items[{request, proposalCount, maxProposals}], nextCursor}.
+        Notes : Éligibilité calculée à la lecture : services du prestataire et couverture (D77) ; sans lieu, la demande va
+        à tous les prestataires du service'
       parameters:
       - name: categoryId
         in: query
@@ -1851,11 +1844,6 @@ paths:
         schema:
           type: string
           format: uuid
-      - name: status
-        in: query
-        required: false
-        schema:
-          type: string
       - name: limit
         in: query
         required: false
@@ -1889,8 +1877,9 @@ paths:
       x-useCase: UC06
       x-tranche: S4 Voie B
       x-access: Prestataire éligible
-      description: 'Entrée : price, currency, conditions?, deadline?. Réponse : 201 proposal. Notes : Contrôle du plafond
-        atomique ; Idempotency-Key'
+      description: 'Entrée : price, deposit?, delay?, startDate?, conditions?, currency?. Réponse : 201 proposal. Notes :
+        Contrôle du plafond atomique (version de la demande, VERSION_CONFLICT en cas de course) ; une seule proposition par
+        prestataire et par demande, même retirée ; COMMISSION_UNPAID 403 si commission échue impayée ; Idempotency-Key (D77)'
       parameters:
       - name: id
         in: path
@@ -1909,16 +1898,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                price: {}
-                currency: {}
-                conditions: {}
-                deadline: {}
-              x-schema-status: indicative
-              required:
-              - price
-              - currency
+              $ref: '#/components/schemas/proposalInput'
       security:
       - bearerAuth: []
       responses:
@@ -1927,9 +1907,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 201 proposal
-                x-schema-status: indicative
+                $ref: '#/components/schemas/proposal'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1989,9 +1967,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items[{proposal, provider}], nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_receivedProposal'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2010,7 +1986,7 @@ paths:
       x-useCase: UC06
       x-tranche: S4 Voie B
       x-access: Prestataire auteur
-      description: 'Entrée : price?, conditions?, deadline?. Réponse : 200 proposal.'
+      description: 'Entrée : price?, deposit?, delay?, startDate?, conditions?. Réponse : 200 proposal.'
       parameters:
       - name: id
         in: path
@@ -2023,12 +1999,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                price: {}
-                conditions: {}
-                deadline: {}
-              x-schema-status: indicative
+              $ref: '#/components/schemas/proposalInput'
       security:
       - bearerAuth: []
       responses:
@@ -2037,15 +2008,13 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 proposal
-                x-schema-status: indicative
+                $ref: '#/components/schemas/proposal'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : PROPOSAL_NOT_ACTIVE'
+          description: 'Codes : PROPOSAL_NOT_ACTIVE, REQUEST_NOT_OPEN'
           content:
             application/problem+json:
               schema:
@@ -2078,9 +2047,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 proposal (Retiree)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/proposal'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2128,9 +2095,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_proposal'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2145,7 +2110,8 @@ paths:
       x-useCase: UC07
       x-tranche: S4 Voie B
       x-access: Demandeur
-      description: 'Entrée : reason?. Réponse : 200 proposal (Refusee). Notes : Libère une place'
+      description: 'Entrée : reason?. Réponse : 200 proposal (NonRetenue). Notes : Libère une place ; le dictionnaire n''a
+        pas de statut Refusee : NonRetenue avec motif (D77)'
       parameters:
       - name: id
         in: path
@@ -2166,13 +2132,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 proposal (Refusee)
+          description: 200 proposal (NonRetenue)
           content:
             application/json:
               schema:
-                type: object
-                description: 200 proposal (Refusee)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/proposal'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2195,8 +2159,9 @@ paths:
       x-useCase: UC07
       x-tranche: S4 Voie B
       x-access: Demandeur
-      description: 'Réponse : 201 prestation (Planifiee). Notes : Crée la prestation voie B (Planifiee) ; les autres propositions
-        passent à NonRetenue ; Idempotency-Key'
+      description: 'Réponse : 201 prestation (Planifiee). Notes : Crée la prestation voie B (Planifiee) avec les conditions
+        de la proposition (créneau réservé, acompte attendu) ; les autres propositions passent à NonRetenue ; révoquée avant
+        son début, la demande se rouvre (D77) ; Idempotency-Key'
       parameters:
       - name: id
         in: path
@@ -6235,9 +6200,9 @@ components:
       - maxProposals
       properties:
         request:
-          type: object
-          description: '{id, title, description, categoryId, categoryName, location, deadline, budget, expiresAt, createdAt}
-            : location, deadline et budget peuvent être null ; l''identité et les coordonnées du client ne sont jamais renvoyées'
+          allOf:
+          - $ref: '#/components/schemas/request'
+          description: Schéma request (role = provider) ; l'identité et les coordonnées du client ne sont jamais renvoyées
         proposalCount:
           type: integer
           description: None
@@ -6719,6 +6684,252 @@ components:
         createdAt:
           type: string
           format: date-time
+    request:
+      type: object
+      required:
+      - id
+      - title
+      - description
+      - categoryId
+      - categoryName
+      - locationId
+      - location
+      - deadline
+      - budget
+      - currency
+      - status
+      - expiresAt
+      - recipientCount
+      - proposalCount
+      - maxProposals
+      - role
+      - myProposalId
+      - myProposalStatus
+      - prestationId
+      - version
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 2000
+        categoryId:
+          type: string
+          format: uuid
+        categoryName:
+          type:
+          - string
+          - 'null'
+        locationId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Vide = à distance
+        location:
+          type:
+          - string
+          - 'null'
+          description: Ville ou quartier, jamais une adresse
+        deadline:
+          type:
+          - string
+          - 'null'
+          format: date
+        budget:
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+          description: Indicatif
+        currency:
+          type: string
+          maxLength: 3
+        status:
+          $ref: '#/components/schemas/StatutDemande'
+        expiresAt:
+          type: string
+          format: date-time
+        recipientCount:
+          type: integer
+          description: Prestataires notifiés à la publication (D07)
+        proposalCount:
+          type: integer
+          description: Propositions actives
+        maxProposals:
+          type: integer
+          description: Copie de maxPropositionsParDemande
+        role:
+          type: string
+          description: 'client, provider ou admin : place du lecteur'
+        myProposalId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: 'Prestataire : sa proposition'
+        myProposalStatus:
+          oneOf:
+          - $ref: '#/components/schemas/StatutProposition'
+          - type: 'null'
+        prestationId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: 'Demandeur : prestation née du choix'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    proposalInput:
+      type: object
+      required: []
+      properties:
+        price:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: amount > 0, devise de la demande
+        deposit:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'Acompte : 0 < acompte < prix ; 0 le retire (EP-045)'
+        delay:
+          type: string
+          maxLength: 100
+          description: Ex. « Demain matin »
+        startDate:
+          type: string
+          format: date-time
+          description: Dans le futur ; réserve un créneau au choix
+        conditions:
+          type: string
+          maxLength: 1000
+          description: Deviennent la description des conditions figées
+    proposal:
+      type: object
+      required:
+      - id
+      - requestId
+      - requestTitle
+      - price
+      - deposit
+      - delay
+      - startDate
+      - conditions
+      - status
+      - reason
+      - prestationId
+      - version
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        requestId:
+          type: string
+          format: uuid
+        requestTitle:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        deposit:
+          oneOf:
+          - $ref: '#/components/schemas/Money'
+          - type: 'null'
+        delay:
+          type:
+          - string
+          - 'null'
+          maxLength: 100
+        startDate:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        conditions:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        status:
+          $ref: '#/components/schemas/StatutProposition'
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+          description: Motif du refus (EP-049)
+        prestationId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Dès Retenue
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    proposer:
+      type: object
+      required:
+      - id
+      - businessName
+      - level
+      - rating
+      - reviewCount
+      - city
+      - quartier
+      properties:
+        id:
+          type: string
+          format: uuid
+        businessName:
+          type: string
+        level:
+          $ref: '#/components/schemas/Niveau'
+        rating:
+          type:
+          - number
+          - 'null'
+          description: Moyenne sur 5
+        reviewCount:
+          type: integer
+        city:
+          type:
+          - string
+          - 'null'
+        quartier:
+          type:
+          - string
+          - 'null'
+          description: Jamais de téléphone ni d'adresse
+    receivedProposal:
+      type: object
+      required:
+      - proposal
+      - provider
+      properties:
+        proposal:
+          $ref: '#/components/schemas/proposal'
+        provider:
+          oneOf:
+          - $ref: '#/components/schemas/proposer'
+          - type: 'null'
     PageOf_commission:
       type: object
       required:
@@ -6809,6 +7020,21 @@ components:
           - string
           - 'null'
           description: Opaque ; null = dernière page
+    PageOf_proposal:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/proposal'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
     PageOf_publicReview:
       type: object
       required:
@@ -6819,6 +7045,36 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/publicReview'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_receivedProposal:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/receivedProposal'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_request:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/request'
         nextCursor:
           type:
           - string

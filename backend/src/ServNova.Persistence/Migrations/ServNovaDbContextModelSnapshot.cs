@@ -1228,6 +1228,203 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Matching.Domain.Proposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Conditions")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("conditions");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<string>("Delay")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("delay");
+
+                    b.Property<long?>("Deposit")
+                        .HasColumnType("bigint")
+                        .HasColumnName("deposit");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<long>("Price")
+                        .HasColumnType("bigint")
+                        .HasColumnName("price");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("request_id");
+
+                    b.Property<bool>("SetAsideBySelection")
+                        .HasColumnType("boolean")
+                        .HasColumnName("set_aside_by_selection");
+
+                    b.Property<DateTimeOffset?>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_proposals");
+
+                    b.HasIndex("RequestId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_proposals_one_selected")
+                        .HasFilter("status = 'Retenue'");
+
+                    b.HasIndex("ProviderId", "Status")
+                        .HasDatabaseName("ix_proposals_provider_id_status");
+
+                    b.HasIndex("RequestId", "ProviderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_proposals_request_id_provider_id");
+
+                    b.ToTable("proposals", "matching", t =>
+                        {
+                            t.HasCheckConstraint("ck_proposals_deposit", "deposit IS NULL OR (deposit > 0 AND deposit < price)");
+
+                            t.HasCheckConstraint("ck_proposals_price", "price > 0");
+
+                            t.HasCheckConstraint("ck_proposals_status", "status IN ('Active', 'Retenue', 'NonRetenue', 'Retiree')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Matching.Domain.ServiceRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("ActiveProposals")
+                        .HasColumnType("integer")
+                        .HasColumnName("active_proposals");
+
+                    b.Property<long?>("Budget")
+                        .HasColumnType("bigint")
+                        .HasColumnName("budget");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateOnly?>("Deadline")
+                        .HasColumnType("date")
+                        .HasColumnName("deadline");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
+
+                    b.Property<int>("MaxProposals")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_proposals");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<int>("RecipientCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipient_count");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_requests");
+
+                    b.HasIndex("ClientId", "Status")
+                        .HasDatabaseName("ix_requests_client_id_status");
+
+                    b.HasIndex("CategoryId", "Status", "ExpiresAt")
+                        .HasDatabaseName("ix_requests_category_id_status_expires_at");
+
+                    b.ToTable("requests", "matching", t =>
+                        {
+                            t.HasCheckConstraint("ck_requests_budget", "budget IS NULL OR budget > 0");
+
+                            t.HasCheckConstraint("ck_requests_cap", "max_proposals > 0 AND active_proposals >= 0 AND active_proposals <= max_proposals");
+
+                            t.HasCheckConstraint("ck_requests_expires", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_requests_status", "status IN ('Ouverte', 'Attribuee', 'Expiree', 'Fermee')");
+                        });
+                });
+
             modelBuilder.Entity("ServNova.Modules.Notifications.Domain.ActionLogEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2618,6 +2815,16 @@ namespace ServNova.Persistence.Migrations
                         });
 
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Matching.Domain.Proposal", b =>
+                {
+                    b.HasOne("ServNova.Modules.Matching.Domain.ServiceRequest", null)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_proposals_requests_request_id");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Payments.Domain.CollectionAttempt", b =>
