@@ -49,6 +49,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
   final _description = TextEditingController();
   final _portfolio = TextEditingController();
   final _video = TextEditingController();
+  final _momoNumber = TextEditingController();
+  String? _momoOperator;
   LocationSuggestion? _location;
   bool _filled = false;
 
@@ -68,7 +70,11 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     _description.text = p.description;
     _portfolio.text = p.portfolioUrl ?? '';
     _video.text = p.videoUrl ?? '';
-    setState(() => _location = p.workLocation);
+    _momoNumber.text = p.mobileMoneyNumber ?? '';
+    setState(() {
+      _location = p.workLocation;
+      _momoOperator = p.mobileMoneyOperator;
+    });
   }
 
   Future<void> _requestVerification(VerificationType type) async {
@@ -117,6 +123,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     _name.dispose();
     _description.dispose();
     _portfolio.dispose();
+    _momoNumber.dispose();
     _video.dispose();
     super.dispose();
   }
@@ -148,6 +155,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
       portfolioUrl: _portfolio.text,
       videoUrl: _video.text,
       workLocation: _location,
+      mobileMoneyOperator: _momoOperator,
+      mobileMoneyNumber: _momoNumber.text,
     ));
     if (!mounted || !ok) return;
     messenger.showSnackBar(SnackBar(
@@ -341,6 +350,33 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               decoration: InputDecoration(
                 hintText: Strings.t('provider.profile.fields.videoUrl.placeholder'),
                 errorText: _issue('videoUrl'),
+              ),
+            ),
+            const SizedBox(height: 16),
+            FieldLabel(
+              label: Strings.t('provider.profile.fields.mobileMoney.label'),
+              help: Strings.t('provider.profile.fields.mobileMoney.help'),
+              optional: true,
+            ),
+            Wrap(spacing: 8, children: [
+              for (final op in const ['MTN', 'Airtel'])
+                ChoiceChip(
+                  key: Key('momo-$op'),
+                  label: Text(op),
+                  selected: _momoOperator == op,
+                  onSelected: (on) => setState(() => _momoOperator = on ? op : null),
+                ),
+            ]),
+            if (_issue('mobileMoneyOperator') != null)
+              Text(_issue('mobileMoneyOperator')!, style: const TextStyle(color: AppColors.danger)),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('momo-number'),
+              controller: _momoNumber,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                hintText: Strings.t('provider.profile.fields.mobileMoney.placeholder'),
+                errorText: _issue('mobileMoneyNumber'),
               ),
             ),
             const SizedBox(height: 20),

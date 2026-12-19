@@ -1354,7 +1354,435 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_notifications_status", "status IN ('EnAttente', 'Envoye', 'Echec')");
 
-                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee')");
+                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.CollectionAttempt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt");
+
+                    b.Property<string>("Cause")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("cause");
+
+                    b.Property<Guid>("CommissionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("commission_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<Guid>("MandateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("mandate_id");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("OperatorReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("operator_reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_collections");
+
+                    b.HasIndex("CommissionId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_collections_one_success")
+                        .HasFilter("status = 'Reussi'");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_collections_idempotency_key");
+
+                    b.HasIndex("MandateId")
+                        .HasDatabaseName("ix_collections_mandate_id");
+
+                    b.HasIndex("CommissionId", "Attempt")
+                        .IsUnique()
+                        .HasDatabaseName("ix_collections_commission_id_attempt");
+
+                    b.ToTable("collections", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_collections_attempt", "attempt >= 1");
+
+                            t.HasCheckConstraint("ck_collections_cause", "status <> 'Echoue' OR cause IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_collections_status", "status IN ('Initie', 'Reussi', 'Echoue')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.Commission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<long>("Base")
+                        .HasColumnType("bigint")
+                        .HasColumnName("base");
+
+                    b.Property<Guid>("BeneficiaryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beneficiary_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<string>("PrestationReference")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("prestation_reference");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("rate");
+
+                    b.Property<DateTimeOffset?>("SettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settled_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_commissions");
+
+                    b.HasIndex("PaymentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_commissions_payment_id");
+
+                    b.HasIndex("BeneficiaryId", "Status")
+                        .HasDatabaseName("ix_commissions_beneficiary_id_status");
+
+                    b.ToTable("commissions", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_commissions_amount", "amount >= 0 AND base > 0 AND amount <= base");
+
+                            t.HasCheckConstraint("ck_commissions_due_at", "status <> 'Due' OR due_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_commissions_rank", "rank >= 1");
+
+                            t.HasCheckConstraint("ck_commissions_status", "status IN ('Exoneree', 'Due', 'Reglee')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.Mandate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<Guid>("BeneficiaryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beneficiary_id");
+
+                    b.Property<long?>("Ceiling")
+                        .HasColumnType("bigint")
+                        .HasColumnName("ceiling");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("MaskedNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("masked_number");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("operator");
+
+                    b.Property<string>("OperatorReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("operator_reference");
+
+                    b.Property<DateTimeOffset?>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_mandates");
+
+                    b.HasIndex("BeneficiaryId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_mandates_one_active")
+                        .HasFilter("status IN ('EnAttenteApprobation', 'Approuve')");
+
+                    b.HasIndex("Operator", "OperatorReference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_mandates_operator_operator_reference")
+                        .HasFilter("operator_reference IS NOT NULL");
+
+                    b.ToTable("mandates", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_mandates_operator", "operator IN ('MTN', 'Airtel')");
+
+                            t.HasCheckConstraint("ck_mandates_status", "status IN ('NonDemande', 'EnAttenteApprobation', 'Approuve', 'Refuse', 'Revoque', 'Expire')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Amount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("BeneficiaryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("beneficiary_id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<decimal>("CommissionRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("commission_rate");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("DeclaredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("declared_at");
+
+                    b.Property<string>("Mode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("mode");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("Nature")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("nature");
+
+                    b.Property<DateTimeOffset?>("NotReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("not_received_at");
+
+                    b.Property<string>("Operator")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("operator");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<string>("PrestationReference")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("prestation_reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("BeneficiaryId", "Status")
+                        .HasDatabaseName("ix_payments_beneficiary_id_status");
+
+                    b.HasIndex("ClientId", "Status")
+                        .HasDatabaseName("ix_payments_client_id_status");
+
+                    b.HasIndex("PrestationId", "Nature", "BeneficiaryId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_prestation_id_nature_beneficiary_id");
+
+                    b.ToTable("payments", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_payments_client_not_beneficiary", "client_id <> beneficiary_id");
+
+                            t.HasCheckConstraint("ck_payments_confirmed_at", "status <> 'Confirme' OR confirmed_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_payments_mode", "mode IN ('Especes', 'MobileMoney')");
+
+                            t.HasCheckConstraint("ck_payments_mode_when_declared", "status = 'Attendu' OR mode IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_payments_nature", "nature IN ('Acompte', 'Solde', 'FraisLivraison')");
+
+                            t.HasCheckConstraint("ck_payments_operator", "operator IN ('MTN', 'Airtel')");
+
+                            t.HasCheckConstraint("ck_payments_status", "status IN ('Attendu', 'Declare', 'Confirme', 'Conteste')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.WebhookEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("event_id");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("Operator")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("operator");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("payload");
+
+                    b.Property<DateTimeOffset?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<bool>("SignatureValid")
+                        .HasColumnType("boolean")
+                        .HasColumnName("signature_valid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_webhook_events");
+
+                    b.HasIndex("Operator", "EventId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_webhook_events_operator_event_id")
+                        .HasFilter("signature_valid");
+
+                    b.ToTable("webhook_events", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_webhook_events_operator", "operator IN ('MTN', 'Airtel')");
                         });
                 });
 
@@ -1972,6 +2400,33 @@ namespace ServNova.Persistence.Migrations
                         });
 
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.CollectionAttempt", b =>
+                {
+                    b.HasOne("ServNova.Modules.Payments.Domain.Commission", null)
+                        .WithMany()
+                        .HasForeignKey("CommissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_collections_commissions_commission_id");
+
+                    b.HasOne("ServNova.Modules.Payments.Domain.Mandate", null)
+                        .WithMany()
+                        .HasForeignKey("MandateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_collections_mandates_mandate_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.Commission", b =>
+                {
+                    b.HasOne("ServNova.Modules.Payments.Domain.Payment", null)
+                        .WithOne()
+                        .HasForeignKey("ServNova.Modules.Payments.Domain.Commission", "PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_commissions_payments_payment_id");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Evidence", b =>

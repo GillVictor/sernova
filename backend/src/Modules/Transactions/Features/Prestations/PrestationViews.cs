@@ -17,7 +17,7 @@ public sealed record TermsView(
     string Description, Money Price, Money? Deposit, string? Delay, DateTimeOffset? StartsAt, Modality Modality, string? Place,
     HandoverMode? HandoverMode, Money? DeliveryFee, decimal? CommissionRate);
 
-/// <summary>Schema prestation (EP-066 and the answers of the transitions). Payments come with lot 4.</summary>
+/// <summary>Schema prestation (EP-066 and the answers of the transitions), with its payments (schema payment, lot 4).</summary>
 public sealed record PrestationView(
     Guid Id, string Reference, PrestationOrigin Origin, Guid? OrderId, string Title, PrestationStatus Status, string Role,
     string? CounterpartName, TermsView Terms, DateTimeOffset? TermsDeadline, DateTimeOffset? ValidationDeadline,
@@ -46,7 +46,7 @@ public static class Roles
 }
 
 /// <summary>Builds the views: names of the other party come from Accounts, never their contact details.</summary>
-public sealed class PrestationViewer(IUserDirectory users, IProviderDirectory providers, Platform.IPlatformParameters parameters)
+public sealed class PrestationViewer(IUserDirectory users, IProviderDirectory providers, Platform.IPlatformParameters parameters, Contracts.IPaymentLedger payments)
 {
     public async Task<IReadOnlyDictionary<Guid, string>> CounterpartNamesAsync(IEnumerable<Prestation> prestations, Guid viewerId, CancellationToken cancellationToken)
     {
@@ -76,7 +76,7 @@ public sealed class PrestationViewer(IUserDirectory users, IProviderDirectory pr
             ? p.CreatedAt + TimeSpan.FromHours(await parameters.GetIntAsync(Platform.ParameterKeys.TermsValidationHours, cancellationToken))
             : null;
         return new PrestationView(p.Id, p.Reference, p.Origin, p.OrderId, p.Title, p.Status, Roles.Of(party), names.GetValueOrDefault(p.Id),
-            terms, termsDeadline, p.ValidationDeadline, [], p.Version, p.CreatedAt, p.ModifiedAt);
+            terms, termsDeadline, p.ValidationDeadline, await payments.ForPrestationAsync(p.Id, viewerId, cancellationToken), p.Version, p.CreatedAt, p.ModifiedAt);
     }
 
     public static PrestationSummaryView Summary(Prestation p, string? counterpartName) =>

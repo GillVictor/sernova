@@ -15,7 +15,8 @@ namespace ServNova.Persistence;
 /// own tables, through its interface (<see cref="IAccountsDb"/>, <see cref="ICatalogDb"/>, <see cref="IPlatformDb"/>, D64).
 /// </summary>
 public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> options) : DbContext(options), IAccountsDb, ICatalogDb, IPlatformDb, ServNova.Modules.Notifications.Infrastructure.INotificationsDb,
-    ServNova.Modules.Matching.Infrastructure.IMatchingDb, ServNova.Modules.Transactions.Infrastructure.ITransactionsDb
+    ServNova.Modules.Matching.Infrastructure.IMatchingDb, ServNova.Modules.Transactions.Infrastructure.ITransactionsDb,
+    ServNova.Modules.Payments.Infrastructure.IPaymentsDb
 {
     public DbSet<Country> Countries => Set<Country>();
 
@@ -60,6 +61,16 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
     public DbSet<ServNova.Modules.Transactions.Domain.Evidence> Evidence => Set<ServNova.Modules.Transactions.Domain.Evidence>();
 
     public DbSet<ServNova.Modules.Transactions.Domain.StatusHistoryEntry> StatusHistory => Set<ServNova.Modules.Transactions.Domain.StatusHistoryEntry>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.Payment> Payments => Set<ServNova.Modules.Payments.Domain.Payment>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.Commission> Commissions => Set<ServNova.Modules.Payments.Domain.Commission>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.Mandate> Mandates => Set<ServNova.Modules.Payments.Domain.Mandate>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.CollectionAttempt> Collections => Set<ServNova.Modules.Payments.Domain.CollectionAttempt>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.WebhookEvent> WebhookEvents => Set<ServNova.Modules.Payments.Domain.WebhookEvent>();
 
     public DbSet<PlatformParameter> Parameters => Set<PlatformParameter>();
 

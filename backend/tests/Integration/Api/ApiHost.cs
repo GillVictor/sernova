@@ -57,6 +57,7 @@ public sealed class ApiHost : WebApplicationFactory<Program>
         builder.UseSetting("Cors:AllowedOrigins:0", "https://admin.servnova.test");
         builder.UseSetting("Files:Root", FilesRoot);
         builder.UseSetting("Files:MaxBytes", "100000");
+        builder.UseSetting("Payments:WebhookSecret", WebhookSecret);
         builder.UseSetting("ScheduledTasks:Enabled", "false"); // the tests run the tasks themselves (RunTasksAsync)
         builder.ConfigureServices(services =>
         {
@@ -66,6 +67,8 @@ public sealed class ApiHost : WebApplicationFactory<Program>
             services.AddSingleton<ISmsSender>(Sms);
         });
     }
+
+    public const string WebhookSecret = "test-webhook-secret";
 
     public string FilesRoot { get; } = Path.Combine(Path.GetTempPath(), "servnova-tests", Guid.NewGuid().ToString("N"));
 

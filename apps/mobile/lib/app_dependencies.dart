@@ -10,6 +10,8 @@ import 'features/offers/data/fake_my_offers_repository.dart';
 import 'features/offers/data/my_offers_repository.dart';
 import 'features/orders/data/fake_order_repository.dart';
 import 'features/orders/data/order_repository.dart';
+import 'features/payments/data/fake_payment_repository.dart';
+import 'features/payments/data/payment_repository.dart';
 import 'features/provider/data/fake_provider_space.dart';
 import 'features/provider/data/provider_repository.dart';
 import 'features/requests/data/request_feed_repository.dart';
@@ -25,6 +27,7 @@ class AppDependencies {
     required this.notifications,
     this.files,
     this.myOffers,
+    this.payments,
   });
 
   factory AppDependencies.http(ApiClient api) => AppDependencies(
@@ -37,6 +40,7 @@ class AppDependencies {
         notifications: HttpNotificationRepository(api),
         files: const PlatformFileSource(),
         myOffers: HttpMyOffersRepository(api),
+        payments: HttpPaymentRepository(api),
       );
 
   factory AppDependencies.fake({bool providerActive = true}) {
@@ -50,6 +54,7 @@ class AppDependencies {
       notifications: space,
       files: const PlatformFileSource(),
       myOffers: FakeMyOffersRepository(),
+      payments: FakePaymentRepository(),
     );
   }
 
@@ -65,4 +70,8 @@ class AppDependencies {
 
   /// The provider's own offers. Null in tests: the tab shows "Bientôt disponible".
   final MyOffersRepository? myOffers;
+
+  /// Direct settlement and commissions (lot 4). Null in tests: the payments
+  /// section of a prestation is hidden.
+  final PaymentRepository? payments;
 }

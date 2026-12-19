@@ -23,6 +23,9 @@ public static class TransactionsModule
         services.TryAddScoped<ICommissionGate, NoCommissionYet>();
         services.TryAddScoped<IDepositGate, NoDepositYet>();
         services.TryAddScoped<IDeliveryGate, NoDeliveryYet>();
+        services.TryAddScoped<IPaymentPlanner, NoPayments>();
+        services.TryAddScoped<IPaymentLedger, NoPayments>();
+        services.AddScoped<IPrestationDirectory, PrestationDirectory>();
         return services;
     }
 }

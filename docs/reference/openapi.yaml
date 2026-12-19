@@ -580,8 +580,9 @@ paths:
       x-tranche: S1 Socle
       x-access: Prestataire
       description: 'Entrée : businessName?, description?, portfolioUrl?, videoUrl?, workLocationId?, homeLocationId?, activeLocation?,
-        coverageMode?, radiusKm?, workLandmark?. Réponse : 200 providerProfile. Notes : Ne jamais exposer le domicile précis.
-        Un champ facultatif envoyé à null est effacé (voir Conventions : PATCH et null).'
+        coverageMode?, radiusKm?, workLandmark?, mobileMoneyOperator?, mobileMoneyNumber?. Réponse : 200 providerProfile.
+        Notes : Ne jamais exposer le domicile précis. Un champ facultatif envoyé à null est effacé (voir Conventions : PATCH
+        et null). Mobile Money : opérateur et numéro (E.164) ensemble ou ni l''un ni l''autre (lot 4, D73).'
       requestBody:
         required: true
         content:
@@ -603,6 +604,8 @@ paths:
                 coverageMode: {}
                 radiusKm: {}
                 workLandmark: {}
+                mobileMoneyOperator: {}
+                mobileMoneyNumber: {}
               x-schema-status: indicative
       security:
       - bearerAuth: []
@@ -2492,9 +2495,9 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 payment[]
-                x-schema-status: indicative
+                type: array
+                items:
+                  $ref: '#/components/schemas/payment'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2547,9 +2550,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 payment (Declare)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/payment'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2588,9 +2589,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 payment (Confirme) + commission
-                x-schema-status: indicative
+                $ref: '#/components/schemas/payment'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2617,7 +2616,8 @@ paths:
       x-useCase: UC15
       x-tranche: S3 Voie A et paiement
       x-access: Partenaire (signature vérifiée)
-      description: 'Entrée : événement opérateur. Réponse : 204. Notes : Rejeu sans effet (EvenementWebhook)'
+      description: 'Entrée : événement opérateur. Réponse : 204. Notes : Rejeu sans effet (EvenementWebhook) ; corps signé
+        HMAC-SHA256 hexadécimal dans l''en-tête X-Signature, clé Payments__WebhookSecret (D73)'
       parameters:
       - name: operator
         in: path
@@ -2655,7 +2655,7 @@ paths:
       x-useCase: UC16
       x-tranche: S3 Voie A et paiement
       x-access: Prestataire ou livreur
-      description: 'Entrée : status?, cursor. Réponse : 200 {exemptionsUsed, exemptionsTotal, mandate, items: page<commission>}.
+      description: 'Entrée : status?, cursor. Réponse : 200 {exemptionsUsed, exemptionsTotal, blocked, mandate, items, nextCursor}.
         Notes : Maquette D23'
       parameters:
       - name: status
@@ -2672,13 +2672,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: '200 {exemptionsUsed, exemptionsTotal, mandate, items: page<commission>}'
+          description: 200 {exemptionsUsed, exemptionsTotal, blocked, mandate, items, nextCursor}
           content:
             application/json:
               schema:
-                type: object
-                description: '200 {exemptionsUsed, exemptionsTotal, mandate, items: page<commission>}'
-                x-schema-status: indicative
+                $ref: '#/components/schemas/commissionsOverview'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2693,7 +2691,8 @@ paths:
       x-useCase: UC16
       x-tranche: S3 Voie A et paiement
       x-access: Prestataire ou livreur
-      description: 'Entrée : operator, phone. Réponse : 202 mandate (EnAttenteApprobation). Notes : Opérateur simulé en V1'
+      description: 'Entrée : operator, phone. Réponse : 202 mandate (EnAttenteApprobation). Notes : Opérateur simulé en V1
+        ; le numéro complet va à l''opérateur seul, ServNova garde le numéro masqué (D73)'
       parameters:
       - name: Idempotency-Key
         in: header
@@ -2719,6 +2718,10 @@ paths:
       responses:
         '202':
           description: 202 mandate (EnAttenteApprobation)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/mandate'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2755,9 +2758,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 mandate
-                x-schema-status: indicative
+                $ref: '#/components/schemas/mandate'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4987,9 +4988,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 payment (Conteste)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/payment'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5036,9 +5035,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 page<commission>
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_commission'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5407,6 +5404,15 @@ components:
       - ConditionsRefusees
       - PrestationDemarree
       - PrestationRevoquee
+      - PaiementAttendu
+      - PaiementDeclare
+      - PaiementConfirme
+      - PaiementNonRecu
+      - CommissionDue
+      - CommissionReglee
+      - MandatApprouve
+      - MandatRefuse
+      - PrelevementEchoue
     StatutEnvoi:
       type: string
       enum:
@@ -5883,6 +5889,8 @@ components:
       - reviewCount
       - completionRate
       - profileCompleteness
+      - mobileMoneyOperator
+      - mobileMoneyNumber
       properties:
         userId:
           type: string
@@ -5970,6 +5978,17 @@ components:
         profileCompleteness:
           type: number
           description: Complétude du profil, 0 à 100 (OP-24)
+        mobileMoneyOperator:
+          oneOf:
+          - $ref: '#/components/schemas/OperateurMobileMoney'
+          - type: 'null'
+          description: Propriétaire seulement (D73)
+        mobileMoneyNumber:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+          description: E.164 ; propriétaire seulement
     verification:
       type: object
       required:
@@ -6192,6 +6211,269 @@ components:
         errors:
           type: object
           description: '[{field, code}] : Erreurs de validation (422)'
+    payment:
+      type: object
+      required:
+      - id
+      - prestationId
+      - prestationReference
+      - nature
+      - amount
+      - status
+      - mode
+      - operator
+      - role
+      - counterpartName
+      - payeeAccount
+      - declaredAt
+      - confirmedAt
+      - notReceivedAt
+      - commission
+      - version
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        prestationId:
+          type: string
+          format: uuid
+        prestationReference:
+          type: string
+          maxLength: 20
+          description: Ex. SN-2026-000123
+        nature:
+          $ref: '#/components/schemas/NaturePaiement'
+        amount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Issu des conditions figées
+        status:
+          $ref: '#/components/schemas/StatutPaiement'
+        mode:
+          oneOf:
+          - $ref: '#/components/schemas/ModePaiement'
+          - type: 'null'
+          description: Mode effectif, dès Declare
+        operator:
+          oneOf:
+          - $ref: '#/components/schemas/OperateurMobileMoney'
+          - type: 'null'
+          description: Mobile Money seulement
+        role:
+          type: string
+          description: 'payer, beneficiary ou admin : rôle du lecteur'
+        counterpartName:
+          type:
+          - string
+          - 'null'
+          description: Nom affiché de l'autre partie
+        payeeAccount:
+          oneOf:
+          - $ref: '#/components/schemas/payeeAccount'
+          - type: 'null'
+          description: 'Payeur seulement : numéro complet tant que le paiement est Attendu, Déclaré ou Contesté, masqué ensuite
+            (décision de Marly, D73)'
+        declaredAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        confirmedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        notReceivedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        commission:
+          oneOf:
+          - $ref: '#/components/schemas/commission'
+          - type: 'null'
+          description: Bénéficiaire et admin seulement, jamais le client
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    payeeAccount:
+      type: object
+      required:
+      - operator
+      - number
+      - masked
+      properties:
+        operator:
+          $ref: '#/components/schemas/OperateurMobileMoney'
+        number:
+          type: string
+          maxLength: 20
+          description: Complet ou masqué (« 06 ••• •• 41 »)
+        masked:
+          type: boolean
+    commission:
+      type: object
+      required:
+      - id
+      - paymentId
+      - prestationId
+      - prestationReference
+      - base
+      - rate
+      - amount
+      - status
+      - rank
+      - dueAt
+      - settledAt
+      - lastCollection
+      - beneficiaryName
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        prestationId:
+          type: string
+          format: uuid
+        prestationReference:
+          type: string
+          maxLength: 20
+        base:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Part du bénéficiaire
+        rate:
+          type: number
+          description: Pourcentage figé
+        amount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: floor(base × rate / 100)
+        status:
+          $ref: '#/components/schemas/StatutCommission'
+        rank:
+          type: integer
+          description: Rang de l'opération confirmée du bénéficiaire (1, 2, 3…)
+        dueAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        settledAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lastCollection:
+          type:
+          - object
+          - 'null'
+          description: 'object : {attempt, status (StatutEncaissement), cause, at}'
+        beneficiaryName:
+          type:
+          - string
+          - 'null'
+          description: EP-123 seulement
+        createdAt:
+          type: string
+          format: date-time
+    mandate:
+      type: object
+      required:
+      - id
+      - status
+      - operator
+      - maskedNumber
+      - requestedAt
+      - approvedAt
+      - expiresAt
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Null si NonDemande
+        status:
+          $ref: '#/components/schemas/StatutMandat'
+        operator:
+          oneOf:
+          - $ref: '#/components/schemas/OperateurMobileMoney'
+          - type: 'null'
+        maskedNumber:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+          description: Jamais le numéro complet
+        requestedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        approvedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        expiresAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    commissionsOverview:
+      type: object
+      required:
+      - exemptionsUsed
+      - exemptionsTotal
+      - blocked
+      - mandate
+      - items
+      - nextCursor
+      properties:
+        exemptionsUsed:
+          type: integer
+        exemptionsTotal:
+          type: integer
+          description: nombreExonerations
+        blocked:
+          type: boolean
+          description: Commission due exigible (D54)
+        mandate:
+          $ref: '#/components/schemas/mandate'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/commission'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+    PageOf_commission:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/commission'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
     PageOf_notification:
       type: object
       required:

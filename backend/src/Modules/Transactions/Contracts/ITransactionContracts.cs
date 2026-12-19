@@ -64,3 +64,35 @@ public interface IDeliveryGate
 {
     Task<bool> IsDeliveryConfirmedAsync(Guid prestationId, CancellationToken cancellationToken = default);
 }
+
+/// <summary>What the Payments module may know of a prestation: its parties and how it is named, never the terms' text.</summary>
+public sealed record PrestationFacts(Guid Id, string Reference, string Title, Guid ClientId, Guid ProviderId, string Status);
+
+public interface IPrestationDirectory
+{
+    Task<PrestationFacts?> FindAsync(Guid prestationId, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<Guid, PrestationFacts>> FindManyAsync(IReadOnlyCollection<Guid> prestationIds, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Which part of the price a payment settles (NaturePaiement).</summary>
+public enum ExpectedPaymentKind { Deposit, Balance, DeliveryFee }
+
+/// <summary>A payment the client owes to a beneficiary, from the frozen terms (state machine, section 4).</summary>
+public sealed record PaymentExpectation(
+    Guid PrestationId, string Reference, Guid ClientId, Guid BeneficiaryId, ExpectedPaymentKind Kind, Money Amount, decimal CommissionRate);
+
+/// <summary>
+/// Births of payments « Attendu » (Payments module, lot 4): the deposit when the prestation is scheduled, the
+/// balance when it is validated. Joins the caller's unit of work.
+/// </summary>
+public interface IPaymentPlanner
+{
+    Task ExpectAsync(PaymentExpectation expectation, CancellationToken cancellationToken = default);
+}
+
+/// <summary>The payments of a prestation as one of its parties sees them (schema payment), for EP-066.</summary>
+public interface IPaymentLedger
+{
+    Task<IReadOnlyList<object>> ForPrestationAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default);
+}
