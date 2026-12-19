@@ -1,9 +1,12 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using ServNova.Modules.Accounts.Domain;
 using ServNova.Modules.Accounts.Features.Admin;
 using ServNova.Modules.Accounts.Infrastructure;
 using ServNova.Modules.Catalog.Domain;
+using ServNova.Modules.Matching.Domain;
 using ServNova.Persistence;
+using ServNova.Platform;
 using ServNova.SharedKernel;
 
 namespace ServNova.Api.Startup;
@@ -32,7 +35,7 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
 
         var admin = await AccountAsync(Admin, country, cancellationToken);
         var provider = await AccountAsync(Provider, country, cancellationToken);
-        await AccountAsync(Client, country, cancellationToken);
+        var client = await AccountAsync(Client, country, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         var all = await db.Permissions.Select(p => p.Code).ToListAsync(cancellationToken);
@@ -40,6 +43,26 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
 
         await ProviderAsync(provider.Id, country, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        await RequestAsync(client.Id, country, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Voie B (D77): an open request of the demo client, in the demo provider's feed.</summary>
+    private async Task RequestAsync(Guid clientId, Country country, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        if (await db.Requests.AnyAsync(r => r.ClientId == clientId && r.Status == RequestStatus.Ouverte && r.ExpiresAt > now, cancellationToken))
+            return;
+        var place = await db.Locations
+            .Where(l => l.CountryId == country.Id && l.City == "Brazzaville")
+            .OrderBy(l => l.District == null).Select(l => l.Id).FirstAsync(cancellationToken);
+        var hours = int.Parse(await db.Parameters.Where(p => p.Key == ParameterKeys.RequestDurationHours).Select(p => p.Value).SingleAsync(cancellationToken),
+            CultureInfo.InvariantCulture);
+        var cap = int.Parse(await db.Parameters.Where(p => p.Key == ParameterKeys.MaxProposalsPerRequest).Select(p => p.Value).SingleAsync(cancellationToken),
+            CultureInfo.InvariantCulture);
+        db.Requests.Add(new ServiceRequest(clock, clientId, await LeafAsync("Plomberie", cancellationToken), place, "Chauffe-eau qui ne chauffe plus",
+            "Le chauffe-eau électrique de la salle de bain ne chauffe plus depuis deux jours. Le disjoncteur ne saute pas.",
+            deadline: null, budget: 25_000, currency: "XAF", now + TimeSpan.FromHours(hours), cap, recipientCount: 1));
     }
 
     private async Task<User> AccountAsync(DemoAccount account, Country country, CancellationToken cancellationToken)

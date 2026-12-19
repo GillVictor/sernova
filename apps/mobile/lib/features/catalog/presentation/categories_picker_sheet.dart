@@ -16,6 +16,7 @@ class CategoriesPickerSheet extends StatefulWidget {
     required this.title,
     required this.help,
     required this.doneLabel,
+    this.leavesOnly = false,
     this.max = 5,
   });
 
@@ -25,6 +26,9 @@ class CategoriesPickerSheet extends StatefulWidget {
   final String help;
   final String doneLabel;
   final int max;
+
+  /// Only the most precise categories can be chosen (a request is for one leaf service, EP-038).
+  final bool leavesOnly;
 
   @override
   State<CategoriesPickerSheet> createState() => _CategoriesPickerSheetState();
@@ -72,7 +76,8 @@ class _CategoriesPickerSheetState extends State<CategoriesPickerSheet> {
                       title: Text(node.name),
                       value: _chosen.containsKey(node.id),
                       // With max 1 a new choice replaces the previous one.
-                      onChanged: (!_chosen.containsKey(node.id) && full && widget.max > 1)
+                      onChanged: (widget.leavesOnly && node.children.isNotEmpty) ||
+                              (!_chosen.containsKey(node.id) && full && widget.max > 1)
                           ? null
                           : (v) => setState(() {
                                 if (v == true) {

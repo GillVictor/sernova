@@ -15,20 +15,8 @@ class HttpRequestFeedRepository implements RequestFeedRepository {
 
   @override
   Future<Count> countOpenRequests() async {
-    final body = await _api.getJson(ApiRoutes.requestFeed, query: {
-      'status': 'Ouverte', // StatutDemande
-      'limit': '100',
-    });
+    final body = await _api.getJson(ApiRoutes.requestFeed, query: const {'limit': '100'});
     final items = parseItems<Object>(body, (m) => m);
     return Count(items.length, atLeast: parseNextCursor(body) != null);
   }
-}
-
-/// Used until the server serves EP-043 (lot 6, voie B). No request can exist
-/// before that lot, so zero is the truth, not a placeholder error.
-class NotYetServedRequestFeedRepository implements RequestFeedRepository {
-  const NotYetServedRequestFeedRepository();
-
-  @override
-  Future<Count> countOpenRequests() async => const Count(0);
 }

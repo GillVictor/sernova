@@ -82,7 +82,7 @@ void main() {
         }), log));
     final c1 = await one.countOpenRequests();
     expect(log.last.url.path, '/api/v1/requests/feed');
-    expect(log.last.url.queryParameters, {'status': 'Ouverte', 'limit': '100'});
+    expect(log.last.url.queryParameters, {'limit': '100'});
     expect(c1.value, 2);
     expect(c1.atLeast, isFalse);
 

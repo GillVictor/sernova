@@ -43,6 +43,7 @@ public sealed class DemoDataTests(PostgresFixture postgres) : IClassFixture<Post
             Assert.Equal(3, await db.Offers.CountAsync());
             Assert.Equal(3, await db.OfferItems.CountAsync());
             Assert.Equal(10, await db.Slots.CountAsync());
+            Assert.Single(await db.Requests.ToListAsync());
         }
 
         var search = await (await _api.CreateClient().GetAsync("/api/v1/offers?q=fuite")).Content.ReadFromJsonAsync<JsonElement>();
@@ -51,6 +52,9 @@ public sealed class DemoDataTests(PostgresFixture postgres) : IClassFixture<Post
         var provider = await SignInAsync(DemoDataSeeder.Provider);
         var profile = await (await provider.GetAsync("/api/v1/providers/me")).Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("MTN", profile.GetProperty("mobileMoneyOperator").GetString());
+        // Voie B: the demo client's request is in the demo provider's feed.
+        var feed = await (await provider.GetAsync("/api/v1/requests/feed")).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Chauffe-eau qui ne chauffe plus", Assert.Single(feed.GetProperty("items").EnumerateArray()).GetProperty("request").GetProperty("title").GetString());
 
         var admin = await SignInAsync(DemoDataSeeder.Admin);
         Assert.Equal(HttpStatusCode.OK, (await admin.GetAsync("/api/v1/admin/offers")).StatusCode);
