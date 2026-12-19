@@ -187,6 +187,48 @@ public sealed class Prestation : Entity
     }
 
     /// <summary>
+    /// To Contestee (EP-070, D76): during the execution either party; once completed, the client only and before the
+    /// end of the dispute window. One dispute per prestation; the automatic validation stops.
+    /// </summary>
+    public Transition Dispute(TimeProvider clock, Party by, string? reason)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (Status == PrestationStatus.Contestee)
+            throw new DomainException("DISPUTE_ALREADY_OPEN");
+        if (by is not (Party.Client or Party.Provider))
+            throw new DomainException("FORBIDDEN");
+        if (Status == PrestationStatus.Terminee)
+        {
+            if (by != Party.Client)
+                throw new DomainException("FORBIDDEN");
+            if (ValidationDeadline is { } deadline && clock.GetUtcNow() >= deadline)
+                throw new DomainException("DISPUTE_WINDOW_CLOSED");
+        }
+        else if (Status != PrestationStatus.EnCours)
+        {
+            throw new DomainException("INVALID_TRANSITION");
+        }
+
+        return Move(clock, PrestationStatus.Contestee, by, RequireReason(reason));
+    }
+
+    /// <summary>Terminee to Validee by the system once the dispute window is over (section 7, « Validation automatique »).</summary>
+    public Transition AutoValidate(TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        if (Status != PrestationStatus.Terminee || ValidationDeadline is not { } deadline || clock.GetUtcNow() < deadline)
+            throw new DomainException("INVALID_TRANSITION");
+        return Move(clock, PrestationStatus.Validee, Party.System, null);
+    }
+
+    /// <summary>Contestee to Validee, or to Revoquee when the decision revokes it (EP-077, administrator).</summary>
+    public Transition Decide(TimeProvider clock, Party by, bool revoke, string? reason)
+    {
+        Expect(PrestationStatus.Contestee, by, Party.Admin);
+        return Move(clock, revoke ? PrestationStatus.Revoquee : PrestationStatus.Validee, by, RequireReason(reason));
+    }
+
+    /// <summary>
     /// Planifiee or EnCours to Revoquee (EP-120, D56): either party, with a reason. A contested prestation is
     /// decided by an administrator only (409 DISPUTE_ALREADY_OPEN).
     /// </summary>

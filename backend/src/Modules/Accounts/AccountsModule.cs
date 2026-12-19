@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using ServNova.Modules.Accounts.Features.Admin;
@@ -31,6 +32,8 @@ public static class AccountsModule
         services.AddScoped<PermissionService>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ProviderDirectory>();
+        services.TryAddScoped<ServNova.Modules.Accounts.Contracts.IReviewDirectory, NoReviews>();
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.IAccountSanctions, AccountSanctions>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IUserDirectory, UserDirectory>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderDirectory>(p => p.GetRequiredService<ProviderDirectory>());
         services.AddScoped<ServNova.Modules.Accounts.Contracts.ILocationDirectory>(p => p.GetRequiredService<ProviderDirectory>());

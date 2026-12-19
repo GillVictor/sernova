@@ -28,6 +28,14 @@ public static class PaymentsModule
         Replace<ICommissionGate, CommissionGate>(services);
         services.AddScoped<IScheduledTask, CollectCommissionsTask>();
 
+        // Closing of the prestation (lot 5, D76): disputes, decisions, cross reviews.
+        services.AddScoped<DisputeViewer>();
+        services.AddScoped<DisputeRules>();
+        services.AddScoped<ReviewRules>();
+        services.AddScoped<ServNova.Platform.Files.IFileAccessRule, DisputeFilesRule>();
+        Replace<IClosureLedger, ClosureLedger>(services);
+        Replace<ServNova.Modules.Accounts.Contracts.IReviewDirectory, ReviewDirectory>(services);
+
         // V1: the operator is simulated (EP-060); a real operator would come with its own gateway.
         var settings = section.Get<PaymentsSettings>() ?? new PaymentsSettings();
         services.TryAddSingleton<IMobileMoneyGateway, SimulatedMobileMoneyGateway>();

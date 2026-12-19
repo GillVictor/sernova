@@ -32,21 +32,23 @@ public sealed record ProviderProfileView(
 public static class ProviderViews
 {
     public static async Task<ProviderProfileView> OwnerViewAsync(
-        IAccountsDb db, IProviderServices services, ProviderProfile profile, CancellationToken cancellationToken)
+        IAccountsDb db, IProviderServices services, Contracts.IReviewDirectory reviews, ProviderProfile profile, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(reviews);
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(profile);
         var ids = new[] { profile.WorkLocationId, profile.HomeLocationId }.OfType<Guid>().ToList();
         var locations = await LocationsAsync(db, ids, cancellationToken);
         var list = await services.ListAsync(profile.Id, cancellationToken);
-        // Rating, reviews and completion rate come with the prestations (lot 5): none yet.
+        var rating = (await reviews.RatingsAsync([profile.Id], cancellationToken)).GetValueOrDefault(profile.Id) ?? Contracts.RatingSummary.None;
+        // The completion rate (OP-24) is not computed yet.
         return new ProviderProfileView(profile.Id, profile.BusinessName, profile.Description, profile.Level, profile.Status,
             profile.PortfolioUrl, profile.VideoUrl,
             profile.WorkLocationId is { } w ? locations.GetValueOrDefault(w) : null,
             profile.HomeLocationId is { } h ? locations.GetValueOrDefault(h) : null,
             profile.ActiveLocation, profile.CoverageMode, profile.RadiusKm, profile.WorkLandmark,
-            list, null, 0, null, profile.Completeness(list.Count), profile.MobileMoneyOperator, profile.MobileMoneyNumber);
+            list, rating.Rating, rating.Count, null, profile.Completeness(list.Count), profile.MobileMoneyOperator, profile.MobileMoneyNumber);
     }
 
     public static async Task<Dictionary<Guid, LocationView>> LocationsAsync(IAccountsDb db, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)

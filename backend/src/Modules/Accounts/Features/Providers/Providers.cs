@@ -36,7 +36,7 @@ public sealed class ActivateProviderValidator : AbstractValidator<ActivateProvid
 [Authorize]
 [Route(Policies.ApiBase + "/users/me/provider")]
 public sealed class ActivateProviderEndpoint(
-    IAccountsDb db, TimeProvider clock, ICurrentUser current, IProviderServices services, IActionLog actionLog) : ControllerBase
+    IAccountsDb db, TimeProvider clock, ICurrentUser current, IProviderServices services, IActionLog actionLog, IReviewDirectory reviews) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Post(ActivateProviderRequest request, CancellationToken cancellationToken)
@@ -53,7 +53,7 @@ public sealed class ActivateProviderEndpoint(
         await services.ReplaceAsync(userId, request.ServiceIds!, cancellationToken);
         actionLog.Record(new ActionRecord(userId, "providers.activate", "provider", userId.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return StatusCode(StatusCodes.Status201Created, await ProviderViews.OwnerViewAsync(db, services, profile, cancellationToken));
+        return StatusCode(StatusCodes.Status201Created, await ProviderViews.OwnerViewAsync(db, services, reviews, profile, cancellationToken));
     }
 }
 
@@ -61,14 +61,14 @@ public sealed class ActivateProviderEndpoint(
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/providers/me")]
-public sealed class GetMyProviderEndpoint(IAccountsDb db, ICurrentUser current, IProviderServices services) : ControllerBase
+public sealed class GetMyProviderEndpoint(IAccountsDb db, ICurrentUser current, IProviderServices services, IReviewDirectory reviews) : ControllerBase
 {
     [HttpGet]
     public async Task<ProviderProfileView> Get(CancellationToken cancellationToken)
     {
         var profile = await db.ProviderProfiles.SingleOrDefaultAsync(p => p.Id == current.Id, cancellationToken)
             ?? throw new DomainException("PROFILE_NOT_FOUND");
-        return await ProviderViews.OwnerViewAsync(db, services, profile, cancellationToken);
+        return await ProviderViews.OwnerViewAsync(db, services, reviews, profile, cancellationToken);
     }
 }
 
@@ -114,7 +114,7 @@ public sealed class UpdateProviderValidator : AbstractValidator<UpdateProviderRe
 [Authorize]
 [Route(Policies.ApiBase + "/providers/me")]
 public sealed class UpdateMyProviderEndpoint(
-    IAccountsDb db, TimeProvider clock, ICurrentUser current, IProviderServices services, IActionLog actionLog) : ControllerBase
+    IAccountsDb db, TimeProvider clock, ICurrentUser current, IProviderServices services, IActionLog actionLog, IReviewDirectory reviews) : ControllerBase
 {
     [HttpPatch]
     public async Task<ProviderProfileView> Patch(UpdateProviderRequest request, CancellationToken cancellationToken)
@@ -139,7 +139,7 @@ public sealed class UpdateMyProviderEndpoint(
                 request.MobileMoneyNumber.IsSet ? request.MobileMoneyNumber.Value?.Trim() : profile.MobileMoneyNumber);
         actionLog.Record(new ActionRecord(current.Id, "providers.update", "provider", current.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
-        return await ProviderViews.OwnerViewAsync(db, services, profile, cancellationToken);
+        return await ProviderViews.OwnerViewAsync(db, services, reviews, profile, cancellationToken);
     }
 
     private static Patch<string?> Trimmed(Patch<string?> value) =>
@@ -154,7 +154,7 @@ public sealed record PublicProviderView(
 /// <summary>EP-019: GET /providers/{id}. Public. An inactive or unknown profile: 404.</summary>
 [ApiController]
 [Route(Policies.ApiBase + "/providers")]
-public sealed class PublicProviderEndpoint(IAccountsDb db, IProviderServices services, IProviderOffers offers) : ControllerBase
+public sealed class PublicProviderEndpoint(IAccountsDb db, IProviderServices services, IProviderOffers offers, IReviewDirectory reviews) : ControllerBase
 {
     [HttpGet("{id:guid}")]
     public async Task<PublicProviderView> Get(Guid id, CancellationToken cancellationToken)
@@ -164,23 +164,30 @@ public sealed class PublicProviderEndpoint(IAccountsDb db, IProviderServices ser
         var location = profile.ActiveLocationId is { } l ? (await ProviderViews.LocationsAsync(db, [l], cancellationToken)).GetValueOrDefault(l) : null;
         // A provider working from home shows the city only (S1-06).
         var quartier = profile.ActiveLocation == ActiveLocation.Domicile ? null : location?.District;
-        return new PublicProviderView(profile.Id, profile.BusinessName, profile.Description, profile.Level, null, 0,
+        var rating = (await reviews.RatingsAsync([profile.Id], cancellationToken)).GetValueOrDefault(profile.Id) ?? RatingSummary.None;
+        return new PublicProviderView(profile.Id, profile.BusinessName, profile.Description, profile.Level, rating.Rating, rating.Count,
             location?.City, quartier, await services.ListAsync(profile.Id, cancellationToken),
-            await offers.PublishedAsync(profile.Id, cancellationToken)); // reviews: lot 5
+            await offers.PublishedAsync(profile.Id, cancellationToken));
     }
 }
 
-/// <summary>EP-020: GET /providers/{id}/reviews. Public. Empty until the reviews exist (lot 5).</summary>
+/// <summary>EP-020: GET /providers/{id}/reviews. Public: the published reviews the provider received, newest first.</summary>
 [ApiController]
 [Route(Policies.ApiBase + "/providers")]
-public sealed class ProviderReviewsEndpoint(IAccountsDb db) : ControllerBase
+public sealed class ProviderReviewsEndpoint(IAccountsDb db, IReviewDirectory reviews) : ControllerBase
 {
     [HttpGet("{id:guid}/reviews")]
-    public async Task<CursorPage<object>> Get(Guid id, int? limit, string? cursor, CancellationToken cancellationToken)
+    public async Task<CursorPage<PublicReview>> Get(Guid id, int? limit, string? cursor, CancellationToken cancellationToken)
     {
         if (!await db.ProviderProfiles.AnyAsync(p => p.Id == id && p.Status == ProfileStatus.Actif, cancellationToken))
             throw new DomainException("NOT_FOUND");
-        return new CursorPage<object>([], null);
+        var take = PageRequest.NormalizeLimit(limit);
+        var offset = 0;
+        if (cursor is not null && (!Cursor.TryDecode(cursor, out var raw) || !int.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, out offset) || offset < 0))
+            throw DomainException.Invalid("cursor");
+        var items = await reviews.ReceivedAsync(id, offset, take + 1, cancellationToken);
+        var next = items.Count > take ? Cursor.Encode((offset + take).ToString(System.Globalization.CultureInfo.InvariantCulture)) : null;
+        return new CursorPage<PublicReview>(items.Take(take).ToList(), next);
     }
 }
 

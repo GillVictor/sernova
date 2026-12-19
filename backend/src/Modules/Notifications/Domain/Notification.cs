@@ -10,7 +10,7 @@ public enum NotificationType
     FondsReserves, PrestationTerminee, PrestationConfirmee, LitigeOuvert, LitigeDecide, NouveauMessage, ProfilVerifie,
     CommandeRefusee, CommandeExpiree, ConditionsValidees, ConditionsRefusees, PrestationDemarree, PrestationRevoquee,
     PaiementAttendu, PaiementDeclare, PaiementConfirme, PaiementNonRecu, CommissionDue, CommissionReglee, MandatApprouve, MandatRefuse,
-    PrelevementEchoue, RepriseProposee,
+    PrelevementEchoue, RepriseProposee, EvaluationRecue,
 }
 
 /// <summary>Canal (dictionary).</summary>

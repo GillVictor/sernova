@@ -294,7 +294,8 @@ public sealed class EvidenceFilesRule(ITransactionsDb db) : IFileAccessRule
             return false;
         var prestationIds = db.Evidence.Where(e => e.FileId == file.Id).Select(e => e.PrestationId);
         return await db.Prestations.AnyAsync(p => prestationIds.Contains(p.Id)
-            && (p.ClientId == readerId || p.ProviderId == readerId || readerPermissions.Contains(PrestationPermissions.Supervise)), cancellationToken);
+            && (p.ClientId == readerId || p.ProviderId == readerId || readerPermissions.Contains(PrestationPermissions.Supervise)
+                || (p.Status == PrestationStatus.Contestee && readerPermissions.Contains("disputes.resolve"))), cancellationToken);
     }
 }
 
@@ -310,6 +311,44 @@ public sealed class PrestationDirectory(ITransactionsDb db) : IPrestationDirecto
         if (prestationIds.Count == 0)
             return new Dictionary<Guid, PrestationFacts>();
         var rows = await db.Prestations.AsNoTracking().Where(p => prestationIds.Contains(p.Id)).ToListAsync(cancellationToken);
-        return rows.ToDictionary(p => p.Id, p => new PrestationFacts(p.Id, p.Reference, p.Title, p.ClientId, p.ProviderId, p.Status.ToString()));
+        return rows.ToDictionary(p => p.Id, p => new PrestationFacts(p.Id, p.Reference, p.Title, p.ClientId, p.ProviderId, p.Status.ToString(), p.ModifiedAt));
+    }
+}
+
+/// <summary>The closing transitions driven by the Payments module (D76), through the state machine.</summary>
+public sealed class PrestationClosure(ITransactionsDb db, TimeProvider clock, PrestationMachine machine) : IPrestationClosure
+{
+    public async Task<PrestationFacts> OpenDisputeAsync(Guid prestationId, Guid actorId, string reason, CancellationToken cancellationToken = default)
+    {
+        var (prestation, party) = await PrestationAccess.ForPartyAsync(db, prestationId, actorId, cancellationToken);
+        var transition = prestation.Dispute(clock, party, reason);
+        await machine.AppliedAsync(prestation, transition, actorId, cancellationToken);
+        return new PrestationFacts(prestation.Id, prestation.Reference, prestation.Title, prestation.ClientId, prestation.ProviderId,
+            prestation.Status.ToString(), prestation.ModifiedAt);
+    }
+
+    public async Task DecideAsync(Guid prestationId, Guid adminId, bool revoke, string reason, CancellationToken cancellationToken = default)
+    {
+        var prestation = await db.Prestations.SingleOrDefaultAsync(p => p.Id == prestationId, cancellationToken)
+            ?? throw new DomainException("NOT_FOUND");
+        var transition = prestation.Decide(clock, Party.Admin, revoke, reason);
+        await machine.AppliedAsync(prestation, transition, adminId, cancellationToken);
+    }
+}
+
+/// <summary>Scheduled task (section 7, « Validation automatique »): a completed prestation not contested within fenetreContestation is validated.</summary>
+public sealed class AutoValidatePrestationsTask(ITransactionsDb db, TimeProvider clock, PrestationMachine machine) : Platform.Scheduling.IScheduledTask
+{
+    public string Name => "prestations.auto-validation";
+
+    public async Task<int> RunAsync(CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var due = await db.Prestations.Where(p => p.Status == PrestationStatus.Terminee && p.ValidationDeadline <= now)
+            .OrderBy(p => p.ValidationDeadline).Take(100).ToListAsync(cancellationToken);
+        foreach (var prestation in due)
+            await machine.AppliedAsync(prestation, prestation.AutoValidate(clock), null, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        return due.Count;
     }
 }
