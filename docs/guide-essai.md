@@ -244,8 +244,32 @@ Tout compte peut devenir livreur : onglet « Compte », « Activer le mode livre
 et zone. Sans livreur, la livraison expire après `delaiLivraisonSansPreneur` heures ; le vendeur
 peut « Relancer la recherche d'un livreur ».
 
+### Carte des prestataires (lot 9)
+Client (06 000 0002) : dans la recherche, bouton « Voir la carte ». Chaque pastille ronde compte
+les prestataires d'un quartier (ou d'une ville) ; toucher une pastille ouvre la carte du
+prestataire, puis « Voir le profil et les offres ». La carte montre le quartier, jamais l'adresse
+ni la position exacte (D80). Le fond de carte vient d'OpenStreetMap : il faut Internet.
+
+## 5. Toute la plateforme dans Docker (lot 9)
+Sans installer .NET ni Node, avec Docker Desktop seulement. À la racine du dépôt, en PowerShell :
+```powershell
+Copy-Item .env.example .env
+notepad .env                           # choisir POSTGRES_PASSWORD, enregistrer
+docker compose up -d --build           # première fois : quelques minutes
+```
+Puis : API http://localhost:5080/api/v1/health, administration http://localhost:3000 (compte admin
+06 000 0003). L'application mobile se lance comme en section 4, avec la même adresse d'API. Les comptes
+de démonstration sont chargés (`SEED_DEMO=true`). Pas de Swagger dans ce mode (Staging) ; les codes
+SMS sont dans `docker compose logs api`. Arrêter : `docker compose down` ; tout effacer, base comprise :
+`docker compose down -v`. Ce mode ne doit pas tourner en même temps que l'API du profil `dev` (même
+port 5080).
+
+Test de charge (Node 22, la pile Docker lancée) : `node backend/tests/Load/search-load.mjs` (voir
+`backend/tests/Load/README.md`). Résultats de référence : `docs/recette.md`.
+
 ## Ce qui est vérifié automatiquement
-- Backend : `cd backend && dotnet test` (Docker requis).
+- Backend : `cd backend && dotnet test` (Docker requis) ; les tests d'acceptation seuls :
+  `dotnet test tests/Integration --filter AcceptanceTests`.
 - Administration : `cd apps/admin-web && npm run typecheck && npm test`.
 - Mobile : `cd apps/mobile && flutter analyze && flutter test` ; contre une API qui tourne :
   `LIVE_API_BASE_URL=http://localhost:5080/api/v1 LIVE_PHONE=+242... LIVE_PASSWORD=... flutter test test/live`.

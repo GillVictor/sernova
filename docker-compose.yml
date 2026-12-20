@@ -39,7 +39,7 @@ services:
       ConnectionStrings__Default: Host=db;Port=5432;Database=servnova;Username=servnova;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       Seed__OnStartup: "true"
       Seed__Demo: ${SEED_DEMO:-true}
-      Cors__AllowedOrigins__0: http://localhost:3000
+      Cors__AllowedOrigins__0: http://localhost:${ADMIN_PORT:-3000}
       Cors__AllowedOrigins__1: http://localhost:8080
       RateLimiting__Strict__PermitLimit: ${STRICT_PERMIT_LIMIT:-30}
       # The load test (backend/tests/Load) sends everything from one address: raise it for that run only.
