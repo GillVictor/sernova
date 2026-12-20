@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiClient } from "./client";
+import { ApiClient, isSafeOrigin } from "./client";
 import { ApiError, ConfigError } from "./errors";
 import { errorMessage } from "./messages";
 
@@ -67,6 +67,16 @@ describe("transport safety", () => {
     expect(error).toBeInstanceOf(ConfigError);
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(errorMessage(error)).toContain("pas configurée");
+  });
+
+  it("accepts http only on this machine (loopback), never for another host", () => {
+    expect(isSafeOrigin("https://api.servnova.cg/api/v1")).toBe(true);
+    expect(isSafeOrigin("http://localhost:5080/api/v1")).toBe(true);
+    expect(isSafeOrigin("http://127.0.0.1:5080/api/v1")).toBe(true);
+    expect(isSafeOrigin("http://[::1]:5080/api/v1")).toBe(true);
+    expect(isSafeOrigin("http://localhost.evil.example/api/v1")).toBe(false);
+    expect(isSafeOrigin("http://192.168.1.10:5080/api/v1")).toBe(false);
+    expect(isSafeOrigin("not a url")).toBe(false);
   });
 
   it("fails closed when the API URL is not configured", async () => {

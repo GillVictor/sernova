@@ -1,0 +1,8 @@
+# Root context of backend/Dockerfile: only backend/src, docs/reference/seed and docs/reference/error-codes.json are copied.
+.git
+**/bin
+**/obj
+**/node_modules
+**/.next
+apps/mobile
+**/.env
