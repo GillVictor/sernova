@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "ServNova",
-    "mapPlaceholder": "Carte"
+    "mapPlaceholder": "Carte",
+    "tagline": "Services et ventes près de chez vous, au Congo"
   },
   "common": {
     "retry": "Réessayer",
@@ -316,13 +317,13 @@
       "title": "Devenir prestataire",
       "intro": "Proposez vos services aux clients : créez votre profil professionnel en quelques informations.",
       "cta": "Créer mon profil prestataire",
-      "active": "Votre profil prestataire est actif. Utilisez le bouton « Prestataire » du menu pour y passer."
+      "active": "Votre profil prestataire est actif. Passez-y par le choix d’espace, en haut de l’écran."
     },
     "courier": {
       "title": "Devenir livreur",
       "intro": "Livrez les articles vendus sur ServNova près de chez vous. Vous êtes payé par le client à la remise.",
       "cta": "Activer le mode livreur",
-      "active": "Votre mode livreur est actif. Utilisez le bouton « Livreur » du menu pour y passer."
+      "active": "Votre mode livreur est actif. Passez-y par le choix d’espace, en haut de l’écran."
     }
   },
   "search": {
@@ -626,13 +627,22 @@
       "client": "Client",
       "provider": "Prestataire",
       "switchTo": "Passer en mode {role}",
-      "courier": "Livreur"
+      "courier": "Livreur",
+      "choose": "Choisir un espace",
+      "chooseHint": "Votre compte donne accès à plusieurs espaces.",
+      "hint": {
+        "client": "Trouver une offre, publier une demande, suivre mes commandes",
+        "provider": "Mes offres, les demandes de mon domaine, mes prestations",
+        "courier": "Livraisons à prendre et en cours"
+      }
     },
     "comingSoon": {
       "title": "Bientôt disponible",
       "subtitle": "Cette page sera ajoutée dans une prochaine version."
     },
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "accountMenu": "Menu du compte",
+    "myAccount": "Mon compte"
   },
   "auth": {
     "login": {

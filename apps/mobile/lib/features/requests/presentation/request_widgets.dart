@@ -7,13 +7,13 @@ import '../../orders/presentation/order_widgets.dart';
 import '../../orders/presentation/status_ui.dart';
 import '../domain/request_models.dart';
 
-const _amber = OrderStatusStyle(Color(0xFFB45309), Color(0xFFFFF7E0), Color(0xFFF6D77A));
-const _blue = OrderStatusStyle(AppColors.primary, AppColors.tint, Color(0xFFB9CCF4));
-const _green = OrderStatusStyle(AppColors.success, AppColors.successBg, Color(0xFF9ADBC0));
+const _amber = OrderStatusStyle(AppColors.warning, AppColors.warningBg, AppColors.warningBorder);
+const _blue = OrderStatusStyle(AppColors.primary, AppColors.tint, AppColors.tintBorder);
+const _green = OrderStatusStyle(AppColors.success, AppColors.successBg, AppColors.successBorder);
 
 /// The badge of a feed request the provider already answered.
 const proposedStyle = _green;
-const _grey = OrderStatusStyle(Color(0xFF475569), Color(0xFFF1F5F9), Color(0xFFCBD5E1));
+const _grey = OrderStatusStyle(AppColors.neutral, AppColors.neutralBg, AppColors.neutralBorder);
 
 /// Status of a request, as a pill (blue open, green assigned, grey ended).
 class RequestStatusPill extends StatelessWidget {

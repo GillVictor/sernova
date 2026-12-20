@@ -461,22 +461,30 @@ class _Steps extends StatelessWidget {
   Widget build(BuildContext context) {
     final reached = _order.indexOf(status == TransactionStatus.disputed ? TransactionStatus.completed : status);
     final t = Theme.of(context).textTheme;
-    return Row(children: [
+    Widget line(bool on, bool visible) => Expanded(
+          child: Container(height: 2, color: visible ? (on ? AppColors.primary : AppColors.border) : Colors.transparent),
+        );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (var i = 0; i < _order.length; i++)
         Expanded(
           child: Column(children: [
-            CircleAvatar(
-              radius: 13,
-              backgroundColor: i <= reached ? AppColors.primary : AppColors.iconBubble,
-              child: i < reached || (i == reached && status == TransactionStatus.validated)
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
-                  : Text('${i + 1}', style: t.labelMedium?.copyWith(color: i <= reached ? Colors.white : AppColors.muted)),
-            ),
-            const SizedBox(height: 4),
+            Row(children: [
+              // Line from the previous step, then to the next one (D84).
+              line(i <= reached, i > 0),
+              CircleAvatar(
+                radius: 14,
+                backgroundColor: i <= reached ? AppColors.primary : AppColors.iconBubble,
+                child: i < reached || (i == reached && status == TransactionStatus.validated)
+                    ? const Icon(Icons.check, size: 16, color: Colors.white)
+                    : Text('${i + 1}', style: t.labelMedium?.copyWith(color: i <= reached ? Colors.white : AppColors.muted, fontWeight: FontWeight.w600)),
+              ),
+              line(i < reached, i < _order.length - 1),
+            ]),
+            const SizedBox(height: 6),
             Text(Strings.t('orders.prestation.steps.${_order[i].name}'),
                 textAlign: TextAlign.center,
                 style: t.labelSmall
-                    ?.copyWith(fontWeight: i == reached ? FontWeight.w800 : FontWeight.w500, color: i <= reached ? AppColors.ink : AppColors.muted)),
+                    ?.copyWith(fontWeight: i == reached ? FontWeight.w700 : FontWeight.w500, color: i <= reached ? AppColors.ink : AppColors.muted)),
           ]),
         ),
     ]);

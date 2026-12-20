@@ -91,8 +91,6 @@ class _ProviderMapPageState extends State<ProviderMapPage> {
     final category = widget.category;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.headerNavy,
-        foregroundColor: Colors.white,
         title: Text(Strings.t('map.title')),
       ),
       body: Stack(children: [

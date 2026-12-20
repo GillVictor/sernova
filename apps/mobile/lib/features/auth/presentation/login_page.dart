@@ -92,12 +92,18 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Center(child: BrandLogo(size: 48, color: AppColors.primary)),
-                        const SizedBox(height: 16),
+                        const Center(child: BrandWordmark(fontSize: 30)),
+                        const SizedBox(height: 6),
+                        Text(
+                          Strings.t('app.tagline'),
+                          textAlign: TextAlign.center,
+                          style: t.bodyMedium?.copyWith(color: AppColors.muted),
+                        ),
+                        const SizedBox(height: 32),
                         Text(
                           Strings.t('auth.login.title'),
                           textAlign: TextAlign.center,
-                          style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                          style: t.headlineSmall,
                         ),
                         const SizedBox(height: 4),
                         Text(

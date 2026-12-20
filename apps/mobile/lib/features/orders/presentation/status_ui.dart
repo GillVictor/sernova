@@ -17,11 +17,11 @@ class OrderStatusStyle {
 /// Colors of the status pill (mockups: amber waits for someone, blue is under
 /// way, green went well, red ended badly, grey is closed).
 OrderStatusStyle orderStatusStyle(TransactionStatus s) {
-  const amber = OrderStatusStyle(Color(0xFFB45309), Color(0xFFFFF7E0), Color(0xFFF6D77A));
-  const blue = OrderStatusStyle(AppColors.primary, AppColors.tint, Color(0xFFB9CCF4));
-  const green = OrderStatusStyle(AppColors.success, AppColors.successBg, Color(0xFF9ADBC0));
-  const grey = OrderStatusStyle(Color(0xFF475569), Color(0xFFF1F5F9), Color(0xFFCBD5E1));
-  const red = OrderStatusStyle(AppColors.danger, Color(0xFFFDECEF), Color(0xFFF5B5C1));
+  const amber = OrderStatusStyle(AppColors.warning, AppColors.warningBg, AppColors.warningBorder);
+  const blue = OrderStatusStyle(AppColors.primary, AppColors.tint, AppColors.tintBorder);
+  const green = OrderStatusStyle(AppColors.success, AppColors.successBg, AppColors.successBorder);
+  const grey = OrderStatusStyle(AppColors.neutral, AppColors.neutralBg, AppColors.neutralBorder);
+  const red = OrderStatusStyle(AppColors.danger, AppColors.dangerBg, AppColors.dangerBorder);
   return switch (s) {
     TransactionStatus.pending || TransactionStatus.awaitingTerms || TransactionStatus.completed => amber,
     TransactionStatus.scheduled || TransactionStatus.inProgress => blue,
@@ -40,14 +40,13 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = orderStatusStyle(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
         color: style.background,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: style.border),
       ),
       child: Text(orderStatusLabel(status),
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: style.foreground, fontWeight: FontWeight.w700)),
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(color: style.foreground, fontWeight: FontWeight.w600)),
     );
   }
 }

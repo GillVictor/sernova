@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/brand_logo.dart';
 import '../../../shared/widgets/location_picker_sheet.dart';
 import '../../../shared/widgets/sheet_result.dart';
 import '../data/catalog_repository.dart';
@@ -117,15 +116,6 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.headerNavy,
-        foregroundColor: Colors.white,
-        title: Row(mainAxisSize: MainAxisSize.min, children: [
-          const BrandLogo(size: 32),
-          const SizedBox(width: 12),
-          Text(Strings.t('app.name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24)),
-        ]),
-      ),
       floatingActionButton: widget.onOpenMap == null
           ? null
           : FloatingActionButton.extended(
@@ -137,7 +127,11 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
             ),
       body: ListenableBuilder(
         listenable: _controller,
-        builder: (context, _) => Column(children: [
+        builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
+            child: Text(Strings.t('search.title'), style: Theme.of(context).textTheme.headlineSmall),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: SearchField(

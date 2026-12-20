@@ -176,8 +176,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
         child: ListenableBuilder(
           listenable: _c,
           builder: (context, _) => Column(children: [
-            ProviderHeader(initials: _c.account?.initials ?? ''),
-            const Divider(height: 1, color: AppColors.border),
+            const ProviderHeader(),
             Expanded(child: _body(context)),
           ]),
         ),
@@ -211,15 +210,11 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
-        Text(Strings.t('provider.profile.title'), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Text(Strings.t('provider.profile.subtitle'), style: t.bodyLarge?.copyWith(color: AppColors.muted)),
-          ),
-          const SizedBox(width: 8),
-          Flexible(child: RoleChip(displayName: _c.account?.displayName)),
-        ]),
+        Text(Strings.t('provider.profile.title'), style: t.headlineMedium),
+        const SizedBox(height: 2),
+        Text(Strings.t('provider.profile.subtitle'), style: t.bodyLarge?.copyWith(color: AppColors.muted)),
+        const SizedBox(height: 12),
+        Align(alignment: Alignment.centerLeft, child: RoleChip(displayName: _c.account?.displayName)),
         const SizedBox(height: 20),
         _card(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -391,7 +386,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.border),
         ),
         child: child,
@@ -436,7 +431,7 @@ class _VerificationCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -449,7 +444,7 @@ class _VerificationCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.tint,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFB9CCF4)),
+              border: Border.all(color: AppColors.tintBorder),
             ),
             child: Text(
               Strings.t('provider.profile.verification.levelChip', params: {'name': verificationLevelLabel(level)}),
@@ -500,7 +495,7 @@ class _VerificationRow extends StatelessWidget {
         : rejected
             ? AppColors.danger
             : pending
-                ? const Color(0xFFB45309)
+                ? AppColors.warning
                 : AppColors.muted;
     final canRequest = onRequest != null && type != VerificationType.phone && !validated && !pending;
 

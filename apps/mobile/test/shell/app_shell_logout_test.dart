@@ -36,16 +36,21 @@ void main() {
     await Strings.load();
   });
 
-  testWidgets('with onLogout, the menu offers "Se déconnecter" and calls it', (tester) async {
+  testWidgets('with onLogout, the initials menu offers "Se déconnecter" and calls it', (tester) async {
     var calls = 0;
     await pumpShell(tester, onLogout: () => calls++);
-    await tester.tap(find.byTooltip(Strings.t('shell.logout')));
-    await tester.pump();
+    await tester.tap(find.byTooltip(Strings.t('shell.accountMenu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(Strings.t('shell.logout')));
+    await tester.pumpAndSettle();
     expect(calls, 1);
   });
 
   testWidgets('without onLogout (fake or development mode) there is no such button', (tester) async {
     await pumpShell(tester);
-    expect(find.byTooltip(Strings.t('shell.logout')), findsNothing);
+    await tester.tap(find.byTooltip(Strings.t('shell.accountMenu')));
+    await tester.pumpAndSettle();
+    expect(find.text(Strings.t('shell.myAccount')), findsOneWidget);
+    expect(find.text(Strings.t('shell.logout')), findsNothing);
   });
 }

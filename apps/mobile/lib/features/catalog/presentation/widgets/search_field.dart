@@ -35,28 +35,25 @@ class _SearchFieldState extends State<SearchField> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(color: Color(0x120A2A66), blurRadius: 12, offset: Offset(0, 3)),
-        ],
       ),
       padding: const EdgeInsets.only(left: 16),
       child: Row(children: [
-        const Icon(Icons.search, color: AppColors.muted, size: 28),
+        const Icon(Icons.search, color: AppColors.primary, size: 24),
         const SizedBox(width: 12),
         Expanded(
           child: TextField(
             controller: _c,
             textInputAction: TextInputAction.search,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
             decoration: InputDecoration(
               hintText: Strings.t('search.fields.query.placeholder'),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
               filled: false,
-              contentPadding: const EdgeInsets.symmetric(vertical: 20),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16),
             ),
             onChanged: (v) {
               setState(() {});

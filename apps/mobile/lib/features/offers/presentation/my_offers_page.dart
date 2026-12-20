@@ -68,7 +68,6 @@ class _MyOffersPageState extends State<MyOffersPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
           title: Text(Strings.t('offers.mine.title'), style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
@@ -217,7 +216,7 @@ class _OfferCard extends StatelessWidget {
           if (offer.status == OfferStatus.underReview)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(Strings.t('offers.mine.reviewPending'), style: t.bodySmall?.copyWith(color: const Color(0xFFB45309))),
+              child: Text(Strings.t('offers.mine.reviewPending'), style: t.bodySmall?.copyWith(color: AppColors.warning)),
             ),
           if (offer.status == OfferStatus.draft && offer.rejectionReason != null)
             Padding(
@@ -264,7 +263,7 @@ class _StatusChip extends StatelessWidget {
     final (key, color) = switch (status) {
       OfferStatus.published => ('published', AppColors.success),
       OfferStatus.draft => ('draft', AppColors.muted),
-      OfferStatus.underReview => ('underReview', const Color(0xFFB45309)),
+      OfferStatus.underReview => ('underReview', AppColors.warning),
       OfferStatus.deactivated => ('deactivated', AppColors.danger),
       OfferStatus.unknown => ('unknown', AppColors.muted),
     };

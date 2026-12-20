@@ -25,3 +25,16 @@ flutter:
   uses-material-design: true
   assets:
     - assets/i18n/
+  # Poppins (SIL Open Font License, assets/fonts/OFL.txt): the font of the
+  # mockups, bundled so it works offline and without a CDN (D84).
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

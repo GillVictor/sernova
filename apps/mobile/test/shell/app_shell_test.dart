@@ -14,6 +14,7 @@ import 'package:servnova_mobile/features/catalog/presentation/search_results_pag
 import 'package:servnova_mobile/features/provider/domain/provider_models.dart';
 import 'package:servnova_mobile/shell/app_role.dart';
 import 'package:servnova_mobile/shell/app_shell.dart';
+import 'package:servnova_mobile/shell/widgets/shell_header.dart';
 
 import '../support/stub_catalog_repository.dart';
 import '../support/stub_space.dart';
@@ -22,7 +23,6 @@ Future<void> pumpShell(
   WidgetTester tester,
   StubSpace s, {
   AppRole preferredRole = AppRole.client,
-  NavPlacement placement = NavPlacement.rightRail,
   StubCatalogRepository? catalog,
 }) async {
   tester.view.physicalSize = const Size(800, 1500);
@@ -40,7 +40,6 @@ Future<void> pumpShell(
         notifications: s,
       ),
       preferredRole: preferredRole,
-      placement: placement,
     ),
   ));
   await tester.pumpAndSettle();
@@ -48,7 +47,16 @@ Future<void> pumpShell(
 
 StubSpace simpleClient() => StubSpace()..account = const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown);
 
-String switchTip(String role) => Strings.t('shell.role.switchTo', params: {'role': role});
+/// The space pill of the header; shown only when the account holds several roles.
+Finder rolePill() => find.byTooltip(Strings.t('shell.role.choose'));
+
+/// Opens the choice of space and picks [role] ("Client", "Prestataire"…).
+Future<void> switchTo(WidgetTester tester, String role) async {
+  await tester.tap(rolePill());
+  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: find.byType(RoleSheet), matching: find.text(role)));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUpAll(() async {
@@ -56,11 +64,10 @@ void main() {
     await Strings.load();
   });
 
-  testWidgets('a simple client sees no role buttons and the 4-entry client menu', (tester) async {
+  testWidgets('a simple client sees no choice of space and the 4-entry client menu', (tester) async {
     await pumpShell(tester, simpleClient());
 
-    expect(find.byTooltip(switchTip('Client')), findsNothing);
-    expect(find.byTooltip(switchTip('Prestataire')), findsNothing);
+    expect(rolePill(), findsNothing);
     for (final label in ['Accueil', 'Demandes', 'Commandes', 'Compte']) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
@@ -68,32 +75,35 @@ void main() {
     expect(find.byType(SearchResultsPage), findsOneWidget);
   });
 
-  testWidgets('an active provider sees both role buttons at the top of the menu', (tester) async {
+  testWidgets('an active provider gets the choice of space with both roles', (tester) async {
     await pumpShell(tester, StubSpace());
 
-    expect(find.byTooltip(switchTip('Client')), findsOneWidget);
-    expect(find.byTooltip(switchTip('Prestataire')), findsOneWidget);
+    expect(rolePill(), findsOneWidget);
     expect(find.text('Mes offres'), findsNothing); // still in client mode
+    await tester.tap(rolePill());
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(RoleSheet), matching: find.text('Client')), findsOneWidget);
+    expect(find.descendant(of: find.byType(RoleSheet), matching: find.text('Prestataire')), findsOneWidget);
   });
 
-  testWidgets('the menu is on the right of the pages', (tester) async {
+  testWidgets('the menu is a bottom bar below the pages', (tester) async {
     await pumpShell(tester, StubSpace());
-    final rail = tester.getTopLeft(find.byType(NavigationRail)).dx;
-    final page = tester.getTopLeft(find.byType(SearchResultsPage)).dx;
-    expect(rail, greaterThan(page));
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    final bar = tester.getTopLeft(find.byType(NavigationBar)).dy;
+    final page = tester.getBottomLeft(find.byType(SearchResultsPage)).dy;
+    expect(bar, greaterThanOrEqualTo(page));
   });
 
   testWidgets('switching to the provider role changes menu and page', (tester) async {
     await pumpShell(tester, StubSpace());
 
-    await tester.tap(find.byTooltip(switchTip('Prestataire')));
-    await tester.pumpAndSettle();
+    await switchTo(tester, 'Prestataire');
 
     expect(find.text('Mes offres'), findsOneWidget);
     expect(find.text('Tableau de bord'), findsOneWidget);
 
-    await tester.tap(find.byTooltip(switchTip('Client')));
-    await tester.pumpAndSettle();
+    await switchTo(tester, 'Client');
     expect(find.text('Mes offres'), findsNothing);
     expect(find.byType(SearchResultsPage), findsOneWidget);
   });
@@ -112,7 +122,7 @@ void main() {
   testWidgets('an account that cannot be loaded behaves as a simple client', (tester) async {
     final s = StubSpace()..accountError = const NetworkException();
     await pumpShell(tester, s);
-    expect(find.byTooltip(switchTip('Prestataire')), findsNothing);
+    expect(rolePill(), findsNothing);
     expect(find.byType(SearchResultsPage), findsOneWidget);
   });
 
@@ -131,22 +141,14 @@ void main() {
     expect(find.byType(OrdersPage), findsOneWidget);
   });
 
-  testWidgets('the avatar of the dashboard opens the Compte tab (professional profile)', (tester) async {
+  testWidgets('"Mon compte" in the initials menu opens the Compte tab (professional profile)', (tester) async {
     await pumpShell(tester, StubSpace(), preferredRole: AppRole.provider);
 
     await tester.tap(find.text('JM'));
     await tester.pumpAndSettle();
-    expect(find.text('Mon profil professionnel'), findsOneWidget);
-  });
-
-  testWidgets('the bottom-bar placement keeps the same behaviour', (tester) async {
-    await pumpShell(tester, StubSpace(), placement: NavPlacement.bottomBar);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
-
-    await tester.tap(find.byTooltip(switchTip('Prestataire')));
+    await tester.tap(find.text(Strings.t('shell.myAccount')));
     await tester.pumpAndSettle();
-    expect(find.text('Mes offres'), findsOneWidget);
+    expect(find.text('Mon profil professionnel'), findsOneWidget);
   });
 
   testWidgets('becoming a provider from the Compte tab reloads the account: the role switch appears', (tester) async {
@@ -156,7 +158,7 @@ void main() {
       locations: const [LocationSuggestion(id: 'l1', city: 'Brazzaville')],
     );
     await pumpShell(tester, s, catalog: catalog);
-    expect(find.byTooltip(switchTip('Prestataire')), findsNothing);
+    expect(rolePill(), findsNothing);
 
     await tester.tap(find.text('Compte'));
     await tester.pumpAndSettle();
@@ -181,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(s.activations, hasLength(1));
-    expect(find.byTooltip(switchTip('Prestataire')), findsOneWidget);
+    expect(rolePill(), findsOneWidget);
     expect(find.byKey(const Key('account-provider-active')), findsOneWidget);
   });
 

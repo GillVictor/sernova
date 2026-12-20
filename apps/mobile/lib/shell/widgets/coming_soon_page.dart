@@ -13,7 +13,6 @@ class ComingSoonPage extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
         automaticallyImplyLeading: false,
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
       ),

@@ -16,10 +16,10 @@ class DeliveryStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (fg, bg) = switch (status) {
-      DeliveryStatus.awaitingCourier || DeliveryStatus.delivered => (const Color(0xFFB45309), const Color(0xFFFFF7E0)),
+      DeliveryStatus.awaitingCourier || DeliveryStatus.delivered => (AppColors.warning, AppColors.warningBg),
       DeliveryStatus.claimed || DeliveryStatus.pickedUp => (AppColors.primary, AppColors.tint),
       DeliveryStatus.confirmed => (AppColors.success, AppColors.successBg),
-      _ => (const Color(0xFF475569), const Color(0xFFF1F5F9)),
+      _ => (AppColors.neutral, AppColors.neutralBg),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
