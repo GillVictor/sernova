@@ -3425,7 +3425,7 @@ paths:
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : users.manage'
-      description: 'Entrée : q, status, limit, cursor. Réponse : 200 {items, nextCursor}.'
+      description: 'Entrée : q, status, limit, cursor. Réponse : 200 {items: adminUser[], nextCursor}.'
       parameters:
       - name: q
         in: query
@@ -3451,13 +3451,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {items, nextCursor}
+          description: '200 {items: adminUser[], nextCursor}'
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_adminUser'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3499,9 +3497,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 user (Suspendu)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/adminUser'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3538,9 +3534,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 user
-                x-schema-status: indicative
+                $ref: '#/components/schemas/adminUser'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3612,7 +3606,8 @@ paths:
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : profiles.verify'
-      description: 'Entrée : status, limit, cursor. Réponse : 200 {items, nextCursor}.'
+      description: 'Entrée : status, limit, cursor. Réponse : 200 {items: adminVerification[], nextCursor}. Notes : status
+        absent = EnAttente, du plus ancien au plus récent (file d''attente) ; décidées : plus récentes d''abord (lot 8, D79)'
       parameters:
       - name: status
         in: query
@@ -3633,13 +3628,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {items, nextCursor}
+          description: '200 {items: adminVerification[], nextCursor}'
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_adminVerification'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3654,7 +3647,8 @@ paths:
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : profiles.verify'
-      description: 'Réponse : 200 verification. Notes : Recalcule le niveau du profil'
+      description: 'Réponse : 200 adminVerification. Notes : Relève le niveau du profil (Identite : N2, Activite : N3) ; prestataire
+        notifié (ProfilVerifie) ; journalisé'
       parameters:
       - name: id
         in: path
@@ -3666,13 +3660,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 verification
+          description: 200 adminVerification
           content:
             application/json:
               schema:
-                type: object
-                description: 200 verification
-                x-schema-status: indicative
+                $ref: '#/components/schemas/adminVerification'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3695,7 +3687,8 @@ paths:
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : profiles.verify'
-      description: 'Entrée : reason. Réponse : 200 verification.'
+      description: 'Entrée : reason. Réponse : 200 adminVerification. Notes : Motif obligatoire (200 caractères) ; prestataire
+        notifié ; journalisé'
       parameters:
       - name: id
         in: path
@@ -3718,13 +3711,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 verification
+          description: 200 adminVerification
           content:
             application/json:
               schema:
-                type: object
-                description: 200 verification
-                x-schema-status: indicative
+                $ref: '#/components/schemas/adminVerification'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -4099,8 +4090,8 @@ paths:
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : journal.read'
-      description: 'Entrée : actorId?, action?, objectType?, from?, to?, limit, cursor. Réponse : 200 {items, nextCursor}.
-        Notes : Lecture seule ; aucune route de modification'
+      description: 'Entrée : actorId?, action? (préfixe), objectType?, objectId?, from?, to?, limit, cursor. Réponse : 200
+        {items: journalLine[], nextCursor}. Notes : Lecture seule ; aucune route de modification'
       parameters:
       - name: actorId
         in: query
@@ -4113,11 +4104,19 @@ paths:
         required: false
         schema:
           type: string
+          enum:
+          - préfixe
       - name: objectType
         in: query
         required: false
         schema:
           type: string
+      - name: objectId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
       - name: from
         in: query
         required: false
@@ -4144,13 +4143,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 {items, nextCursor}
+          description: '200 {items: journalLine[], nextCursor}'
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_journalLine'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -5125,13 +5122,26 @@ paths:
       x-useCase: UC19
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : prestations.supervise'
-      description: 'Entrée : status?, cursor. Réponse : 200 page<prestationSummary>. Notes : F25'
+      description: 'Entrée : status?, q? (référence ou titre), limit, cursor. Réponse : 200 {items: adminPrestation[], nextCursor}.
+        Notes : F25 ; le détail, l''historique et les justificatifs se lisent par EP-066 à EP-068 (superviseur admis)'
       parameters:
       - name: status
         in: query
         required: false
         schema:
           type: string
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - référence ou titre
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
       - name: cursor
         in: query
         required: false
@@ -5141,13 +5151,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 page<prestationSummary>
+          description: '200 {items: adminPrestation[], nextCursor}'
           content:
             application/json:
               schema:
-                type: object
-                description: 200 page<prestationSummary>
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_adminPrestation'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -7102,6 +7110,227 @@ components:
           type: string
           maxLength: 6
           description: Six chiffres, client seulement
+    adminUser:
+      type: object
+      required:
+      - user
+      - status
+      - lastLoginAt
+      - capacities
+      - permissions
+      properties:
+        user:
+          allOf:
+          - $ref: '#/components/schemas/user'
+          description: Compte (schéma user ; le téléphone et l'e-mail sont réservés aux administrateurs users.manage)
+        status:
+          $ref: '#/components/schemas/StatutCompte'
+        lastLoginAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        capacities:
+          type: array
+          items:
+            $ref: '#/components/schemas/Capacite'
+          description: Client toujours ; Prestataire et Livreur si leur profil est actif
+        permissions:
+          type: array
+          items:
+            type: string
+          description: Codes de permission détenus, triés
+    adminVerification:
+      type: object
+      required:
+      - id
+      - providerId
+      - businessName
+      - level
+      - type
+      - status
+      - fileId
+      - rejectionReason
+      - requestedAt
+      - decidedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        providerId:
+          type: string
+          format: uuid
+        businessName:
+          type: string
+          maxLength: 80
+          description: Nom commercial du prestataire
+        level:
+          type: object
+          description: 'NiveauVerification : Niveau du profil (après décision pour EP-084)'
+        type:
+          $ref: '#/components/schemas/TypeVerification'
+        status:
+          $ref: '#/components/schemas/EtatValidation'
+        fileId:
+          type: string
+          format: uuid
+          description: Pièce à ouvrir par lien signé (EP-025)
+        rejectionReason:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+        requestedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    journalLine:
+      type: object
+      required:
+      - id
+      - actorId
+      - actorName
+      - action
+      - objectType
+      - objectId
+      - occurredAt
+      - details
+      properties:
+        id:
+          type: string
+          format: uuid
+        actorId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Vide quand le système agit
+        actorName:
+          type:
+          - string
+          - 'null'
+          description: Nom affiché de l'acteur, jamais son téléphone
+        action:
+          type: string
+          maxLength: 60
+          description: Ex. users.suspend
+        objectType:
+          type: string
+          maxLength: 40
+        objectId:
+          type: string
+          maxLength: 36
+        occurredAt:
+          type: string
+          format: date-time
+        details:
+          type:
+          - object
+          - 'null'
+          description: 'object : Valeurs avant et après (JSON)'
+    adminPrestation:
+      type: object
+      required:
+      - id
+      - reference
+      - origin
+      - title
+      - status
+      - clientName
+      - providerName
+      - total
+      - deliveryStatus
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+          maxLength: 20
+        origin:
+          type: object
+          description: OrigineCommande
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatutPrestation'
+        clientName:
+          type:
+          - string
+          - 'null'
+          description: Nom affiché du client
+        providerName:
+          type:
+          - string
+          - 'null'
+          description: Nom commercial du prestataire
+        total:
+          type:
+          - object
+          - 'null'
+          description: money
+        deliveryStatus:
+          oneOf:
+          - $ref: '#/components/schemas/StatutLivraison'
+          - type: 'null'
+          description: Livraison ServNova, si elle existe
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PageOf_adminPrestation:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/adminPrestation'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_adminUser:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/adminUser'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_adminVerification:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/adminVerification'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
     PageOf_commission:
       type: object
       required:
@@ -7142,6 +7371,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/dispute'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_journalLine:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/journalLine'
         nextCursor:
           type:
           - string

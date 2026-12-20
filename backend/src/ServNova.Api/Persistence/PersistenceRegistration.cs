@@ -30,6 +30,7 @@ public static class PersistenceRegistration
         services.AddScoped<ServNova.Modules.Payments.Infrastructure.IPaymentsDb>(p => p.GetRequiredService<ServNovaDbContext>());
         services.AddSingleton<IDatabaseErrors, PostgresErrors>();
         services.AddScoped<IActionLog, EfActionLog>();
+        services.AddScoped<IActionLogReader, EfActionLogReader>();
         services.AddScoped<ReferenceDataSeeder>();
         services.AddScoped<ServNova.Api.Startup.DemoDataSeeder>();
         return services;
