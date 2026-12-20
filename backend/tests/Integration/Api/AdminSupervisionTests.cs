@@ -20,6 +20,7 @@ public sealed class AdminSupervisionTests(PostgresFixture postgres) : IClassFixt
         var provider = await _api.ProviderAsync();
         var client = _api.Authorized(provider);
         var identity = await RequestAsync(client, "Identite");
+        _api.Clock.Advance(TimeSpan.FromSeconds(1)); // the queue is ordered by the time-based id (UUID v7)
         var activity = await RequestAsync(client, "Activite");
 
         var reviewer = await _api.SignUpAsync(displayName: "Admin Vérif");
@@ -39,6 +40,7 @@ public sealed class AdminSupervisionTests(PostgresFixture postgres) : IClassFixt
         Assert.Equal("N2", approved.GetProperty("level").GetString());
         await ProblemAssert.IsAsync(await admin.PostAsync($"/api/v1/admin/verifications/{identity}/approve", null), HttpStatusCode.Conflict, "VERIFICATION_NOT_PENDING");
 
+        _api.Clock.Advance(TimeSpan.FromSeconds(1)); // journal lines are ordered by their time-based id (UUID v7)
         await ProblemAssert.HasFieldErrorAsync(await admin.PostAsJsonAsync($"/api/v1/admin/verifications/{activity}/reject", new { reason = "" }), "reason", "REQUIRED");
         var rejected = await (await admin.PostAsJsonAsync($"/api/v1/admin/verifications/{activity}/reject", new { reason = "Document illisible" })).ReadAsync<JsonElement>();
         Assert.Equal("Rejetee", rejected.GetProperty("status").GetString());
