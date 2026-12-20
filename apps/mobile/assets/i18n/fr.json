@@ -1454,5 +1454,18 @@
       "coverageHelp": "Jusqu'où vous allez chercher un article : votre quartier, votre ville, un rayon autour de votre localité, ou tout le pays.",
       "submit": "Activer le mode livreur"
     }
+  },
+  "map": {
+    "title": "Prestataires sur la carte",
+    "loading": "Recherche des prestataires…",
+    "error": "Impossible d'afficher les prestataires de cette zone.",
+    "retry": "Réessayer",
+    "empty": "Aucun prestataire dans cette zone. Déplacez ou dézoomez la carte.",
+    "count": "{count} prestataire(s) dans cette zone",
+    "privacy": "Chaque prestataire est placé sur son quartier, jamais à son adresse.",
+    "category": "Catégorie : {name}",
+    "offers": "{count} offre(s)",
+    "pinLabel": "{name}, {count} offre(s)",
+    "openProfile": "Voir le profil et les offres"
   }
 }

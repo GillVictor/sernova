@@ -1,4 +1,5 @@
 import '../domain/attribute_definition.dart';
+import '../domain/map_pin.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
 import '../domain/public_profile.dart';
@@ -7,6 +8,9 @@ import '../domain/public_profile.dart';
 abstract class CatalogRepository {
   /// EP-035 `GET /offers`.
   Future<OfferSearchPage> searchOffers(OfferSearchQuery query);
+
+  /// EP-036 `GET /offers/map` (public): providers of the visible area, at their locality.
+  Future<List<MapPin>> fetchMapPins(MapBounds bounds, {String? categoryId});
 
   /// EP-037 `GET /offers/{id}` (public). Throws ApiException NOT_FOUND (404)
   /// when the offer does not exist or is not visible.

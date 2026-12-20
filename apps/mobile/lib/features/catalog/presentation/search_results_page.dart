@@ -38,8 +38,8 @@ class SearchResultsPage extends StatefulWidget {
   /// "Publier un besoin" (voie B) shown on the empty state.
   final VoidCallback? onPublishNeed;
 
-  /// Map (EP-036). The "Voir la carte" button is hidden while this is null.
-  final VoidCallback? onOpenMap;
+  /// Map (EP-036), with the category chosen in the search. The "Voir la carte" button is hidden while this is null.
+  final void Function(CategoryNode? category)? onOpenMap;
 
   @override
   State<SearchResultsPage> createState() => _SearchResultsPageState();
@@ -129,7 +129,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       floatingActionButton: widget.onOpenMap == null
           ? null
           : FloatingActionButton.extended(
-              onPressed: widget.onOpenMap,
+              onPressed: () => widget.onOpenMap!(_controller.category),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.public),

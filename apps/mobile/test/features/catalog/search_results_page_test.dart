@@ -14,7 +14,7 @@ Future<void> pumpPage(
   WidgetTester tester,
   StubCatalogRepository repo, {
   VoidCallback? onPublishNeed,
-  VoidCallback? onOpenMap,
+  void Function(CategoryNode?)? onOpenMap,
   void Function(OfferSearchItem)? onOpenOffer,
 }) async {
   await tester.pumpWidget(MaterialApp(
@@ -122,7 +122,7 @@ void main() {
     final repo = StubCatalogRepository(
       onSearch: (q) async => OfferSearchPage(items: [makeItem('1')]),
     );
-    await pumpPage(tester, repo, onOpenMap: () {}, onOpenOffer: (i) => opened = i);
+    await pumpPage(tester, repo, onOpenMap: (_) {}, onOpenOffer: (i) => opened = i);
     expect(find.text(Strings.t('search.map')), findsOneWidget);
 
     await tester.tap(find.text('Réparation fuite d\'eau'));
