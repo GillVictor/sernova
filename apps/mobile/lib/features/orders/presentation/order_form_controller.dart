@@ -27,7 +27,10 @@ class OrderFormController extends ChangeNotifier {
     handover = offered.contains(Handover.pickup) ? Handover.pickup : (offered.isEmpty ? null : offered.first);
     final previous = resume?.previous;
     if (previous != null) {
-      final available = {for (final i in offer.items) if (i.available) i.id};
+      final available = {
+        for (final i in offer.items)
+          if (i.available) i.id
+      };
       for (final l in previous.lines) {
         if (available.contains(l.itemId)) quantities[l.itemId] = l.quantity.clamp(0, 99);
       }
@@ -64,8 +67,7 @@ class OrderFormController extends ChangeNotifier {
 
   bool _disposed = false;
 
-  List<Handover> get offeredHandovers =>
-      [for (final w in offer.handoverModes) Handover.parse(w)].whereType<Handover>().toList();
+  List<Handover> get offeredHandovers => [for (final w in offer.handoverModes) Handover.parse(w)].whereType<Handover>().toList();
 
   /// Same rule as the server (ADDRESS_REQUIRED): a service at home, or goods brought to the client.
   bool get needsAddress => offer.isGood ? (handover?.needsAddress ?? false) : offer.offer.modality == Modality.atHome;
@@ -82,7 +84,11 @@ class OrderFormController extends ChangeNotifier {
     return Money(amount: total, currency: currency);
   }
 
-  Money? get deliveryFee => handover == Handover.sellerDelivery ? offer.deliveryFee : null;
+  Money? get deliveryFee => switch (handover) {
+        Handover.sellerDelivery => offer.deliveryFee,
+        Handover.platformDelivery => offer.platformDeliveryFee,
+        _ => null,
+      };
 
   Money? get total {
     final items = itemsTotal;
@@ -136,7 +142,12 @@ class OrderFormController extends ChangeNotifier {
         offer.offer.id,
         OrderInput(
           paymentMode: paymentMode,
-          quantities: offer.isGood ? {for (final e in quantities.entries) if (e.value > 0) e.key: e.value} : const {},
+          quantities: offer.isGood
+              ? {
+                  for (final e in quantities.entries)
+                    if (e.value > 0) e.key: e.value
+                }
+              : const {},
           handover: offer.isGood ? handover : null,
           address: needsAddress ? address : null,
           locationId: needsAddress ? location?.id : null,

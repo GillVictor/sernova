@@ -64,14 +64,13 @@ class DashboardController extends ChangeNotifier {
       _run(_provider.fetchProfile, (s) => profile = s, gen),
       _run(_account.fetchMe, (s) => account = s, gen),
       _run(() async {
-        final page = await _orders.listMine(
-            role: 'provider', status: TransactionStatus.inProgress, limit: 100);
+        final page = await _orders.listMine(role: 'provider', status: TransactionStatus.inProgress, limit: 100);
         return Count(page.items.length, atLeast: page.nextCursor != null);
       }, (s) => inProgress = s, gen),
       _run(_requests.countOpenRequests, (s) => available = s, gen),
       // "Commandes à traiter": the received orders still waiting for an answer (EP-116).
-      _run(() async => (await _orders.listOrders(role: 'provider', status: TransactionStatus.pending, limit: recentOrders)).items,
-          (s) => recent = s, gen),
+      _run(() async => (await _orders.listOrders(role: 'provider', status: TransactionStatus.pending, limit: recentOrders)).items, (s) => recent = s,
+          gen),
       _run(() async {
         final items = await _notifications.list(limit: recentNotifications);
         final unread = await _notifications.unreadCount();

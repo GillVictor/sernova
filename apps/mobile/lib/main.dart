@@ -152,7 +152,7 @@ class ServNovaApp extends StatelessWidget {
   Widget _shell(AppDependencies deps, SessionController? session) => AppShell(
         deps: deps,
         countryCode: _countryCode,
-        preferredRole: _start == 'provider' ? AppRole.provider : AppRole.client,
+        preferredRole: AppRole.values.firstWhere((r) => r.name == _start, orElse: () => AppRole.client),
         onLogout: session == null ? null : () => unawaited(session.logout()),
       );
 }

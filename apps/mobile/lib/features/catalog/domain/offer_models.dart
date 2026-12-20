@@ -107,8 +107,7 @@ class OfferSearchPage {
 
   factory OfferSearchPage.fromJson(Map<String, dynamic> j) => OfferSearchPage(
         items: [
-          for (final e in (j['items'] as List? ?? const []))
-            OfferSearchItem.fromJson(e as Map<String, dynamic>),
+          for (final e in (j['items'] as List? ?? const [])) OfferSearchItem.fromJson(e as Map<String, dynamic>),
         ],
         nextCursor: j['nextCursor'] as String?,
       );
@@ -126,8 +125,7 @@ class CategoryNode {
         id: j['id'] as String,
         name: (j['name'] as String?) ?? '',
         children: [
-          for (final c in (j['children'] as List? ?? const []))
-            CategoryNode.fromJson(c as Map<String, dynamic>),
+          for (final c in (j['children'] as List? ?? const [])) CategoryNode.fromJson(c as Map<String, dynamic>),
         ],
       );
 
@@ -201,6 +199,7 @@ class OfferDetail {
     this.type = 'Service',
     this.handoverModes = const [],
     this.deliveryFee,
+    this.platformDeliveryFee,
   });
 
   final OfferSummary offer;
@@ -218,15 +217,20 @@ class OfferDetail {
   /// Fee of the seller's delivery, when offered.
   final Money? deliveryFee;
 
+  /// Fee of the delivery by ServNova (lot 7, D78), when the offer proposes it.
+  final Money? platformDeliveryFee;
+
   bool get isGood => type == 'Bien';
 
   /// Photos to show: the list, or the single cover photo when only that exists.
-  List<String> get gallery =>
-      photoUrls.isNotEmpty ? photoUrls : [if (offer.photoUrl != null) offer.photoUrl!];
+  List<String> get gallery => photoUrls.isNotEmpty ? photoUrls : [if (offer.photoUrl != null) offer.photoUrl!];
 
   /// The articles that have a photo (D75): the gallery of a sale shows each
   /// one with its name, price and availability.
-  List<OfferItem> get photographedItems => [for (final i in items) if (i.photoUrl != null) i];
+  List<OfferItem> get photographedItems => [
+        for (final i in items)
+          if (i.photoUrl != null) i
+      ];
 
   factory OfferDetail.fromJson(Map<String, dynamic> j) {
     final o = j['offer'] as Map<String, dynamic>;
@@ -239,8 +243,7 @@ class OfferDetail {
           if (MediaUrls.resolve(u) case final String url) url,
       ],
       items: [
-        for (final e in (j['items'] as List? ?? const []))
-          OfferItem.fromJson(e as Map<String, dynamic>),
+        for (final e in (j['items'] as List? ?? const [])) OfferItem.fromJson(e as Map<String, dynamic>),
       ],
       type: (o['type'] as String?) ?? 'Service',
       handoverModes: [
@@ -248,6 +251,7 @@ class OfferDetail {
           if (m is String) m,
       ],
       deliveryFee: Money.tryParse(o['deliveryFee']),
+      platformDeliveryFee: Money.tryParse(o['platformDeliveryFee']),
     );
   }
 }

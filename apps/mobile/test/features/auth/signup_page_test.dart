@@ -127,8 +127,7 @@ void main() {
   });
 
   testWidgets('PHONE_ALREADY_USED: message shown, stays on the form', (tester) async {
-    final auth = StubAuthRepository()
-      ..registerError = const ApiException(status: 409, code: 'PHONE_ALREADY_USED');
+    final auth = StubAuthRepository()..registerError = const ApiException(status: 409, code: 'PHONE_ALREADY_USED');
     await pumpSignup(tester, auth);
     await fillAndSubmit(tester);
     expect(find.text(Strings.error('PHONE_ALREADY_USED')), findsOneWidget);
@@ -150,8 +149,7 @@ void main() {
   });
 
   testWidgets('rate limit: shows the delay from Retry-After', (tester) async {
-    final auth = StubAuthRepository()
-      ..registerError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 30);
+    final auth = StubAuthRepository()..registerError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 30);
     await pumpSignup(tester, auth);
     await fillAndSubmit(tester);
     expect(find.text(Strings.error('RATE_LIMITED', retryAfterSeconds: 30)), findsOneWidget);

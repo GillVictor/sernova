@@ -181,7 +181,7 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferPhotos photos, Offe
 /// </summary>
 [ApiController]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class OfferDetailEndpoint(ICatalogDb db, OfferPhotos photos, OfferAvailability availability, IProviderDirectory providers, ICurrentUser current, TimeProvider clock) : ControllerBase
+public sealed class OfferDetailEndpoint(ICatalogDb db, OfferPhotos photos, OfferAvailability availability, IProviderDirectory providers, ICurrentUser current, TimeProvider clock, ServNova.Platform.IPlatformParameters parameters) : ControllerBase
 {
     [HttpGet("{id:guid}")]
     public async Task<OfferDetailView> Get(Guid id, CancellationToken cancellationToken)
@@ -203,7 +203,11 @@ public sealed class OfferDetailEndpoint(ICatalogDb db, OfferPhotos photos, Offer
 
         var detail = new OfferDetailOffer(offer.Id, offer.Title, categoryName, offer.Type, offer.Modality, offer.PricingMode, offer.Price, photos.Cover(offer),
             offer.Description, photos.Gallery(offer), await OfferViews.AttributesAsync(db, offer, cancellationToken), offer.DeliveryFee, offer.HandoverModes,
-            owner ? offer.Status : null);
+            owner ? offer.Status : null,
+            // Delivery by ServNova (lot 7, D78): the fee is a platform parameter, shown before ordering.
+            offer.HandoverModes.Contains(HandoverMode.LivraisonPlateforme)
+                ? new Money(await parameters.GetIntAsync(ServNova.Platform.ParameterKeys.DeliveryFeePerCity, cancellationToken), offer.Currency)
+                : null);
         return new OfferDetailView(detail, ProviderSummaryView.Of(card),
             offer.Items.OrderBy(i => i.CreatedAt).Select(i => photos.Item(i, offer.Currency)).ToList(), slots);
     }

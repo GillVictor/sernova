@@ -133,8 +133,7 @@ class _PieceIcon extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) =>
-      CircleAvatar(backgroundColor: AppColors.iconBubble, child: Icon(icon, color: AppColors.primary));
+  Widget build(BuildContext context) => CircleAvatar(backgroundColor: AppColors.iconBubble, child: Icon(icon, color: AppColors.primary));
 }
 
 /// The cross reviews of a validated prestation (mockup D26): the reader's own,
@@ -174,9 +173,8 @@ class ReviewCard extends StatelessWidget {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
           onPressed: onReview,
           icon: const Icon(Icons.star_rounded),
-          label: Text(counterpartName == null
-              ? Strings.t('closure.review.rate')
-              : Strings.t('closure.review.rateName', params: {'name': counterpartName!})),
+          label: Text(
+              counterpartName == null ? Strings.t('closure.review.rate') : Strings.t('closure.review.rateName', params: {'name': counterpartName!})),
         ),
       ],
     ]);
@@ -228,8 +226,7 @@ class _DisputeSheetState extends State<DisputeSheet> {
       _error = null;
     });
     try {
-      await widget.closure.openDispute(widget.prestationId,
-          reason: _reason!, description: _description.text, files: _files, idempotencyKey: _key);
+      await widget.closure.openDispute(widget.prestationId, reason: _reason!, description: _description.text, files: _files, idempotencyKey: _key);
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       final f = ApiFailure.from(e);
@@ -264,7 +261,8 @@ class _DisputeSheetState extends State<DisputeSheet> {
               maxLength: 2000,
               minLines: 3,
               maxLines: 6,
-              decoration: InputDecoration(labelText: Strings.t('closure.contest.description'), hintText: Strings.t('closure.contest.descriptionHint')),
+              decoration:
+                  InputDecoration(labelText: Strings.t('closure.contest.description'), hintText: Strings.t('closure.contest.descriptionHint')),
             ),
             if (widget.files != null) ...[
               for (final f in _files)
@@ -457,8 +455,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
           help: Strings.t('closure.review.help'),
           child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
             Center(child: StarRating(value: _rating, size: 36, onChanged: (v) => setState(() => _rating = v))),
-            if (_rating > 0)
-              Center(child: Text(Strings.t('closure.review.labels.$_rating'), style: const TextStyle(color: AppColors.muted))),
+            if (_rating > 0) Center(child: Text(Strings.t('closure.review.labels.$_rating'), style: const TextStyle(color: AppColors.muted))),
             const SizedBox(height: 12),
             TextField(
               key: const Key('review-comment'),

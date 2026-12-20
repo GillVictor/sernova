@@ -66,8 +66,7 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
     return (r == null || r < 1 || r > 500) ? _v('radiusRange') : null;
   }
 
-  bool get _hasLocalIssue =>
-      _nameIssue != null || _locationIssue != null || _categoriesIssue != null || _radiusIssue != null;
+  bool get _hasLocalIssue => _nameIssue != null || _locationIssue != null || _categoriesIssue != null || _radiusIssue != null;
 
   String? _serverIssue(String field) {
     final rejected = _c.failure?.fieldErrors.any((e) => e.field.toLowerCase() == field.toLowerCase()) ?? false;
@@ -244,9 +243,7 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
                       const SizedBox(height: 4),
                       _tile(
                         key: const Key('become-categories'),
-                        text: _picked.isEmpty
-                            ? Strings.t('provider.become.fields.categories.placeholder')
-                            : _picked.map((n) => n.name).join(', '),
+                        text: _picked.isEmpty ? Strings.t('provider.become.fields.categories.placeholder') : _picked.map((n) => n.name).join(', '),
                         empty: _picked.isEmpty,
                         onTap: _c.busy ? null : _pickCategories,
                         error: _issue(_categoriesIssue, 'serviceIds'),

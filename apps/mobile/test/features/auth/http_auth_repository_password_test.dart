@@ -50,8 +50,7 @@ void main() {
   for (final code in ['CODE_INVALID', 'CODE_EXPIRED']) {
     test('EP-008: $code (422) keeps its code', () {
       expect(
-        repo(MockClient((_) async => problem(422, code)))
-            .resetPassword(phone: '+242061234567', code: '1', newPassword: 'x'),
+        repo(MockClient((_) async => problem(422, code))).resetPassword(phone: '+242061234567', code: '1', newPassword: 'x'),
         throwsA(isA<ApiException>().having((e) => e.code, 'code', code)),
       );
     });

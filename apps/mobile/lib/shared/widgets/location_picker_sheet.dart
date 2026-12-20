@@ -106,25 +106,19 @@ class _LocationPickerSheetState extends State<LocationPickerSheet> {
                   if (widget.allLabel != null)
                     ListTile(
                       title: Text(widget.allLabel!),
-                      trailing: selectedId == null
-                          ? const Icon(Icons.check, color: AppColors.primary)
-                          : null,
-                      onTap: () =>
-                          Navigator.pop(context, const SheetResult<LocationSuggestion>(null)),
+                      trailing: selectedId == null ? const Icon(Icons.check, color: AppColors.primary) : null,
+                      onTap: () => Navigator.pop(context, const SheetResult<LocationSuggestion>(null)),
                     ),
                   if (list.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: Text(widget.emptyLabel,
-                          style: const TextStyle(color: AppColors.muted)),
+                      child: Text(widget.emptyLabel, style: const TextStyle(color: AppColors.muted)),
                     ),
                   for (final l in list)
                     ListTile(
                       leading: const Icon(Icons.place_outlined),
                       title: Text(l.label),
-                      trailing: l.id == selectedId
-                          ? const Icon(Icons.check, color: AppColors.primary)
-                          : null,
+                      trailing: l.id == selectedId ? const Icon(Icons.check, color: AppColors.primary) : null,
                       onTap: () => Navigator.pop(context, SheetResult<LocationSuggestion>(l)),
                     ),
                 ]);

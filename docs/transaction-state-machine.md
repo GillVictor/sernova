@@ -102,6 +102,10 @@ Blocage : tant qu'un bénéficiaire a une commission `Due` exigible (mandat non 
 | PickedUp → Delivered → Confirmed | livreur | saisie du bon code (essais limités, `essaisCodeRemise`) | la vente peut passer `Completed` ; paiement des frais au livreur attendu |
 | AwaitingCourier → Expired | système | aucun preneur après `delaiLivraisonSansPreneur` | vendeur et client notifiés |
 | TakenOver/PickedUp → Cancelled | administrateur | décision tracée | |
+| Expired → AwaitingCourier | vendeur | prestation encore EnCours (EP-098 de nouveau) | nouvelle échéance, livreurs de nouveau notifiés |
+| tout état non final → Cancelled | partie ou administrateur | révocation de la prestation (EP-120, décision de litige) | livreur et parties notifiés |
+
+Précisions du lot 7 (D78) : le vendeur ne déclare l'article prêt que si la prestation est EnCours ; `Delivered` est une étape à part (le livreur dit « je suis arrivé »), `Confirmed` exige le code ; le code n'est jamais stocké (dérivé par HMAC d'une clé serveur et d'un sel) ; un mauvais code compte un essai même si la requête échoue, puis CODE_LOCKED. À la confirmation, le paiement FraisLivraison (client vers livreur) passe Attendu.
 
 ## 7. Tâches planifiées
 

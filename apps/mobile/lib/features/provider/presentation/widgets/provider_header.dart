@@ -32,10 +32,8 @@ class ProviderHeader extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Strings.t('app.name'),
-                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy)),
-            Text(Strings.t('provider.space'),
-                style: t.bodyMedium?.copyWith(color: AppColors.primary)),
+            Text(Strings.t('app.name'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy)),
+            Text(Strings.t('provider.space'), style: t.bodyMedium?.copyWith(color: AppColors.primary)),
           ]),
         ),
         if (onBell != null)
@@ -57,9 +55,7 @@ class ProviderHeader extends StatelessWidget {
             child: CircleAvatar(
               radius: 24,
               backgroundColor: AppColors.tint,
-              child: Text(initials,
-                  style: t.titleMedium
-                      ?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+              child: Text(initials, style: t.titleMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
             ),
           ),
         ),
@@ -90,10 +86,7 @@ class RoleChip extends StatelessWidget {
         Flexible(
           child: Text(label,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy)),
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: AppColors.navy)),
         ),
       ]),
     );

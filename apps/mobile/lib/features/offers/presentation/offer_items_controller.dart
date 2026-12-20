@@ -68,8 +68,7 @@ class OfferItemsController extends ChangeNotifier {
 
   /// Sends only the changed fields; nothing changed = no call, true.
   /// [photo] replaces the photo, [removePhoto] takes it off.
-  Future<bool> edit(OfferItem original,
-          {required String designation, required String priceText, PickedFile? photo, bool removePhoto = false}) =>
+  Future<bool> edit(OfferItem original, {required String designation, required String priceText, PickedFile? photo, bool removePhoto = false}) =>
       _save(designation, priceText, (d, p) async {
         final photoId = photo == null ? null : await _repo.uploadItemPhoto(photo);
         final changes = ItemChanges(
@@ -128,8 +127,7 @@ class OfferItemsController extends ChangeNotifier {
       await _repo.updateItem(offerId, itemId, ItemChanges(available: available), currency: currency);
       items = [
         for (final i in items)
-          if (i.id == itemId) i.copyWith(available: available) else
-            i,
+          if (i.id == itemId) i.copyWith(available: available) else i,
       ];
       ok = true;
     } catch (e) {

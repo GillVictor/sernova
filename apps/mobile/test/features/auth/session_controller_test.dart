@@ -146,8 +146,7 @@ void main() {
 
     test('a later refresh uses the rotated token, not the original one', () async {
       await session.refresh();
-      auth.refreshHandler = (_) async =>
-          const AuthTokens(accessToken: 'access-3', refreshToken: 'refresh-3');
+      auth.refreshHandler = (_) async => const AuthTokens(accessToken: 'access-3', refreshToken: 'refresh-3');
       await session.refresh();
       expect(auth.refreshCalls, ['refresh-1', 'refresh-2']);
     });

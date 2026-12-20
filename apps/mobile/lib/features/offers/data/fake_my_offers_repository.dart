@@ -89,9 +89,7 @@ class FakeMyOffersRepository implements MyOffersRepository {
         id: itemId,
         designation: changes.designation ?? list[i].designation,
         available: changes.available ?? list[i].available,
-        price: changes.price == null
-            ? list[i].price
-            : Money(amount: changes.price!, currency: currency),
+        price: changes.price == null ? list[i].price : Money(amount: changes.price!, currency: currency),
       );
     }
   }
@@ -99,7 +97,10 @@ class FakeMyOffersRepository implements MyOffersRepository {
   @override
   Future<MyOfferPage> listMine({OfferStatus? status, int limit = 20, String? cursor}) async {
     await Future<void>.delayed(const Duration(milliseconds: 250));
-    return MyOfferPage(items: [for (final o in _offers) if (status == null || o.status == status) o]);
+    return MyOfferPage(items: [
+      for (final o in _offers)
+        if (status == null || o.status == status) o
+    ]);
   }
 
   int _next = 1;

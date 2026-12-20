@@ -46,8 +46,7 @@ Future<void> pumpShell(
   await tester.pumpAndSettle();
 }
 
-StubSpace simpleClient() => StubSpace()
-  ..account = const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown);
+StubSpace simpleClient() => StubSpace()..account = const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown);
 
 String switchTip(String role) => Strings.t('shell.role.switchTo', params: {'role': role});
 
@@ -132,8 +131,7 @@ void main() {
     expect(find.byType(OrdersPage), findsOneWidget);
   });
 
-  testWidgets('the avatar of the dashboard opens the Compte tab (professional profile)',
-      (tester) async {
+  testWidgets('the avatar of the dashboard opens the Compte tab (professional profile)', (tester) async {
     await pumpShell(tester, StubSpace(), preferredRole: AppRole.provider);
 
     await tester.tap(find.text('JM'));
@@ -151,8 +149,7 @@ void main() {
     expect(find.text('Mes offres'), findsOneWidget);
   });
 
-  testWidgets('becoming a provider from the Compte tab reloads the account: the role switch appears',
-      (tester) async {
+  testWidgets('becoming a provider from the Compte tab reloads the account: the role switch appears', (tester) async {
     final s = simpleClient();
     final catalog = StubCatalogRepository(
       categories: const [CategoryNode(id: 'c1', name: 'Plomberie')],
@@ -192,8 +189,7 @@ void main() {
     final catalog = StubCatalogRepository(
       onSearch: (_) async => OfferSearchPage(items: [makeItem('1', title: 'Réparation fuite')]),
       onFetchOffer: (_) async => makeDetail(id: '1'),
-      onFetchProfile: (_) async =>
-          const PublicProfile(businessName: 'Profil public test', level: VerificationLevel.n1),
+      onFetchProfile: (_) async => const PublicProfile(businessName: 'Profil public test', level: VerificationLevel.n1),
     );
     await pumpShell(tester, simpleClient(), catalog: catalog);
 

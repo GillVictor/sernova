@@ -82,9 +82,7 @@ class _AppShellState extends State<AppShell> {
         for (final d in dests)
           _visited.contains(_key(role, d))
               ? Builder(
-                  builder: (ctx) =>
-                      d.builder?.call(ctx, shell) ??
-                      ComingSoonPage(title: Strings.t(d.labelKey)),
+                  builder: (ctx) => d.builder?.call(ctx, shell) ?? ComingSoonPage(title: Strings.t(d.labelKey)),
                 )
               : const SizedBox.shrink(),
       ],
@@ -99,25 +97,24 @@ class _AppShellState extends State<AppShell> {
         final role = _c.role;
         final dests = destinationsFor(role);
         final index = _c.currentTab.clamp(0, dests.length - 1);
-        // Without an active provider profile, drop every provider page (and its
-        // data) rather than keeping it offstage.
-        if (!_c.canSwitchRole) {
-          _visited.removeWhere((k) => k.startsWith('${AppRole.provider.name}:'));
+        // Without an active provider (or courier) profile, drop every page of
+        // that role (and its data) rather than keeping it offstage.
+        for (final r in AppRole.values) {
+          if (!_c.allows(r)) _visited.removeWhere((k) => k.startsWith('${r.name}:'));
         }
-        final providerBuilt = _visited.any((k) => k.startsWith('${AppRole.provider.name}:')) ||
-            (role == AppRole.provider && _c.canSwitchRole);
+        bool built(AppRole r) => _c.allows(r) && (r == role || _visited.any((k) => k.startsWith('${r.name}:')));
 
         final pages = IndexedStack(
           index: role.index,
           children: [
-            _stack(AppRole.client),
-            providerBuilt ? _stack(AppRole.provider) : const SizedBox.shrink(),
+            for (final r in AppRole.values) built(r) ? _stack(r) : const SizedBox.shrink(),
           ],
         );
 
         final switcher = _c.canSwitchRole
             ? RoleSwitcher(
                 role: role,
+                roles: _c.roles,
                 onChanged: _c.selectRole,
                 axis: widget.placement == NavPlacement.rightRail ? Axis.vertical : Axis.horizontal,
               )

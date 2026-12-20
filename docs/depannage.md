@@ -119,3 +119,12 @@ Ensuite la connexion répond 200 avec `accessToken`. Swagger : http://localhost:
 (`RateLimiting__Strict__PermitLimit`) ; si l'erreur revient, vérifier que l'API est bien lancée avec
 `--launch-profile dev` (P-04).
 
+
+## P-09 : le code de remise d'une livraison a changé, ou l'API refuse de démarrer (`Deliveries__CodeKey`)
+**Cause** : le code de remise (lot 7) n'est pas stocké ; il est recalculé à partir d'une clé serveur.
+Hors Production, cette clé est tirée au hasard à chaque démarrage de l'API : après un redémarrage, le
+client voit un autre code. En Production, l'API refuse de démarrer sans `Deliveries__CodeKey`.
+**Solution** : pendant un essai, ne pas redémarrer l'API entre « Afficher mon code de remise » et la
+saisie du livreur, ou relire le code (il suffit de rouvrir la prestation). Pour un code stable, fixer
+la clé dans `backend/.env` ou les secrets : `Deliveries__CodeKey=<base64 de 32 octets>` (en
+PowerShell : `[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))`).

@@ -32,8 +32,7 @@ class PublicProviderPage extends StatefulWidget {
 }
 
 class _PublicProviderPageState extends State<PublicProviderPage> {
-  late final PublicProfileController _c =
-      PublicProfileController(repository: widget.repository, providerId: widget.provider.id)..load();
+  late final PublicProfileController _c = PublicProfileController(repository: widget.repository, providerId: widget.provider.id)..load();
 
   @override
   void dispose() {
@@ -47,8 +46,7 @@ class _PublicProviderPageState extends State<PublicProviderPage> {
   }
 
   Widget _stars(int rating) => Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 1; i <= 5; i++)
-          Icon(i <= rating ? Icons.star : Icons.star_border, size: 16, color: AppColors.star),
+        for (var i = 1; i <= 5; i++) Icon(i <= rating ? Icons.star : Icons.star_border, size: 16, color: AppColors.star),
       ]);
 
   Widget _review(Review r, TextTheme t) => Padding(
@@ -102,8 +100,7 @@ class _PublicProviderPageState extends State<PublicProviderPage> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(Strings.t('publicProfile.notFound.title'),
-                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+              Text(Strings.t('publicProfile.notFound.title'), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               Text(Strings.t('publicProfile.notFound.subtitle'), textAlign: TextAlign.center),
             ]),
@@ -141,8 +138,7 @@ class _PublicProviderPageState extends State<PublicProviderPage> {
               const Icon(Icons.star, size: 18, color: AppColors.star),
               const SizedBox(width: 4),
               Text(p.rating == null ? '' : '${formatRating(p.rating!)} · ', style: t.bodyMedium),
-              Text(Strings.t('publicProfile.reviewsCount', params: {'count': p.reviewCount}),
-                  style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+              Text(Strings.t('publicProfile.reviewsCount', params: {'count': p.reviewCount}), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
             ]),
           if (p.quartier != null && p.quartier!.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -169,17 +165,14 @@ class _PublicProviderPageState extends State<PublicProviderPage> {
           if (_c.reviewsFailed)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text(Strings.t('publicProfile.reviewsFailed'),
-                  style: t.bodyMedium?.copyWith(color: AppColors.danger)),
+              child: Text(Strings.t('publicProfile.reviewsFailed'), style: t.bodyMedium?.copyWith(color: AppColors.danger)),
             ),
           if (_c.hasMoreReviews || (_c.reviewsFailed && _c.reviews.isEmpty))
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(
                 key: const Key('reviews-more'),
-                onPressed: _c.loadingMore
-                    ? null
-                    : (_c.reviews.isEmpty && _c.reviewsFailed ? _c.load : _c.loadMoreReviews),
+                onPressed: _c.loadingMore ? null : (_c.reviews.isEmpty && _c.reviewsFailed ? _c.load : _c.loadMoreReviews),
                 child: _c.loadingMore
                     ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : Text(Strings.t(_c.reviewsFailed ? 'common.retry' : 'publicProfile.moreReviews')),

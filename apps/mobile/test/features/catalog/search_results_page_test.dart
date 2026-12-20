@@ -36,8 +36,7 @@ void main() {
     await Strings.load();
   });
 
-  testWidgets('shows result cards with rating, location, price and verified badge',
-      (tester) async {
+  testWidgets('shows result cards with rating, location, price and verified badge', (tester) async {
     final repo = StubCatalogRepository(
       onSearch: (q) async => OfferSearchPage(items: [
         makeItem('1', title: 'Réparation fuite d\'eau'),
@@ -118,8 +117,7 @@ void main() {
     expect(find.text('Plomberie'), findsOneWidget); // chip label
   });
 
-  testWidgets('map button only appears when a handler is given; tap opens detail',
-      (tester) async {
+  testWidgets('map button only appears when a handler is given; tap opens detail', (tester) async {
     OfferSearchItem? opened;
     final repo = StubCatalogRepository(
       onSearch: (q) async => OfferSearchPage(items: [makeItem('1')]),

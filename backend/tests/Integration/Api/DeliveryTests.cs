@@ -54,6 +54,9 @@ public sealed class DeliveryTests(PostgresFixture postgres) : IClassFixture<Post
         var item = await OkAsync(await provider.PostAsJsonAsync($"/api/v1/offers/{offer}/items", new { designation = "Assiette", price = new { amount = 500, currency = "XAF" } }),
             HttpStatusCode.Created);
         await OkAsync(await provider.PostAsync($"/api/v1/offers/{offer}/publish", null));
+        // The platform fee is shown on the offer before ordering (D78).
+        var fee = (await OkAsync(await provider.GetAsync($"/api/v1/offers/{offer}"))).GetProperty("offer").GetProperty("platformDeliveryFee");
+        Assert.Equal(1500, fee.GetProperty("amount").GetInt64());
 
         _client = await _api.SignUpAsync(displayName: "Awa Cliente");
         var client = _api.Authorized(_client);

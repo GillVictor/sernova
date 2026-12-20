@@ -8,6 +8,9 @@ import '../features/catalog/domain/offer_models.dart';
 import '../features/catalog/presentation/offer_detail_page.dart';
 import '../features/catalog/presentation/public_profile_page.dart';
 import '../features/catalog/presentation/search_results_page.dart';
+import '../features/deliveries/domain/delivery_models.dart';
+import '../features/deliveries/presentation/courier_deliveries_page.dart';
+import '../features/deliveries/presentation/delivery_detail_page.dart';
 import '../features/offers/domain/offer_draft.dart';
 import '../features/offers/presentation/my_offers_page.dart';
 import '../features/offers/presentation/offer_form_page.dart';
@@ -126,6 +129,7 @@ Widget _prestationPage(BuildContext context, ShellContext shell, String id) => P
       files: shell.deps.files,
       payments: shell.deps.payments,
       closure: shell.deps.closure,
+      deliveries: shell.deps.deliveries,
       onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       onOrderAgain: (p) => _orderAgain(context, shell, p),
     );
@@ -175,7 +179,30 @@ Future<void> _openRow(BuildContext context, ShellContext shell, OrderSummary row
         builder: (_) => _prestationPage(context, shell, row.id),
       ));
 
-List<NavDestination> destinationsFor(AppRole role) => role == AppRole.client ? _client : _provider;
+List<NavDestination> destinationsFor(AppRole role) => switch (role) {
+      AppRole.client => _client,
+      AppRole.provider => _provider,
+      AppRole.courier => _courier,
+    };
+
+/// A delivery seen by the courier (EP-100 to EP-103), with the fee's payment.
+Future<void> _openDelivery(BuildContext context, ShellContext shell, Delivery d) => Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => DeliveryDetailPage(
+        deliveries: shell.deps.deliveries!,
+        delivery: d,
+        payments: shell.deps.payments,
+        onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
+      ),
+    ));
+
+Widget _clientAccount(ShellContext shell) => ClientAccountPage(
+      account: shell.deps.account,
+      provider: shell.deps.provider,
+      catalog: shell.deps.catalog,
+      deliveries: shell.deps.deliveries,
+      countryCode: shell.countryCode,
+      onProviderActivated: shell.reloadAccount,
+    );
 
 // ---------------------------------------------------------------- client
 // Menu of the client mockups: Accueil, Demandes, Commandes, Compte.
@@ -226,13 +253,7 @@ final List<NavDestination> _client = [
     icon: Icons.person_outline,
     selectedIcon: Icons.person,
     labelKey: 'nav.account',
-    builder: (context, shell) => ClientAccountPage(
-      account: shell.deps.account,
-      provider: shell.deps.provider,
-      catalog: shell.deps.catalog,
-      countryCode: shell.countryCode,
-      onProviderActivated: shell.reloadAccount,
-    ),
+    builder: (context, shell) => _clientAccount(shell),
   ),
 ];
 
@@ -327,5 +348,41 @@ final List<NavDestination> _provider = [
       countryCode: shell.countryCode,
       fileSource: shell.deps.files,
     ),
+  ),
+];
+
+// --------------------------------------------------------------- courier
+// Courier space (lot 7, D78): deliveries to take, my deliveries, account.
+final List<NavDestination> _courier = [
+  NavDestination(
+    id: 'available',
+    icon: Icons.delivery_dining_outlined,
+    selectedIcon: Icons.delivery_dining,
+    labelKey: 'nav.availableDeliveries',
+    builder: (context, shell) {
+      final repo = shell.deps.deliveries;
+      return repo == null
+          ? ComingSoonPage(title: Strings.t('nav.availableDeliveries'))
+          : CourierDeliveriesPage(deliveries: repo, list: CourierList.available, onOpen: (ctx, d) => _openDelivery(ctx, shell, d));
+    },
+  ),
+  NavDestination(
+    id: 'mine',
+    icon: Icons.route_outlined,
+    selectedIcon: Icons.route,
+    labelKey: 'nav.myDeliveries',
+    builder: (context, shell) {
+      final repo = shell.deps.deliveries;
+      return repo == null
+          ? ComingSoonPage(title: Strings.t('nav.myDeliveries'))
+          : CourierDeliveriesPage(deliveries: repo, list: CourierList.mine, onOpen: (ctx, d) => _openDelivery(ctx, shell, d));
+    },
+  ),
+  NavDestination(
+    id: 'account',
+    icon: Icons.person_outline,
+    selectedIcon: Icons.person,
+    labelKey: 'nav.account',
+    builder: (context, shell) => _clientAccount(shell),
   ),
 ];

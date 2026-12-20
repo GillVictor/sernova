@@ -148,9 +148,7 @@ class _OrderFormPageState extends State<OrderFormPage> {
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), alignment: Alignment.centerLeft),
                       onPressed: _pickStart,
                       icon: const Icon(Icons.event_outlined),
-                      label: Text(_c.desiredStart == null
-                          ? Strings.t('orders.form.desiredStartPick')
-                          : formatDateTime(_c.desiredStart!)),
+                      label: Text(_c.desiredStart == null ? Strings.t('orders.form.desiredStartPick') : formatDateTime(_c.desiredStart!)),
                     ),
                   ),
                   if (_c.desiredStart != null)
@@ -229,10 +227,8 @@ class _ItemRow extends StatelessWidget {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(item.designation,
-                style: t.bodyLarge?.copyWith(color: item.available ? AppColors.ink : AppColors.muted)),
-            if (item.price != null)
-              Text(item.price!.format(), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+            Text(item.designation, style: t.bodyLarge?.copyWith(color: item.available ? AppColors.ink : AppColors.muted)),
+            if (item.price != null) Text(item.price!.format(), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
           ]),
         ),
         if (!item.available)
@@ -263,22 +259,17 @@ class _HandoverTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Delivery by ServNova comes with the couriers (lot 7): shown, not selectable yet.
-    final soon = handover == Handover.platformDelivery;
     final (label, price) = switch (handover) {
       Handover.pickup => ('orders.form.handoverPickup', Strings.t('orders.form.handoverFree')),
-      Handover.sellerDelivery => (
-          'orders.form.handoverSeller',
-          offer.deliveryFee?.format() ?? Strings.t('orders.form.handoverToAgree')
-        ),
-      Handover.platformDelivery => ('orders.form.handoverPlatform', Strings.t('orders.form.handoverSoon')),
+      Handover.sellerDelivery => ('orders.form.handoverSeller', offer.deliveryFee?.format() ?? Strings.t('orders.form.handoverToAgree')),
+      Handover.platformDelivery => ('orders.form.handoverPlatform', offer.platformDeliveryFee?.format() ?? Strings.t('orders.form.handoverToAgree')),
     };
     return RadioListTile<Handover>(
       key: Key('order-handover-${handover.wire}'),
       contentPadding: EdgeInsets.zero,
       value: handover,
       groupValue: c.handover,
-      onChanged: soon ? null : (h) => c.choose(handover: h),
+      onChanged: (h) => c.choose(handover: h),
       title: Text(Strings.t(label)),
       secondary: Text(price, style: const TextStyle(color: AppColors.muted)),
     );
@@ -299,6 +290,10 @@ class _Summary extends StatelessWidget {
         if (c.deliveryFee != null) KeyValueRow(Strings.t('orders.form.deliveryFee'), c.deliveryFee!.format()),
         const Divider(),
         KeyValueRow(Strings.t('orders.form.total'), total?.format() ?? '–', strong: true),
+        if (c.handover == Handover.platformDelivery) ...[
+          const SizedBox(height: 4),
+          Text(Strings.t('orders.form.platformFeeNote'), style: const TextStyle(color: AppColors.muted)),
+        ],
       ] else ...[
         if (total != null) KeyValueRow(Strings.t('orders.form.price'), total.format(), strong: true),
         const SizedBox(height: 4),

@@ -61,5 +61,10 @@ public sealed class DemoDataTests(PostgresFixture postgres) : IClassFixture<Post
 
         var client = await SignInAsync(DemoDataSeeder.Client);
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/api/v1/admin/offers")).StatusCode);
+
+        // Lot 7: the demo courier is active and has nothing to deliver yet.
+        var courier = await SignInAsync(DemoDataSeeder.Courier);
+        var available = await (await courier.GetAsync("/api/v1/deliveries/available")).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Empty(available.GetProperty("items").EnumerateArray());
     }
 }

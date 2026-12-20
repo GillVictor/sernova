@@ -76,8 +76,7 @@ class _CategoriesPickerSheetState extends State<CategoriesPickerSheet> {
                       title: Text(node.name),
                       value: _chosen.containsKey(node.id),
                       // With max 1 a new choice replaces the previous one.
-                      onChanged: (widget.leavesOnly && node.children.isNotEmpty) ||
-                              (!_chosen.containsKey(node.id) && full && widget.max > 1)
+                      onChanged: (widget.leavesOnly && node.children.isNotEmpty) || (!_chosen.containsKey(node.id) && full && widget.max > 1)
                           ? null
                           : (v) => setState(() {
                                 if (v == true) {

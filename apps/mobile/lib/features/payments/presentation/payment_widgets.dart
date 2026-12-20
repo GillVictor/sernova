@@ -70,8 +70,8 @@ class ModeBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(color: airtel ? const Color(0xFFE40000) : const Color(0xFFFFCC00), borderRadius: BorderRadius.circular(6)),
-      child: Text(operator!.wire,
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: airtel ? Colors.white : const Color(0xFF1A1A1A))),
+      child:
+          Text(operator!.wire, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: airtel ? Colors.white : const Color(0xFF1A1A1A))),
     );
   }
 }
@@ -94,7 +94,11 @@ class PaymentSteps extends StatelessWidget {
         if (i > 0) Expanded(child: Container(height: 2, color: i <= reached ? AppColors.primary : AppColors.border)),
         Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(
-            i < reached || (i == 2 && reached == 2) ? Icons.check_circle : i == reached ? Icons.radio_button_checked : Icons.radio_button_off,
+            i < reached || (i == 2 && reached == 2)
+                ? Icons.check_circle
+                : i == reached
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
             color: i <= reached ? AppColors.primary : AppColors.muted,
           ),
           const SizedBox(height: 4),
@@ -168,7 +172,9 @@ class PaymentTile extends StatelessWidget {
       onTap: onTap,
       leading: ModeBadge(mode: p.mode, operator: p.operator),
       title: Text('${Strings.t('payments.nature.${p.nature.name}')} · ${p.amount.format()}'),
-      subtitle: hint == null ? null : Text(hint, style: TextStyle(color: p.needsMe ? AppColors.primary : AppColors.muted, fontWeight: p.needsMe ? FontWeight.w700 : null)),
+      subtitle: hint == null
+          ? null
+          : Text(hint, style: TextStyle(color: p.needsMe ? AppColors.primary : AppColors.muted, fontWeight: p.needsMe ? FontWeight.w700 : null)),
       trailing: PaymentStatusPill(p.status),
     );
   }

@@ -4,6 +4,8 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../catalog/data/catalog_repository.dart';
+import '../../deliveries/data/delivery_repository.dart';
+import '../../deliveries/presentation/become_courier_page.dart';
 import '../../provider/data/provider_repository.dart';
 import '../../provider/domain/provider_models.dart';
 import '../../provider/presentation/become_provider_page.dart';
@@ -18,6 +20,7 @@ class ClientAccountPage extends StatefulWidget {
     super.key,
     required this.account,
     required this.provider,
+    this.deliveries,
     required this.catalog,
     this.countryCode = 'CG',
     this.onProviderActivated,
@@ -25,6 +28,9 @@ class ClientAccountPage extends StatefulWidget {
 
   final AccountRepository account;
   final ProviderRepository provider;
+
+  /// Courier capacity (EP-124, lot 7); null hides "Devenir livreur".
+  final DeliveryRepository? deliveries;
   final CatalogRepository catalog;
   final String countryCode;
 
@@ -86,6 +92,18 @@ class _ClientAccountPageState extends State<ClientAccountPage> {
       ),
     ));
     if (done == true && mounted) await _load();
+  }
+
+  Future<void> _becomeCourier() async {
+    final repo = widget.deliveries;
+    if (repo == null) return;
+    final done = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
+      builder: (_) => BecomeCourierPage(deliveries: repo, catalog: widget.catalog, countryCode: widget.countryCode),
+    ));
+    if (done == true && mounted) {
+      widget.onProviderActivated?.call();
+      await _load();
+    }
   }
 
   @override
@@ -164,6 +182,28 @@ class _ClientAccountPageState extends State<ClientAccountPage> {
                       ]),
                     ),
                   ),
+                  if (widget.deliveries != null)
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(Strings.t('account.courier.title'), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 8),
+                          if (me?.courierStatus == ProviderStatus.active)
+                            Text(Strings.t('account.courier.active'),
+                                key: const Key('account-courier-active'), style: t.bodyMedium?.copyWith(color: AppColors.muted))
+                          else ...[
+                            Text(Strings.t('account.courier.intro'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+                            const SizedBox(height: 12),
+                            OutlinedButton(
+                              key: const Key('account-become-courier'),
+                              onPressed: _becomeCourier,
+                              child: Text(Strings.t('account.courier.cta')),
+                            ),
+                          ],
+                        ]),
+                      ),
+                    ),
                 ]),
     );
   }

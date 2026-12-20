@@ -19,11 +19,7 @@ class SheetFrame extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(20, 0, 8, 8),
             child: Row(children: [
               Expanded(
-                child: Text(title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w800)),
+                child: Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               ),
               HelpTooltip(help),
             ]),

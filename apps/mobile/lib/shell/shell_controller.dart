@@ -26,13 +26,23 @@ class ShellController extends ChangeNotifier {
 
   AppRole _role = AppRole.client;
   LoadState<AccountSummary> account = const LoadState.loading();
-  final Map<AppRole, int> _tab = {AppRole.client: 0, AppRole.provider: 0};
+  final Map<AppRole, int> _tab = {for (final r in AppRole.values) r: 0};
   bool _preferredApplied = false;
   bool _disposed = false;
 
   AppRole get role => _role;
 
-  bool get canSwitchRole => account.data?.providerStatus == ProviderStatus.active;
+  /// The roles this account may open: client always, provider and courier
+  /// once their profile is active.
+  List<AppRole> get roles => [
+        AppRole.client,
+        if (account.data?.providerStatus == ProviderStatus.active) AppRole.provider,
+        if (account.data?.courierStatus == ProviderStatus.active) AppRole.courier,
+      ];
+
+  bool get canSwitchRole => roles.length > 1;
+
+  bool allows(AppRole r) => roles.contains(r);
 
   /// Selected tab index of [r] (each role remembers its own tab).
   int tabIndex(AppRole r) => _tab[r] ?? 0;
@@ -44,9 +54,10 @@ class ShellController extends ChangeNotifier {
     } catch (e) {
       account = LoadState.failed(ApiFailure.from(e));
     }
-    if (!canSwitchRole) {
+    if (!allows(_role)) {
       _role = AppRole.client; // profile no longer active, or unknown
-    } else if (!_preferredApplied) {
+    }
+    if (!_preferredApplied && allows(preferredRole)) {
       _role = preferredRole;
     }
     if (account.hasData) _preferredApplied = true;
@@ -55,7 +66,7 @@ class ShellController extends ChangeNotifier {
 
   void selectRole(AppRole r) {
     if (r == _role) return;
-    if (r == AppRole.provider && !canSwitchRole) return;
+    if (!allows(r)) return;
     _role = r;
     _notify();
   }

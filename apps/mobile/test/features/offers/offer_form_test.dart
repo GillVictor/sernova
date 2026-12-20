@@ -19,11 +19,9 @@ import '../../support/stub_catalog_repository.dart';
 import '../provider/http_repositories_test.dart' show apiWith, json;
 import 'my_offers_test.dart' show StubMyOffers;
 
-const brand = AttributeDefinition(
-    id: 'a1', name: 'Marque', valueType: AttributeValueType.text, required: true);
+const brand = AttributeDefinition(id: 'a1', name: 'Marque', valueType: AttributeValueType.text, required: true);
 const power = AttributeDefinition(id: 'a2', name: 'Puissance', valueType: AttributeValueType.number);
-const color = AttributeDefinition(
-    id: 'a3', name: 'Couleur', valueType: AttributeValueType.list, options: ['Rouge', 'Bleu']);
+const color = AttributeDefinition(id: 'a3', name: 'Couleur', valueType: AttributeValueType.list, options: ['Rouge', 'Bleu']);
 
 OfferDraft draft({
   String? categoryId = 'c1',
@@ -65,8 +63,7 @@ void main() {
     });
 
     test('required texts, lengths and category', () {
-      final v = validateOfferDraft(
-          draft(categoryId: null, title: ' ', description: 'x' * 2001), const []);
+      final v = validateOfferDraft(draft(categoryId: null, title: ' ', description: 'x' * 2001), const []);
       expect(v, {'category': 'required', 'title': 'required', 'description': 'tooLong'});
       expect(validateOfferDraft(draft(title: 'x' * 121), const [])['title'], 'tooLong');
     });
@@ -75,27 +72,22 @@ void main() {
       expect(validateOfferDraft(draft(price: ''), const [])['price'], 'required');
       expect(validateOfferDraft(draft(price: '0'), const [])['price'], 'invalid');
       expect(validateOfferDraft(draft(price: '12,5'), const [])['price'], 'invalid');
-      expect(validateOfferDraft(draft(pricing: PricingMode.hourly, price: ''), const [])['price'],
-          'required');
+      expect(validateOfferDraft(draft(pricing: PricingMode.hourly, price: ''), const [])['price'], 'required');
       expect(validateOfferDraft(draft(pricing: PricingMode.onQuote, price: ''), const []), isEmpty);
       expect(validateOfferDraft(draft(price: '15 000'), const []), isEmpty);
     });
 
     test('delivery fee only checked for goods, >= 0', () {
       expect(validateOfferDraft(draft(fee: 'abc'), const []), isEmpty);
-      expect(validateOfferDraft(draft(type: OfferType.good, fee: 'abc'), const [])['deliveryFee'],
-          'invalid');
+      expect(validateOfferDraft(draft(type: OfferType.good, fee: 'abc'), const [])['deliveryFee'], 'invalid');
       expect(validateOfferDraft(draft(type: OfferType.good, fee: '0'), const []), isEmpty);
     });
 
     test('characteristics: required, number, list', () {
       final defs = [brand, power, color];
-      final v = validateOfferDraft(
-          draft(attributes: {'a2': 'beaucoup', 'a3': 'Vert'}), defs);
+      final v = validateOfferDraft(draft(attributes: {'a2': 'beaucoup', 'a3': 'Vert'}), defs);
       expect(v, {'attr-a1': 'required', 'attr-a2': 'invalid', 'attr-a3': 'notInList'});
-      expect(
-          validateOfferDraft(draft(attributes: {'a1': 'Grohe', 'a2': '2,5', 'a3': 'Bleu'}), defs),
-          isEmpty);
+      expect(validateOfferDraft(draft(attributes: {'a1': 'Grohe', 'a2': '2,5', 'a3': 'Bleu'}), defs), isEmpty);
     });
   });
 
@@ -165,9 +157,11 @@ void main() {
   group('repositories', () {
     test('EP-022: GET /categories/{id}/attributes', () async {
       final log = <http.Request>[];
-      final repo = HttpCatalogRepository(apiWith((r) async => json([
-            {'id': 'a1', 'name': 'Marque', 'valueType': 'Texte', 'required': true}
-          ]), log));
+      final repo = HttpCatalogRepository(apiWith(
+          (r) async => json([
+                {'id': 'a1', 'name': 'Marque', 'valueType': 'Texte', 'required': true}
+              ]),
+          log));
       final defs = await repo.fetchCategoryAttributes('c 1');
       expect(log.single.url.path, '/api/v1/categories/c%201/attributes');
       expect(defs.single.name, 'Marque');
@@ -194,7 +188,9 @@ void main() {
 
     test('a parent category is refused locally; a leaf loads its characteristics', () async {
       final catalog = StubCatalogRepository(categories: tree)
-        ..attributes = {'c1': [brand]};
+        ..attributes = {
+          'c1': [brand]
+        };
       final c = make(StubMyOffers(), catalog);
       await c.selectCategory(tree.first);
       expect(c.category, isNull);
@@ -221,7 +217,12 @@ void main() {
 
     test('submit with local errors does not call the server', () async {
       final offers = StubMyOffers();
-      final c = make(offers, StubCatalogRepository()..attributes = {'c1': [brand]});
+      final c = make(
+          offers,
+          StubCatalogRepository()
+            ..attributes = {
+              'c1': [brand]
+            });
       await c.selectCategory(leaf);
       expect(await c.submit(draft(title: '')), isFalse);
       expect(c.issues.keys, containsAll(['title', 'attr-a1']));
@@ -239,8 +240,7 @@ void main() {
 
     test('server refusals: field errors on fields, other codes as failure', () async {
       final offers = StubMyOffers()
-        ..createError = ApiException(
-            status: 422, code: 'VALIDATION_FAILED', fieldErrors: [FieldError(field: 'title', code: 'INVALID')]);
+        ..createError = ApiException(status: 422, code: 'VALIDATION_FAILED', fieldErrors: [FieldError(field: 'title', code: 'INVALID')]);
       final c = make(offers, StubCatalogRepository()..attributes = {'c1': []});
       await c.selectCategory(leaf);
       expect(await c.submit(draft()), isFalse);
@@ -266,7 +266,9 @@ void main() {
       addTearDown(tester.view.reset);
       offers = StubMyOffers();
       catalog = StubCatalogRepository(categories: tree)
-        ..attributes = {'c1': [brand, color]};
+        ..attributes = {
+          'c1': [brand, color]
+        };
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.light(),
         home: Builder(
@@ -294,8 +296,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('fills the form, shows the characteristics of the category and creates the draft',
-        (tester) async {
+    testWidgets('fills the form, shows the characteristics of the category and creates the draft', (tester) async {
       await pump(tester);
       await chooseCategory(tester);
       expect(find.byKey(const Key('offer-form-attr-a1')), findsOneWidget);

@@ -17,8 +17,7 @@ typedef RegisterCall = ({
 class StubAuthRepository implements AuthRepository {
   AuthTokens loginTokens = const AuthTokens(accessToken: 'access-1', refreshToken: 'refresh-1');
   Object? loginError;
-  Future<AuthTokens> Function(String refreshToken) refreshHandler = (_) async =>
-      const AuthTokens(accessToken: 'access-2', refreshToken: 'refresh-2');
+  Future<AuthTokens> Function(String refreshToken) refreshHandler = (_) async => const AuthTokens(accessToken: 'access-2', refreshToken: 'refresh-2');
   Object? logoutError;
   void Function(String refreshToken)? onLogout;
 

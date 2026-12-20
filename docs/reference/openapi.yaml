@@ -5882,7 +5882,8 @@ components:
         offer:
           type: object
           description: 'offerSummary + champs : Ajoute description (string 2000), photoUrls (string[]), attributes ([{definitionId,
-            name, value}]) et status (StatutOffre, présent pour le propriétaire seulement)'
+            name, value}]) et status (StatutOffre, présent pour le propriétaire seulement) ; platformDeliveryFee (money, présent
+            si l''offre propose la livraison par ServNova : paramètre fraisLivraisonParVille, D78)'
         provider:
           allOf:
           - $ref: '#/components/schemas/providerSummary'

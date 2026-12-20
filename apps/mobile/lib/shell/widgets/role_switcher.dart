@@ -4,43 +4,44 @@ import '../../core/l10n/strings.dart';
 import '../../core/theme/app_colors.dart';
 import '../app_role.dart';
 
-/// The two role buttons (Client / Prestataire). The caller shows this widget
-/// only when the account may switch.
+/// One button per role the account holds (Client / Prestataire / Livreur).
+/// The caller shows this widget only when the account may switch.
 class RoleSwitcher extends StatelessWidget {
   const RoleSwitcher({
     super.key,
     required this.role,
     required this.onChanged,
+    this.roles = const [AppRole.client, AppRole.provider],
     this.axis = Axis.vertical,
   });
 
   final AppRole role;
+  final List<AppRole> roles;
   final ValueChanged<AppRole> onChanged;
   final Axis axis;
 
+  static IconData _icon(AppRole r) => switch (r) {
+        AppRole.client => Icons.person_outline,
+        AppRole.provider => Icons.storefront_outlined,
+        AppRole.courier => Icons.delivery_dining_outlined,
+      };
+
   @override
   Widget build(BuildContext context) {
-    final buttons = [
-      _RoleButton(
-        label: Strings.t('shell.role.client'),
-        icon: Icons.person_outline,
-        selected: role == AppRole.client,
-        onTap: () => onChanged(AppRole.client),
-      ),
-      _RoleButton(
-        label: Strings.t('shell.role.provider'),
-        icon: Icons.storefront_outlined,
-        selected: role == AppRole.provider,
-        onTap: () => onChanged(AppRole.provider),
-      ),
-    ];
+    final gap = SizedBox(width: axis == Axis.horizontal ? 8 : 0, height: axis == Axis.vertical ? 8 : 0);
     return Flex(
       direction: axis,
       mainAxisSize: MainAxisSize.min,
       children: [
-        buttons[0],
-        SizedBox(width: axis == Axis.horizontal ? 8 : 0, height: axis == Axis.vertical ? 8 : 0),
-        buttons[1],
+        for (final (i, r) in roles.indexed) ...[
+          if (i > 0) gap,
+          _RoleButton(
+            label: Strings.t('shell.role.${r.name}'),
+            icon: _icon(r),
+            selected: role == r,
+            onTap: () => onChanged(r),
+          ),
+        ],
       ],
     );
   }
@@ -83,9 +84,7 @@ class _RoleButton extends StatelessWidget {
                   const SizedBox(height: 4),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(label,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: fg, fontWeight: FontWeight.w700)),
+                    child: Text(label, style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w700)),
                   ),
                 ]),
               ),

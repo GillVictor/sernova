@@ -56,12 +56,10 @@ class ApiClient {
     return u.replace(path: path);
   }
 
-  Future<Object?> getJson(String path, {Map<String, String> query = const {}}) =>
-      _send('GET', path, query: query);
+  Future<Object?> getJson(String path, {Map<String, String> query = const {}}) => _send('GET', path, query: query);
 
   /// [headers] carries e.g. `Idempotency-Key` (EP-051) or `If-Match`.
-  Future<Object?> postJson(String path, {Object? body, Map<String, String> headers = const {}}) =>
-      _send('POST', path, body: body, headers: headers);
+  Future<Object?> postJson(String path, {Object? body, Map<String, String> headers = const {}}) => _send('POST', path, body: body, headers: headers);
 
   Future<Object?> patchJson(String path, {Object? body}) => _send('PATCH', path, body: body);
 
@@ -69,8 +67,7 @@ class ApiClient {
 
   /// Multipart upload (EP-024). Same token and 401 handling as the JSON calls;
   /// the answer is JSON. The time limit is longer than for a JSON call.
-  Future<Object?> postMultipart(String path, FileUpload upload) =>
-      _send('POST', path, upload: upload);
+  Future<Object?> postMultipart(String path, FileUpload upload) => _send('POST', path, upload: upload);
 
   /// Sends the request; on a 401 for a request that carried a token, asks
   /// [onUnauthorized] to renew it and tries once more. Routes under `/auth/`

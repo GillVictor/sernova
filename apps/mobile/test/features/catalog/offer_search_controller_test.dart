@@ -10,8 +10,7 @@ import '../../support/stub_catalog_repository.dart';
 
 const _tick = Duration(milliseconds: 80);
 
-OfferSearchController make(StubCatalogRepository repo, {Duration? debounce}) =>
-    OfferSearchController(
+OfferSearchController make(StubCatalogRepository repo, {Duration? debounce}) => OfferSearchController(
       repository: repo,
       debounce: debounce ?? const Duration(milliseconds: 20),
       pageSize: 2,
@@ -59,9 +58,7 @@ void main() {
 
   test('loadMore appends the next page using the cursor, then stops', () async {
     final repo = StubCatalogRepository(onSearch: (q) async {
-      return q.cursor == null
-          ? OfferSearchPage(items: [makeItem('1'), makeItem('2')], nextCursor: 'c1')
-          : OfferSearchPage(items: [makeItem('3')]);
+      return q.cursor == null ? OfferSearchPage(items: [makeItem('1'), makeItem('2')], nextCursor: 'c1') : OfferSearchPage(items: [makeItem('3')]);
     });
     final c = make(repo);
     await c.refresh();
@@ -115,8 +112,7 @@ void main() {
 
   test('errors become a SearchFailure with the contract code', () async {
     final repo = StubCatalogRepository(
-      onSearch: (q) async =>
-          throw const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 7),
+      onSearch: (q) async => throw const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 7),
     );
     final c = make(repo);
     await c.refresh();

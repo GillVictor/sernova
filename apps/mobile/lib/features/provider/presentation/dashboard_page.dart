@@ -118,11 +118,9 @@ class _ProviderDashboardPageState extends State<ProviderDashboardPage> {
                       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(Strings.t('provider.dashboard.title'),
-                                style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+                            Text(Strings.t('provider.dashboard.title'), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
                             const SizedBox(height: 4),
-                            Text(Strings.t('provider.dashboard.subtitle'),
-                                style: t.bodyLarge?.copyWith(color: AppColors.muted)),
+                            Text(Strings.t('provider.dashboard.subtitle'), style: t.bodyLarge?.copyWith(color: AppColors.muted)),
                           ]),
                         ),
                         const SizedBox(width: 8),
@@ -177,7 +175,8 @@ class _Stats extends StatelessWidget {
             : v;
 
     return Column(children: [
-      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: _StatCard(
             label: Strings.t('provider.dashboard.stats.inProgress.label'),
@@ -194,23 +193,20 @@ class _Stats extends StatelessWidget {
             label: Strings.t('provider.dashboard.stats.available.label'),
             value: _count(c.available),
             color: AppColors.primary,
-            tag: (c.available.hasData && c.available.data!.value > 0)
-                ? Strings.t('provider.dashboard.stats.available.tag')
-                : null,
+            tag: (c.available.hasData && c.available.data!.value > 0) ? Strings.t('provider.dashboard.stats.available.tag') : null,
             tagColor: const Color(0xFF0B6E8A),
             tagBackground: const Color(0xFFE3F4F9),
           ),
         ),
       ])),
       const SizedBox(height: 14),
-      IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(
           child: _StatCard(
             label: Strings.t('provider.dashboard.stats.completion.label'),
-            value: profileValue(completion == null
-                ? null
-                : Strings.t('provider.dashboard.stats.percent',
-                    params: {'n': completion.clamp(0, 100).round()})),
+            value: profileValue(
+                completion == null ? null : Strings.t('provider.dashboard.stats.percent', params: {'n': completion.clamp(0, 100).round()})),
             color: AppColors.success,
             tag: completion == null ? null : Strings.t('provider.dashboard.stats.completion.tag'),
             tagColor: AppColors.success,
@@ -224,9 +220,7 @@ class _Stats extends StatelessWidget {
             value: profileValue(rating == null ? null : formatRating(rating)),
             color: const Color(0xFFF59E0B),
             suffix: rating == null ? null : Strings.t('provider.dashboard.stats.rating.outOf'),
-            trailing: rating == null
-                ? null
-                : const Icon(Icons.star, color: Color(0xFFF59E0B), size: 26),
+            trailing: rating == null ? null : const Icon(Icons.star, color: Color(0xFFF59E0B), size: 26),
           ),
         ),
       ])),
@@ -274,8 +268,7 @@ class _StatCard extends StatelessWidget {
         const SizedBox(height: 14),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Flexible(
-            child: Text(value,
-                style: t.headlineLarge?.copyWith(color: color, fontWeight: FontWeight.w800)),
+            child: Text(value, style: t.headlineLarge?.copyWith(color: color, fontWeight: FontWeight.w800)),
           ),
           if (suffix != null) ...[
             const SizedBox(width: 6),
@@ -288,10 +281,8 @@ class _StatCard extends StatelessWidget {
           if (tag != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                  color: tagBackground, borderRadius: BorderRadius.circular(12)),
-              child: Text(tag!,
-                  style: t.labelLarge?.copyWith(color: tagColor, fontWeight: FontWeight.w700)),
+              decoration: BoxDecoration(color: tagBackground, borderRadius: BorderRadius.circular(12)),
+              child: Text(tag!, style: t.labelLarge?.copyWith(color: tagColor, fontWeight: FontWeight.w700)),
             ),
           if (trailing != null) trailing!,
         ]),
@@ -324,8 +315,7 @@ class _SectionError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-        Text(Strings.t('provider.dashboard.sectionError'),
-            style: const TextStyle(color: AppColors.muted)),
+        Text(Strings.t('provider.dashboard.sectionError'), style: const TextStyle(color: AppColors.muted)),
         TextButton(onPressed: onRetry, child: Text(Strings.t('common.retry'))),
       ]);
 }
@@ -349,25 +339,21 @@ class _OrdersCard extends StatelessWidget {
           const Icon(Icons.circle, size: 12, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(Strings.t('provider.dashboard.orders.title'),
-                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            child: Text(Strings.t('provider.dashboard.orders.title'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           ),
           if (s.hasData && items.isNotEmpty)
-            Text(Strings.t('provider.dashboard.orders.recent', params: {'n': items.length}),
-                style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+            Text(Strings.t('provider.dashboard.orders.recent', params: {'n': items.length}), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
         ]),
         const SizedBox(height: 8),
         if (s.isLoading)
-          const Padding(
-              padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+          const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
         else if (s.hasFailed)
           Center(child: _SectionError(onRetry: c.load))
         else if (items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Center(
-              child: Text(Strings.t('provider.dashboard.orders.empty'),
-                  style: const TextStyle(color: AppColors.muted)),
+              child: Text(Strings.t('provider.dashboard.orders.empty'), style: const TextStyle(color: AppColors.muted)),
             ),
           )
         else
@@ -409,43 +395,38 @@ class _OrderRow extends StatelessWidget {
       container: true,
       button: onTap != null,
       child: InkWell(
-      onTap: onTap,
-      child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text.rich(TextSpan(children: [
-              TextSpan(
-                  text: '${order.reference}  ',
-                  style: t.titleMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
-              TextSpan(text: order.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            ])),
-            if (order.counterpartName != null && order.counterpartName!.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                  Strings.t('provider.dashboard.orders.client',
-                      params: {'name': order.counterpartName!}),
-                  style: t.bodyMedium?.copyWith(color: AppColors.muted)),
-            ],
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text.rich(TextSpan(children: [
+                  TextSpan(text: '${order.reference}  ', style: t.titleMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                  TextSpan(text: order.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                ])),
+                if (order.counterpartName != null && order.counterpartName!.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(Strings.t('provider.dashboard.orders.client', params: {'name': order.counterpartName!}),
+                      style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+                ],
+              ]),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: style.background,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: style.border),
+              ),
+              child: Text(orderStatusLabel(order.status), style: t.labelLarge?.copyWith(color: style.foreground, fontWeight: FontWeight.w700)),
+            ),
           ]),
         ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: style.background,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: style.border),
-          ),
-          child: Text(orderStatusLabel(order.status),
-              style: t.labelLarge?.copyWith(color: style.foreground, fontWeight: FontWeight.w700)),
-        ),
-      ]),
-      ),
       ),
     );
   }
@@ -469,28 +450,24 @@ class _NotificationsCard extends StatelessWidget {
           const Icon(Icons.notifications_none, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(Strings.t('provider.dashboard.notifications.title'),
-                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            child: Text(Strings.t('provider.dashboard.notifications.title'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           ),
           if (c.unread > 0)
             TextButton(
               onPressed: c.markAllRead,
-              child: Text(Strings.t('provider.dashboard.notifications.markAllRead'),
-                  style: const TextStyle(fontWeight: FontWeight.w600)),
+              child: Text(Strings.t('provider.dashboard.notifications.markAllRead'), style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
         ]),
         const Divider(color: AppColors.border),
         if (s.isLoading)
-          const Padding(
-              padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+          const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
         else if (s.hasFailed)
           Center(child: _SectionError(onRetry: c.load))
         else if (items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Center(
-              child: Text(Strings.t('provider.dashboard.notifications.empty'),
-                  style: const TextStyle(color: AppColors.muted)),
+              child: Text(Strings.t('provider.dashboard.notifications.empty'), style: const TextStyle(color: AppColors.muted)),
             ),
           )
         else
@@ -510,18 +487,14 @@ class _NotificationsCard extends StatelessWidget {
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 6, right: 12),
-                      child: Icon(Icons.circle,
-                          size: 12, color: n.read ? AppColors.border : AppColors.primary),
+                      child: Icon(Icons.circle, size: 12, color: n.read ? AppColors.border : AppColors.primary),
                     ),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(n.content,
-                            style: t.titleMedium?.copyWith(
-                                fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
+                        Text(n.content, style: t.titleMedium?.copyWith(fontWeight: n.read ? FontWeight.w500 : FontWeight.w700)),
                         if (n.createdAt != null) ...[
                           const SizedBox(height: 4),
-                          Text(relativeTime(now(), n.createdAt!),
-                              style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+                          Text(relativeTime(now(), n.createdAt!), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
                         ],
                       ]),
                     ),

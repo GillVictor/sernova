@@ -39,9 +39,11 @@ class _CategorySheetState extends State<CategorySheet> {
         future: _future,
         builder: (context, snap) {
           if (snap.hasError) {
-            return _error(context, () => setState(() {
-                  _future = widget.controller.loadCategories();
-                }));
+            return _error(
+                context,
+                () => setState(() {
+                      _future = widget.controller.loadCategories();
+                    }));
           }
           if (!snap.hasData) {
             return const Padding(
@@ -53,20 +55,14 @@ class _CategorySheetState extends State<CategorySheet> {
           return ListView(shrinkWrap: true, children: [
             ListTile(
               title: Text(Strings.t('search.fields.category.all')),
-              trailing: selectedId == null
-                  ? const Icon(Icons.check, color: AppColors.primary)
-                  : null,
+              trailing: selectedId == null ? const Icon(Icons.check, color: AppColors.primary) : null,
               onTap: () => Navigator.pop(context, const SheetResult<CategoryNode>(null)),
             ),
             for (final (node, depth) in rows)
               ListTile(
                 contentPadding: EdgeInsets.only(left: 16.0 + depth * 20, right: 16),
-                title: Text(node.name,
-                    style: TextStyle(
-                        fontWeight: depth == 0 ? FontWeight.w700 : FontWeight.w400)),
-                trailing: node.id == selectedId
-                    ? const Icon(Icons.check, color: AppColors.primary)
-                    : null,
+                title: Text(node.name, style: TextStyle(fontWeight: depth == 0 ? FontWeight.w700 : FontWeight.w400)),
+                trailing: node.id == selectedId ? const Icon(Icons.check, color: AppColors.primary) : null,
                 onTap: () => Navigator.pop(context, SheetResult<CategoryNode>(node)),
               ),
           ]);

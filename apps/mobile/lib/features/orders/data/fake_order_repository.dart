@@ -12,11 +12,21 @@ class FakeOrderRepository implements OrderRepository {
   FakeOrderRepository({DateTime Function()? now, this.role = 'provider'}) : _now = now ?? DateTime.now {
     final t = _now().toUtc();
     _orders['o1'] = Order(
-      id: 'o1', reference: 'CMD-2026-000012', offerId: 'off1', title: 'Réparation de fuite',
-      status: TransactionStatus.pending, role: role, counterpartName: 'Jordan M.', lines: const [],
-      plannedPaymentMode: PaymentMode.cash, expiresAt: t.add(const Duration(hours: 23, minutes: 41)),
-      locationName: 'Bacongo, Brazzaville', details: "Fuite sous l'évier de la cuisine.",
-      desiredStart: t.add(const Duration(days: 1)), createdAt: t, updatedAt: t,
+      id: 'o1',
+      reference: 'CMD-2026-000012',
+      offerId: 'off1',
+      title: 'Réparation de fuite',
+      status: TransactionStatus.pending,
+      role: role,
+      counterpartName: 'Jordan M.',
+      lines: const [],
+      plannedPaymentMode: PaymentMode.cash,
+      expiresAt: t.add(const Duration(hours: 23, minutes: 41)),
+      locationName: 'Bacongo, Brazzaville',
+      details: "Fuite sous l'évier de la cuisine.",
+      desiredStart: t.add(const Duration(days: 1)),
+      createdAt: t,
+      updatedAt: t,
     );
   }
 
@@ -41,8 +51,8 @@ class FakeOrderRepository implements OrderRepository {
         items: [
           for (final p in _prestations.values.toList().reversed)
             if (status == null || p.status == status)
-              OrderSummary(id: p.id, reference: p.reference, title: p.title, status: p.status,
-                  counterpartName: p.counterpartName, total: p.terms.price),
+              OrderSummary(
+                  id: p.id, reference: p.reference, title: p.title, status: p.status, counterpartName: p.counterpartName, total: p.terms.price),
         ].take(limit).toList(),
       );
 
@@ -61,12 +71,22 @@ class FakeOrderRepository implements OrderRepository {
     if (replay != null) return replay;
     final t = _now().toUtc();
     final order = Order(
-      id: 'k$idempotencyKey', reference: 'CMD-2026-${(_next++).toString().padLeft(6, '0')}', offerId: offerId,
-      title: 'Commande', status: TransactionStatus.pending, role: 'client', counterpartName: 'Démo Plomberie',
+      id: 'k$idempotencyKey',
+      reference: 'CMD-2026-${(_next++).toString().padLeft(6, '0')}',
+      offerId: offerId,
+      title: 'Commande',
+      status: TransactionStatus.pending,
+      role: 'client',
+      counterpartName: 'Démo Plomberie',
       lines: [for (final e in input.quantities.entries) OrderLine(itemId: e.key, designation: e.key, quantity: e.value)],
-      handover: input.handover, address: input.address, desiredStart: input.desiredStart,
-      plannedPaymentMode: input.paymentMode, details: input.details,
-      expiresAt: t.add(const Duration(hours: 48)), createdAt: t, updatedAt: t,
+      handover: input.handover,
+      address: input.address,
+      desiredStart: input.desiredStart,
+      plannedPaymentMode: input.paymentMode,
+      details: input.details,
+      expiresAt: t.add(const Duration(hours: 48)),
+      createdAt: t,
+      updatedAt: t,
     );
     _orders[order.id] = order;
     return order;
@@ -77,11 +97,26 @@ class FakeOrderRepository implements OrderRepository {
 
   Order _set(Order o, TransactionStatus status, {String? reason, String? prestationId, String? address}) {
     final next = Order(
-      id: o.id, reference: o.reference, offerId: o.offerId, title: o.title, status: status, role: o.role,
-      counterpartName: o.counterpartName, lines: o.lines, linesTotal: o.linesTotal, handover: o.handover,
-      address: address ?? o.address, locationName: o.locationName, desiredStart: o.desiredStart,
-      plannedPaymentMode: o.plannedPaymentMode, details: o.details, expiresAt: o.expiresAt, reason: reason ?? o.reason,
-      prestationId: prestationId ?? o.prestationId, createdAt: o.createdAt, updatedAt: _now().toUtc(),
+      id: o.id,
+      reference: o.reference,
+      offerId: o.offerId,
+      title: o.title,
+      status: status,
+      role: o.role,
+      counterpartName: o.counterpartName,
+      lines: o.lines,
+      linesTotal: o.linesTotal,
+      handover: o.handover,
+      address: address ?? o.address,
+      locationName: o.locationName,
+      desiredStart: o.desiredStart,
+      plannedPaymentMode: o.plannedPaymentMode,
+      details: o.details,
+      expiresAt: o.expiresAt,
+      reason: reason ?? o.reason,
+      prestationId: prestationId ?? o.prestationId,
+      createdAt: o.createdAt,
+      updatedAt: _now().toUtc(),
     );
     _orders[o.id] = next;
     return next;
@@ -102,11 +137,22 @@ class FakeOrderRepository implements OrderRepository {
     final pid = _id('p');
     _set(o, TransactionStatus.accepted, prestationId: pid, address: '12 rue Mbochi, Bacongo');
     final p = Prestation(
-      id: pid, reference: 'SN-2026-${_next.toString().padLeft(6, '0')}', title: o.title,
-      status: TransactionStatus.awaitingTerms, role: o.role, orderId: o.id, counterpartName: o.counterpartName,
-      terms: FrozenTerms(description: terms.description, price: terms.price, deposit: terms.deposit, delay: terms.delay,
-          startsAt: terms.startDate, commissionRate: 5),
-      termsDeadline: _now().toUtc().add(const Duration(hours: 48)), version: 0,
+      id: pid,
+      reference: 'SN-2026-${_next.toString().padLeft(6, '0')}',
+      title: o.title,
+      status: TransactionStatus.awaitingTerms,
+      role: o.role,
+      orderId: o.id,
+      counterpartName: o.counterpartName,
+      terms: FrozenTerms(
+          description: terms.description,
+          price: terms.price,
+          deposit: terms.deposit,
+          delay: terms.delay,
+          startsAt: terms.startDate,
+          commissionRate: 5),
+      termsDeadline: _now().toUtc().add(const Duration(hours: 48)),
+      version: 0,
     );
     _prestations[pid] = p;
     _log(pid, null, 'EnAttente', 'client');
@@ -127,8 +173,7 @@ class FakeOrderRepository implements OrderRepository {
   Future<Order> cancelOrder(String id) async => _set(_pending(id), TransactionStatus.cancelled);
 
   @override
-  Future<Prestation> getPrestation(String id) async =>
-      _prestations[id] ?? (throw const ApiException(status: 404, code: 'NOT_FOUND'));
+  Future<Prestation> getPrestation(String id) async => _prestations[id] ?? (throw const ApiException(status: 404, code: 'NOT_FOUND'));
 
   @override
   Future<List<HistoryLine>> history(String prestationId) async => List.of(_history[prestationId] ?? const []);
@@ -137,8 +182,7 @@ class FakeOrderRepository implements OrderRepository {
   Future<List<Evidence>> evidence(String prestationId) async => List.of(_evidence[prestationId] ?? const []);
 
   Evidence _addEvidence(String prestationId, EvidenceType type, {String? url, String? fileId, String? description}) {
-    final e = Evidence(id: _id('e'), type: type, url: url, fileId: fileId, description: description,
-        author: role, createdAt: _now().toUtc());
+    final e = Evidence(id: _id('e'), type: type, url: url, fileId: fileId, description: description, author: role, createdAt: _now().toUtc());
     (_evidence[prestationId] ??= []).add(e);
     return e;
   }
@@ -148,8 +192,7 @@ class FakeOrderRepository implements OrderRepository {
       _addEvidence(prestationId, EvidenceType.link, url: url, description: description);
 
   @override
-  Future<Evidence> addFileEvidence(String prestationId,
-          {required EvidenceType type, required PickedFile file, String? description}) async =>
+  Future<Evidence> addFileEvidence(String prestationId, {required EvidenceType type, required PickedFile file, String? description}) async =>
       _addEvidence(prestationId, type, fileId: _id('f'), description: description ?? file.name);
 
   @override
@@ -161,9 +204,17 @@ class FakeOrderRepository implements OrderRepository {
     if (action == PrestationAction.proposeResume) {
       if (!p.canProposeResume) throw const ApiException(status: 409, code: 'RESUME_NOT_ALLOWED');
       final proposed = Prestation(
-        id: p.id, reference: p.reference, title: p.title, status: p.status, role: p.role, orderId: p.orderId,
-        counterpartName: p.counterpartName, terms: p.terms, version: p.version + 1,
-        revokedBy: p.revokedBy, resumeProposedAt: _now().toUtc(),
+        id: p.id,
+        reference: p.reference,
+        title: p.title,
+        status: p.status,
+        role: p.role,
+        orderId: p.orderId,
+        counterpartName: p.counterpartName,
+        terms: p.terms,
+        version: p.version + 1,
+        revokedBy: p.revokedBy,
+        resumeProposedAt: _now().toUtc(),
       );
       _prestations[p.id] = proposed;
       return proposed;
@@ -183,8 +234,15 @@ class FakeOrderRepository implements OrderRepository {
       throw const ApiException(status: 422, code: 'EVIDENCE_REQUIRED');
     }
     final next = Prestation(
-      id: p.id, reference: p.reference, title: p.title, status: to, role: p.role, orderId: p.orderId,
-      counterpartName: p.counterpartName, terms: p.terms, termsDeadline: p.termsDeadline,
+      id: p.id,
+      reference: p.reference,
+      title: p.title,
+      status: to,
+      role: p.role,
+      orderId: p.orderId,
+      counterpartName: p.counterpartName,
+      terms: p.terms,
+      termsDeadline: p.termsDeadline,
       validationDeadline: to == TransactionStatus.completed ? _now().toUtc().add(const Duration(hours: 72)) : p.validationDeadline,
       version: p.version + 1,
       revokedBy: to == TransactionStatus.revoked ? role : p.revokedBy,
@@ -206,12 +264,25 @@ class FakeOrderRepository implements OrderRepository {
       PrestationReviews? reviews}) {
     final id = _id('p');
     final p = Prestation(
-      id: id, reference: 'SN-2026-000042', title: 'Réparation de fuite', status: status, role: role,
+      id: id,
+      reference: 'SN-2026-000042',
+      title: 'Réparation de fuite',
+      status: status,
+      role: role,
       counterpartName: role == 'client' ? 'Démo Plomberie' : 'Jordan M.',
-      terms: FrozenTerms(description: 'Remplacement du joint et du siphon.', price: const Money(amount: 15000, currency: 'XAF'),
-          deposit: deposit, delay: '2 h', startsAt: _now().toUtc().add(const Duration(days: 1))),
-      termsDeadline: _now().toUtc().add(const Duration(hours: 48)), version: 1,
-      orderId: orderId, revokedBy: revokedBy, validationDeadline: validationDeadline, dispute: dispute, reviews: reviews,
+      terms: FrozenTerms(
+          description: 'Remplacement du joint et du siphon.',
+          price: const Money(amount: 15000, currency: 'XAF'),
+          deposit: deposit,
+          delay: '2 h',
+          startsAt: _now().toUtc().add(const Duration(days: 1))),
+      termsDeadline: _now().toUtc().add(const Duration(hours: 48)),
+      version: 1,
+      orderId: orderId,
+      revokedBy: revokedBy,
+      validationDeadline: validationDeadline,
+      dispute: dispute,
+      reviews: reviews,
     );
     _prestations[id] = p;
     _log(id, null, status.wire, 'provider');

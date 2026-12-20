@@ -21,8 +21,7 @@ class ApiRoutes {
   static const files = '/files'; // EP-024
   static const myOffers = '/offers/mine'; // EP-030
   static String offerItems(String id) => '${offer(id)}/items'; // EP-031
-  static String offerItem(String id, String itemId) =>
-      '${offerItems(id)}/${Uri.encodeComponent(itemId)}'; // EP-032
+  static String offerItem(String id, String itemId) => '${offerItems(id)}/${Uri.encodeComponent(itemId)}'; // EP-032
   static String offerPublish(String id) => '${offer(id)}/publish'; // EP-028
   static String offerDeactivate(String id) => '${offer(id)}/deactivate'; // EP-029
   static const myPrestations = '/prestations'; // EP-065
@@ -33,15 +32,13 @@ class ApiRoutes {
   static String prestation(String id) => '$myPrestations/${Uri.encodeComponent(id)}'; // EP-066
   static String prestationHistory(String id) => '${prestation(id)}/history'; // EP-067
   static String prestationEvidence(String id) => '${prestation(id)}/evidence'; // EP-063, EP-068
-  static String prestationAction(String id, String action) =>
-      '${prestation(id)}/$action'; // EP-062, EP-064, EP-069, EP-118 to EP-120
+  static String prestationAction(String id, String action) => '${prestation(id)}/$action'; // EP-062, EP-064, EP-069, EP-118 to EP-120
   static String prestationPayments(String id) => '${prestation(id)}/payments'; // EP-055
   static String prestationDisputes(String id) => '${prestation(id)}/disputes'; // EP-070
   static String prestationReviews(String id) => '${prestation(id)}/reviews'; // EP-073
   static String dispute(String id) => '/disputes/${Uri.encodeComponent(id)}'; // EP-072
   static String disputeEvidence(String id) => '${dispute(id)}/evidence'; // EP-071
-  static String paymentAction(String id, String action) =>
-      '/payments/${Uri.encodeComponent(id)}/$action'; // EP-056, EP-057, EP-121
+  static String paymentAction(String id, String action) => '/payments/${Uri.encodeComponent(id)}/$action'; // EP-056, EP-057, EP-121
   static const myCommissions = '/me/commissions'; // EP-059
   static const myMandate = '/me/mandate'; // EP-060, EP-122
   static String fileLink(String fileId) => '$files/${Uri.encodeComponent(fileId)}/url'; // EP-025
@@ -57,12 +54,16 @@ class ApiRoutes {
   static const notifications = '/notifications'; // EP-109
   static const notificationsUnreadCount = '/notifications/unread-count'; // EP-110
   static const notificationsReadAll = '/notifications/read-all'; // EP-112
-  static String notificationRead(String id) =>
-      '/notifications/${Uri.encodeComponent(id)}/read'; // EP-111
-  static String categoryAttributes(String id) =>
-      '$categories/${Uri.encodeComponent(id)}/attributes'; // EP-022
+  static String notificationRead(String id) => '/notifications/${Uri.encodeComponent(id)}/read'; // EP-111
+  static String categoryAttributes(String id) => '$categories/${Uri.encodeComponent(id)}/attributes'; // EP-022
   static String offer(String id) => '/offers/${Uri.encodeComponent(id)}'; // EP-037
   static String provider(String id) => '/providers/${Uri.encodeComponent(id)}'; // EP-019
   static String providerReviews(String id) => '${provider(id)}/reviews'; // EP-020
+  static const activateCourier = '/users/me/courier'; // EP-124
+  static String deliveryCode(String prestationId) => '${prestation(prestationId)}/delivery-code'; // EP-097
+  static String prestationReady(String prestationId) => '${prestation(prestationId)}/ready'; // EP-098
+  static const availableDeliveries = '/deliveries/available'; // EP-099
+  static const myDeliveries = '/deliveries/mine'; // EP-128
+  static String deliveryAction(String id, String action) => '/deliveries/${Uri.encodeComponent(id)}/$action'; // EP-100 to EP-103
   // EP-036 GET /offers/map comes with the map task.
 }

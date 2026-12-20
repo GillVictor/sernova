@@ -28,8 +28,7 @@ class Money {
   }
 
   @override
-  bool operator ==(Object other) =>
-      other is Money && other.amount == amount && other.currency == currency;
+  bool operator ==(Object other) => other is Money && other.amount == amount && other.currency == currency;
 
   @override
   int get hashCode => Object.hash(amount, currency);

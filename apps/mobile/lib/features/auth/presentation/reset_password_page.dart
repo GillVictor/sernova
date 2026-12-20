@@ -46,13 +46,9 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   String? get _codeIssue => _submitted && _code.text.trim().isEmpty ? _v('codeRequired') : null;
   String? get _passwordIssue => _submitted && _password.text.isEmpty ? _v('passwordRequired') : null;
-  String? get _confirmIssue =>
-      _submitted && _password.text.isNotEmpty && _confirm.text != _password.text
-          ? _v('passwordMismatch')
-          : null;
+  String? get _confirmIssue => _submitted && _password.text.isNotEmpty && _confirm.text != _password.text ? _v('passwordMismatch') : null;
 
-  bool get _valid =>
-      _code.text.trim().isNotEmpty && _password.text.isNotEmpty && _confirm.text == _password.text;
+  bool get _valid => _code.text.trim().isNotEmpty && _password.text.isNotEmpty && _confirm.text == _password.text;
 
   Future<void> _submit() async {
     setState(() {
@@ -162,9 +158,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                           error: _passwordIssue,
                           busy: c.busy,
                           suffix: IconButton(
-                            tooltip: Strings.t(_showPassword
-                                ? 'auth.reset.fields.newPassword.hide'
-                                : 'auth.reset.fields.newPassword.show'),
+                            tooltip: Strings.t(_showPassword ? 'auth.reset.fields.newPassword.hide' : 'auth.reset.fields.newPassword.show'),
                             icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
                             onPressed: () => setState(() => _showPassword = !_showPassword),
                           ),

@@ -28,8 +28,7 @@ Future<void> pumpAccount(WidgetTester tester, StubSpace s, {VoidCallback? onActi
   await tester.pumpAndSettle();
 }
 
-StubSpace simpleClient() => StubSpace()
-  ..account = const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown);
+StubSpace simpleClient() => StubSpace()..account = const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown);
 
 void main() {
   setUpAll(() async {

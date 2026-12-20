@@ -68,9 +68,15 @@ void main() {
     });
 
     test('who may contest: either party while it runs, the client only once completed and before the deadline', () {
-      Prestation p(String status, String role) =>
-          Prestation.fromJson({'id': 'p', 'reference': 'r', 'title': 't', 'status': status, 'role': role, 'terms': const <String, dynamic>{},
-            'validationDeadline': _now.add(const Duration(hours: 1)).toIso8601String()});
+      Prestation p(String status, String role) => Prestation.fromJson({
+            'id': 'p',
+            'reference': 'r',
+            'title': 't',
+            'status': status,
+            'role': role,
+            'terms': const <String, dynamic>{},
+            'validationDeadline': _now.add(const Duration(hours: 1)).toIso8601String()
+          });
       expect(p('EnCours', 'provider').canContest(_now), isTrue);
       expect(p('Terminee', 'client').canContest(_now), isTrue);
       expect(p('Terminee', 'client').canContest(_now.add(const Duration(hours: 2))), isFalse);

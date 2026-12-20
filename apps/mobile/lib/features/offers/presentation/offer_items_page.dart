@@ -73,8 +73,7 @@ class _OfferItemsPageState extends State<OfferItemsPage> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(Strings.error(_c.failure!.code, retryAfterSeconds: _c.failure!.retryAfterSeconds),
-                  textAlign: TextAlign.center),
+              Text(Strings.error(_c.failure!.code, retryAfterSeconds: _c.failure!.retryAfterSeconds), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               OutlinedButton(
                 key: const Key('items-retry'),
@@ -97,8 +96,7 @@ class _OfferItemsPageState extends State<OfferItemsPage> {
           if (_c.items.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
-              child: Text(Strings.t('offers.items.empty'),
-                  textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+              child: Text(Strings.t('offers.items.empty'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
             ),
           for (final i in _c.items) _ItemRow(item: i, c: _c, onEdit: () => _openSheet(i)),
         ]);
@@ -128,9 +126,7 @@ class _ItemRow extends StatelessWidget {
               Text(item.price?.format() ?? '—', style: t.bodyMedium?.copyWith(color: AppColors.muted)),
               Text(
                 Strings.t(item.available ? 'offers.items.available' : 'offers.items.unavailable'),
-                style: t.bodySmall?.copyWith(
-                    color: item.available ? AppColors.success : AppColors.danger,
-                    fontWeight: FontWeight.w600),
+                style: t.bodySmall?.copyWith(color: item.available ? AppColors.success : AppColors.danger, fontWeight: FontWeight.w600),
               ),
             ]),
           ),
@@ -168,9 +164,7 @@ class ItemThumbnail extends StatelessWidget {
     );
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: url == null
-          ? placeholder
-          : Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder),
+      child: url == null ? placeholder : Image.network(url!, width: size, height: size, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder),
     );
   }
 }
@@ -280,7 +274,11 @@ class _ItemSheetState extends State<_ItemSheet> {
                 _photo != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.memory(_photo!.bytes, key: const Key('item-photo-preview'), width: 72, height: 72, fit: BoxFit.cover,
+                        child: Image.memory(_photo!.bytes,
+                            key: const Key('item-photo-preview'),
+                            width: 72,
+                            height: 72,
+                            fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const ItemThumbnail(url: null, size: 72)),
                       )
                     : ItemThumbnail(url: _removePhoto ? null : widget.item?.photoUrl, size: 72),

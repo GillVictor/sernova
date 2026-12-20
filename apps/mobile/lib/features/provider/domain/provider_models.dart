@@ -61,8 +61,7 @@ class CategoryRef {
   final String id;
   final String name;
 
-  factory CategoryRef.fromJson(Map<String, dynamic> j) =>
-      CategoryRef(id: j['id'] as String, name: (j['name'] as String?) ?? '');
+  factory CategoryRef.fromJson(Map<String, dynamic> j) => CategoryRef(id: j['id'] as String, name: (j['name'] as String?) ?? '');
 }
 
 /// EP-014 `providerProfile` (complete, own profile). Field names are

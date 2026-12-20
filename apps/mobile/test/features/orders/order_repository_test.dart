@@ -13,23 +13,58 @@ import 'package:servnova_mobile/features/orders/domain/order_models.dart';
 import '../provider/http_repositories_test.dart' show apiWith, json;
 
 Map<String, dynamic> orderJson({String status = 'EnAttente', String role = 'provider', String? address}) => {
-      'id': 'o1', 'reference': 'CMD-2026-000012', 'offerId': 'off1', 'title': 'Réparation de fuite', 'status': status,
-      'role': role, 'counterpartName': 'Jordan M.', 'lines': [], 'linesTotal': null, 'handoverMode': null,
-      'address': address, 'locationId': 'l1', 'locationName': 'Bacongo', 'desiredStart': '2026-12-19T10:00:00Z',
-      'plannedPaymentMode': 'Especes', 'details': 'Fuite', 'expiresAt': '2026-12-20T09:00:00Z', 'cancelledBy': null,
-      'reason': null, 'prestationId': null, 'version': 1, 'createdAt': '2026-12-18T09:00:00Z', 'updatedAt': '2026-12-18T09:00:00Z',
+      'id': 'o1',
+      'reference': 'CMD-2026-000012',
+      'offerId': 'off1',
+      'title': 'Réparation de fuite',
+      'status': status,
+      'role': role,
+      'counterpartName': 'Jordan M.',
+      'lines': [],
+      'linesTotal': null,
+      'handoverMode': null,
+      'address': address,
+      'locationId': 'l1',
+      'locationName': 'Bacongo',
+      'desiredStart': '2026-12-19T10:00:00Z',
+      'plannedPaymentMode': 'Especes',
+      'details': 'Fuite',
+      'expiresAt': '2026-12-20T09:00:00Z',
+      'cancelledBy': null,
+      'reason': null,
+      'prestationId': null,
+      'version': 1,
+      'createdAt': '2026-12-18T09:00:00Z',
+      'updatedAt': '2026-12-18T09:00:00Z',
     };
 
 Map<String, dynamic> prestationJson({String status = 'EnAttenteDeValidation', String role = 'client'}) => {
-      'id': 'p1', 'reference': 'SN-2026-000007', 'origin': 'Commande', 'orderId': 'o1', 'title': 'Réparation de fuite',
-      'status': status, 'role': role, 'counterpartName': 'Démo Plomberie',
+      'id': 'p1',
+      'reference': 'SN-2026-000007',
+      'origin': 'Commande',
+      'orderId': 'o1',
+      'title': 'Réparation de fuite',
+      'status': status,
+      'role': role,
+      'counterpartName': 'Démo Plomberie',
       'terms': {
-        'description': 'Joint et siphon', 'price': {'amount': 15000, 'currency': 'XAF'}, 'deposit': null, 'delay': '2 h',
-        'startsAt': '2026-12-19T10:30:00Z', 'modality': 'ADomicile', 'place': null, 'handoverMode': null,
-        'deliveryFee': null, 'commissionRate': null,
+        'description': 'Joint et siphon',
+        'price': {'amount': 15000, 'currency': 'XAF'},
+        'deposit': null,
+        'delay': '2 h',
+        'startsAt': '2026-12-19T10:30:00Z',
+        'modality': 'ADomicile',
+        'place': null,
+        'handoverMode': null,
+        'deliveryFee': null,
+        'commissionRate': null,
       },
-      'termsDeadline': '2026-12-20T09:00:00Z', 'validationDeadline': null, 'payments': [], 'version': 1,
-      'createdAt': '2026-12-18T09:00:00Z', 'updatedAt': '2026-12-18T09:00:00Z',
+      'termsDeadline': '2026-12-20T09:00:00Z',
+      'validationDeadline': null,
+      'payments': [],
+      'version': 1,
+      'createdAt': '2026-12-18T09:00:00Z',
+      'updatedAt': '2026-12-18T09:00:00Z',
     };
 
 void main() {
@@ -38,8 +73,12 @@ void main() {
     final repo = HttpOrderRepository(apiWith((r) async => json(orderJson(role: 'client'), 201), log));
     final order = await repo.createOrder(
       'off1',
-      OrderInput(paymentMode: PaymentMode.mobileMoney, address: ' 12 rue Mbochi ', locationId: 'l1',
-          desiredStart: DateTime.utc(2026, 12, 19, 10), details: '  '),
+      OrderInput(
+          paymentMode: PaymentMode.mobileMoney,
+          address: ' 12 rue Mbochi ',
+          locationId: 'l1',
+          desiredStart: DateTime.utc(2026, 12, 19, 10),
+          details: '  '),
       idempotencyKey: 'key-1',
     );
     expect(log.single.method, 'POST');
@@ -71,8 +110,12 @@ void main() {
     final repo = HttpOrderRepository(apiWith((r) async => json(prestationJson(role: 'provider'), 201), log));
     final p = await repo.acceptOrder(
       'o1',
-      TermsInput(price: const Money(amount: 15000, currency: 'XAF'), deposit: const Money(amount: 0, currency: 'XAF'),
-          delay: '2 h', startDate: DateTime.utc(2026, 12, 19, 10, 30), description: ' Joint et siphon '),
+      TermsInput(
+          price: const Money(amount: 15000, currency: 'XAF'),
+          deposit: const Money(amount: 0, currency: 'XAF'),
+          delay: '2 h',
+          startDate: DateTime.utc(2026, 12, 19, 10, 30),
+          description: ' Joint et siphon '),
     );
     expect(log.single.url.path, '/api/v1/orders/o1/accept');
     expect(jsonDecode(log.single.body), {
@@ -103,7 +146,10 @@ void main() {
           {'from': null, 'to': 'EnAttente', 'actor': 'client', 'reason': null, 'at': '2026-12-18T09:00:00Z'},
         ]);
       }
-      return json({'items': [orderJson()], 'nextCursor': null});
+      return json({
+        'items': [orderJson()],
+        'nextCursor': null
+      });
     }, log));
     final page = await repo.listOrders(role: 'provider', status: TransactionStatus.pending, limit: 4);
     expect(log.first.url.path, '/api/v1/orders');
@@ -119,8 +165,7 @@ void main() {
       if (r.url.path == '/api/v1/files') return json({'fileId': 'f1'}, 201);
       return json({'id': 'e1', 'type': 'Photo', 'fileId': 'f1', 'author': 'provider', 'createdAt': '2026-12-19T11:00:00Z'}, 201);
     }, log));
-    final e = await repo.addFileEvidence('p1',
-        type: EvidenceType.photo, file: PickedFile(name: 'joint.png', bytes: Uint8List.fromList([1, 2, 3])));
+    final e = await repo.addFileEvidence('p1', type: EvidenceType.photo, file: PickedFile(name: 'joint.png', bytes: Uint8List.fromList([1, 2, 3])));
     expect(log.map((r) => r.url.path), ['/api/v1/files', '/api/v1/prestations/p1/evidence']);
     expect(utf8.decode(log.first.bodyBytes), contains('Justificatif'));
     expect(jsonDecode(log.last.body), {'type': 'Photo', 'fileId': 'f1'});

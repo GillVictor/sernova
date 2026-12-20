@@ -2,13 +2,16 @@ import '../../provider/domain/provider_models.dart';
 
 /// EP-009 `{user, capacities, providerStatus}` (assumed `user.displayName`).
 class AccountSummary {
-  const AccountSummary({required this.displayName, required this.providerStatus, this.email});
+  const AccountSummary({required this.displayName, required this.providerStatus, this.email, this.courierStatus = ProviderStatus.unknown});
 
   final String displayName;
 
   /// The user's own e-mail, when EP-009 returns it (assumed `user.email`, OP-58).
   final String? email;
   final ProviderStatus providerStatus;
+
+  /// Status of the courier profile (same `StatutProfil` values), unknown when none.
+  final ProviderStatus courierStatus;
 
   /// "JM" for "Jean M." (avatar fallback; there is no avatar route).
   String get initials {
@@ -24,6 +27,7 @@ class AccountSummary {
       displayName: (user is Map<String, dynamic> ? user['displayName'] as String? : null) ?? '',
       email: user is Map<String, dynamic> ? user['email'] as String? : null,
       providerStatus: ProviderStatus.parse(j['providerStatus']),
+      courierStatus: ProviderStatus.parse(j['courierStatus']),
     );
   }
 }

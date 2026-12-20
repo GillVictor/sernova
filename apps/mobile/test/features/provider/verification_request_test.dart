@@ -32,8 +32,7 @@ class StubFileSource implements FileSource {
   }
 }
 
-PickedFile photo([String name = 'cni.jpg']) =>
-    PickedFile(name: name, bytes: Uint8List.fromList([1, 2, 3, 4]));
+PickedFile photo([String name = 'cni.jpg']) => PickedFile(name: name, bytes: Uint8List.fromList([1, 2, 3, 4]));
 
 http.Response problem(int status, String code) => http.Response(
       jsonEncode({'code': code}),
@@ -112,9 +111,7 @@ void main() {
             '/files',
             FileUpload(field: 'file', filename: 'x', bytes: Uint8List(1)),
           ),
-          throwsA(isA<ApiException>()
-              .having((e) => e.status, 'status', status)
-              .having((e) => e.code, 'code', code)),
+          throwsA(isA<ApiException>().having((e) => e.status, 'status', status).having((e) => e.code, 'code', code)),
         );
       }
     });

@@ -60,17 +60,23 @@ void main() {
   group('HttpMyOffersRepository items', () {
     test('fetchItems reads items of EP-037; absent items = empty', () async {
       final log = <http.Request>[];
-      final repo = HttpMyOffersRepository(apiWith((r) async => json({
-            'offer': {'id': 'o1'},
-            'items': [
-              {'id': 'i1', 'designation': 'Riz', 'price': {'amount': 500, 'currency': 'XAF'}, 'available': true}
-            ],
-          }), log));
+      final repo = HttpMyOffersRepository(apiWith(
+          (r) async => json({
+                'offer': {'id': 'o1'},
+                'items': [
+                  {
+                    'id': 'i1',
+                    'designation': 'Riz',
+                    'price': {'amount': 500, 'currency': 'XAF'},
+                    'available': true
+                  }
+                ],
+              }),
+          log));
       final items = await repo.fetchItems('o1');
       expect(log.single.url.path, '/api/v1/offers/o1');
       expect(items.single.designation, 'Riz');
-      expect(await HttpMyOffersRepository(apiWith((r) async => json({'offer': {}}), [])).fetchItems('o'),
-          isEmpty);
+      expect(await HttpMyOffersRepository(apiWith((r) async => json({'offer': {}}), [])).fetchItems('o'), isEmpty);
     });
 
     test('EP-031 POST items, EP-032 PATCH only the changes', () async {
@@ -93,9 +99,7 @@ void main() {
 
     test('OFFER_NOT_A_GOOD reaches the caller', () async {
       final repo = HttpMyOffersRepository(apiWith(
-          (r) async => http.Response(jsonEncode({'code': 'OFFER_NOT_A_GOOD'}), 422,
-              headers: {'content-type': 'application/problem+json'}),
-          []));
+          (r) async => http.Response(jsonEncode({'code': 'OFFER_NOT_A_GOOD'}), 422, headers: {'content-type': 'application/problem+json'}), []));
       await expectLater(
         repo.addItem('o', designation: 'A', price: 1, available: true, currency: 'XAF'),
         throwsA(isA<ApiException>().having((e) => e.code, 'code', 'OFFER_NOT_A_GOOD')),
@@ -105,7 +109,10 @@ void main() {
 
   group('OfferItemsController', () {
     test('load lists the items; a failure is shown', () async {
-      final s = StubMyOffers()..itemsByOffer = {'o1': [item('i1', 'Riz')]};
+      final s = StubMyOffers()
+        ..itemsByOffer = {
+          'o1': [item('i1', 'Riz')]
+        };
       final c = OfferItemsController(s, 'o1');
       await c.load();
       expect(c.items.single.designation, 'Riz');
@@ -141,7 +148,10 @@ void main() {
     });
 
     test('edit sends only the changed fields; nothing changed = no call', () async {
-      final s = StubMyOffers()..itemsByOffer = {'o1': [item('i1', 'Riz', price: 500)]};
+      final s = StubMyOffers()
+        ..itemsByOffer = {
+          'o1': [item('i1', 'Riz', price: 500)]
+        };
       final c = OfferItemsController(s, 'o1');
       await c.load();
       final original = c.items.single;
@@ -153,7 +163,10 @@ void main() {
     });
 
     test('setAvailable updates the row; a refusal puts it back', () async {
-      final s = StubMyOffers()..itemsByOffer = {'o1': [item('i1', 'Riz')]};
+      final s = StubMyOffers()
+        ..itemsByOffer = {
+          'o1': [item('i1', 'Riz')]
+        };
       final c = OfferItemsController(s, 'o1');
       await c.load();
       expect(await c.setAvailable('i1', false), isTrue);
@@ -172,7 +185,10 @@ void main() {
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final s = StubMyOffers()..itemsByOffer = {'o1': [...items]};
+      final s = StubMyOffers()
+        ..itemsByOffer = {
+          'o1': [...items]
+        };
       await tester.pumpWidget(MaterialApp(
         theme: AppTheme.light(),
         home: OfferItemsPage(
@@ -244,5 +260,4 @@ void main() {
       expect(find.byKey(const Key('item-save')), findsOneWidget);
     });
   });
-
 }

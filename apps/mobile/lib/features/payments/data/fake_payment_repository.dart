@@ -20,8 +20,14 @@ class FakePaymentRepository implements PaymentRepository {
   Payment seed(String prestationId,
       {PaymentNature nature = PaymentNature.balance, int amount = 8000, String role = 'payer', PaymentStatus status = PaymentStatus.expected}) {
     final p = Payment(
-      id: 'pay${_next++}', prestationId: prestationId, prestationReference: 'SN-2026-000123', nature: nature,
-      amount: Money(amount: amount, currency: 'XAF'), status: status, role: role, version: 0,
+      id: 'pay${_next++}',
+      prestationId: prestationId,
+      prestationReference: 'SN-2026-000123',
+      nature: nature,
+      amount: Money(amount: amount, currency: 'XAF'),
+      status: status,
+      role: role,
+      version: 0,
       counterpartName: role == 'payer' ? 'Atelier Nadège' : 'Jordan M.',
       payeeAccount: role == 'payer' ? const PayeeAccount(operator: MobileOperator.mtn, number: '+242061234541', masked: false) : null,
       mode: status == PaymentStatus.expected ? null : PayMode.mobileMoney,
@@ -50,12 +56,23 @@ class FakePaymentRepository implements PaymentRepository {
     return updated;
   }
 
-  static Payment _copy(Payment p, {PaymentStatus? status, PayMode? mode, MobileOperator? operator, Commission? commission, bool keepOperator = true}) =>
+  static Payment _copy(Payment p,
+          {PaymentStatus? status, PayMode? mode, MobileOperator? operator, Commission? commission, bool keepOperator = true}) =>
       Payment(
-        id: p.id, prestationId: p.prestationId, prestationReference: p.prestationReference, nature: p.nature, amount: p.amount,
-        status: status ?? p.status, role: p.role, version: p.version + 1, mode: mode ?? p.mode,
-        operator: keepOperator ? (operator ?? p.operator) : operator, counterpartName: p.counterpartName,
-        payeeAccount: p.payeeAccount, declaredAt: p.declaredAt ?? DateTime.now().toUtc(), confirmedAt: p.confirmedAt,
+        id: p.id,
+        prestationId: p.prestationId,
+        prestationReference: p.prestationReference,
+        nature: p.nature,
+        amount: p.amount,
+        status: status ?? p.status,
+        role: p.role,
+        version: p.version + 1,
+        mode: mode ?? p.mode,
+        operator: keepOperator ? (operator ?? p.operator) : operator,
+        counterpartName: p.counterpartName,
+        payeeAccount: p.payeeAccount,
+        declaredAt: p.declaredAt ?? DateTime.now().toUtc(),
+        confirmedAt: p.confirmedAt,
         commission: commission ?? p.commission,
       );
 
@@ -73,9 +90,14 @@ class FakePaymentRepository implements PaymentRepository {
         final rank = _commissions.length + 1;
         final amount = p.amount.amount * 5 ~/ 100;
         final c = Commission(
-          id: 'com$rank', prestationReference: p.prestationReference, base: p.amount, rate: 5,
+          id: 'com$rank',
+          prestationReference: p.prestationReference,
+          base: p.amount,
+          rate: 5,
           amount: Money(amount: amount, currency: p.amount.currency),
-          status: rank <= exemptions ? CommissionStatus.exempted : CommissionStatus.due, rank: rank, createdAt: DateTime.now().toUtc(),
+          status: rank <= exemptions ? CommissionStatus.exempted : CommissionStatus.due,
+          rank: rank,
+          createdAt: DateTime.now().toUtc(),
           dueAt: rank <= exemptions ? null : DateTime.now().toUtc(),
         );
         _commissions.insert(0, c);
@@ -97,7 +119,10 @@ class FakePaymentRepository implements PaymentRepository {
       exemptionsTotal: exemptions,
       blocked: due && _mandate.status != MandateStatus.approved,
       mandate: _mandate,
-      items: [for (final c in _commissions) if (status == null || c.status == status) c],
+      items: [
+        for (final c in _commissions)
+          if (status == null || c.status == status) c
+      ],
     );
   }
 
@@ -111,14 +136,19 @@ class FakePaymentRepository implements PaymentRepository {
     if (digits.length < 9) throw const ApiException(status: 422, code: 'VALIDATION_FAILED');
     final national = digits.substring(digits.length - 9);
     _mandate = Mandate(
-      status: MandateStatus.pending, operator: operator,
-      maskedNumber: '${national.substring(0, 2)} ••• •• ${national.substring(7)}', requestedAt: DateTime.now().toUtc(),
+      status: MandateStatus.pending,
+      operator: operator,
+      maskedNumber: '${national.substring(0, 2)} ••• •• ${national.substring(7)}',
+      requestedAt: DateTime.now().toUtc(),
     );
     return _mandate;
   }
 
   /// The simulated operator approves (demo and tests).
   void approveMandate() => _mandate = Mandate(
-      status: MandateStatus.approved, operator: _mandate.operator, maskedNumber: _mandate.maskedNumber,
-      requestedAt: _mandate.requestedAt, approvedAt: DateTime.now().toUtc());
+      status: MandateStatus.approved,
+      operator: _mandate.operator,
+      maskedNumber: _mandate.maskedNumber,
+      requestedAt: _mandate.requestedAt,
+      approvedAt: DateTime.now().toUtc());
 }

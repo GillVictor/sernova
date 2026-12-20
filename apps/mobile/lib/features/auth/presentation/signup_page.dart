@@ -63,20 +63,13 @@ class _SignupPageState extends State<SignupPage> {
 
   String? get _passwordLocalIssue => _password.text.isEmpty ? _v('passwordRequired') : null;
 
-  String? get _confirmLocalIssue =>
-      (_password.text.isNotEmpty && _confirm.text != _password.text) ? _v('passwordMismatch') : null;
+  String? get _confirmLocalIssue => (_password.text.isNotEmpty && _confirm.text != _password.text) ? _v('passwordMismatch') : null;
 
   bool get _hasLocalIssue =>
-      _phoneLocalIssue != null ||
-      _nameLocalIssue != null ||
-      _emailLocalIssue != null ||
-      _passwordLocalIssue != null ||
-      _confirmLocalIssue != null;
+      _phoneLocalIssue != null || _nameLocalIssue != null || _emailLocalIssue != null || _passwordLocalIssue != null || _confirmLocalIssue != null;
 
   String? _serverIssue(String field) {
-    final rejected = widget.controller.failure?.fieldErrors
-            .any((e) => e.field.toLowerCase() == field.toLowerCase()) ??
-        false;
+    final rejected = widget.controller.failure?.fieldErrors.any((e) => e.field.toLowerCase() == field.toLowerCase()) ?? false;
     return rejected ? _v('fieldRejected') : null;
   }
 
@@ -214,9 +207,7 @@ class _SignupPageState extends State<SignupPage> {
                           password: true,
                           autofill: const [AutofillHints.newPassword],
                           suffix: IconButton(
-                            tooltip: Strings.t(_showPassword
-                                ? 'auth.signup.fields.password.hide'
-                                : 'auth.signup.fields.password.show'),
+                            tooltip: Strings.t(_showPassword ? 'auth.signup.fields.password.hide' : 'auth.signup.fields.password.show'),
                             icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
                             onPressed: () => setState(() => _showPassword = !_showPassword),
                           ),

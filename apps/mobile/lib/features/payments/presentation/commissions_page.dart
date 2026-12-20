@@ -219,8 +219,8 @@ class _MandateSheetState extends State<MandateSheet> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SheetFrame(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SheetFrame(
         title: Strings.t('payments.mandate.sheetTitle'),
         help: Strings.t('payments.mandate.help'),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [

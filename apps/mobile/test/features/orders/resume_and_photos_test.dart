@@ -88,7 +88,10 @@ void main() {
       await pump(
         tester,
         const Scaffold(
-          body: PhotoGallery(urls: ['http://x.test/1.png', 'http://x.test/2.png'], captions: [
+          body: PhotoGallery(urls: [
+            'http://x.test/1.png',
+            'http://x.test/2.png'
+          ], captions: [
             GalleryCaption(title: 'Assiette', price: '500 FCFA', available: true),
             GalleryCaption(title: 'Plat', price: '2 000 FCFA', available: false),
           ]),

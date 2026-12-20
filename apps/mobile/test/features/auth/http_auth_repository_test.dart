@@ -13,8 +13,7 @@ HttpAuthRepository repo(MockClient mock, {String? token}) => HttpAuthRepository(
       accessToken: token == null ? null : () => token,
     ));
 
-http.Response tokens(String a, String r) =>
-    http.Response(jsonEncode({'accessToken': a, 'refreshToken': r}), 200);
+http.Response tokens(String a, String r) => http.Response(jsonEncode({'accessToken': a, 'refreshToken': r}), 200);
 
 http.Response problem(int status, String code) => http.Response(
       jsonEncode({'status': status, 'code': code}),
@@ -48,9 +47,7 @@ void main() {
         final r = repo(MockClient((_) async => problem(c.$1, c.$2)));
         await expectLater(
           r.login(phone: 'p', password: 'x'),
-          throwsA(isA<ApiException>()
-              .having((e) => e.code, 'code', c.$2)
-              .having((e) => e.status, 'status', c.$1)),
+          throwsA(isA<ApiException>().having((e) => e.code, 'code', c.$2).having((e) => e.status, 'status', c.$1)),
         );
       });
     }

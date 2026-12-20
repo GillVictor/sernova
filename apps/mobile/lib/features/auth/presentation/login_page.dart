@@ -42,13 +42,9 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  String? get _phoneIssue => _submitted && _phone.text.trim().isEmpty
-      ? Strings.t('auth.login.validation.phoneRequired')
-      : null;
+  String? get _phoneIssue => _submitted && _phone.text.trim().isEmpty ? Strings.t('auth.login.validation.phoneRequired') : null;
 
-  String? get _passwordIssue => _submitted && _password.text.isEmpty
-      ? Strings.t('auth.login.validation.passwordRequired')
-      : null;
+  String? get _passwordIssue => _submitted && _password.text.isEmpty ? Strings.t('auth.login.validation.passwordRequired') : null;
 
   Future<void> _submit() async {
     setState(() => _submitted = true);
@@ -146,9 +142,7 @@ class _LoginPageState extends State<LoginPage> {
                           decoration: InputDecoration(
                             errorText: _passwordIssue,
                             suffixIcon: IconButton(
-                              tooltip: Strings.t(_showPassword
-                                  ? 'auth.login.fields.password.hide'
-                                  : 'auth.login.fields.password.show'),
+                              tooltip: Strings.t(_showPassword ? 'auth.login.fields.password.hide' : 'auth.login.fields.password.show'),
                               icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
                               onPressed: () => setState(() => _showPassword = !_showPassword),
                             ),
@@ -159,8 +153,7 @@ class _LoginPageState extends State<LoginPage> {
                           Semantics(
                             liveRegion: true,
                             child: Text(
-                              Strings.error(failure.code,
-                                  retryAfterSeconds: failure.retryAfterSeconds),
+                              Strings.error(failure.code, retryAfterSeconds: failure.retryAfterSeconds),
                               style: t.bodyMedium?.copyWith(color: AppColors.danger),
                             ),
                           ),

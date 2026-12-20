@@ -34,8 +34,7 @@ void main() {
 
   test('blank text is not sent; lat/lng only together; limit capped at 100', () {
     expect(const OfferSearchQuery(q: '   ', latitude: 1.0).toQueryParameters(), {'limit': '20'});
-    final p = const OfferSearchQuery(latitude: -4.26, longitude: 15.28, limit: 500)
-        .toQueryParameters();
+    final p = const OfferSearchQuery(latitude: -4.26, longitude: 15.28, limit: 500).toQueryParameters();
     expect(p['lat'], '-4.26');
     expect(p['lng'], '15.28');
     expect(p['limit'], '100');

@@ -8,8 +8,7 @@ import 'package:servnova_mobile/features/provider/domain/provider_models.dart';
 
 import '../../support/stub_space.dart';
 
-ProfileDraft draftOf(ProviderProfile p,
-        {String? name, String? description, String? portfolio, String? video, LocationSuggestion? location}) =>
+ProfileDraft draftOf(ProviderProfile p, {String? name, String? description, String? portfolio, String? video, LocationSuggestion? location}) =>
     ProfileDraft(
       businessName: name ?? p.businessName,
       description: description ?? p.description,
@@ -110,7 +109,10 @@ void main() {
     expect(const AccountSummary(displayName: 'Jean M.', providerStatus: ProviderStatus.active).initials, 'JM');
     expect(const AccountSummary(displayName: 'awa', providerStatus: ProviderStatus.unknown).initials, 'A');
     expect(const AccountSummary(displayName: '  ', providerStatus: ProviderStatus.unknown).initials, '?');
-    final a = AccountSummary.fromJson({'user': {'displayName': 'Jean M.'}, 'providerStatus': 'Actif'});
+    final a = AccountSummary.fromJson({
+      'user': {'displayName': 'Jean M.'},
+      'providerStatus': 'Actif'
+    });
     expect(a.displayName, 'Jean M.');
     expect(a.providerStatus, ProviderStatus.active);
   });

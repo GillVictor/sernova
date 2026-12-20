@@ -94,7 +94,8 @@ class FakeClosureRepository implements ClosureRepository {
   @override
   Future<DisputePiece> addPiece(String disputeId, {PickedFile? file, String? link, String? description}) async {
     calls.add('piece:$disputeId:${file?.name ?? link}');
-    return DisputePiece(id: 'e${++_n}', author: 'client', createdAt: DateTime.now().toUtc(), fileName: file?.name, link: link, description: description);
+    return DisputePiece(
+        id: 'e${++_n}', author: 'client', createdAt: DateTime.now().toUtc(), fileName: file?.name, link: link, description: description);
   }
 
   @override

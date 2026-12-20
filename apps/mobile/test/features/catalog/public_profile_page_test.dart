@@ -22,8 +22,7 @@ const offer = OfferSummary(
   modality: Modality.atHome,
 );
 
-PublicProfile profile({VerificationLevel level = VerificationLevel.n2, List<OfferSummary>? offers}) =>
-    PublicProfile(
+PublicProfile profile({VerificationLevel level = VerificationLevel.n2, List<OfferSummary>? offers}) => PublicProfile(
       businessName: 'Jean M. – Plomberie',
       level: level,
       rating: 4.7,

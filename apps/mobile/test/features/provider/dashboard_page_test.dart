@@ -93,8 +93,7 @@ void main() {
 
     var orders = false;
     var profile = false;
-    await pumpDashboard(tester, withNotification(),
-        onOpenOrders: () => orders = true, onOpenProfile: () => profile = true);
+    await pumpDashboard(tester, withNotification(), onOpenOrders: () => orders = true, onOpenProfile: () => profile = true);
     await tester.tap(find.text('Voir les commandes'));
     await tester.tap(find.text('JM'));
     expect(orders, isTrue);

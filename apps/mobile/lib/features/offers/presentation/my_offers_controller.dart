@@ -72,11 +72,9 @@ class MyOffersController extends ChangeNotifier {
     _notify();
   }
 
-  Future<bool> publish(String id) =>
-      _act(id, () => _repo.publish(id), OfferStatus.published);
+  Future<bool> publish(String id) => _act(id, () => _repo.publish(id), OfferStatus.published);
 
-  Future<bool> deactivate(String id) =>
-      _act(id, () => _repo.deactivate(id), OfferStatus.deactivated);
+  Future<bool> deactivate(String id) => _act(id, () => _repo.deactivate(id), OfferStatus.deactivated);
 
   Future<bool> _act(String id, Future<void> Function() call, OfferStatus target) async {
     if (busyId != null) return false;
@@ -89,10 +87,7 @@ class MyOffersController extends ChangeNotifier {
       // The answer is not read (OP-61): the status is the one the action sets.
       items = [
         for (final o in items)
-          if (o.id != id)
-            o
-          else if (filter == null || filter == target)
-            o.withStatus(target),
+          if (o.id != id) o else if (filter == null || filter == target) o.withStatus(target),
       ];
       ok = true;
     } catch (e) {

@@ -7,8 +7,7 @@ import 'package:servnova_mobile/shell/shell_controller.dart';
 
 import '../support/stub_space.dart';
 
-StubSpace spaceWith(ProviderStatus status) => StubSpace()
-  ..account = AccountSummary(displayName: 'Jean M.', providerStatus: status);
+StubSpace spaceWith(ProviderStatus status) => StubSpace()..account = AccountSummary(displayName: 'Jean M.', providerStatus: status);
 
 void main() {
   test('before the account is known the app is a simple client', () {

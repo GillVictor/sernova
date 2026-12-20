@@ -29,8 +29,7 @@ class PublicProfile {
         reviewCount: (j['reviewCount'] as num?)?.toInt() ?? 0,
         quartier: j['quartier'] as String?,
         offers: [
-          for (final o in (j['offers'] as List? ?? const []))
-            OfferSummary.fromJson(o as Map<String, dynamic>),
+          for (final o in (j['offers'] as List? ?? const [])) OfferSummary.fromJson(o as Map<String, dynamic>),
         ],
       );
 }

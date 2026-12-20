@@ -28,8 +28,7 @@ Future<void> pumpProfile(
   await tester.pumpAndSettle();
 }
 
-TextEditingController field(WidgetTester tester, int index) =>
-    tester.widget<TextField>(find.byType(TextField).at(index)).controller!;
+TextEditingController field(WidgetTester tester, int index) => tester.widget<TextField>(find.byType(TextField).at(index)).controller!;
 
 void main() {
   setUpAll(() async {
@@ -65,8 +64,7 @@ void main() {
   testWidgets('a rejected verification shows its reason', (tester) async {
     final s = StubSpace()
       ..verifications = [
-        const VerificationRecord(
-            id: 'v', type: VerificationType.identity, state: ValidationState.rejected, rejectionReason: 'Photo floue'),
+        const VerificationRecord(id: 'v', type: VerificationType.identity, state: ValidationState.rejected, rejectionReason: 'Photo floue'),
       ];
     await pumpProfile(tester, s);
     expect(find.text('Rejetée'), findsOneWidget);

@@ -67,8 +67,7 @@ class _VerificationRequestSheetState extends State<VerificationRequestSheet> {
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(Strings.t('provider.profile.verification.request.$_kind.intro'),
-                  style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+              Text(Strings.t('provider.profile.verification.request.$_kind.intro'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
               const SizedBox(height: 16),
               Row(children: [
                 Expanded(
@@ -76,9 +75,8 @@ class _VerificationRequestSheetState extends State<VerificationRequestSheet> {
                     key: const Key('verification-pick'),
                     onPressed: _c.busy ? null : _c.pick,
                     icon: const Icon(Icons.attach_file),
-                    label: Text(Strings.t(_c.file == null
-                        ? 'provider.profile.verification.request.pick'
-                        : 'provider.profile.verification.request.change')),
+                    label: Text(
+                        Strings.t(_c.file == null ? 'provider.profile.verification.request.pick' : 'provider.profile.verification.request.change')),
                   ),
                 ),
                 HelpTooltip(Strings.t('provider.profile.verification.request.fileHelp')),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:servnova_mobile/core/files/picked_file.dart';
@@ -18,9 +17,7 @@ import 'package:servnova_mobile/features/offers/presentation/my_offers_page.dart
 
 import '../provider/http_repositories_test.dart' show apiWith, json;
 
-MyOffer offer(String id, OfferStatus status,
-        {String title = 'Dépannage plomberie', bool good = false}) =>
-    MyOffer(
+MyOffer offer(String id, OfferStatus status, {String title = 'Dépannage plomberie', bool good = false}) => MyOffer(
       isGood: good,
       id: id,
       title: title,
@@ -55,7 +52,10 @@ class StubMyOffers implements MyOffersRepository {
     final page = pages[cursor];
     if (page != null) return page;
     return MyOfferPage(
-      items: [for (final o in items) if (status == null || o.status == status) o],
+      items: [
+        for (final o in items)
+          if (status == null || o.status == status) o
+      ],
     );
   }
 
@@ -107,9 +107,7 @@ class StubMyOffers implements MyOffersRepository {
         id: itemId,
         designation: changes.designation ?? list[i].designation,
         available: changes.available ?? list[i].available,
-        price: changes.price == null
-            ? list[i].price
-            : Money(amount: changes.price!, currency: list[i].price?.currency ?? 'XAF'),
+        price: changes.price == null ? list[i].price : Money(amount: changes.price!, currency: list[i].price?.currency ?? 'XAF'),
         photoUrl: changes.photoFileId != null
             ? 'https://files.test/${changes.photoFileId}'
             : changes.removePhoto
@@ -174,12 +172,14 @@ void main() {
   group('HttpMyOffersRepository', () {
     test('GET /offers/mine with status, limit and cursor', () async {
       final log = <http.Request>[];
-      final repo = HttpMyOffersRepository(apiWith((r) async => json({
-            'items': [
-              {'id': 'o1', 'title': 'A', 'status': 'Brouillon', 'pricingMode': 'Fixe', 'modality': 'ADomicile'}
-            ],
-            'nextCursor': 'c2',
-          }), log));
+      final repo = HttpMyOffersRepository(apiWith(
+          (r) async => json({
+                'items': [
+                  {'id': 'o1', 'title': 'A', 'status': 'Brouillon', 'pricingMode': 'Fixe', 'modality': 'ADomicile'}
+                ],
+                'nextCursor': 'c2',
+              }),
+          log));
       final page = await repo.listMine(status: OfferStatus.draft, limit: 10, cursor: 'c1');
       expect(log.single.method, 'GET');
       expect(log.single.url.path, '/api/v1/offers/mine');
@@ -281,8 +281,7 @@ void main() {
   });
 
   group('MyOffersPage', () {
-    Future<void> pump(WidgetTester tester, StubMyOffers s,
-        {Future<bool?> Function()? onCreate}) async {
+    Future<void> pump(WidgetTester tester, StubMyOffers s, {Future<bool?> Function()? onCreate}) async {
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -338,8 +337,7 @@ void main() {
       expect(find.text(Strings.error('OFFER_INCOMPLETE')), findsOneWidget);
     });
 
-    testWidgets('empty list, error with retry, filter chip, create button only with a handler',
-        (tester) async {
+    testWidgets('empty list, error with retry, filter chip, create button only with a handler', (tester) async {
       final s = StubMyOffers();
       await pump(tester, s);
       expect(find.text(Strings.t('offers.mine.empty')), findsOneWidget);
