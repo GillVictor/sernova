@@ -57,6 +57,7 @@ RESPONSE_SCHEMA = {
     "EP-079": ("page", "adminUser"), "EP-080": "adminUser", "EP-081": "adminUser",
     "EP-083": ("page", "adminVerification"), "EP-084": "adminVerification", "EP-085": "adminVerification",
     "EP-093": ("page", "journalLine"), "EP-126": ("page", "adminPrestation"),
+    "EP-036": ("array", "mapPin"),
 }
 REQUEST_SCHEMA = {"EP-038": "requestInput", "EP-044": "proposalInput", "EP-045": "proposalInput"}
 # Convention « Idempotence » : en-tête Idempotency-Key obligatoire (conservé 24 h)
