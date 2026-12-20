@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { messages, t } from "./index";
+import { messages, t, type MessageKey } from "./index";
 
 const srcDir = path.resolve(__dirname, "..");
 
@@ -39,5 +39,10 @@ describe("French resources", () => {
 
   it("interpolates placeholders", () => {
     expect(t("home.welcome", { name: "Ada" })).toBe("Connecté en tant que Ada.");
+  });
+
+  it("finds a leaf whose name holds dots (permission codes)", () => {
+    expect(t("permissionNames.users.manage" as MessageKey)).toBe("Comptes (consulter, suspendre)");
+    expect(t("permissionNames.journal.read" as MessageKey)).toBe("Journal des actions");
   });
 });

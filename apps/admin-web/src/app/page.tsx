@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AdminFrame } from "@/components/AdminFrame";
+import { Icon } from "@/components/Icon";
 import { t, type MessageKey } from "@/i18n";
 import type { ApiClient } from "@/lib/api/client";
 import { DISPUTES_RESOLVE, OFFERS_REVIEW, PRESTATIONS_SUPERVISE, PROFILES_VERIFY, SECTIONS, hasPermission } from "@/lib/permissions";
@@ -41,14 +42,17 @@ export default function HomePage() {
   const sections = SECTIONS.filter((s) => hasPermission(me?.permissions, s.permission));
   return (
     <AdminFrame title={t("home.title")} intro={t("home.intro")} current="home">
-      {me && <p>{t("home.welcome", { name: me.user.displayName ?? "" })}</p>}
+      {me && <p className="muted">{t("home.welcome", { name: me.user.displayName ?? "" })}</p>}
       {me && sections.length === 0 && <p className="panel">{t("home.nothing")}</p>}
       <div className="grid">
         {sections.map((s) => {
           const count = counts[s.key as Counted];
           return (
             <Link key={s.href} href={s.href} className="panel">
-              <strong>{t(`nav.${s.key}` as MessageKey)}</strong>
+              <strong>
+                <span className="tile__icon"><Icon name={s.key} /></span>
+                {t(`nav.${s.key}` as MessageKey)}
+              </strong>
               {count !== undefined && (
                 <>
                   <p className="count">{count}</p>
