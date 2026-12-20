@@ -4,7 +4,13 @@
   },
   "common": {
     "helpButtonLabel": "Aide sur le champ « {field} »",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "refresh": "Actualiser",
+    "more": "Afficher la suite",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saving": "Envoi…",
+    "none": "—"
   },
   "login": {
     "title": "Connexion à l'administration",
@@ -28,7 +34,16 @@
     "welcome": "Connecté en tant que {name}.",
     "logout": "Se déconnecter",
     "categories": "Gérer les catégories",
-    "offers": "Valider les offres"
+    "offers": "Valider les offres",
+    "intro": "Choisissez une rubrique. Vous ne voyez que celles de vos permissions.",
+    "nothing": "Votre compte n'a aucune permission d'administration. Demandez-en à un administrateur.",
+    "counts": {
+      "verifications": "{count} vérification(s) à traiter",
+      "offers": "{count} offre(s) à valider",
+      "disputes": "{count} litige(s) ouvert(s)",
+      "prestations": "{count} prestation(s) contestée(s)",
+      "more": "{count} ou plus"
+    }
   },
   "permissions": {
     "loading": "Vérification de vos droits…",
@@ -51,7 +66,15 @@
     "DUPLICATE_NAME": "Ce nom existe déjà dans cette catégorie parente.",
     "CATEGORY_IN_USE": "Cette catégorie est utilisée : elle ne peut pas être désactivée.",
     "CONFIG": "L'application n'est pas configurée correctement (adresse du serveur). Contactez l'administrateur technique.",
-    "INVALID_TRANSITION": "Cette offre n'est plus en attente de vérification. Rechargez la liste."
+    "INVALID_TRANSITION": "Cette offre n'est plus en attente de vérification. Rechargez la liste.",
+    "VERIFICATION_NOT_PENDING": "Cette demande a déjà été traitée. Rechargez la liste.",
+    "CANNOT_SUSPEND_SELF": "Vous ne pouvez pas suspendre votre propre compte.",
+    "LAST_PERMISSION_MANAGER": "Il faut garder au moins un administrateur actif qui gère les permissions.",
+    "UNKNOWN_PERMISSION": "Une des permissions n'existe pas.",
+    "VERSION_CONFLICT": "Quelqu'un a modifié cet élément entre-temps. Rechargez la page.",
+    "DISPUTE_ALREADY_TAKEN": "Ce litige est déjà pris en charge par un autre administrateur.",
+    "DISPUTE_CLOSED": "Ce litige est déjà décidé.",
+    "DISPUTE_NOT_IN_PROGRESS": "Prenez d'abord le litige en charge."
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -196,6 +219,357 @@
         "label": "Motif du refus",
         "placeholder": "Ex. Photos absentes, description trop vague",
         "help": "Ce texte est montré au prestataire (500 caractères au plus). Expliquez ce qu'il doit corriger pour que l'offre soit acceptée."
+      }
+    }
+  },
+  "nav": {
+    "home": "Tableau de bord",
+    "verifications": "Vérifications",
+    "offers": "Offres à valider",
+    "disputes": "Litiges",
+    "prestations": "Prestations",
+    "users": "Utilisateurs",
+    "commissions": "Commissions",
+    "categories": "Catégories",
+    "parameters": "Paramètres",
+    "journal": "Journal",
+    "menu": "Menu de l'administration"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "intro": "Recherchez un compte par nom, téléphone ou e-mail. Suspendre un compte ferme toutes ses sessions.",
+    "empty": "Aucun compte ne correspond.",
+    "status": {
+      "Actif": "Actif",
+      "Suspendu": "Suspendu"
+    },
+    "capacity": {
+      "Client": "Client",
+      "Prestataire": "Prestataire",
+      "Livreur": "Livreur"
+    },
+    "lastLogin": "Dernière connexion : {date}",
+    "neverLogged": "Jamais connecté",
+    "since": "Inscrit le {date}",
+    "suspend": "Suspendre",
+    "reactivate": "Réactiver",
+    "suspended": "Le compte de {name} est suspendu.",
+    "reactivated": "Le compte de {name} est réactivé.",
+    "permissions": "Permissions d'administration",
+    "noPermission": "Aucune permission",
+    "editPermissions": "Modifier les permissions",
+    "permissionsSaved": "Permissions de {name} enregistrées.",
+    "reasonRequired": "Indiquez le motif de la suspension.",
+    "allStatuses": "Tous les statuts",
+    "fields": {
+      "q": {
+        "label": "Recherche",
+        "placeholder": "Nom, téléphone ou e-mail",
+        "help": "Une partie du nom affiché, du numéro (ex. 060000) ou de l'e-mail."
+      },
+      "status": {
+        "label": "Statut",
+        "placeholder": "",
+        "help": "Limiter aux comptes actifs ou suspendus."
+      },
+      "reason": {
+        "label": "Motif de la suspension",
+        "placeholder": "Ex. fraude signalée par plusieurs clients",
+        "help": "Écrit dans le journal (500 caractères au plus). L'utilisateur est déconnecté partout."
+      }
+    }
+  },
+  "permissionNames": {
+    "users.manage": "Comptes (consulter, suspendre)",
+    "permissions.manage": "Permissions des administrateurs",
+    "profiles.verify": "Vérification des prestataires",
+    "offers.review": "Offres en vérification",
+    "categories.manage": "Catégories",
+    "locations.manage": "Localités",
+    "disputes.resolve": "Litiges",
+    "payments.supervise": "Paiements et commissions",
+    "prestations.supervise": "Prestations",
+    "journal.read": "Journal des actions",
+    "settings.manage": "Paramètres de la plateforme"
+  },
+  "verifications": {
+    "title": "Vérifications des prestataires",
+    "intro": "Ouvrez la pièce, puis validez ou refusez. Valider une pièce d'identité donne le niveau N2, une pièce d'activité le niveau N3.",
+    "empty": "Aucune demande dans cette liste.",
+    "tab": {
+      "EnAttente": "À traiter",
+      "Validee": "Validées",
+      "Rejetee": "Refusées"
+    },
+    "type": {
+      "Telephone": "Téléphone",
+      "Identite": "Pièce d'identité",
+      "Activite": "Justificatif d'activité",
+      "Autre": "Autre document"
+    },
+    "line": "{type} · niveau actuel {level}",
+    "requested": "Demandée le {date}",
+    "decided": "Décidée le {date}",
+    "open": "Ouvrir la pièce",
+    "approve": "Valider",
+    "reject": "Refuser",
+    "approved": "Pièce de {name} validée : niveau {level}.",
+    "rejected": "Pièce de {name} refusée ; le prestataire est prévenu.",
+    "reasonRequired": "Indiquez le motif du refus.",
+    "rejection": "Motif : {reason}",
+    "fields": {
+      "reason": {
+        "label": "Motif du refus",
+        "placeholder": "Ex. document illisible ou expiré",
+        "help": "Montré au prestataire (200 caractères au plus) : dites-lui quoi envoyer à la place."
+      }
+    }
+  },
+  "disputes": {
+    "title": "Litiges",
+    "intro": "Prenez un litige en charge, lisez les preuves des deux parties, puis décidez avec un motif. La décision « Révoquer » annule la prestation ; toute autre la valide.",
+    "empty": "Aucun litige dans cette liste.",
+    "all": "Tous",
+    "status": {
+      "Ouvert": "Ouvert",
+      "EnTraitement": "En traitement",
+      "Resolu": "Résolu"
+    },
+    "reason": {
+      "NonConforme": "Non conforme",
+      "Incomplet": "Incomplet",
+      "Retard": "Retard",
+      "Autre": "Autre"
+    },
+    "decision": {
+      "ClasseSansSuite": "Classer sans suite",
+      "Avertissement": "Avertissement",
+      "CorrectionAvis": "Corriger les avis",
+      "Suspension": "Suspendre la partie visée",
+      "RevocationPrestation": "Révoquer la prestation"
+    },
+    "parties": "Client : {client} · Prestataire : {provider}",
+    "openedBy": "Ouvert par le {who} le {date}",
+    "who": {
+      "client": "client",
+      "provider": "prestataire",
+      "admin": "administrateur"
+    },
+    "take": "Prendre en charge",
+    "taken": "Litige pris en charge.",
+    "mine": "Vous traitez ce litige.",
+    "other": "Un autre administrateur traite ce litige.",
+    "evidence": "Preuves ({count})",
+    "noEvidence": "Aucune preuve déposée.",
+    "by": "par le {who}",
+    "openFile": "Ouvrir {name}",
+    "openLink": "Ouvrir le lien",
+    "decide": "Rendre la décision",
+    "decided": "Décision enregistrée : {decision}.",
+    "decisionLine": "Décision : {decision} — {reason}",
+    "reasonRequired": "Indiquez le motif de la décision.",
+    "show": "Voir le détail",
+    "hide": "Masquer le détail",
+    "fields": {
+      "decision": {
+        "label": "Décision",
+        "placeholder": "",
+        "help": "Classer sans suite, Avertissement ou Corriger les avis valident la prestation. Suspendre la partie visée suspend aussi son compte. Révoquer la prestation l'annule."
+      },
+      "reason": {
+        "label": "Motif de la décision",
+        "placeholder": "Ex. les photos montrent un travail conforme au devis",
+        "help": "Envoyé aux deux parties et écrit dans l'historique (1000 caractères au plus)."
+      }
+    }
+  },
+  "prestations": {
+    "title": "Prestations",
+    "intro": "Toutes les prestations, des plus récentes aux plus anciennes. Ouvrez-en une pour voir ses conditions, ses règlements et son historique.",
+    "empty": "Aucune prestation ne correspond.",
+    "all": "Tous les statuts",
+    "status": {
+      "EnAttenteDeValidation": "À valider",
+      "Planifiee": "Planifiée",
+      "EnCours": "En cours",
+      "Terminee": "Terminée",
+      "Validee": "Validée",
+      "Contestee": "Contestée",
+      "Revoquee": "Révoquée"
+    },
+    "parties": "{client} → {provider}",
+    "delivery": "Livraison : {status}",
+    "show": "Voir le détail",
+    "hide": "Masquer le détail",
+    "terms": "Conditions",
+    "price": "Prix : {price}",
+    "deposit": "Acompte : {amount}",
+    "place": "Lieu : {place}",
+    "deliveryFee": "Frais de livraison : {amount}",
+    "payments": "Règlements",
+    "noPayments": "Aucun règlement.",
+    "paymentLine": "{nature} · {amount} · {status}",
+    "history": "Historique",
+    "historyLine": "{from} → {to} · {actor}",
+    "courier": "Livreur : {name}",
+    "fields": {
+      "q": {
+        "label": "Référence ou titre",
+        "placeholder": "Ex. SN-2026-000001",
+        "help": "Une partie de la référence ou du titre."
+      },
+      "status": {
+        "label": "Statut",
+        "placeholder": "",
+        "help": "Limiter à un statut de la prestation (ex. Contestée)."
+      }
+    },
+    "orderStatus": {
+      "EnAttente": "Commande en attente",
+      "Acceptee": "Commande acceptée",
+      "Annulee": "Commande annulée",
+      "Expiree": "Commande expirée"
+    },
+    "actor": {
+      "client": "client",
+      "provider": "prestataire",
+      "admin": "administrateur",
+      "courier": "livreur",
+      "system": "système"
+    },
+    "nature": {
+      "Acompte": "Acompte",
+      "Solde": "Solde",
+      "FraisLivraison": "Frais de livraison"
+    },
+    "paymentStatus": {
+      "Attendu": "Attendu",
+      "Declare": "Déclaré",
+      "Confirme": "Confirmé",
+      "Conteste": "Contesté"
+    }
+  },
+  "journal": {
+    "title": "Journal des actions",
+    "intro": "Lecture seule : chaque action sensible (suspension, décision, paramètre…) y est écrite et ne peut être ni modifiée ni supprimée.",
+    "empty": "Aucune ligne ne correspond.",
+    "system": "Système",
+    "filter": "Filtrer",
+    "columns": {
+      "at": "Date",
+      "actor": "Acteur",
+      "action": "Action",
+      "object": "Objet",
+      "details": "Détails"
+    },
+    "fields": {
+      "action": {
+        "label": "Action",
+        "placeholder": "Ex. users.suspend ou disputes.",
+        "help": "Début du code de l'action : « disputes. » montre toutes les actions sur les litiges."
+      },
+      "objectType": {
+        "label": "Type d'objet",
+        "placeholder": "Ex. user, dispute, parameter",
+        "help": "Le type exact de l'objet concerné."
+      },
+      "from": {
+        "label": "Depuis le",
+        "placeholder": "",
+        "help": "Date de début (incluse)."
+      },
+      "to": {
+        "label": "Jusqu'au",
+        "placeholder": "",
+        "help": "Date de fin (exclue)."
+      }
+    }
+  },
+  "parameters": {
+    "title": "Paramètres de la plateforme",
+    "intro": "Un changement s'applique aux nouvelles opérations, sans redéploiement ; il est écrit dans le journal.",
+    "edit": "Modifier",
+    "saved": "« {key} » vaut maintenant {value}.",
+    "modified": "Modifié le {date}",
+    "fields": {
+      "value": {
+        "label": "Nouvelle valeur",
+        "placeholder": "",
+        "help": "Un nombre entier dans l'unité indiquée (ex. heures, FCFA, pourcentage)."
+      }
+    }
+  },
+  "commissions": {
+    "title": "Commissions",
+    "intro": "Les commissions de 5 % sur la part des bénéficiaires, avec le dernier prélèvement Mobile Money. Les deux premières opérations sont exonérées.",
+    "empty": "Aucune commission dans cette liste.",
+    "all": "Tous les statuts",
+    "status": {
+      "Exoneree": "Exonérée",
+      "Due": "Due",
+      "Reglee": "Réglée"
+    },
+    "line": "{amount} sur {base} ({rate} %) · rang {rank}",
+    "beneficiary": "Bénéficiaire : {name}",
+    "collection": "Dernier prélèvement : tentative {attempt}, {status}",
+    "due": "Exigible le {date}"
+  },
+  "permissionForm": {
+    "fields": {
+      "users_manage": {
+        "label": "Comptes (consulter, suspendre)",
+        "placeholder": "",
+        "help": "Rechercher les comptes, voir téléphone et e-mail, suspendre et réactiver."
+      },
+      "permissions_manage": {
+        "label": "Permissions des administrateurs",
+        "placeholder": "",
+        "help": "Donner ou retirer ces permissions aux autres administrateurs."
+      },
+      "profiles_verify": {
+        "label": "Vérification des prestataires",
+        "placeholder": "",
+        "help": "Valider ou refuser les justificatifs des prestataires."
+      },
+      "offers_review": {
+        "label": "Offres en vérification",
+        "placeholder": "",
+        "help": "Publier ou refuser les offres en vérification."
+      },
+      "categories_manage": {
+        "label": "Catégories",
+        "placeholder": "",
+        "help": "Créer et modifier les catégories et leurs attributs."
+      },
+      "locations_manage": {
+        "label": "Localités",
+        "placeholder": "",
+        "help": "Gérer les villes, arrondissements et quartiers."
+      },
+      "disputes_resolve": {
+        "label": "Litiges",
+        "placeholder": "",
+        "help": "Prendre en charge les litiges et rendre les décisions."
+      },
+      "payments_supervise": {
+        "label": "Paiements et commissions",
+        "placeholder": "",
+        "help": "Consulter les règlements, les commissions et les prélèvements."
+      },
+      "prestations_supervise": {
+        "label": "Prestations",
+        "placeholder": "",
+        "help": "Consulter toutes les prestations, leurs règlements et leur historique."
+      },
+      "journal_read": {
+        "label": "Journal des actions",
+        "placeholder": "",
+        "help": "Lire le journal des actions sensibles."
+      },
+      "settings_manage": {
+        "label": "Paramètres de la plateforme",
+        "placeholder": "",
+        "help": "Modifier les paramètres de la plateforme (délais, plafonds, taux)."
       }
     }
   }
