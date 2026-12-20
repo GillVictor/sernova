@@ -110,7 +110,7 @@ aucune trace de pile renvoyée, `problem+json` avec `traceId`).
 
 ## 5. Restes connus
 
-- Notifications push et e-mail : les jetons d'appareil sont enregistrés, l'envoi demande un fournisseur
-  (Firebase Cloud Messaging, par exemple) et ses clés : décision de l'équipe.
+- Notifications push et e-mail : les jetons d'appareil sont enregistrés, hors V1 par décision de Marly
+  (D83) : notifications dans l'application seulement ; un fournisseur (Firebase Cloud Messaging) viendra ensuite.
 - HTTPS : à poser devant l'API au déploiement (proxy de terminaison) ; rien n'est exposé publiquement en V1.
 - SMS et opérateur Mobile Money simulés (codes dans le journal de l'API, D48 ; numéros de test, lot 4).
