@@ -89,7 +89,7 @@ aucune trace de pile renvoyée, `problem+json` avec `traceId`).
 | Validation, évaluation et litiges | F20 à F22, F24 | Réalisé | Validation automatique à 72 h, décision de l'administrateur à l'écran |
 | Règlement et commission | F13, F14 | Réalisé en environnement de test | Opérateur Mobile Money simulé ; compte marchand et préautorisation réels hors V1 |
 | Livraison de proximité | F29 | Réalisé | Remise par code, frais forfaitaires par ville |
-| Notifications, journal et supervision | F16, F25 | Réalisé, notifications dans l'application | Envoi push et e-mail non branché (aucun fournisseur retenu) |
+| Notifications, journal et supervision | F16, F25 | Réalisé, notifications dans l'application | Push et e-mail hors V1 (D83) : notifications dans l'application seulement |
 | Administration | F23 | Réalisé | Utilisateurs et permissions, vérifications, offres, catégories, litiges, prestations, commissions, paramètres, journal |
 | Déploiement conteneurisé | — | Réalisé | Docker Compose complet (base, API, administration), intégration continue avec audit des dépendances |
 

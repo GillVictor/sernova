@@ -215,4 +215,4 @@ Suit : lot 9 (recette).
 Instance : Claude, branche `feat/lot9-recette` (issue de `feat/lot8-admin-web`).
 Fait : scénarios AT-01 à AT-13 écrits et automatisés (`AcceptanceTests`, 13/13) ; carte des prestataires (EP-036) au backend et dans l'application (écran « Voir la carte ») ; plateforme complète dans `docker-compose.yml` à la racine (base, API, administration), vérifiée par une construction et un démarrage réels ; test de charge (50 utilisateurs, 60 s, 0 erreur, p95 17 ms avec 150 offres, 16 ms avec 1 000) ; revue OWASP Top 10 avec deux corrections (en-têtes de sécurité et bannière, audit des dépendances en CI et Dependabot) ; test d'intégration instable corrigé (ordre des identifiants v7 sous horloge figée) ; `docs/recette.md` avec les valeurs proposées des tableaux 32 et 33.
 Décision : D80 (carte, `flutter_map` et `latlong2`), D81 (conteneurs), D82 (OWASP) ; contrat : EP-036 et schéma mapPin ; tracker M22, M32.
-Suit : décision de Marly sur les notifications push (Firebase) et l'e-mail ; captures du mémoire ; fusion des PR #23 à #31 dans l'ordre.
+Suit : captures du mémoire ; fusion des PR #23 à #31 dans l'ordre.
