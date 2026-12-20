@@ -25,6 +25,9 @@ jobs:
         run: |
           dotnet restore backend
           dotnet build backend --no-restore -c Release
+          # Pull the test database image once: the test fixtures start their containers in parallel
+          # and two concurrent pulls of a missing image can fail with "No such image".
+          docker pull postgres:17-alpine
           dotnet test backend --no-build -c Release
   admin-web:
     runs-on: ubuntu-latest
