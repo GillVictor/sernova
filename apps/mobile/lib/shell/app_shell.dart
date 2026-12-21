@@ -44,7 +44,14 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _c.load();
+    _c.load().then((_) {
+      final missing = _c.preferredMissing;
+      if (missing == null || !mounted) return;
+      _goToTab('account');
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(Strings.t('shell.preferredMissing.${missing.name}'))),
+      );
+    });
   }
 
   @override

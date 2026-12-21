@@ -642,7 +642,11 @@
     },
     "logout": "Se déconnecter",
     "accountMenu": "Menu du compte",
-    "myAccount": "Mon compte"
+    "myAccount": "Mon compte",
+    "preferredMissing": {
+      "provider": "Votre compte n'a pas encore l'espace prestataire. Activez-le ici, depuis « Devenir prestataire ».",
+      "courier": "Votre compte n'a pas encore l'espace livreur. Activez-le ici, depuis « Devenir livreur »."
+    }
   },
   "auth": {
     "login": {
@@ -668,7 +672,13 @@
       "submit": "Se connecter",
       "forgotPassword": "Mot de passe oublié ?",
       "createAccount": "Créer un compte",
-      "verifyPhone": "Vérifier mon numéro"
+      "verifyPhone": "Vérifier mon numéro",
+      "as": {
+        "client": "Espace client",
+        "provider": "Espace prestataire",
+        "courier": "Espace livreur"
+      },
+      "changeRole": "Changer d'espace"
     },
     "signup": {
       "title": "Créer un compte",
@@ -778,6 +788,23 @@
       "submit": "Confirmer",
       "resend": "Renvoyer le code",
       "resent": "Un nouveau code vient d'être envoyé."
+    },
+    "welcome": {
+      "title": "Bienvenue !\nQui êtes-vous ?",
+      "subtitle": "Choisissez votre espace. Vous pourrez en changer à tout moment depuis l'en-tête de l'application.",
+      "client": {
+        "title": "Je suis client",
+        "hint": "Je cherche un service ou un article, je publie une demande"
+      },
+      "provider": {
+        "title": "Je suis prestataire",
+        "hint": "Je propose mes services et mes articles, je réponds aux demandes"
+      },
+      "courier": {
+        "title": "Je suis livreur",
+        "hint": "Je livre les articles vendus près de chez moi"
+      },
+      "admin": "Administrateur ? Connectez-vous à l'administration web, depuis un ordinateur."
     }
   },
   "orders": {

@@ -32,6 +32,10 @@ class ShellController extends ChangeNotifier {
 
   AppRole get role => _role;
 
+  /// The preferred role, when the account does not hold it yet: the shell
+  /// opens the Compte tab, where the role can be turned on. Set once.
+  AppRole? preferredMissing;
+
   /// The roles this account may open: client always, provider and courier
   /// once their profile is active.
   List<AppRole> get roles => [
@@ -59,6 +63,9 @@ class ShellController extends ChangeNotifier {
     }
     if (!_preferredApplied && allows(preferredRole)) {
       _role = preferredRole;
+    } else if (!_preferredApplied && account.hasData && preferredRole != AppRole.client) {
+      // Chosen on the welcome page but not active on this account (D85).
+      preferredMissing = preferredRole;
     }
     if (account.hasData) _preferredApplied = true;
     _notify();

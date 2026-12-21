@@ -116,7 +116,7 @@ void main() {
   testWidgets('the preferred provider role is ignored without an active profile', (tester) async {
     await pumpShell(tester, simpleClient(), preferredRole: AppRole.provider);
     expect(find.text('Tableau de bord'), findsNothing);
-    expect(find.byType(SearchResultsPage), findsOneWidget);
+    expect(rolePill(), findsNothing); // still a simple client
   });
 
   testWidgets('an account that cannot be loaded behaves as a simple client', (tester) async {
@@ -205,5 +205,11 @@ void main() {
     expect(find.byType(PublicProviderPage), findsOneWidget);
     expect(find.text('Profil public test'), findsOneWidget);
     expect(catalog.fetchedProfiles, ['p1']);
+  });
+
+  testWidgets('a space chosen on the welcome page but not active opens Compte with a hint', (tester) async {
+    await pumpShell(tester, simpleClient(), preferredRole: AppRole.provider);
+    expect(find.text(Strings.t('shell.preferredMissing.provider')), findsOneWidget);
+    expect(find.byKey(const Key('account-become-provider')), findsOneWidget);
   });
 }

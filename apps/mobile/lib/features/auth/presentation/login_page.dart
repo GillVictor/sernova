@@ -4,6 +4,7 @@ import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/brand_logo.dart';
 import '../../../shared/widgets/field_label.dart';
+import '../../../shell/app_role.dart';
 import '../domain/phone_number.dart';
 import 'forgot_password_page.dart';
 import 'password_reset_controller.dart';
@@ -11,11 +12,12 @@ import 'session_controller.dart';
 import 'signup_controller.dart';
 import 'signup_page.dart';
 import 'verify_phone_page.dart';
+import 'welcome_page.dart';
 
 /// "Connexion" (UC01, EP-004). The tokens never reach this widget: it only
 /// hands the phone and password to the [SessionController].
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.session, this.signup, this.passwordReset});
+  const LoginPage({super.key, required this.session, this.signup, this.passwordReset, this.role, this.onChangeRole});
 
   final SessionController session;
 
@@ -24,6 +26,12 @@ class LoginPage extends StatefulWidget {
 
   /// When given, the page offers "Mot de passe oublié ?".
   final PasswordResetController? passwordReset;
+
+  /// The actor chosen on the welcome page (D85), shown above the title.
+  final AppRole? role;
+
+  /// Back to the welcome page; no back arrow when null.
+  final VoidCallback? onChangeRole;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -76,7 +84,18 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final role = widget.role;
     return Scaffold(
+      appBar: widget.onChangeRole == null
+          ? null
+          : AppBar(
+              leading: IconButton(
+                key: const Key('login-change-role'),
+                tooltip: Strings.t('auth.login.changeRole'),
+                icon: const Icon(Icons.arrow_back),
+                onPressed: widget.onChangeRole,
+              ),
+            ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -100,6 +119,22 @@ class _LoginPageState extends State<LoginPage> {
                           style: t.bodyMedium?.copyWith(color: AppColors.muted),
                         ),
                         const SizedBox(height: 32),
+                        if (role != null) ...[
+                          Center(
+                            child: Container(
+                              key: const Key('login-role'),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(20)),
+                              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                Icon(WelcomePage.iconOf(role), size: 18, color: AppColors.primary),
+                                const SizedBox(width: 6),
+                                Text(Strings.t('auth.login.as.${role.name}'),
+                                    style: t.labelLarge?.copyWith(color: AppColors.primary)),
+                              ]),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         Text(
                           Strings.t('auth.login.title'),
                           textAlign: TextAlign.center,

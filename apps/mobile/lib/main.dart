@@ -145,14 +145,18 @@ class ServNovaApp extends StatelessWidget {
                     session: session!,
                     signup: signup,
                     passwordReset: passwordReset,
-                    signedInBuilder: (_) => _shell(deps!, session),
+                    chosenRole: _chosenRole,
+                    signedInBuilder: (_) => _shell(deps!, session, _chosenRole.value),
                   ),
       );
 
-  Widget _shell(AppDependencies deps, SessionController? session) => AppShell(
+  /// The actor picked on the welcome page (D85); kept for the next login.
+  static final _chosenRole = ValueNotifier<AppRole?>(null);
+
+  Widget _shell(AppDependencies deps, SessionController? session, [AppRole? chosen]) => AppShell(
         deps: deps,
         countryCode: _countryCode,
-        preferredRole: AppRole.values.firstWhere((r) => r.name == _start, orElse: () => AppRole.client),
+        preferredRole: chosen ?? AppRole.values.firstWhere((r) => r.name == _start, orElse: () => AppRole.client),
         onLogout: session == null ? null : () => unawaited(session.logout()),
       );
 }
