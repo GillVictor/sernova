@@ -45,10 +45,19 @@ class BrandLogo extends StatelessWidget {
 
 /// "ServNova" as in the header of the mockups, optionally after the mark.
 class BrandWordmark extends StatelessWidget {
-  const BrandWordmark({super.key, this.fontSize = 22, this.color = AppColors.primary, this.withLogo = true});
+  const BrandWordmark({
+    super.key,
+    this.fontSize = 22,
+    this.color = AppColors.primary,
+    this.withLogo = true,
+    this.logoLetterColor = Colors.white,
+  });
   final double fontSize;
   final Color color;
   final bool withLogo;
+
+  /// Letter of the mark; the primary blue when the wordmark is white.
+  final Color logoLetterColor;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -57,7 +66,7 @@ class BrandWordmark extends StatelessWidget {
         excludeSemantics: true,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (withLogo) ...[
-            BrandLogo(size: fontSize * 1.35, color: color),
+            BrandLogo(size: fontSize * 1.35, color: color, onColor: logoLetterColor),
             SizedBox(width: fontSize * 0.4),
           ],
           Text(

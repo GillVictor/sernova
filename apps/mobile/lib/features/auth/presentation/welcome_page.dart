@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../shared/widgets/brand_logo.dart';
+import '../../../shared/widgets/brand_banner.dart';
 import '../../../shell/app_role.dart';
 
 /// First screen before the login (D85): "Qui êtes-vous ?" with one card per
@@ -27,35 +27,32 @@ class WelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 32, 20, 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 460),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Align(alignment: Alignment.centerLeft, child: BrandWordmark(fontSize: 28)),
-                const SizedBox(height: 36),
-                Text(Strings.t('auth.welcome.title'), style: t.headlineMedium?.copyWith(fontSize: 26)),
-                const SizedBox(height: 8),
-                Text(Strings.t('auth.welcome.subtitle'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
-                const SizedBox(height: 26),
-                for (final r in AppRole.values) ...[
-                  _ActorCard(role: r, selected: r == selected, onTap: () => onChosen(r)),
-                  const SizedBox(height: 12),
-                ],
-                const SizedBox(height: 14),
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.admin_panel_settings_outlined, size: 20, color: AppColors.muted),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(Strings.t('auth.welcome.admin'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
-                  ),
-                ]),
-              ]),
-            ),
+      body: SingleChildScrollView(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          BrandBanner(
+            title: Strings.t('auth.welcome.title'),
+            subtitle: Strings.t('app.tagline'),
           ),
-        ),
+          BannerSheet(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(Strings.t('auth.welcome.subtitle'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+              const SizedBox(height: 18),
+              for (final r in AppRole.values) ...[
+                _ActorCard(role: r, selected: r == selected, onTap: () => onChosen(r)),
+                const SizedBox(height: 12),
+              ],
+              const SizedBox(height: 10),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.admin_panel_settings_outlined, size: 20, color: AppColors.muted),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(Strings.t('auth.welcome.admin'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                ),
+              ]),
+              const SizedBox(height: 16),
+            ]),
+          ),
+        ]),
       ),
     );
   }
