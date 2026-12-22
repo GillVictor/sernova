@@ -8,14 +8,14 @@ import '../../orders/presentation/status_ui.dart';
 import '../domain/request_models.dart';
 
 const _amber = OrderStatusStyle(AppColors.warning, AppColors.warningBg, AppColors.warningBorder);
-const _blue = OrderStatusStyle(AppColors.primary, AppColors.tint, AppColors.tintBorder);
 const _green = OrderStatusStyle(AppColors.success, AppColors.successBg, AppColors.successBorder);
 
 /// The badge of a feed request the provider already answered.
 const proposedStyle = _green;
 const _grey = OrderStatusStyle(AppColors.neutral, AppColors.neutralBg, AppColors.neutralBorder);
 
-/// Status of a request, as a pill (blue open, green assigned, grey ended).
+/// Status of a request, as a pill (amber open as in mockup D13, green
+/// assigned, grey ended).
 class RequestStatusPill extends StatelessWidget {
   const RequestStatusPill(this.status, {super.key});
   final RequestStatus status;
@@ -24,7 +24,7 @@ class RequestStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => Pill(
         Strings.t('requests.status.${status.name}'),
         switch (status) {
-          RequestStatus.open => _blue,
+          RequestStatus.open => _amber,
           RequestStatus.assigned => _green,
           RequestStatus.expired || RequestStatus.closed => _grey,
         },
@@ -84,34 +84,46 @@ class RequestTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final r = request;
     final sub = [r.categoryName, r.location ?? Strings.t('requests.remote')].whereType<String>().join(' · ');
+    final strong = t.bodyMedium?.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700);
+    final soft = t.bodyMedium?.copyWith(color: AppColors.muted);
+    // Mockup D13: title and status, then "service · place", a rule, then the
+    // budget and the deadline the client gave.
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: AppColors.border)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: AppColors.border)),
       child: InkWell(
         key: Key('request-${r.id}'),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(r.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(sub, style: t.bodyMedium?.copyWith(color: AppColors.muted)),
-                if (r.budget != null) Text(r.budget!.format(), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Text(
-                  r.status == RequestStatus.open
-                      ? '${Strings.t('requests.count', params: {'count': r.proposalCount, 'max': r.maxProposals})} · '
-                          '${Strings.t('requests.expires', params: {'date': formatDateTime(r.expiresAt.toLocal())})}'
-                      : Strings.t('requests.count', params: {'count': r.proposalCount, 'max': r.maxProposals}),
-                  style: t.bodySmall?.copyWith(color: AppColors.primary),
-                ),
-              ]),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: Text(r.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+              const SizedBox(width: 8),
+              badge ?? RequestStatusPill(r.status),
+            ]),
+            const SizedBox(height: 2),
+            Text(sub, style: soft),
+            const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
+            Wrap(spacing: 16, runSpacing: 4, alignment: WrapAlignment.spaceBetween, children: [
+              Text.rich(TextSpan(style: soft, children: [
+                TextSpan(text: '${Strings.t('requests.tile.budget')} '),
+                TextSpan(text: r.budget?.format() ?? Strings.t('requests.tile.none'), style: strong),
+              ])),
+              Text.rich(TextSpan(style: soft, children: [
+                TextSpan(text: '${Strings.t('requests.tile.deadline')} '),
+                TextSpan(text: r.deadline == null ? Strings.t('requests.tile.none') : formatDate(r.deadline!.toLocal()), style: strong),
+              ])),
+            ]),
+            const SizedBox(height: 6),
+            Text(
+              r.status == RequestStatus.open
+                  ? '${Strings.t('requests.count', params: {'count': r.proposalCount, 'max': r.maxProposals})} · '
+                      '${Strings.t('requests.expires', params: {'date': formatDateTime(r.expiresAt.toLocal())})}'
+                  : Strings.t('requests.count', params: {'count': r.proposalCount, 'max': r.maxProposals}),
+              style: t.bodySmall?.copyWith(color: AppColors.primary),
             ),
-            const SizedBox(width: 8),
-            badge ?? RequestStatusPill(r.status),
           ]),
         ),
       ),

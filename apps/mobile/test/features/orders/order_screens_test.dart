@@ -12,6 +12,7 @@ import 'package:servnova_mobile/features/orders/presentation/order_form_page.dar
 import 'package:servnova_mobile/features/orders/presentation/orders_page.dart';
 import 'package:servnova_mobile/features/orders/presentation/prestation_page.dart';
 
+import '../../support/snap.dart';
 import '../../support/stub_catalog_repository.dart';
 
 final _now = DateTime.utc(2026, 12, 18, 9);
@@ -77,6 +78,7 @@ void main() {
       await tester.tap(find.byKey(const Key('order-item-plus-i1')));
       await tester.tap(find.byKey(const Key('order-handover-LivraisonVendeur')));
       await tester.pumpAndSettle();
+      await snap(tester, 'D09-commander', height: 1300);
       // 2 × 500 + 1 000 (the unavailable "Plat" also costs 2 000)
       expect(find.text(const Money(amount: 2000, currency: 'XAF').format()), findsNWidgets(2));
       // The seller brings the goods: the address is now asked.
@@ -142,6 +144,7 @@ void main() {
       );
       expect(find.text(Strings.t('orders.detail.answerBefore', params: {'left': '23 h 41'})), findsOneWidget);
       expect(find.textContaining("l'adresse précise s'affiche après acceptation"), findsOneWidget);
+      await snap(tester, 'D10-commande-recue', height: 1100);
 
       await tester.tap(find.byKey(const Key('order-accept')));
       await tester.pumpAndSettle();
@@ -182,6 +185,7 @@ void main() {
       await pump(tester, PrestationPage(orders: orders, prestationId: p.id, now: () => _now));
 
       expect(find.text('Conditions convenues'), findsOneWidget);
+      await snap(tester, 'D11-suivi-prestation', height: 1300);
       expect(find.byKey(const Key('prestation-add-evidence')), findsNothing);
       await tester.tap(find.byKey(const Key('prestation-acceptTerms')));
       await tester.pumpAndSettle();
@@ -209,6 +213,7 @@ void main() {
       await tester.tap(find.byKey(const Key('evidence-send')));
       await tester.pumpAndSettle();
       expect(find.text('https://exemple.cg/photo'), findsOneWidget);
+      await snap(tester, 'D16-statut-justificatifs', height: 1300);
 
       await tester.tap(find.byKey(const Key('prestation-complete')));
       await tester.pumpAndSettle();

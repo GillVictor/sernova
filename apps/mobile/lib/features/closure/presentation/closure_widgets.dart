@@ -6,9 +6,12 @@ import '../../../core/files/picked_file.dart';
 import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
+import '../../../shared/widgets/help_tooltip.dart';
 import '../../../shared/widgets/sheet_frame.dart';
 import '../../orders/data/order_repository.dart' show newIdempotencyKey;
 import '../../orders/presentation/order_widgets.dart';
+import '../../orders/presentation/status_ui.dart';
 import '../data/closure_repository.dart';
 import '../domain/closure_models.dart';
 
@@ -181,18 +184,21 @@ class ReviewCard extends StatelessWidget {
   }
 }
 
-/// Contest the prestation (EP-070, mockup D27): reason, statement, pieces.
-class DisputeSheet extends StatefulWidget {
-  const DisputeSheet({super.key, required this.closure, required this.prestationId, this.files});
+/// Contest the prestation (EP-070), a full page as mockup D27: the
+/// prestation, the reason as a list, the statement, the pieces, a tip.
+/// Pops true once the dispute is open.
+class DisputePage extends StatefulWidget {
+  const DisputePage({super.key, required this.closure, required this.prestationId, required this.header, this.files});
   final ClosureRepository closure;
   final String prestationId;
+  final ClosureHeader header;
   final FileSource? files;
 
   @override
-  State<DisputeSheet> createState() => _DisputeSheetState();
+  State<DisputePage> createState() => _DisputePageState();
 }
 
-class _DisputeSheetState extends State<DisputeSheet> {
+class _DisputePageState extends State<DisputePage> {
   static const maxFiles = 5;
   DisputeReason? _reason;
   final _description = TextEditingController();
@@ -237,66 +243,80 @@ class _DisputeSheetState extends State<DisputeSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SheetFrame(
-          title: Strings.t('closure.contest.title'),
-          help: Strings.t('closure.contest.help'),
-          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-            Text(Strings.t('closure.contest.reason'), style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: 6),
-            Wrap(spacing: 8, runSpacing: 4, children: [
-              for (final r in DisputeReason.values)
-                ChoiceChip(
-                  key: Key('contest-reason-${r.wire}'),
-                  label: Text(Strings.t('closure.reasons.${r.wire}')),
-                  selected: _reason == r,
-                  onSelected: (_) => setState(() => _reason = r),
-                ),
-            ]),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('contest-description'),
-              controller: _description,
-              maxLength: 2000,
-              minLines: 3,
-              maxLines: 6,
-              decoration:
-                  InputDecoration(labelText: Strings.t('closure.contest.description'), hintText: Strings.t('closure.contest.descriptionHint')),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(Strings.t('closure.contest.title'))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        widget.header,
+        FormSection(children: [
+          FieldCaption(Strings.t('closure.contest.reason'), help: Strings.t('closure.contest.help')),
+          for (final r in DisputeReason.values)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: RadioCard(
+                key: Key('contest-reason-${r.wire}'),
+                label: Strings.t('closure.reasons.${r.wire}'),
+                selected: _reason == r,
+                onTap: () => setState(() {
+                  _reason = r;
+                  _error = null;
+                }),
+              ),
             ),
-            if (widget.files != null) ...[
-              for (final f in _files)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.attach_file),
-                  title: Text(f.name),
-                  trailing: IconButton(
-                    tooltip: Strings.t('common.remove'),
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() => _files.remove(f)),
-                  ),
+        ]),
+        FormSection(children: [
+          FieldCaption(Strings.t('closure.contest.description'), help: Strings.t('closure.contest.descriptionHelp')),
+          TextField(
+            key: const Key('contest-description'),
+            controller: _description,
+            maxLength: 2000,
+            minLines: 3,
+            maxLines: 6,
+            decoration: InputDecoration(hintText: Strings.t('closure.contest.descriptionHint')),
+          ),
+          if (widget.files != null) ...[
+            for (final f in _files)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.attach_file),
+                title: Text(f.name),
+                trailing: IconButton(
+                  tooltip: Strings.t('common.remove'),
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => _files.remove(f)),
                 ),
-              if (_files.length < maxFiles)
-                OutlinedButton.icon(
-                  key: const Key('contest-pick'),
-                  onPressed: _sending ? null : _pick,
-                  icon: const Icon(Icons.upload_file),
-                  label: Text(Strings.t('closure.contest.addFile')),
-                ),
-            ],
-            const SizedBox(height: 8),
-            Text(Strings.t('closure.contest.note'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted)),
-            if (_error != null) InfoBox(_error!, warning: true),
-            const SizedBox(height: 8),
-            FilledButton(
-              key: const Key('contest-send'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52), backgroundColor: AppColors.danger),
-              onPressed: _sending ? null : _send,
-              child: Text(Strings.t('closure.contest.send')),
-            ),
-          ]),
-        ),
-      );
+              ),
+            if (_files.length < maxFiles)
+              DashedButton(
+                key: const Key('contest-pick'),
+                label: Strings.t('closure.contest.addFile'),
+                onPressed: _sending ? null : _pick,
+              ),
+          ],
+        ]),
+        TipBox(title: Strings.t('closure.contest.tipTitle'), text: Strings.t('closure.contest.note')),
+      ]),
+      bottomNavigationBar: BottomAction(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (_error != null) InfoBox(_error!, warning: true),
+          FilledButton(
+            key: const Key('contest-send'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: _sending ? null : _send,
+            child: Text(Strings.t('closure.contest.send')),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton(
+            key: const Key('contest-cancel'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: _sending ? null : () => Navigator.of(context).pop(false),
+            child: Text(Strings.t('common.cancel')),
+          ),
+        ]),
+      ),
+    );
+  }
 }
 
 /// Add a piece to an open dispute (EP-071): an https link or a file.
@@ -402,18 +422,21 @@ class _DisputePieceSheetState extends State<DisputePieceSheet> {
       );
 }
 
-/// Rate the other party (EP-073, mockup D26): one to five stars, a comment.
-class ReviewSheet extends StatefulWidget {
-  const ReviewSheet({super.key, required this.closure, required this.prestationId, this.counterpartName});
+/// Rate the other party (EP-073), a full page as mockup D26: the
+/// prestation, one to five stars with their meaning, a comment, a tip.
+/// Pops true once sent.
+class ReviewPage extends StatefulWidget {
+  const ReviewPage({super.key, required this.closure, required this.prestationId, required this.header, this.counterpartName});
   final ClosureRepository closure;
   final String prestationId;
+  final ClosureHeader header;
   final String? counterpartName;
 
   @override
-  State<ReviewSheet> createState() => _ReviewSheetState();
+  State<ReviewPage> createState() => _ReviewPageState();
 }
 
-class _ReviewSheetState extends State<ReviewSheet> {
+class _ReviewPageState extends State<ReviewPage> {
   int _rating = 0;
   final _comment = TextEditingController();
   String? _error;
@@ -446,33 +469,96 @@ class _ReviewSheetState extends State<ReviewSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-        child: SheetFrame(
-          title: widget.counterpartName == null
-              ? Strings.t('closure.review.rate')
-              : Strings.t('closure.review.rateName', params: {'name': widget.counterpartName!}),
-          help: Strings.t('closure.review.help'),
-          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-            Center(child: StarRating(value: _rating, size: 36, onChanged: (v) => setState(() => _rating = v))),
-            if (_rating > 0) Center(child: Text(Strings.t('closure.review.labels.$_rating'), style: const TextStyle(color: AppColors.muted))),
-            const SizedBox(height: 12),
-            TextField(
-              key: const Key('review-comment'),
-              controller: _comment,
-              maxLength: 1000,
-              minLines: 2,
-              maxLines: 5,
-              decoration: InputDecoration(labelText: Strings.t('closure.review.comment')),
-            ),
-            if (_error != null) InfoBox(_error!, warning: true),
-            FilledButton(
-              key: const Key('review-send'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              onPressed: _sending ? null : _send,
-              child: Text(Strings.t('closure.review.send')),
-            ),
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final name = widget.counterpartName;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: Text(name == null ? Strings.t('closure.review.rate') : Strings.t('closure.review.rateName', params: {'name': name})),
+      ),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        widget.header,
+        FormSection(children: [
+          Row(children: [
+            Expanded(child: Text(Strings.t('closure.review.yourRating'), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+            HelpTooltip(Strings.t('closure.review.help'), size: 18, padding: 4),
           ]),
+          const SizedBox(height: 12),
+          Center(
+              child: StarRating(
+                  value: _rating,
+                  size: 40,
+                  onChanged: (v) => setState(() {
+                        _rating = v;
+                        _error = null;
+                      }))),
+          const SizedBox(height: 6),
+          Center(
+            child: Text(
+              _rating == 0
+                  ? Strings.t('closure.review.tapStars')
+                  : Strings.t('closure.review.ratingOf', params: {'n': _rating, 'label': Strings.t('closure.review.labels.$_rating')}),
+              style: t.titleSmall?.copyWith(color: _rating == 0 ? AppColors.muted : AppColors.ink, fontWeight: FontWeight.w600),
+            ),
+          ),
+          const SizedBox(height: 16),
+          FieldCaption(Strings.t('closure.review.comment'), help: Strings.t('closure.review.commentHelp')),
+          TextField(
+            key: const Key('review-comment'),
+            controller: _comment,
+            maxLength: 1000,
+            minLines: 2,
+            maxLines: 5,
+          ),
+        ]),
+        TipBox(
+          title: Strings.t('closure.review.tipTitle'),
+          text: Strings.t('closure.review.tipText', params: {'name': name ?? Strings.t('closure.review.otherParty')}),
         ),
-      );
+      ]),
+      bottomNavigationBar: BottomAction(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (_error != null) InfoBox(_error!, warning: true),
+          FilledButton(
+            key: const Key('review-send'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: _sending ? null : _send,
+            child: Text(Strings.t('closure.review.send')),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Card at the top of the closing pages (mockups D25 to D27): the
+/// prestation, the other party and a coloured badge.
+class ClosureHeader extends StatelessWidget {
+  const ClosureHeader({super.key, required this.title, this.subtitle, this.badge, this.badgeStyle});
+  final String title;
+  final String? subtitle;
+  final String? badge;
+  final OrderStatusStyle? badgeStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final style = badgeStyle ?? const OrderStatusStyle(AppColors.warning, AppColors.warningBg, AppColors.warningBorder);
+    return FormSection(children: [
+      Text(title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+      if (subtitle != null || badge != null) ...[
+        const SizedBox(height: 4),
+        Row(children: [
+          Expanded(child: Text(subtitle ?? '', style: t.bodyMedium?.copyWith(color: AppColors.muted))),
+          if (badge != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: style.background, borderRadius: BorderRadius.circular(20)),
+              child: Text(badge!, style: t.labelMedium?.copyWith(color: style.foreground, fontWeight: FontWeight.w700)),
+            ),
+        ]),
+      ],
+    ]);
+  }
 }

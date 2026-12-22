@@ -10,6 +10,7 @@ import 'package:servnova_mobile/features/requests/presentation/client_requests_p
 import 'package:servnova_mobile/features/requests/presentation/provider_requests_page.dart';
 import 'package:servnova_mobile/features/requests/presentation/request_detail_page.dart';
 
+import '../../support/snap.dart';
 import '../../support/stub_catalog_repository.dart';
 import '../orders/order_screens_test.dart' show pump;
 import '../provider/http_repositories_test.dart' show apiWith, json;
@@ -221,6 +222,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('request-form-title')), 'Fuite');
       await tester.enterText(find.byKey(const Key('request-form-description')), "L'eau coule.");
+      await snap(tester, 'D12-publier-demande');
       await tester.enterText(find.byKey(const Key('request-form-budget')), 'abc');
       await tester.tap(find.byKey(const Key('request-form-submit')));
       await tester.pumpAndSettle();
@@ -243,18 +245,23 @@ void main() {
 
       await pump(tester, ProviderRequestsPage(requests: repo, now: () => _now, onOpenPrestation: (_, __) async {}));
       expect(find.text("Fuite sous l'évier"), findsOneWidget);
+      await snap(tester, 'D13a-demandes-domaine');
       await tester.tap(find.byKey(const Key('request-q1')));
       await tester.pumpAndSettle();
+      await snap(tester, 'D13b-demande-detail');
       expect(find.text(Strings.t('requests.provider.privacy')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('proposal-create')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('proposal-price')), '18000');
+      await tester.tap(find.byKey(const Key('proposal-split')));
+      await tester.pump();
       await tester.enterText(find.byKey(const Key('proposal-deposit')), '18000');
       await tester.tap(find.byKey(const Key('proposal-submit')));
       await tester.pumpAndSettle();
       expect(find.text(Strings.t('requests.sheet.invalidDeposit')), findsOneWidget);
       await tester.enterText(find.byKey(const Key('proposal-deposit')), '5000');
+      await snap(tester, 'D13c-proposition');
       await tester.tap(find.byKey(const Key('proposal-submit')));
       await tester.pumpAndSettle();
       expect(repo.calls, ['propose:q1:18000']);

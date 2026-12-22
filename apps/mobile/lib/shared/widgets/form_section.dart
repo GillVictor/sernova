@@ -40,10 +40,10 @@ class FieldCaption extends StatelessWidget {
             if (help != null)
               WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
-                child: HelpTooltip(help!, size: 16, padding: 4),
+                child: HelpTooltip(help!, size: 15, padding: 3),
               ),
           ]),
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted, fontSize: 13),
         ),
       );
 }
@@ -184,4 +184,134 @@ class BottomAction extends StatelessWidget {
           child: child,
         ),
       );
+}
+
+/// Grey box of key figures side by side (mockup D13 "Acompte 40 % / Solde à
+/// la fin", D23): a small grey label above a bold value; the last one is
+/// aligned to the right.
+class FigureBox extends StatelessWidget {
+  const FigureBox({super.key, required this.figures});
+  final List<(String label, String value)> figures;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+      child: Row(children: [
+        for (final (i, (label, value)) in figures.indexed) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: i == figures.length - 1 && i > 0 ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              children: [
+                Text(label, style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                Text(value, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink)),
+              ],
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// Dashed "+ Ajouter…" button of the mockups (D03, D05, D16, D27).
+class DashedButton extends StatelessWidget {
+  const DashedButton({super.key, required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = onPressed == null ? AppColors.subtle : AppColors.primary;
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onPressed,
+        child: CustomPaint(
+          painter: _DashedBorder(color),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 50),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Text(label,
+                textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DashedBorder extends CustomPainter {
+  _DashedBorder(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)));
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 10) {
+        canvas.drawPath(metric.extractPath(d, d + 6), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorder old) => old.color != color;
+}
+
+/// One choice of a list as a bordered row with a radio dot (mockups D09,
+/// D20, D27): framed in blue when chosen; an optional detail on the right.
+class RadioCard extends StatelessWidget {
+  const RadioCard({super.key, required this.label, required this.selected, required this.onTap, this.subtitle, this.trailing});
+  final String label;
+  final String? subtitle;
+  final Widget? trailing;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: Material(
+        color: selected ? AppColors.tint : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.border, width: selected ? 1.6 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  color: selected ? AppColors.primary : AppColors.subtle, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: t.bodyLarge?.copyWith(color: AppColors.ink)),
+                  if (subtitle != null) Text(subtitle!, style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                ]),
+              ),
+              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }

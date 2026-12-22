@@ -11,7 +11,8 @@
     "helpButtonLabel": "Aide : {field}",
     "loading": "Chargement…",
     "remove": "Retirer",
-    "refresh": "Actualiser"
+    "refresh": "Actualiser",
+    "cancel": "Annuler"
   },
   "nav": {
     "home": "Accueil",
@@ -1017,7 +1018,15 @@
       "orderAgainSent": "Nouvelle commande envoyée. Le prestataire doit l'accepter.",
       "offerGone": "Cette offre n'est plus disponible : impossible de la commander à nouveau.",
       "startsAt": "Début",
-      "contest": "Contester"
+      "contest": "Contester",
+      "autoValidateIn": "Validation automatique dans",
+      "timeLeft": "{h} h {m} min",
+      "autoValidateNote": "Sans contestation de votre part d'ici le {date}, la prestation sera validée automatiquement.",
+      "tip": {
+        "proofTitle": "Preuve de réalisation requise.",
+        "validateTitle": "Valider ouvre la suite.",
+        "validateText": "Les évaluations s'ouvrent, puis le solde éventuel est à régler. Un désaccord se signale avant la fin du délai, avec « Contester »."
+      }
     },
     "evidence": {
       "title": "Ajouter un justificatif",
@@ -1211,14 +1220,17 @@
       "open": "Contester la prestation",
       "title": "Contester la prestation",
       "help": "Expliquez ce qui ne va pas et joignez vos preuves (photos, documents). L'autre partie est prévenue et peut répondre ; un administrateur tranche.",
-      "reason": "Motif",
-      "description": "Ce qui s'est passé",
+      "reason": "Motif de la contestation",
+      "description": "Ce qui pose problème",
       "descriptionHint": "Décrivez précisément le problème constaté",
-      "addFile": "Joindre une preuve",
-      "note": "Pendant le litige, la validation automatique est suspendue.",
+      "addFile": "+ Joindre une capture ou un document",
+      "note": "La validation automatique est suspendue. Il décide à partir de l'historique et des justificatifs.",
       "noReason": "Choisissez un motif.",
       "noDescription": "Décrivez le problème.",
-      "send": "Ouvrir le litige"
+      "send": "Ouvrir un litige",
+      "descriptionHelp": "Décrivez précisément ce qui ne va pas. L'administrateur lit ce texte avec l'historique et les justificatifs.",
+      "tipTitle": "Un litige est tranché par l'administrateur.",
+      "left": "Reste {hours} h pour contester"
     },
     "piece": {
       "title": "Ajouter une preuve",
@@ -1243,7 +1255,14 @@
         "3": "Correct",
         "4": "Bien",
         "5": "Excellent"
-      }
+      },
+      "yourRating": "Votre note",
+      "tapStars": "Touchez une étoile",
+      "ratingOf": "{n} sur 5 · {label}",
+      "commentHelp": "Facultatif. Ce qui s'est bien ou mal passé, sans coordonnées personnelles (1 000 caractères au plus).",
+      "tipTitle": "Évaluation croisée.",
+      "tipText": "{name} vous évaluera aussi. Un seul avis par prestation, possible uniquement après la validation.",
+      "otherParty": "L'autre partie"
     }
   },
   "requests": {
@@ -1346,7 +1365,7 @@
       "selected": "Proposition retenue : la prestation est planifiée."
     },
     "provider": {
-      "title": "Demandes",
+      "title": "Demandes de mon domaine",
       "feedTab": "Pour moi",
       "mineTab": "Mes propositions",
       "feedEmpty": "Aucune demande ouverte pour vos services dans votre zone pour l'instant. Vous serez prévenu dès qu'un client en publie une.",
@@ -1366,24 +1385,43 @@
       "selectedInfo": "Le client a retenu votre proposition : la prestation est planifiée.",
       "full": "Cette demande a reçu le nombre maximal de propositions.",
       "closedInfo": "Cette demande n'accepte plus de propositions.",
-      "privacy": "Le client reste anonyme jusqu'à ce qu'il retienne une proposition."
+      "privacy": "Le client reste anonyme jusqu'à ce qu'il retienne une proposition.",
+      "feedIntro": "Seules les demandes de vos services et de votre zone apparaissent ici. Le client reste anonyme jusqu'à ce qu'il retienne une proposition."
     },
     "sheet": {
-      "title": "Votre proposition",
+      "title": "Ma proposition",
       "help": "Le client voit votre prix, vos conditions et votre profil public. S'il la retient, la prestation est planifiée avec ces conditions.",
-      "price": "Prix total",
-      "deposit": "Acompte (facultatif)",
+      "price": "Prix proposé",
+      "deposit": "Montant de l'acompte",
       "delay": "Délai",
-      "delayHint": "Ex. Demain matin, 2 jours",
+      "delayHint": "Ex. 2 jours",
       "start": "Date de début (facultatif)",
       "startPick": "Choisir une date",
-      "conditions": "Conditions",
+      "conditions": "Message au client",
       "conditionsHint": "Ce qui est compris, le matériel, les garanties…",
       "submit": "Envoyer la proposition",
       "save": "Enregistrer",
       "invalidPrice": "Indiquez un prix entier positif.",
       "invalidDeposit": "L'acompte doit être inférieur au prix.",
-      "invalidStart": "La date de début doit être dans le futur."
+      "invalidStart": "La date de début doit être dans le futur.",
+      "private": "Privée",
+      "privateHint": "Visible uniquement par le client qui a publié la demande.",
+      "priceHelp": "Le prix total de la prestation, en francs CFA, sans décimales. Le client le compare aux autres propositions.",
+      "delayHelp": "Le temps qu'il vous faut, en quelques mots (ex. 3 jours, 2 semaines).",
+      "mode": "Règlement",
+      "modeHelp": "Paiement unique : le client règle tout à la fin. Acompte + solde : il règle une partie avant le début, le reste à la fin.",
+      "single": "Paiement unique",
+      "split": "Acompte + solde",
+      "depositHelp": "La part réglée avant le début de la prestation. Elle doit être inférieure au prix.",
+      "depositShare": "Acompte {percent} %",
+      "balance": "Solde à la fin",
+      "startHelp": "Facultatif. Quand vous pouvez commencer ; elle doit être dans le futur.",
+      "conditionsHelp": "Ce qui est compris, le matériel, les garanties. Ni téléphone ni adresse : le contact passe par ServNova."
+    },
+    "tile": {
+      "budget": "Budget max",
+      "deadline": "Échéance",
+      "none": "non précisé"
     }
   },
   "deliveries": {

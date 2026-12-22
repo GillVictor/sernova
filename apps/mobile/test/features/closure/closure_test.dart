@@ -11,6 +11,7 @@ import 'package:servnova_mobile/features/orders/domain/order_models.dart';
 import 'package:servnova_mobile/features/orders/presentation/prestation_page.dart';
 
 import '../orders/order_screens_test.dart' show pump;
+import '../../support/snap.dart';
 
 final _now = DateTime.utc(2026, 12, 20, 9);
 
@@ -93,6 +94,7 @@ void main() {
       await pump(tester, PrestationPage(orders: orders, prestationId: p.id, closure: closure, files: _OneFile(), now: () => _now));
 
       expect(find.byKey(const Key('prestation-validate')), findsOneWidget);
+      await snap(tester, 'D25-valider', height: 1300);
       await tester.tap(find.byKey(const Key('prestation-contest')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('contest-send')));
@@ -104,6 +106,7 @@ void main() {
       await tester.tap(find.byKey(const Key('contest-pick')));
       await tester.pumpAndSettle();
       expect(find.text('fuite.png'), findsOneWidget);
+      await snap(tester, 'D27-contester');
       await tester.tap(find.byKey(const Key('contest-send')));
       await tester.pumpAndSettle();
       expect(closure.calls, ['dispute:${p.id}:NonConforme:1']);
@@ -157,8 +160,9 @@ void main() {
       expect(find.text(Strings.t('closure.review.noRating')), findsOneWidget);
       await tester.tap(find.byKey(const Key('star-4')));
       await tester.pumpAndSettle();
-      expect(find.text(Strings.t('closure.review.labels.4')), findsOneWidget);
+      expect(find.text(Strings.t('closure.review.ratingOf', params: {'n': 4, 'label': Strings.t('closure.review.labels.4')})), findsOneWidget);
       await tester.enterText(find.byKey(const Key('review-comment')), 'Travail propre.');
+      await snap(tester, 'D26-evaluer');
       await tester.tap(find.byKey(const Key('review-send')));
       await tester.pumpAndSettle();
       expect(closure.calls, ['review:${p.id}:4']);

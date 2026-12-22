@@ -5,6 +5,7 @@ import '../../../core/files/picked_file.dart';
 import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/sheet_frame.dart';
 import '../../closure/data/closure_repository.dart';
 import '../../closure/presentation/closure_widgets.dart';
@@ -164,14 +165,48 @@ class _PrestationPageState extends State<PrestationPage> {
     }
   }
 
-  Future<void> _contest() =>
-      _sheet(DisputeSheet(closure: widget.closure!, prestationId: widget.prestationId, files: widget.files), 'orders.prestation.done.contest');
+  Future<void> _page(Widget page, String done) async {
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => page));
+    if (ok == true && mounted) {
+      showDone(context, Strings.t(done));
+      await _load();
+    }
+  }
+
+  String? _counterpart(Prestation p) => p.counterpartName == null
+      ? null
+      : Strings.t(p.isProvider ? 'orders.list.client' : 'orders.list.provider', params: {'name': p.counterpartName!});
+
+  Future<void> _contest() {
+    final p = _p!;
+    final left = p.validationDeadline?.difference(widget.now());
+    return _page(
+      DisputePage(
+        closure: widget.closure!,
+        prestationId: widget.prestationId,
+        files: widget.files,
+        header: ClosureHeader(
+          title: p.title,
+          subtitle: _counterpart(p),
+          badge: left == null || left.isNegative ? null : Strings.t('closure.contest.left', params: {'hours': left.inHours}),
+        ),
+      ),
+      'orders.prestation.done.contest',
+    );
+  }
 
   Future<void> _addPiece(String disputeId) =>
       _sheet(DisputePieceSheet(closure: widget.closure!, disputeId: disputeId, files: widget.files), 'orders.prestation.done.piece');
 
-  Future<void> _review(Prestation p) =>
-      _sheet(ReviewSheet(closure: widget.closure!, prestationId: p.id, counterpartName: p.counterpartName), 'orders.prestation.done.review');
+  Future<void> _review(Prestation p) => _page(
+        ReviewPage(
+          closure: widget.closure!,
+          prestationId: p.id,
+          counterpartName: p.counterpartName,
+          header: ClosureHeader(title: p.title, subtitle: _counterpart(p), badge: orderStatusLabel(p.status), badgeStyle: orderStatusStyle(p.status)),
+        ),
+        'orders.prestation.done.review',
+      );
 
   bool _canContest(Prestation p) => widget.closure != null && p.canContest(widget.now());
 
@@ -257,7 +292,14 @@ class _PrestationPageState extends State<PrestationPage> {
         const SizedBox(height: 14),
         _Steps(status: p.status),
       ]),
-      if (info != null) InfoBox(info, warning: p.status == TransactionStatus.awaitingTerms && p.isClient),
+      // Mockups D16 and D25: a tip for the provider who must bring a proof,
+      // the countdown of the automatic validation for the client.
+      if (p.status == TransactionStatus.inProgress && p.isProvider)
+        TipBox(title: Strings.t('orders.prestation.tip.proofTitle'), text: info!)
+      else if (p.status == TransactionStatus.completed && p.isClient && p.validationDeadline != null)
+        _Countdown(deadline: p.validationDeadline!, windowHours: widget.disputeWindowHours, now: widget.now())
+      else if (info != null)
+        InfoBox(info, warning: p.status == TransactionStatus.awaitingTerms && p.isClient),
       OrderCard(
         title: Strings.t('orders.prestation.terms'),
         trailing: Text(Strings.t('orders.prestation.frozen'), style: const TextStyle(color: AppColors.muted)),
@@ -315,35 +357,21 @@ class _PrestationPageState extends State<PrestationPage> {
         trailing: Text('${_evidence.length}', style: const TextStyle(color: AppColors.muted)),
         children: [
           if (_evidence.isEmpty) Text(Strings.t('orders.prestation.evidenceEmpty'), style: const TextStyle(color: AppColors.muted)),
-          for (final e in _evidence)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: AppColors.iconBubble,
-                child: Icon(e.type == EvidenceType.link ? Icons.link : Icons.insert_drive_file_outlined, color: AppColors.primary),
-              ),
-              title: Text((e.description ?? '').isNotEmpty ? e.description! : e.url ?? Strings.t('orders.evidence.types.${e.type.name}')),
-              isThreeLine: e.url != null && (e.description ?? '').isNotEmpty,
-              subtitle: Text([
-                if (e.url != null && (e.description ?? '').isNotEmpty) e.url!,
-                Strings.t('orders.evidence.types.${e.type.name}'),
-                Strings.t('orders.prestation.actor.${e.author}'),
-                formatDateTime(e.createdAt),
-              ].join(' · ')),
-            ),
+          for (final e in _evidence) _EvidenceTile(evidence: e),
           if (_acceptsEvidence(p)) ...[
             const SizedBox(height: 8),
-            OutlinedButton(
+            DashedButton(
               key: const Key('prestation-add-evidence'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              label: Strings.t('orders.prestation.addEvidence'),
               onPressed: _busy ? null : _addEvidence,
-              child: Text(Strings.t('orders.prestation.addEvidence')),
             ),
             const SizedBox(height: 4),
             Center(child: Text(Strings.t('orders.prestation.evidenceTypes'), style: t.bodySmall?.copyWith(color: AppColors.muted))),
           ],
         ],
       ),
+      if (p.status == TransactionStatus.completed && p.isClient)
+        TipBox(title: Strings.t('orders.prestation.tip.validateTitle'), text: Strings.t('orders.prestation.tip.validateText')),
       OrderCard(title: Strings.t('orders.prestation.history'), children: [
         if (_history.isEmpty) Text(Strings.t('orders.prestation.historyEmpty'), style: const TextStyle(color: AppColors.muted)),
         for (final h in _history.reversed)
@@ -433,14 +461,98 @@ class _PrestationPageState extends State<PrestationPage> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: Row(children: [
-          for (var i = 0; i < buttons.length; i++) ...[
-            if (i > 0) const SizedBox(width: 12),
-            Expanded(flex: i == buttons.length - 1 && buttons.length > 1 ? 2 : 1, child: buttons[i]),
-          ],
-        ]),
+        // Two long labels are stacked, the main action on top (mockups D16,
+        // D25); short ones stay side by side (D10).
+        child: buttons.length > 1 && p.status != TransactionStatus.awaitingTerms
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                for (final (i, b) in buttons.reversed.indexed) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  SizedBox(width: double.infinity, child: b),
+                ],
+              ])
+            : Row(children: [
+                for (var i = 0; i < buttons.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 12),
+                  Expanded(flex: i == buttons.length - 1 && buttons.length > 1 ? 2 : 1, child: buttons[i]),
+                ],
+              ]),
       ),
     );
+  }
+}
+
+/// Evidence as a bordered row (mockup D16): icon, name, type and time.
+class _EvidenceTile extends StatelessWidget {
+  const _EvidenceTile({required this.evidence});
+  final Evidence evidence;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final e = evidence;
+    final hasText = (e.description ?? '').isNotEmpty;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+      child: Row(children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: AppColors.iconBubble, borderRadius: BorderRadius.circular(10)),
+          child: Icon(e.type == EvidenceType.link ? Icons.link : Icons.insert_drive_file_outlined, color: AppColors.primary, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(hasText ? e.description! : e.url ?? Strings.t('orders.evidence.types.${e.type.name}'),
+                style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+            if (e.url != null && hasText) Text(e.url!, style: t.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              [
+                Strings.t('orders.evidence.types.${e.type.name}'),
+                Strings.t('orders.prestation.actor.${e.author}'),
+                formatDateTime(e.createdAt),
+              ].join(' · '),
+              style: t.bodySmall?.copyWith(color: AppColors.muted),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Time left before the automatic validation, with a bar (mockup D25).
+class _Countdown extends StatelessWidget {
+  const _Countdown({required this.deadline, required this.windowHours, required this.now});
+  final DateTime deadline;
+  final int windowHours;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final left = deadline.difference(now);
+    final minutes = left.isNegative ? 0 : left.inMinutes;
+    final total = windowHours * 60;
+    final elapsed = total <= 0 ? 1.0 : (1 - minutes / total).clamp(0.0, 1.0);
+    return OrderCard(children: [
+      Text(Strings.t('orders.prestation.autoValidateIn'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+      Text(
+        Strings.t('orders.prestation.timeLeft', params: {'h': minutes ~/ 60, 'm': minutes % 60}),
+        key: const Key('prestation-countdown'),
+        style: t.headlineSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 10),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: LinearProgressIndicator(value: elapsed, minHeight: 6, backgroundColor: AppColors.border, color: AppColors.primary),
+      ),
+      const SizedBox(height: 10),
+      Text(Strings.t('orders.prestation.autoValidateNote', params: {'date': formatDateTime(deadline)}),
+          style: t.bodySmall?.copyWith(color: AppColors.muted)),
+    ]);
   }
 }
 
@@ -476,7 +588,8 @@ class _Steps extends StatelessWidget {
                 backgroundColor: i <= reached ? AppColors.primary : AppColors.iconBubble,
                 child: i < reached || (i == reached && status == TransactionStatus.validated)
                     ? const Icon(Icons.check, size: 16, color: Colors.white)
-                    : Text('${i + 1}', style: t.labelMedium?.copyWith(color: i <= reached ? Colors.white : AppColors.muted, fontWeight: FontWeight.w600)),
+                    : Text('${i + 1}',
+                        style: t.labelMedium?.copyWith(color: i <= reached ? Colors.white : AppColors.muted, fontWeight: FontWeight.w600)),
               ),
               line(i < reached, i < _order.length - 1),
             ]),
