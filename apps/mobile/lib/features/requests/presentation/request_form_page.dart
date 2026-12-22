@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/location_picker_sheet.dart';
 import '../../../shared/widgets/sheet_result.dart';
 import '../../catalog/data/catalog_repository.dart';
@@ -145,84 +146,128 @@ class _RequestFormPageState extends State<RequestFormPage> {
     }
   }
 
-  Widget _picker(
-          {required Key key, required String label, required String value, required bool empty, required VoidCallback onTap, IconData? icon}) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: InkWell(
-          key: key,
-          onTap: _busy ? null : onTap,
-          child: InputDecorator(
-            decoration: InputDecoration(labelText: label, suffixIcon: Icon(icon ?? Icons.expand_more)),
-            child: Text(value, style: TextStyle(color: empty ? AppColors.muted : null)),
-          ),
-        ),
-      );
+  /// "Sur site" asks for the place at once; without one the request stays remote.
+  Future<void> _chooseOnSite(bool onSite) async {
+    if (!onSite) {
+      setState(() => _location = null);
+      return;
+    }
+    if (_location == null) await _pickLocation();
+  }
+
+  String get _currencyLabel => widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(title: Text(Strings.t('requests.form.title'))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          InfoBox(Strings.t('requests.form.help')),
-          _picker(
-            key: const Key('request-form-category'),
-            label: Strings.t('requests.form.category'),
-            value: _category?.name ?? Strings.t('requests.form.categoryPick'),
-            empty: _category == null,
-            onTap: _pickCategory,
-          ),
-          _picker(
-            key: const Key('request-form-location'),
-            label: Strings.t('requests.form.location'),
-            value: _location?.label ?? Strings.t('requests.form.locationPick'),
-            empty: _location == null,
-            onTap: _pickLocation,
-            icon: Icons.place_outlined,
-          ),
-          TextField(
-            key: const Key('request-form-title'),
-            controller: _title,
-            maxLength: 120,
-            decoration: InputDecoration(labelText: Strings.t('requests.form.titleField'), hintText: Strings.t('requests.form.titleHint')),
-          ),
-          TextField(
-            key: const Key('request-form-description'),
-            controller: _description,
-            maxLength: 2000,
-            minLines: 3,
-            maxLines: 6,
-            decoration: InputDecoration(
-              labelText: Strings.t('requests.form.description'),
-              hintText: Strings.t('requests.form.descriptionHint'),
-            ),
-          ),
-          _picker(
-            key: const Key('request-form-deadline'),
-            label: Strings.t('requests.form.deadline'),
-            value: _deadline == null ? Strings.t('requests.form.deadlinePick') : formatDate(_deadline!),
-            empty: _deadline == null,
-            onTap: _pickDeadline,
-            icon: Icons.event_outlined,
-          ),
-          TextField(
-            key: const Key('request-form-budget'),
-            controller: _budget,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(
-                labelText: Strings.t('requests.form.budget'),
-                suffixText: widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency),
-          ),
-          const SizedBox(height: 16),
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final onSite = _location != null;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(Strings.t('requests.form.title'))),
+      bottomNavigationBar: BottomAction(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (_error != null) InfoBox(_error!, warning: true),
           FilledButton(
             key: const Key('request-form-submit'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
             onPressed: _busy ? null : _submit,
             child: _busy
                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                 : Text(Strings.t('requests.form.submit')),
           ),
         ]),
-      );
+      ),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+        // Service (mockup D12, first card).
+        FormSection(children: [
+          FieldCaption(Strings.t('requests.form.category'), help: Strings.t('requests.form.categoryHelp')),
+          PickerBox(
+            key: const Key('request-form-category'),
+            value: _category?.name,
+            placeholder: Strings.t('requests.form.categoryPick'),
+            onTap: _busy ? null : _pickCategory,
+          ),
+          const SizedBox(height: 10),
+          Text(Strings.t('requests.form.categoryHint'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+        ]),
+        // Title and description.
+        FormSection(children: [
+          FieldCaption(Strings.t('requests.form.titleField'), help: Strings.t('requests.form.titleHelp')),
+          TextField(
+            key: const Key('request-form-title'),
+            controller: _title,
+            maxLength: 120,
+            enabled: !_busy,
+            decoration: InputDecoration(hintText: Strings.t('requests.form.titleHint'), counterText: ''),
+          ),
+          const SizedBox(height: 14),
+          FieldCaption(Strings.t('requests.form.description'), help: Strings.t('requests.form.descriptionHelp')),
+          TextField(
+            key: const Key('request-form-description'),
+            controller: _description,
+            maxLength: 2000,
+            minLines: 3,
+            maxLines: 6,
+            enabled: !_busy,
+            decoration: InputDecoration(hintText: Strings.t('requests.form.descriptionHint'), counterText: ''),
+          ),
+        ]),
+        // Budget and deadline, side by side.
+        FormSection(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                FieldCaption(Strings.t('requests.form.budget'), help: Strings.t('requests.form.budgetHelp')),
+                TextField(
+                  key: const Key('request-form-budget'),
+                  controller: _budget,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(hintText: Strings.t('requests.form.budgetHint'), suffixText: _currencyLabel),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                FieldCaption(Strings.t('requests.form.deadline'), help: Strings.t('requests.form.deadlineHelp')),
+                PickerBox(
+                  key: const Key('request-form-deadline'),
+                  value: _deadline == null ? null : formatDate(_deadline!),
+                  placeholder: Strings.t('requests.form.deadlinePick'),
+                  icon: Icons.event_outlined,
+                  onTap: _busy ? null : _pickDeadline,
+                ),
+              ]),
+            ),
+          ]),
+        ]),
+        // Place: remote or on site (then a town or district).
+        FormSection(children: [
+          FieldCaption(Strings.t('requests.form.place'), help: Strings.t('requests.form.placeHelp')),
+          ChoiceTiles<bool>(
+            selected: onSite,
+            onChanged: _busy ? null : _chooseOnSite,
+            options: [
+              (false, Strings.t('requests.form.remote'), const Key('request-form-remote')),
+              (true, Strings.t('requests.form.onsite'), const Key('request-form-onsite')),
+            ],
+          ),
+          if (onSite) ...[
+            const SizedBox(height: 12),
+            PickerBox(
+              key: const Key('request-form-location'),
+              value: _location!.label,
+              placeholder: Strings.t('requests.form.location'),
+              icon: Icons.place_outlined,
+              onTap: _busy ? null : _pickLocation,
+            ),
+            const SizedBox(height: 8),
+            Text(Strings.t('requests.form.onsiteHint'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
+          ],
+        ]),
+        TipBox(title: Strings.t('requests.form.tipTitle'), text: Strings.t('requests.form.tipText')),
+      ]),
+    );
+  }
 }

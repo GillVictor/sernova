@@ -9,6 +9,7 @@ import 'core/api/api_exception.dart';
 import 'core/api/media_urls.dart';
 import 'core/l10n/strings.dart';
 import 'core/theme/app_theme.dart';
+import 'shared/widgets/phone_frame.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/secure_token_store.dart';
 import 'features/auth/presentation/auth_gate.dart';
@@ -130,6 +131,7 @@ class ServNovaApp extends StatelessWidget {
         title: Strings.t('app.name'),
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
+        builder: (context, child) => PhoneFrame(child: child ?? const SizedBox.shrink()),
         home: deps == null
             ? Scaffold(
                 body: Center(

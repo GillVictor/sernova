@@ -57,6 +57,10 @@ class AppTheme {
       textTheme: text,
       primaryTextTheme: text,
       dividerColor: AppColors.border,
+      // "‹ Publier une demande": the mockups use a chevron for "back".
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(Icons.chevron_left, size: 30),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
@@ -65,6 +69,7 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 16,
+        leadingWidth: 48,
         titleTextStyle: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, fontSize: 20, color: AppColors.ink),
         iconTheme: const IconThemeData(color: AppColors.ink),
         actionsIconTheme: const IconThemeData(color: AppColors.primary),
