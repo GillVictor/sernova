@@ -233,3 +233,8 @@ Instance : Claude, branche `feat/design-refresh`. Marly : « la présentation do
 Fait : composants communs (`FormSection`, `FieldCaption`, `PickerBox`, `ChoiceTiles`, `RadioCard`, `FigureBox`, `TipBox`, `DashedButton`, `BottomAction`) ; D12 publier une demande ; D13 fil « Demandes de mon domaine » et proposition (Acompte + solde ou Paiement unique, répartition affichée) ; D16 justificatifs en lignes encadrées, bouton pointillé, conseil ; D25 compte à rebours de la validation automatique ; D26 et D27 en pages entières ; D09 modes de remise en lignes à pastille ; D10 « Nouvelle commande » ; D20, D21, D23 conseils titrés ; D18 trajet ramassage et remise ; D19 code en très grand ; D01 inscription en cartes ; D03 services en cartes ; D05 offre en cartes à tuiles. L'application garde une largeur de téléphone sur un grand écran. Outil de captures (`test/support/snap.dart`). Tests : 485 mobiles.
 Décision : D86 ; tracker M35.
 Suit : retour de Marly écran par écran ; captures du mémoire ; fusion des PR #23 à #31 puis #32.
+
+## 2026-12-22 : vrais champs sous la forme des maquettes
+Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la forme, l'application garde ses champs (« Ville ou quartier » présent, lieu de réalisation indicatif sans « Sur site »).
+Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
+Décision : D87.

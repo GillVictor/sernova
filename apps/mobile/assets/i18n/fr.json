@@ -1419,13 +1419,13 @@
     "sheet": {
       "title": "Ma proposition",
       "help": "Le client voit votre prix, vos conditions et votre profil public. S'il la retient, la prestation est planifiée avec ces conditions.",
-      "price": "Prix proposé",
+      "price": "Prix total",
       "deposit": "Montant de l'acompte",
       "delay": "Délai",
       "delayHint": "Ex. 2 jours",
       "start": "Date de début (facultatif)",
       "startPick": "Choisir une date",
-      "conditions": "Message au client",
+      "conditions": "Conditions",
       "conditionsHint": "Ce qui est compris, le matériel, les garanties…",
       "submit": "Envoyer la proposition",
       "save": "Enregistrer",
@@ -1444,7 +1444,7 @@
       "depositShare": "Acompte {percent} %",
       "balance": "Solde à la fin",
       "startHelp": "Facultatif. Quand vous pouvez commencer ; elle doit être dans le futur.",
-      "conditionsHelp": "Ce qui est compris, le matériel, les garanties. Ni téléphone ni adresse : le contact passe par ServNova."
+      "conditionsHelp": "Ce qui est compris, le matériel, les garanties. Elles deviennent les conditions de la prestation si le client retient votre proposition. Ni téléphone ni adresse."
     },
     "tile": {
       "budget": "Budget max",
