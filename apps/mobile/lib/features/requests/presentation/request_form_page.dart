@@ -43,6 +43,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
   final _budget = TextEditingController();
   CategoryNode? _category;
   LocationSuggestion? _location;
+  RequestPlace? _place;
   DateTime? _deadline;
   String? _error;
   bool _busy = false;
@@ -130,6 +131,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
         RequestDraft(
           categoryId: _category!.id,
           locationId: _location?.id,
+          place: _place,
           title: _title.text,
           description: _description.text,
           deadline: _deadline,
@@ -146,21 +148,11 @@ class _RequestFormPageState extends State<RequestFormPage> {
     }
   }
 
-  /// "Sur site" asks for the place at once; without one the request stays remote.
-  Future<void> _chooseOnSite(bool onSite) async {
-    if (!onSite) {
-      setState(() => _location = null);
-      return;
-    }
-    if (_location == null) await _pickLocation();
-  }
-
   String get _currencyLabel => widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final onSite = _location != null;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(Strings.t('requests.form.title'))),
@@ -242,29 +234,32 @@ class _RequestFormPageState extends State<RequestFormPage> {
             ),
           ]),
         ]),
-        // Place: remote or on site (then a town or district).
+        // Town or district: who receives the request (optional). The mockup
+        // left it out; the application keeps it (D87).
+        FormSection(children: [
+          FieldCaption(Strings.t('requests.form.location'), help: Strings.t('requests.form.locationHelp')),
+          PickerBox(
+            key: const Key('request-form-location'),
+            value: _location?.label,
+            placeholder: Strings.t('requests.form.locationPick'),
+            icon: Icons.place_outlined,
+            onTap: _busy ? null : _pickLocation,
+          ),
+          const SizedBox(height: 8),
+          Text(Strings.t(_location == null ? 'requests.form.locationNone' : 'requests.form.locationSome'),
+              style: t.bodySmall?.copyWith(color: AppColors.muted)),
+        ]),
+        // How the work is done, for information only.
         FormSection(children: [
           FieldCaption(Strings.t('requests.form.place'), help: Strings.t('requests.form.placeHelp')),
-          ChoiceTiles<bool>(
-            selected: onSite,
-            onChanged: _busy ? null : _chooseOnSite,
+          ChoiceTiles<RequestPlace?>(
+            selected: _place,
+            onChanged: _busy ? null : (p) => setState(() => _place = p == _place ? null : p),
             options: [
-              (false, Strings.t('requests.form.remote'), const Key('request-form-remote')),
-              (true, Strings.t('requests.form.onsite'), const Key('request-form-onsite')),
+              (RequestPlace.remote, Strings.t('requests.place.ADistance'), const Key('request-form-remote')),
+              (RequestPlace.inPerson, Strings.t('requests.place.EnPresentiel'), const Key('request-form-inperson')),
             ],
           ),
-          if (onSite) ...[
-            const SizedBox(height: 12),
-            PickerBox(
-              key: const Key('request-form-location'),
-              value: _location!.label,
-              placeholder: Strings.t('requests.form.location'),
-              icon: Icons.place_outlined,
-              onTap: _busy ? null : _pickLocation,
-            ),
-            const SizedBox(height: 8),
-            Text(Strings.t('requests.form.onsiteHint'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
-          ],
         ]),
         TipBox(title: Strings.t('requests.form.tipTitle'), text: Strings.t('requests.form.tipText')),
       ]),

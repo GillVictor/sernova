@@ -1383,6 +1383,11 @@ namespace ServNova.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("modified_at");
 
+                    b.Property<string>("Place")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("place");
+
                     b.Property<int>("RecipientCount")
                         .HasColumnType("integer")
                         .HasColumnName("recipient_count");
@@ -1420,6 +1425,8 @@ namespace ServNova.Persistence.Migrations
                             t.HasCheckConstraint("ck_requests_cap", "max_proposals > 0 AND active_proposals >= 0 AND active_proposals <= max_proposals");
 
                             t.HasCheckConstraint("ck_requests_expires", "expires_at > created_at");
+
+                            t.HasCheckConstraint("ck_requests_place", "place IN ('ADistance', 'EnPresentiel')");
 
                             t.HasCheckConstraint("ck_requests_status", "status IN ('Ouverte', 'Attribuee', 'Expiree', 'Fermee')");
                         });

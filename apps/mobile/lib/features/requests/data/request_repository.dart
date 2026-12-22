@@ -184,6 +184,7 @@ class FakeRequestRepository implements RequestRepository {
       expiresAt: now.add(const Duration(hours: 72)),
       createdAt: now,
       locationId: draft.locationId,
+      place: draft.place,
       deadline: draft.deadline,
       budget: draft.budget == null ? null : Money(amount: draft.budget!, currency: draft.currency),
       recipientCount: 3,

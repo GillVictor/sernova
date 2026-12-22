@@ -1304,12 +1304,15 @@
       "notSelected": "Non retenue",
       "withdrawn": "Retirée"
     },
-    "remote": "À distance",
     "expires": "Ouverte jusqu'au {date}",
     "count": "{count} / {max} propositions",
     "budget": "Budget indicatif",
     "deadline": "Souhaité avant le",
-    "place": "Lieu",
+    "place": {
+      "label": "Lieu de réalisation",
+      "ADistance": "À distance",
+      "EnPresentiel": "En présentiel"
+    },
     "service": "Service",
     "error": "Impossible d'afficher vos demandes.",
     "client": {
@@ -1327,8 +1330,8 @@
       "categoryHelp": "Choisissez la sous-catégorie la plus précise.",
       "categoryDone": "Valider",
       "location": "Ville ou quartier",
-      "locationPick": "À distance (aucun lieu)",
-      "locationHelp": "Sans lieu, la demande va à tous les prestataires du service.",
+      "locationPick": "Facultatif : toute la zone",
+      "locationHelp": "Facultatif. Avec un lieu, seuls les prestataires du service qui couvrent cette ville ou ce quartier reçoivent la demande ; sans lieu, tous ceux du service. Votre adresse n'est jamais montrée.",
       "locationSearch": "Tapez le nom d'une ville ou d'un quartier.",
       "locationPlaceholder": "Rechercher",
       "locationEmpty": "Aucun lieu trouvé.",
@@ -1349,12 +1352,11 @@
       "budgetHint": "Facultatif",
       "deadlineHelp": "Facultatif. La date avant laquelle le travail devrait être fait.",
       "place": "Lieu de réalisation",
-      "placeHelp": "À distance : la demande va à tous les prestataires du service. Sur site : seulement à ceux qui couvrent la ville ou le quartier choisi.",
-      "remote": "À distance",
-      "onsite": "Sur site",
-      "onsiteHint": "Seuls les prestataires qui couvrent ce lieu la verront, sans votre adresse.",
+      "placeHelp": "À titre indicatif : comment vous voyez la réalisation. Cela ne change pas qui reçoit la demande. Touchez à nouveau pour ne rien préciser.",
       "tipTitle": "Un besoin structuré, pas une annonce.",
-      "tipText": "Les prestataires du service vous répondent par une proposition privée. Vous les comparez, puis vous choisissez."
+      "tipText": "Les prestataires du service vous répondent par une proposition privée. Vous les comparez, puis vous choisissez.",
+      "locationNone": "Sans lieu, la demande va à tous les prestataires du service.",
+      "locationSome": "Seuls les prestataires qui couvrent ce lieu la verront, sans votre adresse."
     },
     "detail": {
       "title": "Demande",
@@ -1448,7 +1450,9 @@
       "budget": "Budget max",
       "deadline": "Échéance",
       "none": "non précisé"
-    }
+    },
+    "location": "Ville ou quartier",
+    "anyPlace": "Toute la zone"
   },
   "deliveries": {
     "status": {

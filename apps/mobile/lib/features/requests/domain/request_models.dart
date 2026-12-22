@@ -41,6 +41,17 @@ enum ProposalStatus {
 DateTime? _date(Object? v) => v is String ? DateTime.tryParse(v)?.toUtc() : null;
 
 /// Schema `request`. A provider never receives the client's identity.
+/// LieuRealisation (D87): how the client sees the work, for information only.
+enum RequestPlace {
+  remote('ADistance'),
+  inPerson('EnPresentiel');
+
+  const RequestPlace(this.wire);
+  final String wire;
+
+  static RequestPlace? tryParse(Object? v) => values.where((p) => p.wire == v).firstOrNull;
+}
+
 class ServiceRequest {
   const ServiceRequest({
     required this.id,
@@ -54,6 +65,7 @@ class ServiceRequest {
     this.categoryName,
     this.locationId,
     this.location,
+    this.place,
     this.deadline,
     this.budget,
     this.recipientCount = 0,
@@ -72,8 +84,12 @@ class ServiceRequest {
   final String? categoryName;
   final String? locationId;
 
-  /// City or district; null for a remote need.
+  /// City or district; none when the client gave no place (then every provider
+  /// of the service sees it).
   final String? location;
+
+  /// Remote or in person, for information only (D87); null when not said.
+  final RequestPlace? place;
   final DateTime? deadline;
   final Money? budget;
   final String currency;
@@ -103,6 +119,7 @@ class ServiceRequest {
         categoryName: j['categoryName'] as String?,
         locationId: j['locationId'] as String?,
         location: j['location'] as String?,
+        place: RequestPlace.tryParse(j['place']),
         deadline: j['deadline'] is String ? DateTime.tryParse(j['deadline'] as String) : null,
         budget: Money.tryParse(j['budget']),
         currency: (j['currency'] as String?) ?? 'XAF',
@@ -216,12 +233,14 @@ class RequestDraft {
     required this.description,
     required this.currency,
     this.locationId,
+    this.place,
     this.deadline,
     this.budget,
   });
 
   final String categoryId;
   final String? locationId;
+  final RequestPlace? place;
   final String title;
   final String description;
   final DateTime? deadline;
@@ -231,6 +250,7 @@ class RequestDraft {
   Map<String, dynamic> toJson() => {
         'categoryId': categoryId,
         if (locationId != null) 'locationId': locationId,
+        if (place != null) 'place': place!.wire,
         'title': title.trim(),
         'description': description.trim(),
         if (deadline != null)

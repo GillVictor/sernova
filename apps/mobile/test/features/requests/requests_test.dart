@@ -25,6 +25,7 @@ Map<String, dynamic> _requestJson({String status = 'Ouverte', String role = 'cli
       'categoryName': 'Plomberie',
       'locationId': 'l1',
       'location': 'Brazzaville, Poto-Poto',
+      'place': 'EnPresentiel',
       'deadline': '2026-12-24',
       'budget': {'amount': 20000, 'currency': 'XAF'},
       'currency': 'XAF',
@@ -69,6 +70,7 @@ void main() {
     test('a request and a received proposal read the contract schemas', () {
       final r = ServiceRequest.fromJson(_requestJson(role: 'provider', myProposalId: 'p1'));
       expect(r.status, RequestStatus.open);
+      expect(r.place, RequestPlace.inPerson);
       expect(r.budget, const Money(amount: 20000, currency: 'XAF'));
       expect(r.deadline, DateTime(2026, 12, 24));
       expect(r.myProposalStatus, ProposalStatus.active);
@@ -94,10 +96,17 @@ void main() {
     });
 
     test('the draft and the terms send only what the contract expects', () {
-      final draft =
-          RequestDraft(categoryId: 'c1', title: ' Fuite ', description: ' Eau ', currency: 'XAF', deadline: DateTime(2026, 1, 5), budget: 20000);
+      final draft = RequestDraft(
+          categoryId: 'c1',
+          title: ' Fuite ',
+          description: ' Eau ',
+          currency: 'XAF',
+          deadline: DateTime(2026, 1, 5),
+          budget: 20000,
+          place: RequestPlace.remote);
       expect(draft.toJson(), {
         'categoryId': 'c1',
+        'place': 'ADistance',
         'title': 'Fuite',
         'description': 'Eau',
         'deadline': '2026-01-05',
@@ -222,6 +231,11 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('request-form-title')), 'Fuite');
       await tester.enterText(find.byKey(const Key('request-form-description')), "L'eau coule.");
+      // The town stays a field of its own; the place of work is only indicative (D87).
+      expect(find.byKey(const Key('request-form-location')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('request-form-inperson')));
+      await tester.tap(find.byKey(const Key('request-form-inperson')));
+      await tester.pump();
       await snap(tester, 'D12-publier-demande');
       await tester.enterText(find.byKey(const Key('request-form-budget')), 'abc');
       await tester.tap(find.byKey(const Key('request-form-submit')));
@@ -233,6 +247,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.calls, ['publish:Fuite']);
       expect(repo.requests.single.budget, const Money(amount: 20000, currency: 'XAF'));
+      expect(repo.requests.single.place, RequestPlace.inPerson);
       // The new request opens, without proposals yet.
       expect(find.textContaining('Aucune proposition pour l'), findsOneWidget);
     });

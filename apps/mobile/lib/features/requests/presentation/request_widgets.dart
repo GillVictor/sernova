@@ -67,7 +67,8 @@ class Pill extends StatelessWidget {
 /// The facts of a request shared by both sides: service, place, deadline, budget, expiry.
 List<Widget> requestFacts(ServiceRequest r) => [
       if (r.categoryName != null) KeyValueRow(Strings.t('requests.service'), r.categoryName!),
-      KeyValueRow(Strings.t('requests.place'), r.location ?? Strings.t('requests.remote')),
+      KeyValueRow(Strings.t('requests.location'), r.location ?? Strings.t('requests.anyPlace')),
+      if (r.place != null) KeyValueRow(Strings.t('requests.place.label'), Strings.t('requests.place.${r.place!.wire}')),
       if (r.deadline != null) KeyValueRow(Strings.t('requests.deadline'), formatDate(r.deadline!)),
       if (r.budget != null) KeyValueRow(Strings.t('requests.budget'), r.budget!.format()),
     ];
@@ -83,7 +84,11 @@ class RequestTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final r = request;
-    final sub = [r.categoryName, r.location ?? Strings.t('requests.remote')].whereType<String>().join(' · ');
+    final sub = [
+      r.categoryName,
+      r.location ?? Strings.t('requests.anyPlace'),
+      if (r.place != null) Strings.t('requests.place.${r.place!.wire}'),
+    ].whereType<String>().join(' · ');
     final strong = t.bodyMedium?.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700);
     final soft = t.bodyMedium?.copyWith(color: AppColors.muted);
     // Mockup D13: title and status, then "service · place", a rule, then the

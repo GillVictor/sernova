@@ -8,6 +8,10 @@ public enum RequestStatus { Ouverte, Attribuee, Expiree, Fermee }
 
 /// <summary>StatutProposition (dictionary): only « Active » counts in the cap.</summary>
 public enum ProposalStatus { Active, Retenue, NonRetenue, Retiree }
+
+/// <summary>LieuRealisation (D87): where the client expects the work, for information only (the geographic filter
+/// is the location).</summary>
+public enum RequestPlace { ADistance, EnPresentiel }
 #pragma warning restore CA1707
 
 /// <summary>
@@ -26,7 +30,7 @@ public sealed class ServiceRequest : Entity
 
     public ServiceRequest(
         TimeProvider clock, Guid clientId, Guid categoryId, Guid? locationId, string title, string description, DateOnly? deadline,
-        long? budget, string currency, DateTimeOffset expiresAt, int maxProposals, int recipientCount)
+        long? budget, string currency, DateTimeOffset expiresAt, int maxProposals, int recipientCount, RequestPlace? place = null)
         : base(clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
@@ -51,6 +55,7 @@ public sealed class ServiceRequest : Entity
         ClientId = clientId;
         CategoryId = categoryId;
         LocationId = locationId;
+        Place = place;
         Title = title;
         Description = description;
         Deadline = deadline;
@@ -69,6 +74,9 @@ public sealed class ServiceRequest : Entity
 
     /// <summary>Where the need is; none for a remote need (no geographic filter).</summary>
     public Guid? LocationId { get; private set; }
+
+    /// <summary>Remote or in person, as the client indicates it (D87); none when not said. It filters nothing.</summary>
+    public RequestPlace? Place { get; private set; }
 
     public string Title { get; private set; } = null!;
 
