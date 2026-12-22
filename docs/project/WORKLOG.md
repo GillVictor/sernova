@@ -238,3 +238,4 @@ Suit : retour de Marly écran par écran ; captures du mémoire ; fusion des PR 
 Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la forme, l'application garde ses champs (« Ville ou quartier » présent, lieu de réalisation indicatif sans « Sur site »).
 Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
 Décision : D87.
+Ensuite : la couverture (D88) se règle dans Mon profil professionnel (EP-015 existante) ; elle n'était modifiable qu'à l'activation. Tests : 486 mobiles.

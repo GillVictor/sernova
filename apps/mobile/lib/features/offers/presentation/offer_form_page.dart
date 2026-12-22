@@ -221,6 +221,9 @@ class _OfferFormPageState extends State<OfferFormPage> {
                         labelGroup: 'modality',
                         onSelected: (v) => _modality = v,
                       ),
+                      // The zone is the provider's coverage, not the offer's (D88).
+                      const SizedBox(height: 6),
+                      Text(Strings.t('offers.form.coverageNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
                       const SizedBox(height: 16),
                       _label('pricing'),
                       const SizedBox(height: 4),

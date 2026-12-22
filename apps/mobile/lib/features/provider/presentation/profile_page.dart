@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/files/picked_file.dart';
 import '../../../core/l10n/strings.dart';
@@ -13,6 +14,7 @@ import '../../catalog/domain/enums.dart';
 import '../../catalog/domain/offer_models.dart';
 import '../../catalog/presentation/categories_picker_sheet.dart';
 import '../data/provider_repository.dart';
+import '../domain/provider_activation.dart';
 import '../domain/provider_models.dart';
 import 'profile_controller.dart';
 import 'verification_request_sheet.dart';
@@ -52,6 +54,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
   final _momoNumber = TextEditingController();
   String? _momoOperator;
   LocationSuggestion? _location;
+  CoverageMode? _coverage;
+  final _radius = TextEditingController();
   bool _filled = false;
 
   @override
@@ -71,8 +75,10 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     _portfolio.text = p.portfolioUrl ?? '';
     _video.text = p.videoUrl ?? '';
     _momoNumber.text = p.mobileMoneyNumber ?? '';
+    _radius.text = p.radiusKm?.toString() ?? '';
     setState(() {
       _location = p.workLocation;
+      _coverage = p.coverageMode == CoverageMode.unknown ? null : p.coverageMode;
       _momoOperator = p.mobileMoneyOperator;
     });
   }
@@ -124,6 +130,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     _description.dispose();
     _portfolio.dispose();
     _momoNumber.dispose();
+    _radius.dispose();
     _video.dispose();
     super.dispose();
   }
@@ -155,6 +162,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
       portfolioUrl: _portfolio.text,
       videoUrl: _video.text,
       workLocation: _location,
+      coverageMode: _coverage,
+      radiusKm: _radius.text,
       mobileMoneyOperator: _momoOperator,
       mobileMoneyNumber: _momoNumber.text,
     ));
@@ -273,6 +282,44 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                 ),
               ),
             ),
+            // Coverage belongs to the provider, not to an offer (D05, D88):
+            // it is set here, around the main locality, for all the offers.
+            const SizedBox(height: 16),
+            FieldLabel(
+              label: Strings.t('provider.profile.fields.coverage.label'),
+              help: Strings.t('provider.profile.fields.coverage.help'),
+            ),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              for (final m in CoverageMode.selectable)
+                ChoiceChip(
+                  key: Key('profile-coverage-${m.wire}'),
+                  label: Text(Strings.t('provider.become.fields.coverage.options.${m.name}')),
+                  selected: _coverage == m,
+                  onSelected: (_) => setState(() => _coverage = m),
+                ),
+            ]),
+            if (_coverage == CoverageMode.radius) ...[
+              const SizedBox(height: 12),
+              FieldLabel(
+                label: Strings.t('provider.profile.fields.radius.label'),
+                help: Strings.t('provider.profile.fields.radius.help'),
+              ),
+              const SizedBox(height: 4),
+              TextField(
+                key: const Key('profile-radius'),
+                controller: _radius,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: InputDecoration(
+                  hintText: Strings.t('provider.profile.fields.radius.placeholder'),
+                  suffixText: 'km',
+                  errorText: _issue('radiusKm'),
+                ),
+              ),
+            ],
+            const SizedBox(height: 6),
+            Text(Strings.t('provider.profile.fields.coverage.hint'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted)),
             const SizedBox(height: 16),
             FieldLabel(
               label: Strings.t('provider.profile.fields.services.label'),

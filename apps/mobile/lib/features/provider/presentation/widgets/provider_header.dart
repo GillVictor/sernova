@@ -73,8 +73,6 @@ class RoleChip extends StatelessWidget {
         ),
       ]),
     );
-    return onTap == null
-        ? pill
-        : InkWell(borderRadius: BorderRadius.circular(22), onTap: onTap, child: pill);
+    return onTap == null ? pill : InkWell(borderRadius: BorderRadius.circular(22), onTap: onTap, child: pill);
   }
 }

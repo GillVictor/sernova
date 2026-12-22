@@ -1,5 +1,6 @@
 import '../../catalog/domain/enums.dart';
 import '../../catalog/domain/offer_models.dart';
+import 'provider_activation.dart';
 
 enum ProviderStatus {
   draft,
@@ -75,6 +76,8 @@ class ProviderProfile {
     this.portfolioUrl,
     this.videoUrl,
     this.workLocation,
+    this.coverageMode = CoverageMode.city,
+    this.radiusKm,
     this.completionRate,
     this.rating,
     this.reviewCount = 0,
@@ -90,6 +93,13 @@ class ProviderProfile {
   final String? portfolioUrl;
   final String? videoUrl;
   final LocationSuggestion? workLocation;
+
+  /// How far the provider works around [workLocation] (D05): it decides which
+  /// searches and requests reach them, for all their offers.
+  final CoverageMode coverageMode;
+
+  /// Only in the [CoverageMode.radius] mode.
+  final int? radiusKm;
 
   /// Percentage 0..100 (OP-24 on its meaning).
   final double? completionRate;
@@ -112,6 +122,8 @@ class ProviderProfile {
         portfolioUrl: portfolioUrl,
         videoUrl: videoUrl,
         workLocation: workLocation,
+        coverageMode: coverageMode,
+        radiusKm: radiusKm,
         completionRate: completionRate,
         rating: rating,
         reviewCount: reviewCount,
@@ -130,6 +142,8 @@ class ProviderProfile {
       portfolioUrl: j['portfolioUrl'] as String?,
       videoUrl: j['videoUrl'] as String?,
       workLocation: wl is Map<String, dynamic> ? LocationSuggestion.fromJson(wl) : null,
+      coverageMode: CoverageMode.parse(j['coverageMode']),
+      radiusKm: (j['radiusKm'] as num?)?.toInt(),
       completionRate: (j['completionRate'] as num?)?.toDouble(),
       rating: (j['rating'] as num?)?.toDouble(),
       reviewCount: (j['reviewCount'] as num?)?.toInt() ?? 0,
@@ -181,6 +195,8 @@ class ProfileDraft {
     required this.portfolioUrl,
     required this.videoUrl,
     required this.workLocation,
+    this.coverageMode,
+    this.radiusKm = '',
     this.mobileMoneyOperator,
     this.mobileMoneyNumber = '',
   });
@@ -190,6 +206,10 @@ class ProfileDraft {
   final String portfolioUrl;
   final String videoUrl;
   final LocationSuggestion? workLocation;
+
+  /// Null: unchanged (kept as saved).
+  final CoverageMode? coverageMode;
+  final String radiusKm;
   final String? mobileMoneyOperator;
   final String mobileMoneyNumber;
 }
@@ -237,6 +257,10 @@ Map<String, String> validateProfileDraft(ProfileDraft d) {
       errors[field] = 'url';
     }
   }
+  if (d.coverageMode == CoverageMode.radius) {
+    final r = int.tryParse(d.radiusKm.trim());
+    if (r == null || r < 1 || r > 500) errors['radiusKm'] = 'radiusRange';
+  }
   final number = d.mobileMoneyNumber.trim();
   if (number.isNotEmpty && normalizeMobileNumber(number) == null) {
     errors['mobileMoneyNumber'] = 'phone';
@@ -259,6 +283,14 @@ ProfileChanges diffProfile(ProviderProfile saved, ProfileDraft d) {
   if (orNull(d.videoUrl) != saved.videoUrl) m['videoUrl'] = orNull(d.videoUrl);
   final newLoc = d.workLocation?.id;
   if (newLoc != null && newLoc != saved.workLocation?.id) m['workLocationId'] = newLoc;
+  final mode = d.coverageMode;
+  if (mode != null && mode != CoverageMode.unknown) {
+    final radius = mode == CoverageMode.radius ? int.tryParse(d.radiusKm.trim()) : null;
+    if (mode != saved.coverageMode || (mode == CoverageMode.radius && radius != saved.radiusKm)) {
+      m['coverageMode'] = mode.wire;
+      if (mode == CoverageMode.radius) m['radiusKm'] = radius;
+    }
+  }
   final number = d.mobileMoneyNumber.trim().isEmpty ? null : normalizeMobileNumber(d.mobileMoneyNumber);
   final op = number == null ? null : d.mobileMoneyOperator;
   if (number != saved.mobileMoneyNumber || op != saved.mobileMoneyOperator) {

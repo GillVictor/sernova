@@ -252,7 +252,8 @@
         },
         "server": "Cette valeur est refusée. Vérifiez-la."
       },
-      "itemsLater": "Les articles (avec leur prix, leur photo et leur disponibilité) s'ajoutent après l'enregistrement du brouillon. ServNova ne gère pas de stock."
+      "itemsLater": "Les articles (avec leur prix, leur photo et leur disponibilité) s'ajoutent après l'enregistrement du brouillon. ServNova ne gère pas de stock.",
+      "coverageNote": "La zone où l'offre est proposée est votre couverture, réglée une fois pour toutes vos offres dans Mon profil professionnel."
     },
     "mine": {
       "title": "Mes offres",
@@ -571,13 +572,24 @@
           "label": "Mobile Money pour être payé",
           "help": "L'opérateur et le numéro où vos clients vous règlent. Le numéro complet n'est montré qu'au client qui vous doit un paiement, le temps de ce paiement.",
           "placeholder": "+242 06 123 45 67"
+        },
+        "coverage": {
+          "label": "Ma couverture",
+          "help": "La zone où vous intervenez, autour de votre localité principale. Elle vaut pour toutes vos offres : seuls les clients et les demandes de cette zone vous trouvent. La ville est la valeur par défaut.",
+          "hint": "Vos offres sont proposées aux clients de cette zone, et vous recevez les demandes qui s'y trouvent."
+        },
+        "radius": {
+          "label": "Rayon (km)",
+          "placeholder": "Entre 1 et 500",
+          "help": "Distance maximale, en kilomètres, autour de votre localité principale (de 1 à 500)."
         }
       },
       "validation": {
         "required": "Ce champ est obligatoire.",
         "tooLong": "Ce texte est trop long.",
         "url": "Saisissez un lien valide commençant par https:// ou http://.",
-        "phone": "Saisissez le numéro au format international, par exemple +242 06 123 45 67."
+        "phone": "Saisissez le numéro au format international, par exemple +242 06 123 45 67.",
+        "radiusRange": "Saisissez un rayon entre 1 et 500 km."
       },
       "save": "Enregistrer le profil",
       "saved": "Profil enregistré.",
