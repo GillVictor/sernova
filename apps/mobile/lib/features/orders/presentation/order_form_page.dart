@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/field_label.dart';
 import '../../../shared/widgets/location_picker_sheet.dart';
 import '../../../shared/widgets/sheet_result.dart';
+import '../../catalog/presentation/catalog_format.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/offer_models.dart';
 import '../data/order_repository.dart';
@@ -104,7 +106,12 @@ class _OrderFormPageState extends State<OrderFormPage> {
               Text(offer.offer.title, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               Text(
-                [offer.provider.businessName, if (offer.provider.locationLabel != null) offer.provider.locationLabel!].join(' · '),
+                [
+                  offer.provider.businessName,
+                  if (offer.provider.locationLabel != null) offer.provider.locationLabel!,
+                  // Mockup D09: the rating next to the seller.
+                  if (offer.provider.rating != null) '★ ${formatRating(offer.provider.rating!)} (${offer.provider.reviewCount})',
+                ].join(' · '),
                 style: t.bodyMedium?.copyWith(color: AppColors.muted),
               ),
             ]),
@@ -129,12 +136,12 @@ class _OrderFormPageState extends State<OrderFormPage> {
                 ),
                 FieldLabel(label: Strings.t('orders.form.location'), help: Strings.t('orders.form.locationHelp')),
                 const SizedBox(height: 6),
-                OutlinedButton.icon(
+                PickerBox(
                   key: const Key('order-location'),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), alignment: Alignment.centerLeft),
-                  onPressed: _pickLocation,
-                  icon: const Icon(Icons.place_outlined),
-                  label: Text(_c.location?.label ?? Strings.t('orders.form.locationPick')),
+                  value: _c.location?.label,
+                  placeholder: Strings.t('orders.form.locationPick'),
+                  icon: Icons.place_outlined,
+                  onTap: _pickLocation,
                 ),
               ]),
             if (!offer.isGood)
@@ -143,12 +150,12 @@ class _OrderFormPageState extends State<OrderFormPage> {
                 const SizedBox(height: 6),
                 Row(children: [
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: PickerBox(
                       key: const Key('order-start'),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), alignment: Alignment.centerLeft),
-                      onPressed: _pickStart,
-                      icon: const Icon(Icons.event_outlined),
-                      label: Text(_c.desiredStart == null ? Strings.t('orders.form.desiredStartPick') : formatDateTime(_c.desiredStart!)),
+                      value: _c.desiredStart == null ? null : formatDateTime(_c.desiredStart!),
+                      placeholder: Strings.t('orders.form.desiredStartPick'),
+                      icon: Icons.event_outlined,
+                      onTap: _pickStart,
                     ),
                   ),
                   if (_c.desiredStart != null)
@@ -156,15 +163,14 @@ class _OrderFormPageState extends State<OrderFormPage> {
                 ]),
               ]),
             OrderCard(title: Strings.t('orders.form.payment'), children: [
-              Wrap(spacing: 8, children: [
-                for (final m in PaymentMode.values)
-                  ChoiceChip(
-                    key: Key('order-payment-${m.wire}'),
-                    label: Text(Strings.t(m == PaymentMode.cash ? 'orders.form.cash' : 'orders.form.mobileMoney')),
-                    selected: _c.paymentMode == m,
-                    onSelected: (_) => _c.choose(payment: m),
-                  ),
-              ]),
+              ChoiceTiles<PaymentMode?>(
+                options: [
+                  for (final m in PaymentMode.values)
+                    (m, Strings.t(m == PaymentMode.cash ? 'orders.form.cash' : 'orders.form.mobileMoney'), Key('order-payment-${m.wire}')),
+                ],
+                selected: _c.paymentMode,
+                onChanged: (m) => _c.choose(payment: m),
+              ),
               const SizedBox(height: 12),
               TextFormField(
                 key: const Key('order-details'),
@@ -181,15 +187,6 @@ class _OrderFormPageState extends State<OrderFormPage> {
             ]),
             _Summary(c: _c),
             Text(Strings.t('orders.form.settlement'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
-            if (_c.localErrorKey != null || _c.failure != null) ...[
-              const SizedBox(height: 12),
-              InfoBox(
-                _c.localErrorKey != null
-                    ? Strings.t(_c.localErrorKey!)
-                    : Strings.error(_c.failure!.code, retryAfterSeconds: _c.failure!.retryAfterSeconds),
-                warning: true,
-              ),
-            ],
           ],
         ),
       ),
@@ -198,14 +195,23 @@ class _OrderFormPageState extends State<OrderFormPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: ListenableBuilder(
             listenable: _c,
-            builder: (context, _) => FilledButton(
-              key: const Key('order-submit'),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-              onPressed: _c.submitting ? null : _submit,
-              child: _c.submitting
-                  ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-                  : Text(Strings.t('orders.form.submit')),
-            ),
+            builder: (context, _) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              if (_c.localErrorKey != null || _c.failure != null)
+                InfoBox(
+                  _c.localErrorKey != null
+                      ? Strings.t(_c.localErrorKey!)
+                      : Strings.error(_c.failure!.code, retryAfterSeconds: _c.failure!.retryAfterSeconds),
+                  warning: true,
+                ),
+              FilledButton(
+                key: const Key('order-submit'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                onPressed: _c.submitting ? null : _submit,
+                child: _c.submitting
+                    ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
+                    : Text(Strings.t('orders.form.submit')),
+              ),
+            ]),
           ),
         ),
       ),
@@ -264,14 +270,17 @@ class _HandoverTile extends StatelessWidget {
       Handover.sellerDelivery => ('orders.form.handoverSeller', offer.deliveryFee?.format() ?? Strings.t('orders.form.handoverToAgree')),
       Handover.platformDelivery => ('orders.form.handoverPlatform', offer.platformDeliveryFee?.format() ?? Strings.t('orders.form.handoverToAgree')),
     };
-    return RadioListTile<Handover>(
-      key: Key('order-handover-${handover.wire}'),
-      contentPadding: EdgeInsets.zero,
-      value: handover,
-      groupValue: c.handover,
-      onChanged: (h) => c.choose(handover: h),
-      title: Text(Strings.t(label)),
-      secondary: Text(price, style: const TextStyle(color: AppColors.muted)),
+    // Mockup D09: each mode as a bordered row, the chosen one framed in blue.
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: RadioCard(
+        key: Key('order-handover-${handover.wire}'),
+        label: Strings.t(label),
+        subtitle: handover == Handover.platformDelivery ? Strings.t('orders.form.handoverPlatformHint') : null,
+        selected: c.handover == handover,
+        onTap: () => c.choose(handover: handover),
+        trailing: Text(price, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+      ),
     );
   }
 }

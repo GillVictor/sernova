@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../orders/data/order_repository.dart' show newIdempotencyKey;
 import '../../orders/presentation/order_widgets.dart';
 import '../data/payment_repository.dart';
@@ -142,7 +143,10 @@ class _PaymentPageState extends State<PaymentPage> {
       ]),
       if (p.isPayer && p.status.isOwed) ...[
         _modeChooser(context, p),
-        InfoBox(Strings.t('payments.directInfo', params: {'name': name ?? Strings.t('payments.theProvider')})),
+        TipBox(
+          title: Strings.t('payments.directTitle'),
+          text: Strings.t('payments.directInfo', params: {'name': name ?? Strings.t('payments.theProvider')}),
+        ),
       ],
       if (p.isBeneficiary && p.status == PaymentStatus.declared) ...[
         OrderCard(
@@ -165,7 +169,7 @@ class _PaymentPageState extends State<PaymentPage> {
             PaymentSteps(status: p.status),
           ],
         ),
-        InfoBox(Strings.t('payments.confirmInfo', params: {'amount': p.amount.format()})),
+        TipBox(title: Strings.t('payments.confirmTitle'), text: Strings.t('payments.confirmInfo', params: {'amount': p.amount.format()})),
       ],
       if (p.isPayer && !p.status.isOwed)
         OrderCard(children: [
@@ -293,7 +297,10 @@ class _PaymentPageState extends State<PaymentPage> {
       else if (c.status == CommissionStatus.due)
         InfoBox(Strings.t('payments.commission.willBeDebited'))
       else
-        InfoBox(Strings.t('payments.commission.fromNext', params: {'n': ordinal((o?.exemptionsTotal ?? 2) + 1)})),
+        TipBox(
+          title: Strings.t('payments.commission.fromNextTitle', params: {'n': ordinal((o?.exemptionsTotal ?? 2) + 1)}),
+          text: Strings.t('payments.commission.fromNext'),
+        ),
     ];
   }
 

@@ -875,7 +875,8 @@
       "chooseHandover": "Choisissez un mode de remise.",
       "desiredStartHelp": "Une préférence pour le prestataire : il fixe la date définitive en acceptant.",
       "resume": "Reprise de la prestation {reference}, révoquée. Vérifiez les informations et choisissez une nouvelle date.",
-      "platformFeeNote": "Les frais de livraison ServNova sont réglés directement au livreur, à la remise de l'article."
+      "platformFeeNote": "Les frais de livraison ServNova sont réglés directement au livreur, à la remise de l'article.",
+      "handoverPlatformHint": "Livreur de votre zone · code de remise"
     },
     "detail": {
       "title": "Commande",
@@ -901,7 +902,24 @@
       "cancelled": "Commande retirée.",
       "acceptNote": "En acceptant, vous créez la prestation : le prix et les conditions sont alors figés. Le client les valide ensuite.",
       "resumeProvider": "Reprise : le client commande à nouveau une prestation révoquée. Acceptez-la avec de nouvelles conditions, ou refusez-la.",
-      "resumeClient": "Reprise d'une prestation révoquée : le prestataire doit accepter cette nouvelle commande."
+      "resumeClient": "Reprise d'une prestation révoquée : le prestataire doit accepter cette nouvelle commande.",
+      "newTitle": "Nouvelle commande",
+      "quantity": "Quantité : {n}",
+      "handoverChosen": "Mode de remise choisi",
+      "handoverHint": {
+        "pickup": {
+          "provider": "Le client vient chercher l'article chez vous.",
+          "client": "Vous allez chercher l'article chez le vendeur."
+        },
+        "sellerDelivery": {
+          "provider": "Vous livrez l'article au client.",
+          "client": "Le vendeur vous livre l'article."
+        },
+        "platformDelivery": {
+          "provider": "Vous déclarez l'article prêt : une demande est publiée aux livreurs de la zone.",
+          "client": "Un livreur de votre zone l'apporte ; vous lui donnez le code de remise."
+        }
+      }
     },
     "terms": {
       "title": "Conditions proposées",
@@ -1081,10 +1099,10 @@
     "mobileMoney": "Mobile Money",
     "mode": "Moyen utilisé",
     "payeeNumber": "Numéro de {name} : {number}",
-    "directInfo": "Le règlement est direct. ServNova ne reçoit pas cet argent. Vous effectuez le transfert, vous le déclarez ici, puis {name} confirme sa réception.",
+    "directInfo": "ServNova ne reçoit pas cet argent. Vous effectuez le transfert, vous le déclarez ici, puis {name} confirme sa réception.",
     "declaredBy": "{name} déclare avoir payé",
     "declaredAt": "Déclaré le {date}",
-    "confirmInfo": "Aucun « payé » sans votre confirmation. ServNova ne reçoit pas cet argent. Vérifiez votre téléphone : confirmez seulement si les {amount} sont arrivés.",
+    "confirmInfo": "ServNova ne reçoit pas cet argent. Vérifiez votre téléphone : confirmez seulement si les {amount} sont arrivés.",
     "statusLabel": "Statut du paiement",
     "statusRow": {
       "toDeclare": "À déclarer",
@@ -1118,7 +1136,8 @@
       "toPay": "Commission à payer",
       "mandateNeeded": "Cette commission est due. Approuvez un mandat de prélèvement Mobile Money : sans mandat approuvé, vous ne pouvez plus accepter de nouvelle commande.",
       "willBeDebited": "Cette commission sera prélevée par votre mandat Mobile Money.",
-      "fromNext": "À partir de la {n} opération, ServNova vous demandera d'approuver un mandat de prélèvement Mobile Money. Sans mandat approuvé, vous ne pourrez plus accepter de nouvelle commande."
+      "fromNext": "ServNova vous demandera d'approuver un mandat de prélèvement Mobile Money. Sans mandat approuvé, vous ne pourrez plus accepter de nouvelle commande.",
+      "fromNextTitle": "À partir de la {n} opération."
     },
     "commissionStatus": {
       "exempted": "Exonérée",
@@ -1181,7 +1200,9 @@
       "title": "Commissions",
       "line": "Exonérations : {used} sur {total} · mandat : {mandate}",
       "blocked": "{amount} impayés : régularisez pour accepter des commandes"
-    }
+    },
+    "directTitle": "Le règlement est direct.",
+    "confirmTitle": "Aucun « payé » sans votre confirmation."
   },
   "closure": {
     "reasons": {
