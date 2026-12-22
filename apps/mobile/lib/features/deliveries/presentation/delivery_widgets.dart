@@ -111,19 +111,3 @@ class _Stop extends StatelessWidget {
     );
   }
 }
-
-class _Line extends StatelessWidget {
-  const _Line({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 18, color: AppColors.muted),
-          const SizedBox(width: 6),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
-        ]),
-      );
-}
