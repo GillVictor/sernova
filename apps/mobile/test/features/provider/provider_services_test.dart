@@ -16,6 +16,7 @@ import 'package:servnova_mobile/features/provider/presentation/profile_page.dart
 import '../../support/stub_catalog_repository.dart';
 import '../../support/stub_space.dart';
 import 'http_repositories_test.dart' show apiWith, json;
+import '../../support/snap.dart';
 
 const plumbing = CategoryRef(id: 'c1', name: 'Plomberie');
 const cleaning = CategoryRef(id: 'c2', name: 'Ménage');
@@ -153,6 +154,7 @@ void main() {
 
     testWidgets('shows the current services and a help tooltip', (tester) async {
       await pump(tester);
+      await snap(tester, 'D03-services', height: 1300);
       expect(find.text('Plomberie'), findsOneWidget);
       expect(find.byTooltip(Strings.t('provider.profile.fields.services.help')), findsOneWidget);
     });
@@ -166,7 +168,8 @@ void main() {
       await tester.tap(find.byKey(const Key('categories-done')));
       await tester.pumpAndSettle();
       expect(s.serviceCalls.single, unorderedEquals(['c1', 'c2']));
-      expect(find.text('Plomberie, Ménage'), findsOneWidget);
+      expect(find.text('Plomberie'), findsOneWidget);
+      expect(find.text('Ménage'), findsOneWidget);
     });
 
     testWidgets('unticking everything is refused with a message, nothing sent', (tester) async {

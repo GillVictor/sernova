@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/field_label.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/attribute_definition.dart';
@@ -119,25 +120,24 @@ class _OfferFormPageState extends State<OfferFormPage> {
     required String labelGroup,
     required void Function(T) onSelected,
   }) =>
-      Wrap(spacing: 8, children: [
-        for (final v in values)
-          ChoiceChip(
-            key: Key('$keyPrefix-${wire(v)}'),
-            label: Text(Strings.t('offers.form.$labelGroup.${wire(v)}')),
-            selected: v == selected,
-            onSelected: _c.busy ? null : (_) => setState(() => onSelected(v)),
-          ),
-      ]);
+      // Mockup D05: exclusive choices as tiles.
+      ChoiceTiles<T>(
+        options: [for (final v in values) (v, Strings.t('offers.form.$labelGroup.${wire(v)}'), Key('$keyPrefix-${wire(v)}'))],
+        selected: selected,
+        onChanged: _c.busy ? null : (v) => setState(() => onSelected(v)),
+      );
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(Strings.t('offers.form.title'))),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: ListenableBuilder(
@@ -145,132 +145,140 @@ class _OfferFormPageState extends State<OfferFormPage> {
                 builder: (context, _) {
                   final good = _type == OfferType.good;
                   final failure = _c.failure;
+                  // Mockup D05: the service and its characteristics, the
+                  // texts, the kind of offer and its price, then the goods
+                  // details, each in its own card.
                   return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    _label('category'),
-                    const SizedBox(height: 4),
-                    InkWell(
-                      key: const Key('offer-form-category'),
-                      onTap: _c.busy ? null : _pickCategory,
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          suffixIcon: const Icon(Icons.keyboard_arrow_down),
-                          errorText: _c.categoryIssue != null ? Strings.t('offers.form.errors.category.${_c.categoryIssue}') : _error('category'),
-                        ),
-                        child: Text(
-                          _c.category?.name ?? Strings.t('offers.form.fields.category.placeholder'),
-                          style: TextStyle(color: _c.category == null ? AppColors.muted : null),
-                        ),
-                      ),
-                    ),
-                    ..._attributesSection(),
-                    const SizedBox(height: 16),
-                    _label('title'),
-                    const SizedBox(height: 4),
-                    TextField(
-                      key: const Key('offer-form-title'),
-                      controller: _title,
-                      enabled: !_c.busy,
-                      textCapitalization: TextCapitalization.sentences,
-                      inputFormatters: [LengthLimitingTextInputFormatter(maxTitleLength)],
-                      decoration: InputDecoration(
-                        hintText: Strings.t('offers.form.fields.title.placeholder'),
-                        errorText: _error('title'),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _label('description'),
-                    const SizedBox(height: 4),
-                    TextField(
-                      key: const Key('offer-form-description'),
-                      controller: _description,
-                      enabled: !_c.busy,
-                      minLines: 3,
-                      maxLines: 6,
-                      textCapitalization: TextCapitalization.sentences,
-                      inputFormatters: [LengthLimitingTextInputFormatter(maxDescriptionLength)],
-                      decoration: InputDecoration(
-                        hintText: Strings.t('offers.form.fields.description.placeholder'),
-                        errorText: _error('description'),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _label('type'),
-                    const SizedBox(height: 4),
-                    _chips<OfferType>(
-                      values: OfferType.values,
-                      selected: _type,
-                      wire: (v) => v.wire,
-                      keyPrefix: 'offer-form-type',
-                      labelGroup: 'type',
-                      onSelected: (v) => _type = v,
-                    ),
-                    const SizedBox(height: 16),
-                    _label('modality'),
-                    const SizedBox(height: 4),
-                    _chips<Modality>(
-                      values: const [Modality.atHome, Modality.onSite, Modality.remote],
-                      selected: _modality,
-                      wire: (v) => v.wire!,
-                      keyPrefix: 'offer-form-modality',
-                      labelGroup: 'modality',
-                      onSelected: (v) => _modality = v,
-                    ),
-                    const SizedBox(height: 16),
-                    _label('pricing'),
-                    const SizedBox(height: 4),
-                    _chips<PricingMode>(
-                      values: const [PricingMode.fixed, PricingMode.hourly, PricingMode.onQuote],
-                      selected: _pricing,
-                      wire: (v) => v.wire!,
-                      keyPrefix: 'offer-form-pricing',
-                      labelGroup: 'pricing',
-                      onSelected: (v) => _pricing = v,
-                    ),
-                    if (_pricing.needsPrice) ...[
-                      const SizedBox(height: 16),
-                      _label('price'),
+                    FormSection(children: [
+                      _label('category'),
                       const SizedBox(height: 4),
-                      TextField(
-                        key: const Key('offer-form-price'),
-                        controller: _price,
-                        enabled: !_c.busy,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
-                        decoration: InputDecoration(
-                          hintText: Strings.t('offers.form.fields.price.placeholder'),
-                          suffixText: widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency,
-                          errorText: _error('price'),
-                        ),
-                      ),
-                    ],
-                    if (good) ...[
-                      const SizedBox(height: 16),
-                      _label('deliveryFee', optional: true),
-                      const SizedBox(height: 4),
-                      TextField(
-                        key: const Key('offer-form-delivery-fee'),
-                        controller: _fee,
-                        enabled: !_c.busy,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
-                        decoration: InputDecoration(
-                          hintText: Strings.t('offers.form.fields.deliveryFee.placeholder'),
-                          errorText: _error('deliveryFee'),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      _label('handover', optional: true),
-                      const SizedBox(height: 4),
-                      Wrap(spacing: 8, children: [
-                        for (final m in HandoverMode.values)
-                          FilterChip(
-                            key: Key('offer-form-handover-${m.wire}'),
-                            label: Text(Strings.t('offers.form.handover.${m.wire}')),
-                            selected: _handover.contains(m),
-                            onSelected: _c.busy ? null : (on) => setState(() => on ? _handover.add(m) : _handover.remove(m)),
+                      InkWell(
+                        key: const Key('offer-form-category'),
+                        onTap: _c.busy ? null : _pickCategory,
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            suffixIcon: const Icon(Icons.keyboard_arrow_down),
+                            errorText: _c.categoryIssue != null ? Strings.t('offers.form.errors.category.${_c.categoryIssue}') : _error('category'),
                           ),
+                          child: Text(
+                            _c.category?.name ?? Strings.t('offers.form.fields.category.placeholder'),
+                            style: TextStyle(color: _c.category == null ? AppColors.muted : null),
+                          ),
+                        ),
+                      ),
+                      ..._attributesSection(),
+                    ]),
+                    FormSection(children: [
+                      _label('title'),
+                      const SizedBox(height: 4),
+                      TextField(
+                        key: const Key('offer-form-title'),
+                        controller: _title,
+                        enabled: !_c.busy,
+                        textCapitalization: TextCapitalization.sentences,
+                        inputFormatters: [LengthLimitingTextInputFormatter(maxTitleLength)],
+                        decoration: InputDecoration(
+                          hintText: Strings.t('offers.form.fields.title.placeholder'),
+                          errorText: _error('title'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _label('description'),
+                      const SizedBox(height: 4),
+                      TextField(
+                        key: const Key('offer-form-description'),
+                        controller: _description,
+                        enabled: !_c.busy,
+                        minLines: 3,
+                        maxLines: 6,
+                        textCapitalization: TextCapitalization.sentences,
+                        inputFormatters: [LengthLimitingTextInputFormatter(maxDescriptionLength)],
+                        decoration: InputDecoration(
+                          hintText: Strings.t('offers.form.fields.description.placeholder'),
+                          errorText: _error('description'),
+                        ),
+                      ),
+                    ]),
+                    FormSection(children: [
+                      _label('type'),
+                      const SizedBox(height: 4),
+                      _chips<OfferType>(
+                        values: OfferType.values,
+                        selected: _type,
+                        wire: (v) => v.wire,
+                        keyPrefix: 'offer-form-type',
+                        labelGroup: 'type',
+                        onSelected: (v) => _type = v,
+                      ),
+                      const SizedBox(height: 16),
+                      _label('modality'),
+                      const SizedBox(height: 4),
+                      _chips<Modality>(
+                        values: const [Modality.atHome, Modality.onSite, Modality.remote],
+                        selected: _modality,
+                        wire: (v) => v.wire!,
+                        keyPrefix: 'offer-form-modality',
+                        labelGroup: 'modality',
+                        onSelected: (v) => _modality = v,
+                      ),
+                      const SizedBox(height: 16),
+                      _label('pricing'),
+                      const SizedBox(height: 4),
+                      _chips<PricingMode>(
+                        values: const [PricingMode.fixed, PricingMode.hourly, PricingMode.onQuote],
+                        selected: _pricing,
+                        wire: (v) => v.wire!,
+                        keyPrefix: 'offer-form-pricing',
+                        labelGroup: 'pricing',
+                        onSelected: (v) => _pricing = v,
+                      ),
+                      if (_pricing.needsPrice) ...[
+                        const SizedBox(height: 16),
+                        _label('price'),
+                        const SizedBox(height: 4),
+                        TextField(
+                          key: const Key('offer-form-price'),
+                          controller: _price,
+                          enabled: !_c.busy,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
+                          decoration: InputDecoration(
+                            hintText: Strings.t('offers.form.fields.price.placeholder'),
+                            suffixText: widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency,
+                            errorText: _error('price'),
+                          ),
+                        ),
+                      ],
+                    ]),
+                    if (good)
+                      FormSection(children: [
+                        _label('deliveryFee', optional: true),
+                        const SizedBox(height: 4),
+                        TextField(
+                          key: const Key('offer-form-delivery-fee'),
+                          controller: _fee,
+                          enabled: !_c.busy,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
+                          decoration: InputDecoration(
+                            hintText: Strings.t('offers.form.fields.deliveryFee.placeholder'),
+                            errorText: _error('deliveryFee'),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        _label('handover', optional: true),
+                        const SizedBox(height: 4),
+                        for (final m in HandoverMode.values)
+                          CheckboxListTile(
+                            key: Key('offer-form-handover-${m.wire}'),
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(Strings.t('offers.form.handover.${m.wire}')),
+                            value: _handover.contains(m),
+                            onChanged: _c.busy ? null : (on) => setState(() => on == true ? _handover.add(m) : _handover.remove(m)),
+                          ),
+                        Text(Strings.t('offers.form.itemsLater'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
                       ]),
-                    ],
                     if (failure != null) ...[
                       const SizedBox(height: 8),
                       Semantics(
@@ -281,7 +289,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 12),
                     FilledButton(
                       key: const Key('offer-form-submit'),
                       onPressed: (_c.busy || _c.definitionsStatus == DefinitionsStatus.loading) ? null : _submit,

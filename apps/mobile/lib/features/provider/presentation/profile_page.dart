@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/files/picked_file.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/field_label.dart';
 import '../../../shared/widgets/location_picker_sheet.dart';
 import '../../../shared/widgets/sheet_result.dart';
@@ -278,31 +279,52 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               help: Strings.t('provider.profile.fields.services.help'),
             ),
             const SizedBox(height: 6),
-            InkWell(
-              key: const Key('profile-services'),
-              borderRadius: BorderRadius.circular(14),
-              onTap: _c.servicesSaving ? null : _pickServices,
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.category_outlined),
-                  suffixIcon: _c.servicesSaving
-                      ? const Padding(
-                          padding: EdgeInsets.all(14),
-                          child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-                        )
-                      : const Icon(Icons.keyboard_arrow_down),
-                  errorText: _c.servicesFailure == null
-                      ? null
-                      : Strings.error(_c.servicesFailure!.code, retryAfterSeconds: _c.servicesFailure!.retryAfterSeconds),
+            // Mockup D03: one card per service, the count against the
+            // ceiling, a dashed button to add (or change) them.
+            Builder(builder: (context) {
+              final services = _c.profile?.services ?? const <CategoryRef>[];
+              final t = Theme.of(context).textTheme;
+              final left = ProfileController.maxServices - services.length;
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text(
+                  Strings.t('provider.profile.fields.services.count', params: {'n': services.length, 'max': ProfileController.maxServices}),
+                  style: t.bodySmall?.copyWith(color: AppColors.muted),
                 ),
-                child: Text(
-                  (_c.profile?.services.isEmpty ?? true)
-                      ? Strings.t('provider.profile.fields.services.placeholder')
-                      : _c.profile!.services.map((d) => d.name).join(', '),
-                  style: TextStyle(color: (_c.profile?.services.isEmpty ?? true) ? AppColors.muted : AppColors.ink),
-                ),
-              ),
-            ),
+                const SizedBox(height: 6),
+                for (final svc in services)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
+                    child: Row(children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(color: AppColors.iconBubble, borderRadius: BorderRadius.circular(10)),
+                        child: const Icon(Icons.category_outlined, size: 18, color: AppColors.primary),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(svc.name, style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+                    ]),
+                  ),
+                if (_c.servicesSaving)
+                  const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+                else
+                  DashedButton(
+                    key: const Key('profile-services'),
+                    label: left > 0
+                        ? Strings.t('provider.profile.fields.services.add', params: {'left': left})
+                        : Strings.t('provider.profile.fields.services.change'),
+                    onPressed: _pickServices,
+                  ),
+                if (_c.servicesFailure != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(Strings.error(_c.servicesFailure!.code, retryAfterSeconds: _c.servicesFailure!.retryAfterSeconds),
+                        style: t.bodySmall?.copyWith(color: AppColors.danger)),
+                  ),
+              ]);
+            }),
             const SizedBox(height: 16),
             FieldLabel(
               label: Strings.t('provider.profile.fields.portfolioUrl.label'),

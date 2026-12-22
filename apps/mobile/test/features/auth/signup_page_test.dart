@@ -10,6 +10,7 @@ import 'package:servnova_mobile/features/auth/presentation/signup_page.dart';
 import 'package:servnova_mobile/features/auth/presentation/verify_phone_page.dart';
 
 import '../../support/stub_auth.dart';
+import '../../support/snap.dart';
 
 const phoneKey = Key('signup-phone');
 const nameKey = Key('signup-name');
@@ -58,6 +59,7 @@ void main() {
 
   testWidgets('every field has its help tooltip', (tester) async {
     await pumpSignup(tester, StubAuthRepository());
+    await snap(tester, 'D01-inscription', height: 1300);
     for (final k in ['phone', 'displayName', 'email', 'password', 'confirmPassword']) {
       expect(find.byTooltip(Strings.t('auth.signup.fields.$k.help')), findsOneWidget, reason: k);
     }

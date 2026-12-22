@@ -251,7 +251,8 @@
           "notInList": "Choisissez une valeur de la liste."
         },
         "server": "Cette valeur est refusée. Vérifiez-la."
-      }
+      },
+      "itemsLater": "Les articles (avec leur prix, leur photo et leur disponibilité) s'ajoutent après l'enregistrement du brouillon. ServNova ne gère pas de stock."
     },
     "mine": {
       "title": "Mes offres",
@@ -551,7 +552,10 @@
           "placeholder": "Choisir de 1 à 3 services",
           "sheetTitle": "Services proposés",
           "help": "Les services que vous proposez (de 1 à 3). Les clients vous trouvent par ces services. Le changement est enregistré dès que vous validez.",
-          "done": "Valider"
+          "done": "Valider",
+          "count": "{n} / {max} services déclarés",
+          "add": "+ Ajouter un service ({left} emplacement(s) restant(s))",
+          "change": "Modifier mes services"
         },
         "portfolioUrl": {
           "label": "Lien portfolio",
@@ -723,7 +727,8 @@
         "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
       },
       "submit": "Créer mon compte",
-      "toLogin": "J'ai déjà un compte"
+      "toLogin": "J'ai déjà un compte",
+      "oneAccount": "Un seul compte pour tout : vous commandez comme client dès maintenant, et vous pourrez activer l'espace Prestataire ou Livreur ensuite, depuis Mon compte."
     },
     "forgot": {
       "title": "Mot de passe oublié",
