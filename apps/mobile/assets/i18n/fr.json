@@ -1459,9 +1459,11 @@
     "dropoffHidden": "Adresse de livraison visible après prise en charge",
     "until": "Jusqu'au {date}",
     "available": {
-      "title": "Livraisons à prendre",
-      "intro": "Les articles prêts dans votre zone. Le premier livreur qui accepte prend la livraison.",
-      "empty": "Aucune livraison dans votre zone pour le moment. Revenez plus tard ou actualisez."
+      "title": "Livraisons disponibles",
+      "intro": "Les livraisons dont le point de ramassage est dans votre zone.",
+      "empty": "Aucune livraison dans votre zone pour le moment. Revenez plus tard ou actualisez.",
+      "tipTitle": "Le premier livreur de la zone l'emporte.",
+      "tipText": "Dès que vous prenez une livraison en charge, elle disparaît de la liste des autres livreurs."
     },
     "mine": {
       "title": "Mes livraisons",
@@ -1516,7 +1518,7 @@
       "title": "Livraison ServNova",
       "courier": "Livreur",
       "showCode": "Afficher mon code de remise",
-      "codeLabel": "Code de remise",
+      "codeLabel": "Votre code de remise",
       "codeNote": "Donnez ce code au livreur seulement quand vous avez l'article en main.",
       "ready": "Déclarer l'article prêt",
       "readyAgain": "Relancer la recherche d'un livreur",
@@ -1562,6 +1564,11 @@
       "coverage": "Zone de livraison",
       "coverageHelp": "Jusqu'où vous allez chercher un article : votre quartier, votre ville, un rayon autour de votre localité, ou tout le pays.",
       "submit": "Activer le mode livreur"
+    },
+    "tile": {
+      "pickup": "Ramassage",
+      "dropoff": "Remise au client",
+      "fee": "Frais de livraison"
     }
   },
   "map": {

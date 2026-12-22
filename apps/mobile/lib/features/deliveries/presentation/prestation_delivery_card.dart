@@ -85,15 +85,21 @@ class _PrestationDeliveryCardState extends State<PrestationDeliveryCard> {
           Container(
             key: const Key('delivery-code'),
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(12)),
+            // Mockup D19: the code in very large digits, the rule under it.
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.border),
+            ),
             child: Column(children: [
-              Text(Strings.t('deliveries.card.codeLabel'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
-              SelectableText(_code!, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w900, letterSpacing: 8, color: AppColors.primary)),
+              Text(Strings.t('deliveries.card.codeLabel'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+              const SizedBox(height: 6),
+              SelectableText(_code!, style: t.displaySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 10, color: AppColors.primary)),
+              const SizedBox(height: 6),
+              Text(Strings.t('deliveries.card.codeNote'), textAlign: TextAlign.center, style: t.bodySmall?.copyWith(color: AppColors.muted)),
             ]),
           ),
-          const SizedBox(height: 6),
-          Text(Strings.t('deliveries.card.codeNote'), style: t.bodySmall?.copyWith(color: AppColors.warning)),
         ],
         if (canShowCode && _code == null) ...[
           const SizedBox(height: 10),

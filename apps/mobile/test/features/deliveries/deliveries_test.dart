@@ -25,6 +25,7 @@ import '../../support/stub_space.dart';
 import '../orders/order_screens_test.dart' show good, pump;
 import '../payments/payment_test.dart' show paymentJson;
 import '../provider/http_repositories_test.dart' show apiWith, json;
+import '../../support/snap.dart';
 
 Map<String, dynamic> _deliveryJson({String status = 'PriseEnCharge', String role = 'client'}) => {
       'id': 'd1',
@@ -146,6 +147,7 @@ void main() {
     await pump(tester, DeliveryDetailPage(deliveries: repo, delivery: first));
     // Before taking it, the courier sees the district, not the street.
     expect(find.text('Bacongo, Brazzaville'), findsOneWidget);
+    await snap(tester, 'D18b-livraison-detail');
 
     for (final step in ['awaitingCourier', 'claimed', 'pickedUp']) {
       await tester.tap(find.byKey(Key('delivery-action-$step')));
@@ -170,6 +172,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(Strings.t('deliveries.status.confirmed')), findsOneWidget);
     expect(find.byKey(const Key('delivery-action-confirmed')), findsNothing);
+  });
+
+  testWidgets('the courier sees the deliveries available in the zone', (tester) async {
+    final repo = FakeDeliveryRepository();
+    await pump(tester, CourierDeliveriesPage(deliveries: repo, list: CourierList.available, onOpen: (_, __) async {}));
+    expect(find.text('Bacongo, Brazzaville'), findsWidgets);
+    await snap(tester, 'D18a-livraisons-disponibles');
   });
 
   testWidgets('the courier lists say honestly when there is nothing', (tester) async {
@@ -205,6 +214,7 @@ void main() {
     await tester.tap(find.byKey(const Key('delivery-show-code')));
     await tester.pumpAndSettle();
     expect(find.text(FakeDeliveryRepository.handoverCode), findsOneWidget);
+    await snap(tester, 'D19-remise-code');
   });
 
   testWidgets('the client pays the courier in cash: no Mobile Money number is ever shown', (tester) async {
