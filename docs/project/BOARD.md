@@ -15,6 +15,7 @@ Depuis le 2026-12-18, une seule instance (Claude) porte le projet pour Marly (D6
 | 8 | Administration web : supervision, profils et vérifications, utilisateurs, litiges, journal, offres en vérification | D32 | En revue : menu par permission et tableau de bord, vérifications (EP-083 à EP-085), litiges à l'écran, prestations (EP-126), utilisateurs et permissions, commissions, paramètres, journal (EP-093) (D79) | feat/lot8-admin-web |
 | 9 | Recette : notifications, docker-compose complet, AT-01 à AT-13, revue OWASP, test de charge, captures et tableaux 32 et 33 du mémoire | — | En revue : AT-01 à AT-13 automatisés (13/13), carte des prestataires (EP-036, F19) au backend et au mobile, plateforme complète dans docker compose, test de charge (50 utilisateurs, 0 erreur, p95 17 ms), revue OWASP (en-têtes, bannière, audit des dépendances), valeurs proposées des tableaux 32 et 33 (`docs/recette.md`) ; reste : notifications push et e-mail (fournisseur à choisir), captures | feat/lot9-recette |
 | 10 | Refonte visuelle : palette et police des maquettes, en-tête et barre de navigation du mobile, administration restylée (D84), page « Qui êtes-vous ? » (D85), écrans alignés sur les maquettes (D86) | D09, D11, D18, D32 | En revue | feat/design-refresh |
+| 12 | Au-delà du mémoire : suivi du livreur en direct (D90), EP-132 à EP-134 ; partage volontaire, carte du client et du vendeur | — | En revue ; reste l'essai sur un vrai téléphone Android | claude/project-thread-76mdrl |
 
 ## Branches traitées au lot 0
 

@@ -239,3 +239,10 @@ Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la f
 Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
 Décision : D87.
 Ensuite : la couverture (D88) se règle dans Mon profil professionnel (EP-015 existante) ; elle n'était modifiable qu'à l'activation. Tests : 486 mobiles.
+
+## 2026-12-24 : suivi du livreur en direct
+Instance : Claude, branche `claude/project-thread-76mdrl` (issue de `feat/messagerie`, elle-même issue de `feat/design-refresh`). Demande de Marly : « si possible le suivi des livreurs en direct ».
+Fait : EP-132 à EP-134, table `transactions.courier_positions` (dernière position seulement), effacement à l'arrivée, à l'annulation, à l'arrêt du partage et par la tâche `deliveries.positions`, paramètres `intervallePositionLivreur` et `conservationPositionLivreur`, migration `AddCourierPositions`. Mobile : carte « Position en direct » du livreur (partage volontaire, `geolocator`), page « Suivi du livreur » pour le client et, jusqu'au ramassage, pour le vendeur. Tests : 149 unitaires, 134 d'intégration, 30 d'API, 493 mobiles. Essai de bout en bout dans Chromium contre la vraie API, avec deux comptes et une position simulée. Corrigé en route : le test de signature des rappels de l'opérateur échouait une fois sur 256 (la fausse signature pouvait être la vraie).
+Non vérifié : la compilation Android et le partage écran éteint sur un vrai téléphone (pas de SDK Android ici) ; le fond OpenStreetMap (réseau de l'environnement).
+Décision : D90 ; tracker M37.
+Suit : essai de Marly sur téléphone.
