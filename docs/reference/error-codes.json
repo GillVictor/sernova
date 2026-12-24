@@ -70,6 +70,11 @@
     "title": "Une commission est impayée : régularisez-la pour accepter de nouvelles commandes."
   },
   {
+    "code": "CONVERSATION_CLOSED",
+    "status": 409,
+    "title": "Conversation fermée"
+  },
+  {
     "code": "COURIER_ALREADY_ACTIVE",
     "status": 409,
     "title": "Vous êtes déjà livreur."
