@@ -2979,7 +2979,7 @@ paths:
       x-access: Partie à la prestation ou admin
       description: 'Réponse : 200 prestation (conditions figées, statut, paiements). Notes : Maquette D11 ; La réponse porte
         aussi revokedBy (rôle de qui a révoqué) et resumeProposedAt (D75) ; dispute (schéma dispute, null sans litige) et
-        review {mine, received, canReview, deadline} pour les parties (D76)'
+        review {mine, received, canReview, deadline} pour les parties (D76) ; unreadMessages : messages reçus non lus (D89)'
       parameters:
       - name: id
         in: path
@@ -5266,6 +5266,159 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /prestations/{id}/messages:
+    get:
+      operationId: getPrestationsByIdMessages
+      summary: Lire la conversation d'une prestation
+      tags:
+      - prestations
+      x-ep: EP-129
+      x-useCase: F18
+      x-tranche: S6 Notifications et livraison
+      x-access: Partie à la prestation ; admin disputes.resolve tant que la prestation est Contestee
+      description: 'Entrée : limit, cursor. Réponse : 200 conversation. Notes : D89 ; du plus récent au plus ancien ; l''application
+        relit la première page toutes les cinq secondes quand l''écran est ouvert ; une lecture par un administrateur est
+        inscrite au journal'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 conversation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/conversation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      operationId: postPrestationsByIdMessages
+      summary: Envoyer un message
+      tags:
+      - prestations
+      x-ep: EP-130
+      x-useCase: F18
+      x-tranche: S6 Notifications et livraison
+      x-access: Partie à la prestation
+      description: 'Entrée : text. Réponse : 201 message. Notes : D89 ; 1 à 1000 caractères ; un message ne se modifie pas
+        et ne se supprime pas ; 20 par minute et par auteur au plus ; l''autre partie est notifiée (NouveauMessage) si elle
+        n''avait pas déjà un message non lu'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: 'Même clé avec un corps différent : 422 IDEMPOTENCY_KEY_REUSED'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: {}
+              x-schema-status: indicative
+              required:
+              - text
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 201 message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/message'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : CONVERSATION_CLOSED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          description: 'Codes : RATE_LIMITED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /prestations/{id}/messages/read:
+    post:
+      operationId: postPrestationsByIdMessagesRead
+      summary: Marquer comme lus les messages reçus
+      tags:
+      - prestations
+      x-ep: EP-131
+      x-useCase: F18
+      x-tranche: S6 Notifications et livraison
+      x-access: Partie à la prestation
+      description: 'Réponse : 204. Notes : D89 ; sans effet sur ses propres messages'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: '204'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
 components:
   securitySchemes:
     bearerAuth:
@@ -6187,6 +6340,7 @@ components:
       - total
       - createdAt
       - updatedAt
+      - unreadMessages
       properties:
         id:
           type: string
@@ -6225,6 +6379,9 @@ components:
           type: string
           format: date-time
           description: None
+        unreadMessages:
+          type: integer
+          description: Messages reçus non lus (D89)
     requestInput:
       type: object
       required:
@@ -7357,6 +7514,75 @@ components:
         offerCount:
           type: integer
           description: Offres valables du prestataire
+    message:
+      type: object
+      required:
+      - id
+      - author
+      - mine
+      - text
+      - sentAt
+      - readAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          type: string
+          description: 'client ou provider : une place, jamais une identité'
+        mine:
+          type: boolean
+          description: Vrai si le lecteur en est l'auteur
+        text:
+          type: string
+          maxLength: 1000
+        sentAt:
+          type: string
+          format: date-time
+        readAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Lecture par l'autre partie
+    conversation:
+      type: object
+      required:
+      - prestationId
+      - role
+      - counterpartName
+      - canWrite
+      - unreadCount
+      - messages
+      - nextCursor
+      properties:
+        prestationId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          description: 'client, provider ou admin : place du lecteur'
+        counterpartName:
+          type:
+          - string
+          - 'null'
+          description: Nom affiché de l'autre partie ; null pour un administrateur
+        canWrite:
+          type: boolean
+          description: Faux dès Contestee, Validee ou Revoquee, et pour un administrateur
+        unreadCount:
+          type: integer
+          description: Messages reçus non lus
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/message'
+          description: Du plus récent au plus ancien
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Messages plus anciens
     PageOf_adminPrestation:
       type: object
       required:
@@ -7969,3 +8195,7 @@ components:
       status: 409
       title: Le délai pour évaluer est dépassé.
       when: 'EP-073 : plus de fenetreEvaluation jours après la validation (D76)'
+    CONVERSATION_CLOSED:
+      status: 409
+      title: Conversation fermée
+      when: Envoi d'un message alors que la prestation est contestée, validée ou révoquée (D89)

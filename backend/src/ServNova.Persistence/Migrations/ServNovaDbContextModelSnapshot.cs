@@ -2382,6 +2382,51 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_messages");
+
+                    b.HasIndex("PrestationId", "AuthorId")
+                        .HasDatabaseName("ix_messages_unread")
+                        .HasFilter("read_at IS NULL");
+
+                    b.HasIndex("PrestationId", "Id")
+                        .HasDatabaseName("ix_messages_prestation_id_id");
+
+                    b.ToTable("messages", "transactions");
+                });
+
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Prestation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3008,6 +3053,16 @@ namespace ServNova.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_evidence_prestations_prestation_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Message", b =>
+                {
+                    b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
+                        .WithMany()
+                        .HasForeignKey("PrestationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_prestations_prestation_id");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Prestation", b =>

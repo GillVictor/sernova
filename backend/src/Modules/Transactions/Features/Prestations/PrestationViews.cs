@@ -10,7 +10,7 @@ namespace ServNova.Modules.Transactions.Features.Prestations;
 /// <summary>Schema prestationSummary (EP-065).</summary>
 public sealed record PrestationSummaryView(
     Guid Id, string Reference, PrestationOrigin Origin, string Title, PrestationStatus Status, string? CounterpartName,
-    Money? Total, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    Money? Total, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int UnreadMessages);
 
 /// <summary>The frozen terms (ConditionsFigees). The commission rate concerns the provider only.</summary>
 public sealed record TermsView(
@@ -22,7 +22,8 @@ public sealed record PrestationView(
     Guid Id, string Reference, PrestationOrigin Origin, Guid? OrderId, string Title, PrestationStatus Status, string Role,
     string? CounterpartName, TermsView Terms, DateTimeOffset? TermsDeadline, DateTimeOffset? ValidationDeadline,
     IReadOnlyList<object> Payments, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    string? RevokedBy = null, DateTimeOffset? ResumeProposedAt = null, object? Dispute = null, object? Review = null, object? Delivery = null);
+    string? RevokedBy = null, DateTimeOffset? ResumeProposedAt = null, object? Dispute = null, object? Review = null, object? Delivery = null,
+    int UnreadMessages = 0);
 
 /// <summary>Schema statusHistory (EP-067): who acted is given as a role, never as a person's identity.</summary>
 public sealed record StatusHistoryView(string? From, string To, string Actor, string? Reason, DateTimeOffset At);
@@ -49,7 +50,8 @@ public static class Roles
 /// <summary>Builds the views: names of the other party come from Accounts, never their contact details.</summary>
 public sealed class PrestationViewer(
     Infrastructure.ITransactionsDb db, IUserDirectory users, IProviderDirectory providers, Platform.IPlatformParameters parameters,
-    Contracts.IPaymentLedger payments, Contracts.IClosureLedger closure, Deliveries.DeliveryViewer deliveries)
+    Contracts.IPaymentLedger payments, Contracts.IClosureLedger closure, Deliveries.DeliveryViewer deliveries,
+    Messages.UnreadMessages unread)
 {
     public async Task<IReadOnlyDictionary<Guid, string>> CounterpartNamesAsync(IEnumerable<Prestation> prestations, Guid viewerId, CancellationToken cancellationToken)
     {
@@ -84,7 +86,8 @@ public sealed class PrestationViewer(
         return new PrestationView(p.Id, p.Reference, p.Origin, p.OrderId, p.Title, p.Status, Roles.Of(party), names.GetValueOrDefault(p.Id),
             terms, termsDeadline, p.ValidationDeadline, await payments.ForPrestationAsync(p.Id, viewerId, cancellationToken), p.Version, p.CreatedAt, p.ModifiedAt,
             p.Status == PrestationStatus.Revoquee ? ActorRole(p, await RevokerAsync(p.Id, cancellationToken)) : null, p.ResumeProposedAt,
-            dispute, review, delivery is null ? null : await deliveries.ViewAsync(delivery, viewerId, cancellationToken));
+            dispute, review, delivery is null ? null : await deliveries.ViewAsync(delivery, viewerId, cancellationToken),
+            party is Party.Client or Party.Provider ? (await unread.CountAsync([p.Id], viewerId, cancellationToken)).GetValueOrDefault(p.Id) : 0);
     }
 
     /// <summary>Who moved the prestation to Revoquee (history); null for the system.</summary>
@@ -92,8 +95,8 @@ public sealed class PrestationViewer(
         db.StatusHistory.Where(h => h.ObjectType == TrackedObject.Prestation && h.ObjectId == prestationId && h.To == nameof(PrestationStatus.Revoquee))
             .Select(h => h.ActorId).FirstOrDefaultAsync(cancellationToken);
 
-    public static PrestationSummaryView Summary(Prestation p, string? counterpartName) =>
-        new(p.Id, p.Reference, p.Origin, p.Title, p.Status, counterpartName, p.Terms.Total, p.CreatedAt, p.ModifiedAt);
+    public static PrestationSummaryView Summary(Prestation p, string? counterpartName, int unreadMessages = 0) =>
+        new(p.Id, p.Reference, p.Origin, p.Title, p.Status, counterpartName, p.Terms.Total, p.CreatedAt, p.ModifiedAt, unreadMessages);
 
     public static string ActorRole(Prestation p, Guid? actorId) =>
         actorId is null ? Roles.System : actorId == p.ClientId ? Roles.Client : actorId == p.ProviderId ? Roles.Provider : Roles.Admin;

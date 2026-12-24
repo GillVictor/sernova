@@ -17,6 +17,7 @@ public static class TransactionsModule
         services.AddScoped<PrestationMachine>();
         services.AddScoped<PrestationViewer>();
         services.AddScoped<PrestationReader>();
+        services.AddScoped<Features.Messages.UnreadMessages>();
         services.AddScoped<IPrestationOpener, PrestationOpener>();
         services.AddScoped<IFileAccessRule, EvidenceFilesRule>();
         services.AddScoped<IScheduledTask, ExpireUnvalidatedTermsTask>();

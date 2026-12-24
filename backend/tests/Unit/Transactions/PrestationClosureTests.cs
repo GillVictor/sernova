@@ -80,4 +80,31 @@ public sealed class PrestationClosureTests
         Assert.Equal(PrestationStatus.Revoquee, p.Decide(_clock, Party.Admin, revoke: true, "Révocation").To);
         Assert.True(p.IsFinal);
     }
+
+    [Fact]
+    public void The_conversation_is_open_until_the_prestation_is_contested_or_over()
+    {
+        Assert.True(Running().AcceptsMessages);
+        var p = Completed();
+        Assert.True(p.AcceptsMessages);
+        p.Dispute(_clock, Party.Client, "Fuite toujours là");
+        Assert.False(p.AcceptsMessages);
+        var validated = Completed();
+        validated.Validate(_clock, Party.Client);
+        Assert.False(validated.AcceptsMessages);
+        var revoked = Running();
+        revoked.Revoke(_clock, Party.Client, "Empêchement");
+        Assert.False(revoked.AcceptsMessages);
+    }
+
+    [Fact]
+    public void A_message_is_trimmed_and_has_1_to_1000_characters()
+    {
+        Assert.Equal("Bonjour", new Message(_clock, Guid.NewGuid(), Guid.NewGuid(), "  Bonjour ").Text);
+        string FieldCode(string? text) =>
+            Assert.Throws<DomainException>(() => new Message(_clock, Guid.NewGuid(), Guid.NewGuid(), text)).FieldErrors.Single().Code;
+        Assert.Equal("REQUIRED", FieldCode("  "));
+        Assert.Equal("REQUIRED", FieldCode(null));
+        Assert.Equal("TOO_LONG", FieldCode(new string('a', Message.MaxTextLength + 1)));
+    }
 }

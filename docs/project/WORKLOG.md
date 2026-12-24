@@ -239,3 +239,9 @@ Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la f
 Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
 Décision : D87.
 Ensuite : la couverture (D88) se règle dans Mon profil professionnel (EP-015 existante) ; elle n'était modifiable qu'à l'activation. Tests : 486 mobiles.
+
+## 2026-12-24 : messagerie d'une prestation, première amélioration au-delà du mémoire
+Instance : Claude, branche `feat/messagerie` (issue de `feat/design-refresh`). Marly : « ajoutons des améliorations au-delà du mémoire », puis « la messagerie » (le suivi des livreurs en direct est fait à part).
+Fait : contrat (EP-129 à EP-131, schémas message et conversation, CONVERSATION_CLOSED), dictionnaire (classe Message) ; serveur (table `transactions.messages` protégée par un déclencheur, notification NouveauMessage groupée, `unreadMessages`) ; mobile (carte « Discussion », conversation relue toutes les cinq secondes, badge des non lus) ; administration (« Lire leurs messages » d'un litige, lecture journalisée). Essai complet dans Chromium avec le client, le prestataire et l'administrateur. Tests : 304 serveur, 494 mobiles, 90 administration.
+Décision : D89 ; tracker M36 ; point ouvert OP-64.
+Suit : retour de Marly ; fusion des PR #23 à #32, puis de celle-ci.

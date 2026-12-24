@@ -25,6 +25,7 @@ public sealed class PrestationConfiguration : IEntityTypeConfiguration<Prestatio
         builder.HasIndex(e => new { e.ClientId, e.Status });
         builder.HasIndex(e => new { e.ProviderId, e.Status });
         builder.Ignore(e => e.IsFinal);
+        builder.Ignore(e => e.AcceptsMessages);
         builder.ToTable(t =>
         {
             t.HasCheckConstraint("ck_prestations_client_not_provider", "client_id <> provider_id");
@@ -119,5 +120,19 @@ public sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
             t.HasCheckConstraint("ck_deliveries_attempts", "code_attempts >= 0");
             t.HasCheckConstraint("ck_deliveries_courier", "status IN ('EnAttenteLivreur', 'Expiree', 'Annulee') OR courier_id IS NOT NULL");
         });
+    }
+}
+
+/// <summary>Table transactions.messages (Message, D89). A trigger lets only <c>read_at</c> change, once.</summary>
+public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
+{
+    public void Configure(EntityTypeBuilder<Message> builder)
+    {
+        builder.ToTable("messages", ModuleSchemas.Transactions);
+        builder.Key();
+        builder.HasOne<Prestation>().WithMany().HasForeignKey(e => e.PrestationId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(e => e.Text).IsRequired().HasMaxLength(Message.MaxTextLength);
+        builder.HasIndex(e => new { e.PrestationId, e.Id });
+        builder.HasIndex(e => new { e.PrestationId, e.AuthorId }).HasFilter("read_at IS NULL").HasDatabaseName("ix_messages_unread");
     }
 }

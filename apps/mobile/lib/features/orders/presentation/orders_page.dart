@@ -4,6 +4,7 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/api/load_state.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../messages/presentation/conversation_page.dart';
 import '../data/order_repository.dart';
 import '../domain/order_models.dart';
 import 'status_ui.dart';
@@ -153,7 +154,10 @@ class _List extends StatelessWidget {
                               Text(r.total!.format(), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
                           ]),
                         ),
-                        StatusPill(r.status),
+                        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                          StatusPill(r.status),
+                          if (r.unreadMessages > 0) ...[const SizedBox(height: 8), UnreadBadge(r.unreadMessages)],
+                        ]),
                       ]),
                     ),
                   ),
