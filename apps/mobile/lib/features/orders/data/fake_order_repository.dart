@@ -157,6 +157,16 @@ class FakeOrderRepository implements OrderRepository {
   @override
   Future<Prestation> act(String prestationId, PrestationAction action, {String? reason}) async {
     final p = await getPrestation(prestationId);
+    if (action == PrestationAction.proposeResume) {
+      if (!p.canProposeResume) throw const ApiException(status: 409, code: 'RESUME_NOT_ALLOWED');
+      final proposed = Prestation(
+        id: p.id, reference: p.reference, title: p.title, status: p.status, role: p.role, orderId: p.orderId,
+        counterpartName: p.counterpartName, terms: p.terms, version: p.version + 1,
+        revokedBy: p.revokedBy, resumeProposedAt: _now().toUtc(),
+      );
+      _prestations[p.id] = proposed;
+      return proposed;
+    }
     final (from, to) = switch (action) {
       PrestationAction.acceptTerms => (TransactionStatus.awaitingTerms, TransactionStatus.scheduled),
       PrestationAction.refuseTerms => (TransactionStatus.awaitingTerms, TransactionStatus.revoked),
@@ -164,6 +174,7 @@ class FakeOrderRepository implements OrderRepository {
       PrestationAction.complete => (TransactionStatus.inProgress, TransactionStatus.completed),
       PrestationAction.validate => (TransactionStatus.completed, TransactionStatus.validated),
       PrestationAction.revoke => (p.status, TransactionStatus.revoked),
+      PrestationAction.proposeResume => (p.status, p.status),
     };
     if (p.status != from) throw const ApiException(status: 409, code: 'INVALID_TRANSITION');
     if (action.needsReason && (reason ?? '').trim().isEmpty) throw const ApiException(status: 422, code: 'VALIDATION_FAILED');
@@ -175,6 +186,7 @@ class FakeOrderRepository implements OrderRepository {
       counterpartName: p.counterpartName, terms: p.terms, termsDeadline: p.termsDeadline,
       validationDeadline: to == TransactionStatus.completed ? _now().toUtc().add(const Duration(hours: 72)) : p.validationDeadline,
       version: p.version + 1,
+      revokedBy: to == TransactionStatus.revoked ? role : p.revokedBy,
     );
     _prestations[p.id] = next;
     _log(p.id, from.wire, to.wire, role, reason);
@@ -182,7 +194,8 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   /// A prestation as the client sees it after the provider's answer (tests).
-  Prestation seedPrestation({TransactionStatus status = TransactionStatus.awaitingTerms, String role = 'client', Money? deposit}) {
+  Prestation seedPrestation(
+      {TransactionStatus status = TransactionStatus.awaitingTerms, String role = 'client', Money? deposit, String? orderId, String? revokedBy}) {
     final id = _id('p');
     final p = Prestation(
       id: id, reference: 'SN-2026-000042', title: 'Réparation de fuite', status: status, role: role,
@@ -190,6 +203,7 @@ class FakeOrderRepository implements OrderRepository {
       terms: FrozenTerms(description: 'Remplacement du joint et du siphon.', price: const Money(amount: 15000, currency: 'XAF'),
           deposit: deposit, delay: '2 h', startsAt: _now().toUtc().add(const Duration(days: 1))),
       termsDeadline: _now().toUtc().add(const Duration(hours: 48)), version: 1,
+      orderId: orderId, revokedBy: revokedBy,
     );
     _prestations[id] = p;
     _log(id, null, status.wire, 'provider');

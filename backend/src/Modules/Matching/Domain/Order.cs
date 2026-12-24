@@ -144,7 +144,13 @@ public sealed class Order : Entity
 
     public int Version { get; private set; }
 
+    /// <summary>The revoked prestation that this order resumes (D75); null for a first order.</summary>
+    public Guid? ResumesPrestationId { get; private set; }
+
     public long LinesTotal => _lines.Sum(l => l.UnitPrice * l.Quantity);
+
+    /// <summary>D75: links a new order to the revoked prestation it resumes; checked by the caller (same client, same provider).</summary>
+    public void Resume(Guid prestationId) => ResumesPrestationId = prestationId;
 
     /// <summary>EnAttente to Acceptee (EP-052): the provider, before the deadline.</summary>
     public (OrderStatus From, OrderStatus To) Accept(TimeProvider clock, Guid actorId)

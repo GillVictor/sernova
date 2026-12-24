@@ -147,7 +147,16 @@ class _Content extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Stack(children: [
-          PhotoGallery(urls: detail.gallery),
+          if (detail.photographedItems.isNotEmpty)
+            PhotoGallery(
+              urls: [for (final i in detail.photographedItems) i.photoUrl!],
+              captions: [
+                for (final i in detail.photographedItems)
+                  GalleryCaption(title: i.designation, price: i.price?.format(), available: i.available),
+              ],
+            )
+          else
+            PhotoGallery(urls: detail.gallery),
           if (Navigator.of(context).canPop())
             Positioned(
               top: 12,
@@ -300,6 +309,14 @@ class _ItemRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(children: [
+        if (item.photoUrl != null) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.network(item.photoUrl!, width: 44, height: 44, fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox(width: 44, height: 44)),
+          ),
+          const SizedBox(width: 12),
+        ],
         Expanded(
           child: Text(item.designation,
               style: t.bodyLarge?.copyWith(color: muted ? AppColors.muted : AppColors.ink)),

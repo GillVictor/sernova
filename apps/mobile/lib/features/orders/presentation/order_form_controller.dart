@@ -7,15 +7,42 @@ import '../../catalog/domain/offer_models.dart';
 import '../data/order_repository.dart';
 import '../domain/order_models.dart';
 
+/// D75: ordering again after a revocation. The form starts from the revoked
+/// order (articles still available, handover, address, payment, details);
+/// the date is chosen again.
+class ResumeOrder {
+  const ResumeOrder({required this.prestationId, required this.prestationReference, required this.previous});
+  final String prestationId;
+  final String prestationReference;
+  final Order previous;
+}
+
 /// State of the order form (EP-051, mockup D09).
 class OrderFormController extends ChangeNotifier {
-  OrderFormController({required this.offer, required OrderRepository orders, String? idempotencyKey})
+  OrderFormController({required this.offer, required OrderRepository orders, String? idempotencyKey, this.resume})
       : _orders = orders,
         // One key per form: a retry after a lost answer replays the same order.
         idempotencyKey = idempotencyKey ?? newIdempotencyKey() {
     final offered = [for (final w in offer.handoverModes) Handover.parse(w)].whereType<Handover>().toList();
     handover = offered.contains(Handover.pickup) ? Handover.pickup : (offered.isEmpty ? null : offered.first);
+    final previous = resume?.previous;
+    if (previous != null) {
+      final available = {for (final i in offer.items) if (i.available) i.id};
+      for (final l in previous.lines) {
+        if (available.contains(l.itemId)) quantities[l.itemId] = l.quantity.clamp(0, 99);
+      }
+      if (previous.handover != null && offered.contains(previous.handover)) handover = previous.handover;
+      address = previous.address ?? '';
+      if (previous.locationId != null) {
+        location = LocationSuggestion(id: previous.locationId!, city: previous.locationName ?? '');
+      }
+      if (previous.plannedPaymentMode != null) paymentMode = previous.plannedPaymentMode!;
+      details = previous.details ?? '';
+    }
   }
+
+  /// Set when the client orders again after a revocation (D75).
+  final ResumeOrder? resume;
 
   final OfferDetail offer;
   final OrderRepository _orders;
@@ -115,6 +142,7 @@ class OrderFormController extends ChangeNotifier {
           locationId: needsAddress ? location?.id : null,
           desiredStart: offer.isGood ? null : desiredStart,
           details: details,
+          resumesPrestationId: resume?.prestationId,
         ),
         idempotencyKey: idempotencyKey,
       );

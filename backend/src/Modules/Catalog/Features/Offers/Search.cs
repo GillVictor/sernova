@@ -121,7 +121,7 @@ public static class Coverage
 /// </summary>
 [ApiController]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class SearchOffersEndpoint(ICatalogDb db, OfferAvailability availability, IProviderDirectory providers, ILocationDirectory locations) : ControllerBase
+public sealed class SearchOffersEndpoint(ICatalogDb db, OfferPhotos photos, OfferAvailability availability, IProviderDirectory providers, ILocationDirectory locations) : ControllerBase
 {
     /// <summary>Candidates read at most per search (V1 scale; beyond, a geographic index, see D70).</summary>
     private const int MaxCandidates = 2000;
@@ -150,7 +150,7 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferAvailability availa
         if (categoryId is { } cid)
             categories.IntersectWith(await availability.SubtreeAsync(cid, cancellationToken));
 
-        var query = OfferAvailability.Published(db.Offers.AsNoTracking(), categories);
+        var query = OfferAvailability.Published(db.Offers.AsNoTracking().Include(o => o.Items), categories);
         if (!string.IsNullOrWhiteSpace(q))
         {
             var text = q.Trim().ToLowerInvariant();
@@ -191,7 +191,7 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferAvailability availa
 
         var page = sorted.Skip(offset).Take(take + 1).ToList();
         var items = page.Take(take)
-            .Select(h => new OfferSearchItemView(OfferViews.Summary(h.Offer, names.GetValueOrDefault(h.Offer.CategoryId)), ProviderSummaryView.Of(h.Provider) with { CompletionRate = null }, h.Distance))
+            .Select(h => new OfferSearchItemView(photos.Summary(h.Offer, names.GetValueOrDefault(h.Offer.CategoryId)), ProviderSummaryView.Of(h.Provider) with { CompletionRate = null }, h.Distance))
             .ToList();
         var next = page.Count > take ? Cursor.Encode((offset + take).ToString(CultureInfo.InvariantCulture)) : null;
         return new CursorPage<OfferSearchItemView>(items, next);
@@ -204,7 +204,7 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferAvailability availa
 /// </summary>
 [ApiController]
 [Route(Policies.ApiBase + "/offers")]
-public sealed class OfferDetailEndpoint(ICatalogDb db, OfferAvailability availability, IProviderDirectory providers, ICurrentUser current, TimeProvider clock) : ControllerBase
+public sealed class OfferDetailEndpoint(ICatalogDb db, OfferPhotos photos, OfferAvailability availability, IProviderDirectory providers, ICurrentUser current, TimeProvider clock) : ControllerBase
 {
     [HttpGet("{id:guid}")]
     public async Task<OfferDetailView> Get(Guid id, CancellationToken cancellationToken)
@@ -224,24 +224,24 @@ public sealed class OfferDetailEndpoint(ICatalogDb db, OfferAvailability availab
             : await db.Slots.AsNoTracking().Where(s => s.ProviderId == offer.ProviderId && s.State == SlotState.Libre && s.Start > now)
                 .OrderBy(s => s.Start).Take(50).Select(s => new SlotView(s.Id, s.Start, s.End)).ToListAsync(cancellationToken);
 
-        var detail = new OfferDetailOffer(offer.Id, offer.Title, categoryName, offer.Type, offer.Modality, offer.PricingMode, offer.Price, null,
-            offer.Description, [], await OfferViews.AttributesAsync(db, offer, cancellationToken), offer.DeliveryFee, offer.HandoverModes,
+        var detail = new OfferDetailOffer(offer.Id, offer.Title, categoryName, offer.Type, offer.Modality, offer.PricingMode, offer.Price, photos.Cover(offer),
+            offer.Description, photos.Gallery(offer), await OfferViews.AttributesAsync(db, offer, cancellationToken), offer.DeliveryFee, offer.HandoverModes,
             owner ? offer.Status : null);
         return new OfferDetailView(detail, ProviderSummaryView.Of(card),
-            offer.Items.OrderBy(i => i.CreatedAt).Select(i => OfferViews.Item(i, offer.Currency)).ToList(), slots);
+            offer.Items.OrderBy(i => i.CreatedAt).Select(i => photos.Item(i, offer.Currency)).ToList(), slots);
     }
 }
 
 /// <summary>The published offers of a provider, for the public profile (EP-019, through <see cref="IProviderOffers"/>).</summary>
-public sealed class ProviderOfferList(ICatalogDb db, OfferAvailability availability) : IProviderOffers
+public sealed class ProviderOfferList(ICatalogDb db, OfferPhotos photos, OfferAvailability availability) : IProviderOffers
 {
     public async Task<IReadOnlyList<object>> PublishedAsync(Guid providerId, CancellationToken cancellationToken)
     {
         var categories = await availability.VisibleCategoriesAsync(cancellationToken);
-        var offers = await OfferAvailability.Published(db.Offers.AsNoTracking().Where(o => o.ProviderId == providerId), categories)
+        var offers = await OfferAvailability.Published(db.Offers.AsNoTracking().Include(o => o.Items).Where(o => o.ProviderId == providerId), categories)
             .OrderByDescending(o => o.PublishedAt).Take(50).ToListAsync(cancellationToken);
         var names = await OfferViews.CategoryNamesAsync(db, offers.Select(o => o.CategoryId), cancellationToken);
-        return offers.Select(o => (object)OfferViews.Summary(o, names.GetValueOrDefault(o.CategoryId))).ToList();
+        return offers.Select(o => (object)photos.Summary(o, names.GetValueOrDefault(o.CategoryId))).ToList();
     }
 }
 

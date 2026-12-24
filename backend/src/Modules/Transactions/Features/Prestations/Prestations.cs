@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using ServNova.Modules.Catalog.Contracts;
 using ServNova.Modules.Transactions.Contracts;
@@ -212,6 +213,22 @@ public sealed class PrestationActionsEndpoint(
                 await slots.ReleaseAsync(slot, cancellationToken);
             return transition;
         }, cancellationToken);
+
+    /// <summary>
+    /// EP-124 (D75): after a revocation made by the client or the system, the provider invites the client to order
+    /// again, once. Nothing changes in the status: the client resumes with a new order (EP-051, resumesPrestationId).
+    /// </summary>
+    [HttpPost("{id:guid}/resume-proposal")]
+    [EnableRateLimiting(Policies.StrictRateLimit)]
+    public async Task<PrestationView> ProposeResume(Guid id, CancellationToken cancellationToken)
+    {
+        var (prestation, party) = await PrestationAccess.ForPartyAsync(db, id, current.Id, cancellationToken);
+        var revoker = await viewer.RevokerAsync(prestation.Id, cancellationToken);
+        prestation.ProposeResume(clock, party, revoker == prestation.ProviderId);
+        await machine.ResumeProposedAsync(prestation, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        return await viewer.ViewAsync(prestation, current.Id, party, cancellationToken);
+    }
 
     /// <summary>EP-063: a party adds a file of their own (purpose Justificatif) or an https link.</summary>
     [HttpPost("{id:guid}/evidence")]

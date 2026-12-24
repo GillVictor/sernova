@@ -58,6 +58,9 @@ public sealed class FilesTests(PostgresFixture postgres) : IClassFixture<Postgre
         Png.CopyTo(big, 0);
         await ProblemAssert.IsAsync(await client.PostAsync("/api/v1/files", Form(big)), HttpStatusCode.RequestEntityTooLarge, "FILE_TOO_LARGE");
         await ProblemAssert.HasFieldErrorAsync(await client.PostAsync("/api/v1/files", Form(Png, purpose: "Autre")), "purpose", "INVALID");
+        // A photo shown to everyone is an image: a PDF is refused (D75).
+        await ProblemAssert.IsAsync(await client.PostAsync("/api/v1/files", Form("%PDF-1.7 x"u8.ToArray(), "article.pdf", purpose: "PhotoArticle")),
+            HttpStatusCode.UnsupportedMediaType, "FILE_TYPE_NOT_ALLOWED");
     }
 
     [Fact]

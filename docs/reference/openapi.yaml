@@ -1381,7 +1381,8 @@ paths:
       x-useCase: UC03
       x-tranche: S2 Catalogue
       x-access: Prestataire propriétaire
-      description: 'Entrée : designation, price, available, photoFileId?. Réponse : 201 item.'
+      description: 'Entrée : designation, price, available, photoFileId?. Réponse : 201 item. Notes : photoFileId : fichier
+        du prestataire, objet PhotoArticle, image seulement (D75)'
       parameters:
       - name: id
         in: path
@@ -1438,7 +1439,7 @@ paths:
       x-useCase: UC03
       x-tranche: S2 Catalogue
       x-access: Prestataire propriétaire
-      description: 'Entrée : designation?, price?, available?. Réponse : 200 item.'
+      description: 'Entrée : designation?, price?, available?, photoFileId? (null retire la photo, D75). Réponse : 200 item.'
       parameters:
       - name: id
         in: path
@@ -1463,6 +1464,7 @@ paths:
                 price: {}
                 available: {}
               x-schema-status: indicative
+              description: 'Autres éléments de l''entrée (forme libre) : photoFileId? (null retire la photo, D75)'
       security:
       - bearerAuth: []
       responses:
@@ -2243,8 +2245,9 @@ paths:
       x-tranche: S3 Voie A et paiement
       x-access: Client (authentifié)
       description: 'Entrée : items[{itemId, quantity}]?, handoverMode?, address?, locationId?, desiredStart?, plannedPaymentMode?,
-        details?. Réponse : 201 order (EnAttente). Notes : Commande (D56) ; mode prévu = mode préféré par défaut ; prestataire
-        notifié ; Idempotency-Key'
+        details?, resumesPrestationId?. Réponse : 201 order (EnAttente). Notes : Commande (D56) ; mode prévu = mode préféré
+        par défaut ; prestataire notifié ; Idempotency-Key ; resumesPrestationId : reprise d''une prestation Revoquee du même
+        client et du même prestataire (D75), sinon VALIDATION_FAILED'
       parameters:
       - name: id
         in: path
@@ -2273,6 +2276,9 @@ paths:
                 desiredStart: {}
                 plannedPaymentMode: {}
                 details: {}
+                resumesPrestationId:
+                  type: string
+                  format: uuid
               x-schema-status: indicative
               description: 'Autres éléments de l''entrée (forme libre) : items[{itemId, quantity}]?'
       security:
@@ -2993,7 +2999,8 @@ paths:
       x-useCase: UC12
       x-tranche: S3 Voie A et paiement
       x-access: Partie à la prestation ou admin
-      description: 'Réponse : 200 prestation (conditions figées, statut, paiements). Notes : Maquette D11'
+      description: 'Réponse : 200 prestation (conditions figées, statut, paiements). Notes : Maquette D11 ; La réponse porte
+        aussi revokedBy (rôle de qui a révoqué) et resumeProposedAt (D75)'
       parameters:
       - name: id
         in: path
@@ -4786,7 +4793,7 @@ paths:
       x-useCase: UC12
       x-tranche: S3 Voie A et paiement
       x-access: Client ou prestataire de la commande
-      description: 'Réponse : 200 order. Notes : Maquettes D09, D10'
+      description: 'Réponse : 200 order. Notes : Maquettes D09, D10 ; La réponse porte aussi resumesPrestationId (D75)'
       parameters:
       - name: id
         in: path
@@ -5170,6 +5177,52 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /prestations/{id}/resume-proposal:
+    post:
+      operationId: postPrestationsByIdResumeproposal
+      summary: Proposer au client de reprendre une prestation révoquée
+      tags:
+      - prestations
+      x-ep: EP-124
+      x-useCase: UC11
+      x-tranche: S3 Voie A et paiement
+      x-access: Prestataire de la prestation
+      description: 'Réponse : 200 prestation (reste Revoquee). Notes : D75 ; une fois ; refusé si le prestataire a lui-même
+        révoqué ; le client est notifié (RepriseProposee) et reprend par EP-051 avec resumesPrestationId'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 prestation (reste Revoquee)
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 prestation (reste Revoquee)
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 'Droit manquant ; Codes : FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : RESUME_ALREADY_PROPOSED, RESUME_NOT_ALLOWED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
 components:
   securitySchemes:
     bearerAuth:
@@ -5413,6 +5466,7 @@ components:
       - MandatApprouve
       - MandatRefuse
       - PrelevementEchoue
+      - RepriseProposee
     StatutEnvoi:
       type: string
       enum:
@@ -5773,7 +5827,8 @@ components:
           type:
           - string
           - 'null'
-          description: Lien signé de courte durée (EP-114) ; null tant que les photos d'offre n'existent pas (OP-39)
+          description: 'Lien signé de courte durée (EP-114) : photo du premier article disponible qui en a une (D75) ; null
+            sinon'
     offerSearchItem:
       type: object
       required:
@@ -5848,7 +5903,7 @@ components:
           type:
           - string
           - 'null'
-          description: Lien signé (EP-114)
+          description: Lien signé de courte durée (EP-114) vers la photo de l'article (D75)
     slot:
       type: object
       required:
@@ -6909,3 +6964,11 @@ components:
       status: 409
       title: La prestation n'est pas encore validée.
       when: Évaluation prématurée
+    RESUME_ALREADY_PROPOSED:
+      status: 409
+      title: La reprise de cette prestation a déjà été proposée.
+      when: EP-124, deuxième proposition
+    RESUME_NOT_ALLOWED:
+      status: 409
+      title: Cette prestation ne peut pas être reprise.
+      when: 'EP-124 : prestation non révoquée, voie B, ou révoquée par le prestataire'

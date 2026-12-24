@@ -3,7 +3,9 @@ using ServNova.Modules.Accounts.Contracts;
 using ServNova.Modules.Accounts.Domain;
 using ServNova.Modules.Catalog.Domain;
 using ServNova.Modules.Catalog.Infrastructure;
+using ServNova.Platform.Files;
 using ServNova.SharedKernel;
+using ServNova.SharedKernel.Web;
 
 namespace ServNova.Modules.Catalog.Features.Offers;
 
@@ -18,7 +20,7 @@ public sealed record MoneyInput(long? Amount, string? Currency)
     }
 }
 
-/// <summary>Schema offerSummary (EP-030, EP-035, EP-037). <c>photoUrl</c> stays null until offer photos exist (OP-39).</summary>
+/// <summary>Schema offerSummary (EP-030, EP-035, EP-037). <c>photoUrl</c>: the cover, from the article photos (D75).</summary>
 public sealed record OfferSummaryView(
     Guid Id, string Title, string? CategoryName, OfferType Type, Modality Modality, PricingMode PricingMode, Money? Price, string? PhotoUrl);
 
@@ -67,21 +69,16 @@ public sealed record OfferSearchItemView(OfferSummaryView Offer, ProviderSummary
 
 public static class OfferViews
 {
-    public static OfferItemView Item(OfferItem item, string currency)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        return new(item.Id, item.Designation, new Money(item.Price, currency), item.Available, null);
-    }
-
-    public static async Task<OfferView> OwnerAsync(ICatalogDb db, Offer offer, CancellationToken cancellationToken)
+    public static async Task<OfferView> OwnerAsync(ICatalogDb db, OfferPhotos photos, Offer offer, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
+        ArgumentNullException.ThrowIfNull(photos);
         ArgumentNullException.ThrowIfNull(offer);
         var categoryName = await db.Categories.Where(c => c.Id == offer.CategoryId).Select(c => c.Name).SingleOrDefaultAsync(cancellationToken);
         return new OfferView(offer.Id, offer.CategoryId, categoryName, offer.Title, offer.Description, offer.Type, offer.Modality,
             offer.PricingMode, offer.Price, offer.Currency, offer.DeliveryFee, offer.HandoverModes, offer.Status, offer.RejectionReason,
             await AttributesAsync(db, offer, cancellationToken),
-            offer.Items.OrderBy(i => i.CreatedAt).Select(i => Item(i, offer.Currency)).ToList(),
+            offer.Items.OrderBy(i => i.CreatedAt).Select(i => photos.Item(i, offer.Currency)).ToList(),
             offer.CreatedAt, offer.ModifiedAt);
     }
 
@@ -96,16 +93,45 @@ public static class OfferViews
         return offer.Attributes.Select(a => new OfferAttributeView(a.DefinitionId, names.GetValueOrDefault(a.DefinitionId, string.Empty), a.Value)).ToList();
     }
 
-    public static OfferSummaryView Summary(Offer offer, string? categoryName)
-    {
-        ArgumentNullException.ThrowIfNull(offer);
-        return new(offer.Id, offer.Title, categoryName, offer.Type, offer.Modality, offer.PricingMode, offer.Price, null);
-    }
-
     public static Task<Dictionary<Guid, string>> CategoryNamesAsync(ICatalogDb db, IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(db);
         var list = ids.Distinct().ToList();
         return db.Categories.Where(c => list.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name, cancellationToken);
+    }
+}
+
+/// <summary>
+/// Offer pictures come from the article photos (D75): each article may carry one, the gallery lists them in the
+/// article order, and the cover is the first photo of an available article (else the first photo). Links are
+/// signed and short-lived (EP-114), so offers can be read without an account.
+/// </summary>
+public sealed class OfferPhotos(FileLinks links)
+{
+    public string? Url(Guid? fileId) => fileId is { } id ? $"/{Policies.ApiBase}/files/content/{links.Create(id).Token}" : null;
+
+    public OfferItemView Item(OfferItem item, string currency)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return new(item.Id, item.Designation, new Money(item.Price, currency), item.Available, Url(item.PhotoFileId));
+    }
+
+    public IReadOnlyList<string> Gallery(Offer offer)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        return offer.Items.OrderBy(i => i.CreatedAt).ThenBy(i => i.Id).Where(i => i.PhotoFileId is not null).Select(i => Url(i.PhotoFileId)!).ToList();
+    }
+
+    public string? Cover(Offer offer)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        var withPhoto = offer.Items.OrderBy(i => i.CreatedAt).ThenBy(i => i.Id).Where(i => i.PhotoFileId is not null).ToList();
+        return Url((withPhoto.FirstOrDefault(i => i.Available) ?? withPhoto.FirstOrDefault())?.PhotoFileId);
+    }
+
+    public OfferSummaryView Summary(Offer offer, string? categoryName)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        return new(offer.Id, offer.Title, categoryName, offer.Type, offer.Modality, offer.PricingMode, offer.Price, Cover(offer));
     }
 }

@@ -71,7 +71,9 @@
     "PAYMENT_NOT_ALLOWED_STATE": "Ce paiement ne peut pas être traité dans son état actuel. Actualisez l'écran.",
     "NOT_BENEFICIARY": "Seul le bénéficiaire peut confirmer ce paiement.",
     "MANDATE_ALREADY_ACTIVE": "Un mandat est déjà actif ou en attente.",
-    "OPERATOR_UNAVAILABLE": "L'opérateur Mobile Money est indisponible. Réessayez plus tard."
+    "OPERATOR_UNAVAILABLE": "L'opérateur Mobile Money est indisponible. Réessayez plus tard.",
+    "RESUME_NOT_ALLOWED": "Cette prestation ne peut pas être reprise.",
+    "RESUME_ALREADY_PROPOSED": "Vous avez déjà proposé de reprendre cette prestation."
   },
   "offers": {
     "items": {
@@ -101,6 +103,12 @@
         "available": {
           "label": "Disponible",
           "help": "Désactivez-le quand l'article est en rupture : les clients ne pourront plus le commander."
+        },
+        "photo": {
+          "label": "Photo de l'article",
+          "help": "Facultative. Une photo nette de l'article (JPG ou PNG). Elle s'affiche dans la galerie de l'offre avec son prix et sa disponibilité.",
+          "pick": "Choisir une photo",
+          "remove": "Retirer la photo"
         }
       },
       "errors": {
@@ -368,7 +376,8 @@
     },
     "error": {
       "title": "Chargement impossible"
-    }
+    },
+    "itemAvailable": "Disponible"
   },
   "publicProfile": {
     "title": "Profil du prestataire",
@@ -794,7 +803,8 @@
       "sent": "Commande envoyée. Le prestataire a {hours} h pour répondre.",
       "chooseItem": "Choisissez au moins un article.",
       "chooseHandover": "Choisissez un mode de remise.",
-      "desiredStartHelp": "Une préférence pour le prestataire : il fixe la date définitive en acceptant."
+      "desiredStartHelp": "Une préférence pour le prestataire : il fixe la date définitive en acceptant.",
+      "resume": "Reprise de la prestation {reference}, révoquée. Vérifiez les informations et choisissez une nouvelle date."
     },
     "detail": {
       "title": "Commande",
@@ -818,7 +828,9 @@
       "openPrestation": "Voir la prestation",
       "declined": "Commande refusée.",
       "cancelled": "Commande retirée.",
-      "acceptNote": "En acceptant, vous créez la prestation : le prix et les conditions sont alors figés. Le client les valide ensuite."
+      "acceptNote": "En acceptant, vous créez la prestation : le prix et les conditions sont alors figés. Le client les valide ensuite.",
+      "resumeProvider": "Reprise : le client commande à nouveau une prestation révoquée. Acceptez-la avec de nouvelles conditions, ou refusez-la.",
+      "resumeClient": "Reprise d'une prestation révoquée : le prestataire doit accepter cette nouvelle commande."
     },
     "terms": {
       "title": "Conditions proposées",
@@ -904,7 +916,11 @@
         "completedClient": "Vérifiez la prestation et validez-la avant le {date}.",
         "completedProvider": "Le client doit valider avant le {date}.",
         "validated": "Prestation validée. Le règlement se fait directement entre vous.",
-        "revoked": "Cette prestation est révoquée."
+        "revoked": "Cette prestation est révoquée.",
+        "revokedClient": "Cette prestation est révoquée. Vous pouvez la commander à nouveau : le formulaire reprend votre commande, et le prestataire devra l'accepter.",
+        "revokedProvider": "Cette prestation a été révoquée sans vous. Vous pouvez proposer au client de la reprendre : une notification l'invitera à commander à nouveau.",
+        "resumeProposedClient": "Le prestataire propose de reprendre cette prestation (le {date}). Commandez à nouveau si vous le souhaitez.",
+        "resumeProposedProvider": "Vous avez proposé au client de reprendre cette prestation le {date}. Sa nouvelle commande apparaîtra dans vos commandes."
       },
       "acceptTerms": "Valider les conditions",
       "refuseTerms": "Refuser",
@@ -918,8 +934,14 @@
         "complete": "Prestation déclarée terminée.",
         "validate": "Prestation validée. Merci !",
         "revoke": "Prestation révoquée.",
-        "evidence": "Justificatif ajouté."
-      }
+        "evidence": "Justificatif ajouté.",
+        "proposeResume": "Proposition envoyée au client."
+      },
+      "orderAgain": "Commander à nouveau",
+      "proposeResume": "Proposer de reprendre",
+      "orderAgainSent": "Nouvelle commande envoyée. Le prestataire doit l'accepter.",
+      "offerGone": "Cette offre n'est plus disponible : impossible de la commander à nouveau.",
+      "startsAt": "Début"
     },
     "evidence": {
       "title": "Ajouter un justificatif",

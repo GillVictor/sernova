@@ -318,4 +318,80 @@ public sealed class OrderTests(PostgresFixture postgres) : IClassFixture<Postgre
         var link = await OkAsync(await client.GetAsync($"/api/v1/files/{fileId}/url"));
         Assert.False(string.IsNullOrEmpty(link.GetProperty("url").GetString()));
     }
+
+    [Fact]
+    public async Task After_a_client_revocation_the_provider_proposes_to_resume_and_the_client_orders_again()
+    {
+        var (provider, client, id) = await PlannedPrestationAsync();
+        await OkAsync(await client.PostAsJsonAsync($"/api/v1/prestations/{id}/revoke", new { reason = "Empêchement." }));
+
+        await ProblemAssert.IsAsync(await client.PostAsync($"/api/v1/prestations/{id}/resume-proposal", null), HttpStatusCode.Forbidden, "FORBIDDEN");
+        var proposed = await OkAsync(await provider.PostAsync($"/api/v1/prestations/{id}/resume-proposal", null));
+        Assert.Equal("Revoquee", proposed.GetProperty("status").GetString());
+        Assert.Equal("client", proposed.GetProperty("revokedBy").GetString());
+        Assert.NotEqual(JsonValueKind.Null, proposed.GetProperty("resumeProposedAt").ValueKind);
+        await ProblemAssert.IsAsync(await provider.PostAsync($"/api/v1/prestations/{id}/resume-proposal", null), HttpStatusCode.Conflict, "RESUME_ALREADY_PROPOSED");
+
+        var notifications = await OkAsync(await client.GetAsync("/api/v1/notifications"));
+        Assert.Contains(notifications.GetProperty("items").EnumerateArray(), n => n.GetProperty("type").GetString() == "RepriseProposee");
+
+        var offer = (await OkAsync(await client.GetAsync($"/api/v1/prestations/{id}"))).GetProperty("orderId").GetString();
+        var first = await OkAsync(await client.GetAsync($"/api/v1/orders/{offer}"));
+        var body = new { address = "12 rue Mbochi, Poto-Poto", locationId = _brazzaville, plannedPaymentMode = "Especes", desiredStart = Tomorrow10, resumesPrestationId = id };
+        var order = await OkAsync(await OrderAsync(client, first.GetProperty("offerId").GetString()!, body), HttpStatusCode.Created);
+        Assert.Equal(id, order.GetProperty("resumesPrestationId").GetString());
+
+        var stranger = _api.Authorized(await _api.SignUpAsync());
+        await ProblemAssert.HasFieldErrorAsync(await OrderAsync(stranger, first.GetProperty("offerId").GetString()!, body), "resumesPrestationId", "INVALID");
+    }
+
+    [Fact]
+    public async Task A_provider_cannot_propose_to_resume_what_they_revoked()
+    {
+        var (provider, _, id) = await PlannedPrestationAsync();
+        var revoked = await OkAsync(await provider.PostAsJsonAsync($"/api/v1/prestations/{id}/revoke", new { reason = "Indisponible." }));
+        Assert.Equal("provider", revoked.GetProperty("revokedBy").GetString());
+        await ProblemAssert.IsAsync(await provider.PostAsync($"/api/v1/prestations/{id}/resume-proposal", null), HttpStatusCode.Conflict, "RESUME_NOT_ALLOWED");
+    }
+
+    private static async Task<string> UploadAsync(HttpClient http, string purpose)
+    {
+        var file = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 1, 2, 3, 4]);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        var form = new MultipartFormDataContent { { new StringContent(purpose), "purpose" }, { file, "file", "article.png" } };
+        return (await OkAsync(await http.PostAsync("/api/v1/files", form), HttpStatusCode.Created)).GetProperty("fileId").GetString()!;
+    }
+
+    [Fact]
+    public async Task Article_photos_make_the_gallery_and_the_cover_of_the_offer()
+    {
+        _provider = await _api.ProviderAsync(Flea);
+        var provider = _api.Authorized(_provider);
+        var (offer, item) = await PublishedGoodAsync(provider);
+        var other = _api.Authorized(await _api.SignUpAsync());
+
+        await ProblemAssert.IsAsync(await provider.PatchAsJsonAsync($"/api/v1/offers/{offer}/items/{item}", new { photoFileId = await UploadAsync(other, "PhotoArticle") }),
+            HttpStatusCode.Forbidden, "FILE_NOT_OWNED");
+        await ProblemAssert.HasFieldErrorAsync(await provider.PatchAsJsonAsync($"/api/v1/offers/{offer}/items/{item}", new { photoFileId = await UploadAsync(provider, "Justificatif") }),
+            "photoFileId", "NOT_ALLOWED");
+
+        var photo = await UploadAsync(provider, "PhotoArticle");
+        Assert.NotEqual(JsonValueKind.Null, (await OkAsync(await provider.PatchAsJsonAsync($"/api/v1/offers/{offer}/items/{item}", new { photoFileId = photo })))
+            .GetProperty("photoUrl").ValueKind);
+        await OkAsync(await provider.PostAsJsonAsync($"/api/v1/offers/{offer}/items",
+            new { designation = "Verre", price = new { amount = 300, currency = "XAF" }, available = false, photoFileId = await UploadAsync(provider, "PhotoArticle") }), HttpStatusCode.Created);
+
+        var anonymous = _api.CreateClient();
+        var detail = await OkAsync(await anonymous.GetAsync($"/api/v1/offers/{offer}"));
+        Assert.Equal(2, detail.GetProperty("offer").GetProperty("photoUrls").GetArrayLength());
+        var cover = detail.GetProperty("offer").GetProperty("photoUrl").GetString()!;
+        Assert.Equal(cover, detail.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("designation").GetString() == "Assiette").GetProperty("photoUrl").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await anonymous.GetAsync(cover)).StatusCode);
+
+        var search = await OkAsync(await anonymous.GetAsync("/api/v1/offers?q=vaisselle"));
+        Assert.NotEqual(JsonValueKind.Null, search.GetProperty("items")[0].GetProperty("offer").GetProperty("photoUrl").ValueKind);
+
+        await OkAsync(await provider.PatchAsJsonAsync($"/api/v1/offers/{offer}/items/{item}", new { photoFileId = (string?)null }));
+        Assert.Single((await OkAsync(await anonymous.GetAsync($"/api/v1/offers/{offer}"))).GetProperty("offer").GetProperty("photoUrls").EnumerateArray());
+    }
 }

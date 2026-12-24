@@ -1,4 +1,6 @@
 import '../../../core/api/api_client.dart';
+import '../../../core/api/api_exception.dart';
+import '../../../core/files/picked_file.dart';
 import '../../../core/api/parse.dart';
 import '../../../core/api/routes.dart';
 import '../../catalog/domain/offer_models.dart';
@@ -23,7 +25,11 @@ abstract class MyOffersRepository {
   /// EP-031 `POST /offers/{id}/items`. OFFER_NOT_A_GOOD (422). The 201 body is
   /// not read: the app reloads the items.
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available, required String currency});
+      {required String designation, required int price, required bool available, required String currency, String? photoFileId});
+
+  /// EP-024 with the purpose PhotoArticle (an image, D75); returns the file id
+  /// to send as `photoFileId`.
+  Future<String> uploadItemPhoto(PickedFile file);
 
   /// EP-032 `PATCH /offers/{id}/items/{itemId}`: only the changed fields.
   /// Prices are in the offer's [currency].
@@ -68,12 +74,24 @@ class HttpMyOffersRepository implements MyOffersRepository {
 
   @override
   Future<void> addItem(String offerId,
-      {required String designation, required int price, required bool available, required String currency}) async {
+      {required String designation, required int price, required bool available, required String currency, String? photoFileId}) async {
     await _api.postJson(ApiRoutes.offerItems(offerId), body: {
       'designation': designation,
       'price': {'amount': price, 'currency': currency},
       'available': available,
+      if (photoFileId != null) 'photoFileId': photoFileId,
     });
+  }
+
+  @override
+  Future<String> uploadItemPhoto(PickedFile file) async {
+    final uploaded = await _api.postMultipart(
+      ApiRoutes.files,
+      FileUpload(field: 'file', filename: file.name, bytes: file.bytes, fields: const {'purpose': 'PhotoArticle'}),
+    );
+    final fileId = uploaded is Map<String, dynamic> ? uploaded['fileId'] : null;
+    if (fileId is! String || fileId.isEmpty) throw const ApiException(status: 201, code: 'UNKNOWN');
+    return fileId;
   }
 
   @override

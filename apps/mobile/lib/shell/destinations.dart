@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../app_dependencies.dart';
+import '../core/api/api_exception.dart';
 import '../core/l10n/strings.dart';
 import '../features/account/presentation/client_account_page.dart';
+import '../features/catalog/domain/offer_models.dart';
 import '../features/catalog/presentation/offer_detail_page.dart';
 import '../features/catalog/presentation/public_profile_page.dart';
 import '../features/catalog/presentation/search_results_page.dart';
@@ -12,6 +14,7 @@ import '../features/offers/presentation/offer_form_page.dart';
 import '../features/offers/presentation/offer_items_page.dart';
 import '../features/orders/domain/order_models.dart';
 import '../features/orders/presentation/order_detail_page.dart';
+import '../features/orders/presentation/order_form_controller.dart';
 import '../features/orders/presentation/order_form_page.dart';
 import '../features/orders/presentation/orders_page.dart';
 import '../features/orders/presentation/prestation_page.dart';
@@ -123,7 +126,36 @@ Widget _prestationPage(BuildContext context, ShellContext shell, String id) => P
       files: shell.deps.files,
       payments: shell.deps.payments,
       onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
+      onOrderAgain: (p) => _orderAgain(context, shell, p),
     );
+
+/// D75: the client orders again after a revocation. The form starts from the
+/// revoked order; the provider accepts the new order as usual.
+Future<void> _orderAgain(BuildContext context, ShellContext shell, Prestation p) async {
+  final navigator = Navigator.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final previous = await shell.deps.orders.getOrder(p.orderId!);
+  final OfferDetail offer;
+  try {
+    offer = await shell.deps.catalog.fetchOffer(previous.offerId);
+  } on ApiException catch (e) {
+    if (e.code != 'NOT_FOUND') rethrow;
+    messenger.showSnackBar(SnackBar(content: Text(Strings.t('orders.prestation.offerGone'))));
+    return;
+  }
+  final order = await navigator.push<Order>(MaterialPageRoute<Order>(
+    builder: (_) => OrderFormPage(
+      offer: offer,
+      orders: shell.deps.orders,
+      catalog: shell.deps.catalog,
+      countryCode: shell.countryCode,
+      resume: ResumeOrder(prestationId: p.id, prestationReference: p.reference, previous: previous),
+    ),
+  ));
+  if (order == null) return;
+  messenger.showSnackBar(SnackBar(content: Text(Strings.t('orders.prestation.orderAgainSent'))));
+  if (context.mounted) await _openOrder(context, shell, order.id);
+}
 
 /// "Mes commissions" (EP-059; mockup D23).
 Future<void> _openCommissions(BuildContext context, ShellContext shell) {
@@ -221,7 +253,7 @@ final List<NavDestination> _provider = [
           : MyOffersPage(
               repository: repo,
               onOpenItems: (offer) => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => OfferItemsPage(repository: repo, offer: offer),
+                builder: (_) => OfferItemsPage(repository: repo, offer: offer, files: shell.deps.files),
               )),
               onCreate: () async {
                 final messenger = ScaffoldMessenger.of(context);

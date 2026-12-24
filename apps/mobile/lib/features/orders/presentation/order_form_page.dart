@@ -25,7 +25,11 @@ class OrderFormPage extends StatefulWidget {
     required this.countryCode,
     this.now = DateTime.now,
     this.idempotencyKey,
+    this.resume,
   });
+
+  /// Ordering again after a revocation (D75): the form starts from the old order.
+  final ResumeOrder? resume;
 
   final OfferDetail offer;
   final OrderRepository orders;
@@ -42,7 +46,7 @@ class OrderFormPage extends StatefulWidget {
 
 class _OrderFormPageState extends State<OrderFormPage> {
   late final OrderFormController _c =
-      OrderFormController(offer: widget.offer, orders: widget.orders, idempotencyKey: widget.idempotencyKey);
+      OrderFormController(offer: widget.offer, orders: widget.orders, idempotencyKey: widget.idempotencyKey, resume: widget.resume);
 
   @override
   void dispose() {
@@ -91,6 +95,11 @@ class _OrderFormPageState extends State<OrderFormPage> {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            if (widget.resume != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: InfoBox(Strings.t('orders.form.resume', params: {'reference': widget.resume!.prestationReference})),
+              ),
             OrderCard(children: [
               Text(offer.offer.title, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
@@ -111,8 +120,9 @@ class _OrderFormPageState extends State<OrderFormPage> {
               OrderCard(children: [
                 FieldLabel(label: Strings.t('orders.form.address'), help: Strings.t('orders.form.addressHelp')),
                 const SizedBox(height: 6),
-                TextField(
+                TextFormField(
                   key: const Key('order-address'),
+                  initialValue: _c.address,
                   maxLength: 300,
                   onChanged: (v) => _c.address = v,
                   decoration: InputDecoration(hintText: Strings.t('orders.form.addressHint')),
@@ -158,8 +168,9 @@ class _OrderFormPageState extends State<OrderFormPage> {
                   ),
               ]),
               const SizedBox(height: 12),
-              TextField(
+              TextFormField(
                 key: const Key('order-details'),
+                initialValue: _c.details,
                 maxLength: 1000,
                 minLines: 2,
                 maxLines: 4,

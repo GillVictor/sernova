@@ -33,7 +33,7 @@ public sealed record OrderView(
     Guid Id, string Reference, Guid OfferId, string Title, OrderStatus Status, string Role, string? CounterpartName,
     IReadOnlyList<OrderLineView> Lines, Money? LinesTotal, HandoverMode? HandoverMode, string? Address, Guid? LocationId, string? LocationName,
     DateTimeOffset? DesiredStart, PaymentMode PlannedPaymentMode, string? Details, DateTimeOffset ExpiresAt, string? CancelledBy, string? Reason,
-    Guid? PrestationId, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    Guid? PrestationId, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, Guid? ResumesPrestationId = null);
 
 public sealed class OrderViewer(IUserDirectory users, IProviderDirectory providers, IPrestationOpener prestations)
 {
@@ -53,7 +53,7 @@ public sealed class OrderViewer(IUserDirectory users, IProviderDirectory provide
                 o.Lines.Select(l => new OrderLineView(l.ItemId, l.Designation, l.Quantity, new Money(l.UnitPrice, o.Currency))).ToList(),
                 o.Lines.Count == 0 ? null : new Money(o.LinesTotal, o.Currency), o.HandoverMode, address, o.LocationId,
                 o.LocationId is { } l ? places.GetValueOrDefault(l) : null, o.DesiredStart, o.PlannedPaymentMode, o.Details, o.ExpiresAt,
-                cancelledBy, o.Reason, born.TryGetValue(o.Id, out var p) ? p : null, o.Version, o.CreatedAt, o.ModifiedAt);
+                cancelledBy, o.Reason, born.TryGetValue(o.Id, out var p) ? p : null, o.Version, o.CreatedAt, o.ModifiedAt, o.ResumesPrestationId);
         }).ToList();
     }
 
@@ -94,7 +94,7 @@ public sealed record OrderItemInput(Guid? ItemId, int? Quantity);
 
 public sealed record CreateOrderRequest(
     IReadOnlyList<OrderItemInput>? Items, HandoverMode? HandoverMode, string? Address, Guid? LocationId, DateTimeOffset? DesiredStart,
-    PaymentMode? PlannedPaymentMode, string? Details);
+    PaymentMode? PlannedPaymentMode, string? Details, Guid? ResumesPrestationId = null);
 
 public sealed class CreateOrderValidator : AbstractValidator<CreateOrderRequest>
 {
@@ -119,7 +119,7 @@ public sealed class CreateOrderValidator : AbstractValidator<CreateOrderRequest>
 [Route(Policies.ApiBase + "/offers")]
 public sealed class CreateOrderEndpoint(
     IMatchingDb db, TimeProvider clock, ICurrentUser current, IOrderableOffers offers, IUserDirectory users, ILocationDirectory locations,
-    IPlatformParameters parameters, OrderMachine machine, OrderViewer viewer) : ControllerBase
+    IPlatformParameters parameters, OrderMachine machine, OrderViewer viewer, IPrestationDirectory prestations) : ControllerBase
 {
     public const string Sequence = "matching.order_number";
 
@@ -162,6 +162,15 @@ public sealed class CreateOrderEndpoint(
         var order = new Order(clock, reference, offer.Id, offer.Title, current.Id, offer.ProviderId, offer.Currency, lines,
             new OrderChoices(request.HandoverMode, request.Address, request.LocationId, request.DesiredStart, paymentMode, request.Details),
             clock.GetUtcNow() + TimeSpan.FromHours(hours));
+        if (request.ResumesPrestationId is { } resumed)
+        {
+            // D75: only a revoked prestation of this client with this provider can be resumed.
+            var facts = await prestations.FindAsync(resumed, cancellationToken);
+            if (facts is null || facts.ClientId != current.Id || facts.ProviderId != offer.ProviderId || facts.Status != nameof(PrestationStatus.Revoquee))
+                throw DomainException.Invalid("resumesPrestationId");
+            order.Resume(resumed);
+        }
+
         db.Orders.Add(order);
         await machine.AppliedAsync(order, null, current.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);

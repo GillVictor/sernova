@@ -180,3 +180,9 @@ Suit : essai de Marly (lots 3 et 4), puis lot 5 (clôture : validation automatiq
 Instance : Claude, branche `feat/lot4-payments`. Marly n'avait aucune donnée pour essayer les lots 3 et 4.
 Fait : `DemoDataSeeder` (administrateur, prestataire avec deux offres publiées, Mobile Money et créneaux, client), lancé par `Seed__Demo=true` dans le profil `dev` ou par `db:demo` ; refusé en Production ; test d'intégration (rejouable, connexion des trois comptes). Guide d'essai : section 1 bis avec les numéros et mots de passe.
 Décision : D74.
+
+## 2026-12-19 : retours de Marly, reprise après révocation et photos d'articles
+Instance : Claude, branche `feat/lot4b-relaunch-item-photos` (issue de `feat/lot4-payments`).
+Fait : reprise d'une prestation révoquée par une nouvelle commande liée (EP-051 `resumesPrestationId`), proposition de reprise du prestataire une fois (EP-124, notification RepriseProposee), `revokedBy` et `resumeProposedAt` dans la prestation ; photo par article (EP-031, EP-032 `photoFileId`), galerie et vignette de l'offre en liens signés, photos réservées aux images ; migration `AddPrestationResume`. Mobile : « Commander à nouveau » (formulaire prérempli), « Proposer de reprendre », mention « Reprise » sur la commande, photo dans la fiche d'article, galerie légendée (article, prix, disponibilité), vignettes. Jeu de démo : offre de vente avec trois articles. Corrigé : la ligne « Début » des conditions affichait « Démarrer la prestation ». Tests : 119 unitaires, 101 d'intégration, 28 d'API, 455 mobiles ; essai de bout en bout dans Chromium contre la vraie API.
+Décision : D75 ; contrat EP-124, RESUME_NOT_ALLOWED, RESUME_ALREADY_PROPOSED ; tracker M27.
+Suit : retour de Marly, puis lot 5.

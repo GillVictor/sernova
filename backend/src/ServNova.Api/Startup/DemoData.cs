@@ -12,7 +12,7 @@ namespace ServNova.Api.Startup;
 public sealed record DemoAccount(string Role, string Phone, string Password, string DisplayName);
 
 /// <summary>
-/// Demonstration data for development (D74): an administrator, a provider with two published offers,
+/// Demonstration data for development (D74): an administrator, a provider with three published offers (one sale),
 /// Mobile Money and free slots, and a client, all with a verified phone. Replayable: an account or an
 /// offer that exists is left as it is, and free slots are added only when none is left in the future.
 /// Refused in Production by <see cref="Commands"/>.
@@ -69,14 +69,16 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
 
         var plumbing = await LeafAsync("Plomberie", cancellationToken);
         var electricity = await LeafAsync("Électricité", cancellationToken);
+        var fleaMarket = await LeafAsync("Vide-grenier", cancellationToken);
         var services = await db.ProviderServices.Where(s => s.ProviderId == providerId).Select(s => s.CategoryId).ToListAsync(cancellationToken);
-        foreach (var category in new[] { plumbing, electricity }.Where(c => !services.Contains(c)))
+        foreach (var category in new[] { plumbing, electricity, fleaMarket }.Where(c => !services.Contains(c)))
             db.ProviderServices.Add(new ProviderService(providerId, category, clock.GetUtcNow()));
 
         await OfferAsync(providerId, plumbing, "Réparation de fuite d'eau",
             "Recherche et réparation d'une fuite (robinet, siphon, raccord). Pièces simples comprises.", PricingMode.Fixe, 15_000, cancellationToken);
         await OfferAsync(providerId, electricity, "Installation de prise ou d'interrupteur",
             "Pose ou remplacement d'une prise, d'un interrupteur ou d'un point lumineux.", PricingMode.Horaire, 5_000, cancellationToken);
+        await GoodsAsync(providerId, fleaMarket, cancellationToken);
 
         var now = clock.GetUtcNow();
         if (!await db.Slots.AnyAsync(s => s.ProviderId == providerId && s.State == SlotState.Libre && s.Start > now, cancellationToken))
@@ -89,6 +91,22 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
                 db.Slots.Add(new Slot(clock, providerId, day.AddDays(i).AddHours(13), day.AddDays(i).AddHours(16)));
             }
         }
+    }
+
+    /// <summary>A sale with articles (D75): the provider adds the article photos from the app.</summary>
+    private async Task GoodsAsync(Guid providerId, Guid categoryId, CancellationToken cancellationToken)
+    {
+        const string title = "Vaisselle et ustensiles";
+        if (await db.Offers.AnyAsync(o => o.ProviderId == providerId && o.Title == title, cancellationToken))
+            return;
+        var offer = new Offer(clock, providerId, new OfferTerms(categoryId, title,
+            "Vaisselle en bon état, vendue à l'unité. Retrait à Poto-Poto ou livraison dans Brazzaville.", OfferType.Bien, Modality.EnLocal,
+            PricingMode.Fixe, new Money(300, "XAF"), "XAF", new Money(1_000, "XAF"), [HandoverMode.RetraitClient, HandoverMode.LivraisonVendeur]));
+        db.OfferItems.Add(offer.AddItem(clock, "Assiette plate", new Money(500, "XAF"), available: true));
+        db.OfferItems.Add(offer.AddItem(clock, "Verre à eau", new Money(300, "XAF"), available: true));
+        db.OfferItems.Add(offer.AddItem(clock, "Marmite 10 litres", new Money(4_000, "XAF"), available: false));
+        offer.Publish(clock, needsReview: false);
+        db.Offers.Add(offer);
     }
 
     private async Task<Guid> LeafAsync(string name, CancellationToken cancellationToken) =>

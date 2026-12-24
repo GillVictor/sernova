@@ -161,6 +161,11 @@ class _Body extends StatelessWidget {
               : Strings.t(o.isProvider ? 'orders.detail.answerBefore' : 'orders.detail.waitingAnswer', params: {'left': left}),
           warning: true,
         ),
+      if (o.resumesPrestationId != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: InfoBox(Strings.t(o.isProvider ? 'orders.detail.resumeProvider' : 'orders.detail.resumeClient')),
+        ),
       OrderCard(children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(

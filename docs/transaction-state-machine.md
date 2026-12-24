@@ -55,6 +55,8 @@ Les conditions (prix, acompte, délai, lieu, modalité, mode de remise, arrangem
 | Disputed → Validated | administrateur | décision : classement sans suite, avertissement ou correction d'avis | décision et motif journalisés, parties notifiées |
 | Disputed → Revoked | administrateur | décision : révocation de la prestation | idem |
 
+**Reprise après révocation (D75).** `Revoked` reste final. Le client peut commander à nouveau l'offre : c'est une nouvelle commande (EP-051, `resumesPrestationId`) qui suit tout le cycle. Le prestataire peut, une fois, proposer cette reprise au client (EP-124), sauf s'il a lui-même révoqué ; la proposition ne change aucun statut.
+
 Le paiement n'est **pas** un statut de la prestation : il est porté par `Paiement` (section 4).
 
 ## 4. Paiement (règlement direct, D53)
