@@ -26,9 +26,9 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = switch (tone) {
-      ChipTone.warning => (const Color(0xFFFFF4DC), const Color(0xFF8A4B08)),
+      ChipTone.warning => (AppColors.warningBg, AppColors.warning),
       ChipTone.success => (AppColors.successBg, AppColors.success),
-      ChipTone.danger => (const Color(0xFFFDE8EC), AppColors.danger),
+      ChipTone.danger => (AppColors.dangerBg, AppColors.danger),
       ChipTone.info => (AppColors.tint, AppColors.primary),
     };
     return Container(

@@ -79,13 +79,13 @@ class InfoBox extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: warning ? const Color(0xFFFFF7E0) : AppColors.tint,
+          color: warning ? AppColors.warningBg : AppColors.tint,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: warning ? const Color(0xFFF6D77A) : const Color(0xFFB9CCF4)),
+          border: Border.all(color: warning ? AppColors.warningBorder : AppColors.tintBorder),
         ),
         child: Text(text,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: warning ? const Color(0xFF8A4B08) : AppColors.ink,
+                  color: warning ? AppColors.warning : AppColors.ink,
                   fontWeight: warning ? FontWeight.w700 : FontWeight.w500,
                 )),
       );

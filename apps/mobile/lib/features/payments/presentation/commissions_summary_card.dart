@@ -42,18 +42,18 @@ class _CommissionsSummaryCardState extends State<CommissionsSummaryCard> {
             'mandate': Strings.t('payments.mandate.status.${o.mandate.status.name}'),
           });
     return Material(
-      color: blocked ? const Color(0xFFFFF7E0) : AppColors.surface,
+      color: blocked ? AppColors.warningBg : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: blocked ? const Color(0xFFF6D77A) : AppColors.border),
+        side: BorderSide(color: blocked ? AppColors.warningBorder : AppColors.border),
       ),
       child: ListTile(
         key: const Key('dashboard-commissions'),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         onTap: widget.onOpen,
         leading: CircleAvatar(
-          backgroundColor: blocked ? const Color(0xFFFFE8A8) : AppColors.iconBubble,
-          child: Icon(blocked ? Icons.warning_amber_rounded : Icons.percent, color: blocked ? const Color(0xFF8A4B08) : AppColors.primary),
+          backgroundColor: blocked ? AppColors.warningBorder : AppColors.iconBubble,
+          child: Icon(blocked ? Icons.warning_amber_rounded : Icons.percent, color: blocked ? AppColors.warning : AppColors.primary),
         ),
         title: Text(Strings.t('payments.summary.title'), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
         subtitle: Text(subtitle),

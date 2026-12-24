@@ -87,6 +87,8 @@ class FakeProviderSpace implements ProviderRepository, AccountRepository, Reques
       portfolioUrl: v.containsKey('portfolioUrl') ? v['portfolioUrl'] as String? : p.portfolioUrl,
       videoUrl: v.containsKey('videoUrl') ? v['videoUrl'] as String? : p.videoUrl,
       workLocation: v.containsKey('workLocationId') ? LocationSuggestion(id: v['workLocationId'] as String, city: 'Brazzaville') : p.workLocation,
+      coverageMode: v.containsKey('coverageMode') ? CoverageMode.parse(v['coverageMode']) : p.coverageMode,
+      radiusKm: v.containsKey('coverageMode') ? v['radiusKm'] as int? : p.radiusKm,
       completionRate: p.completionRate,
       rating: p.rating,
       reviewCount: p.reviewCount,

@@ -10,6 +10,7 @@ import 'package:servnova_mobile/features/requests/presentation/client_requests_p
 import 'package:servnova_mobile/features/requests/presentation/provider_requests_page.dart';
 import 'package:servnova_mobile/features/requests/presentation/request_detail_page.dart';
 
+import '../../support/snap.dart';
 import '../../support/stub_catalog_repository.dart';
 import '../orders/order_screens_test.dart' show pump;
 import '../provider/http_repositories_test.dart' show apiWith, json;
@@ -24,6 +25,7 @@ Map<String, dynamic> _requestJson({String status = 'Ouverte', String role = 'cli
       'categoryName': 'Plomberie',
       'locationId': 'l1',
       'location': 'Brazzaville, Poto-Poto',
+      'place': 'EnPresentiel',
       'deadline': '2026-12-24',
       'budget': {'amount': 20000, 'currency': 'XAF'},
       'currency': 'XAF',
@@ -68,6 +70,7 @@ void main() {
     test('a request and a received proposal read the contract schemas', () {
       final r = ServiceRequest.fromJson(_requestJson(role: 'provider', myProposalId: 'p1'));
       expect(r.status, RequestStatus.open);
+      expect(r.place, RequestPlace.inPerson);
       expect(r.budget, const Money(amount: 20000, currency: 'XAF'));
       expect(r.deadline, DateTime(2026, 12, 24));
       expect(r.myProposalStatus, ProposalStatus.active);
@@ -93,10 +96,17 @@ void main() {
     });
 
     test('the draft and the terms send only what the contract expects', () {
-      final draft =
-          RequestDraft(categoryId: 'c1', title: ' Fuite ', description: ' Eau ', currency: 'XAF', deadline: DateTime(2026, 1, 5), budget: 20000);
+      final draft = RequestDraft(
+          categoryId: 'c1',
+          title: ' Fuite ',
+          description: ' Eau ',
+          currency: 'XAF',
+          deadline: DateTime(2026, 1, 5),
+          budget: 20000,
+          place: RequestPlace.remote);
       expect(draft.toJson(), {
         'categoryId': 'c1',
+        'place': 'ADistance',
         'title': 'Fuite',
         'description': 'Eau',
         'deadline': '2026-01-05',
@@ -221,6 +231,12 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('request-form-title')), 'Fuite');
       await tester.enterText(find.byKey(const Key('request-form-description')), "L'eau coule.");
+      // The town stays a field of its own; the place of work is only indicative (D87).
+      expect(find.byKey(const Key('request-form-location')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('request-form-inperson')));
+      await tester.tap(find.byKey(const Key('request-form-inperson')));
+      await tester.pump();
+      await snap(tester, 'D12-publier-demande');
       await tester.enterText(find.byKey(const Key('request-form-budget')), 'abc');
       await tester.tap(find.byKey(const Key('request-form-submit')));
       await tester.pumpAndSettle();
@@ -231,6 +247,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.calls, ['publish:Fuite']);
       expect(repo.requests.single.budget, const Money(amount: 20000, currency: 'XAF'));
+      expect(repo.requests.single.place, RequestPlace.inPerson);
       // The new request opens, without proposals yet.
       expect(find.textContaining('Aucune proposition pour l'), findsOneWidget);
     });
@@ -243,18 +260,23 @@ void main() {
 
       await pump(tester, ProviderRequestsPage(requests: repo, now: () => _now, onOpenPrestation: (_, __) async {}));
       expect(find.text("Fuite sous l'évier"), findsOneWidget);
+      await snap(tester, 'D13a-demandes-domaine');
       await tester.tap(find.byKey(const Key('request-q1')));
       await tester.pumpAndSettle();
+      await snap(tester, 'D13b-demande-detail');
       expect(find.text(Strings.t('requests.provider.privacy')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('proposal-create')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('proposal-price')), '18000');
+      await tester.tap(find.byKey(const Key('proposal-split')));
+      await tester.pump();
       await tester.enterText(find.byKey(const Key('proposal-deposit')), '18000');
       await tester.tap(find.byKey(const Key('proposal-submit')));
       await tester.pumpAndSettle();
       expect(find.text(Strings.t('requests.sheet.invalidDeposit')), findsOneWidget);
       await tester.enterText(find.byKey(const Key('proposal-deposit')), '5000');
+      await snap(tester, 'D13c-proposition');
       await tester.tap(find.byKey(const Key('proposal-submit')));
       await tester.pumpAndSettle();
       expect(repo.calls, ['propose:q1:18000']);

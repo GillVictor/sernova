@@ -56,6 +56,7 @@ public sealed class ServiceRequestConfiguration : IEntityTypeConfiguration<Servi
         builder.Property(e => e.Description).IsRequired().HasMaxLength(ServiceRequest.MaxDescriptionLength);
         builder.Property(e => e.Currency).IsRequired().HasMaxLength(3).IsFixedLength();
         builder.AsText(e => e.Status, "status");
+        builder.AsText(e => e.Place, "place");
         builder.Property(e => e.Version).IsConcurrencyToken();
         builder.HasIndex(e => new { e.ClientId, e.Status });
         builder.HasIndex(e => new { e.CategoryId, e.Status, e.ExpiresAt });

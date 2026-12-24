@@ -1,7 +1,8 @@
 {
   "app": {
     "name": "ServNova",
-    "mapPlaceholder": "Carte"
+    "mapPlaceholder": "Carte",
+    "tagline": "Services et ventes près de chez vous, au Congo"
   },
   "common": {
     "retry": "Réessayer",
@@ -10,7 +11,8 @@
     "helpButtonLabel": "Aide : {field}",
     "loading": "Chargement…",
     "remove": "Retirer",
-    "refresh": "Actualiser"
+    "refresh": "Actualiser",
+    "cancel": "Annuler"
   },
   "nav": {
     "home": "Accueil",
@@ -249,7 +251,9 @@
           "notInList": "Choisissez une valeur de la liste."
         },
         "server": "Cette valeur est refusée. Vérifiez-la."
-      }
+      },
+      "itemsLater": "Les articles (avec leur prix, leur photo et leur disponibilité) s'ajoutent après l'enregistrement du brouillon. ServNova ne gère pas de stock.",
+      "coverageNote": "La zone où l'offre est proposée est votre couverture, réglée une fois pour toutes vos offres dans Mon profil professionnel."
     },
     "mine": {
       "title": "Mes offres",
@@ -316,13 +320,13 @@
       "title": "Devenir prestataire",
       "intro": "Proposez vos services aux clients : créez votre profil professionnel en quelques informations.",
       "cta": "Créer mon profil prestataire",
-      "active": "Votre profil prestataire est actif. Utilisez le bouton « Prestataire » du menu pour y passer."
+      "active": "Votre profil prestataire est actif. Passez-y par le choix d’espace, en haut de l’écran."
     },
     "courier": {
       "title": "Devenir livreur",
       "intro": "Livrez les articles vendus sur ServNova près de chez vous. Vous êtes payé par le client à la remise.",
       "cta": "Activer le mode livreur",
-      "active": "Votre mode livreur est actif. Utilisez le bouton « Livreur » du menu pour y passer."
+      "active": "Votre mode livreur est actif. Passez-y par le choix d’espace, en haut de l’écran."
     }
   },
   "search": {
@@ -549,7 +553,10 @@
           "placeholder": "Choisir de 1 à 3 services",
           "sheetTitle": "Services proposés",
           "help": "Les services que vous proposez (de 1 à 3). Les clients vous trouvent par ces services. Le changement est enregistré dès que vous validez.",
-          "done": "Valider"
+          "done": "Valider",
+          "count": "{n} / {max} services déclarés",
+          "add": "+ Ajouter un service ({left} emplacement(s) restant(s))",
+          "change": "Modifier mes services"
         },
         "portfolioUrl": {
           "label": "Lien portfolio",
@@ -565,13 +572,24 @@
           "label": "Mobile Money pour être payé",
           "help": "L'opérateur et le numéro où vos clients vous règlent. Le numéro complet n'est montré qu'au client qui vous doit un paiement, le temps de ce paiement.",
           "placeholder": "+242 06 123 45 67"
+        },
+        "coverage": {
+          "label": "Ma couverture",
+          "help": "La zone où vous intervenez, autour de votre localité principale. Elle vaut pour toutes vos offres : seuls les clients et les demandes de cette zone vous trouvent. La ville est la valeur par défaut.",
+          "hint": "Vos offres sont proposées aux clients de cette zone, et vous recevez les demandes qui s'y trouvent."
+        },
+        "radius": {
+          "label": "Rayon (km)",
+          "placeholder": "Entre 1 et 500",
+          "help": "Distance maximale, en kilomètres, autour de votre localité principale (de 1 à 500)."
         }
       },
       "validation": {
         "required": "Ce champ est obligatoire.",
         "tooLong": "Ce texte est trop long.",
         "url": "Saisissez un lien valide commençant par https:// ou http://.",
-        "phone": "Saisissez le numéro au format international, par exemple +242 06 123 45 67."
+        "phone": "Saisissez le numéro au format international, par exemple +242 06 123 45 67.",
+        "radiusRange": "Saisissez un rayon entre 1 et 500 km."
       },
       "save": "Enregistrer le profil",
       "saved": "Profil enregistré.",
@@ -626,13 +644,26 @@
       "client": "Client",
       "provider": "Prestataire",
       "switchTo": "Passer en mode {role}",
-      "courier": "Livreur"
+      "courier": "Livreur",
+      "choose": "Choisir un espace",
+      "chooseHint": "Votre compte donne accès à plusieurs espaces.",
+      "hint": {
+        "client": "Trouver une offre, publier une demande, suivre mes commandes",
+        "provider": "Mes offres, les demandes de mon domaine, mes prestations",
+        "courier": "Livraisons à prendre et en cours"
+      }
     },
     "comingSoon": {
       "title": "Bientôt disponible",
       "subtitle": "Cette page sera ajoutée dans une prochaine version."
     },
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "accountMenu": "Menu du compte",
+    "myAccount": "Mon compte",
+    "preferredMissing": {
+      "provider": "Votre compte n'a pas encore l'espace prestataire. Activez-le ici, depuis « Devenir prestataire ».",
+      "courier": "Votre compte n'a pas encore l'espace livreur. Activez-le ici, depuis « Devenir livreur »."
+    }
   },
   "auth": {
     "login": {
@@ -658,7 +689,13 @@
       "submit": "Se connecter",
       "forgotPassword": "Mot de passe oublié ?",
       "createAccount": "Créer un compte",
-      "verifyPhone": "Vérifier mon numéro"
+      "verifyPhone": "Vérifier mon numéro",
+      "as": {
+        "client": "Espace client",
+        "provider": "Espace prestataire",
+        "courier": "Espace livreur"
+      },
+      "changeRole": "Changer d'espace"
     },
     "signup": {
       "title": "Créer un compte",
@@ -702,7 +739,8 @@
         "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
       },
       "submit": "Créer mon compte",
-      "toLogin": "J'ai déjà un compte"
+      "toLogin": "J'ai déjà un compte",
+      "oneAccount": "Un seul compte pour tout : vous commandez comme client dès maintenant, et vous pourrez activer l'espace Prestataire ou Livreur ensuite, depuis Mon compte."
     },
     "forgot": {
       "title": "Mot de passe oublié",
@@ -768,6 +806,23 @@
       "submit": "Confirmer",
       "resend": "Renvoyer le code",
       "resent": "Un nouveau code vient d'être envoyé."
+    },
+    "welcome": {
+      "title": "Bienvenue !\nQui êtes-vous ?",
+      "subtitle": "Choisissez votre espace. Vous pourrez en changer à tout moment depuis l'en-tête de l'application.",
+      "client": {
+        "title": "Je suis client",
+        "hint": "Je cherche un service ou un article, je publie une demande"
+      },
+      "provider": {
+        "title": "Je suis prestataire",
+        "hint": "Je propose mes services et mes articles, je réponds aux demandes"
+      },
+      "courier": {
+        "title": "Je suis livreur",
+        "hint": "Je livre les articles vendus près de chez moi"
+      },
+      "admin": "Administrateur ? Connectez-vous à l'administration web, depuis un ordinateur."
     }
   },
   "orders": {
@@ -837,7 +892,8 @@
       "chooseHandover": "Choisissez un mode de remise.",
       "desiredStartHelp": "Une préférence pour le prestataire : il fixe la date définitive en acceptant.",
       "resume": "Reprise de la prestation {reference}, révoquée. Vérifiez les informations et choisissez une nouvelle date.",
-      "platformFeeNote": "Les frais de livraison ServNova sont réglés directement au livreur, à la remise de l'article."
+      "platformFeeNote": "Les frais de livraison ServNova sont réglés directement au livreur, à la remise de l'article.",
+      "handoverPlatformHint": "Livreur de votre zone · code de remise"
     },
     "detail": {
       "title": "Commande",
@@ -863,7 +919,24 @@
       "cancelled": "Commande retirée.",
       "acceptNote": "En acceptant, vous créez la prestation : le prix et les conditions sont alors figés. Le client les valide ensuite.",
       "resumeProvider": "Reprise : le client commande à nouveau une prestation révoquée. Acceptez-la avec de nouvelles conditions, ou refusez-la.",
-      "resumeClient": "Reprise d'une prestation révoquée : le prestataire doit accepter cette nouvelle commande."
+      "resumeClient": "Reprise d'une prestation révoquée : le prestataire doit accepter cette nouvelle commande.",
+      "newTitle": "Nouvelle commande",
+      "quantity": "Quantité : {n}",
+      "handoverChosen": "Mode de remise choisi",
+      "handoverHint": {
+        "pickup": {
+          "provider": "Le client vient chercher l'article chez vous.",
+          "client": "Vous allez chercher l'article chez le vendeur."
+        },
+        "sellerDelivery": {
+          "provider": "Vous livrez l'article au client.",
+          "client": "Le vendeur vous livre l'article."
+        },
+        "platformDelivery": {
+          "provider": "Vous déclarez l'article prêt : une demande est publiée aux livreurs de la zone.",
+          "client": "Un livreur de votre zone l'apporte ; vous lui donnez le code de remise."
+        }
+      }
     },
     "terms": {
       "title": "Conditions proposées",
@@ -980,7 +1053,15 @@
       "orderAgainSent": "Nouvelle commande envoyée. Le prestataire doit l'accepter.",
       "offerGone": "Cette offre n'est plus disponible : impossible de la commander à nouveau.",
       "startsAt": "Début",
-      "contest": "Contester"
+      "contest": "Contester",
+      "autoValidateIn": "Validation automatique dans",
+      "timeLeft": "{h} h {m} min",
+      "autoValidateNote": "Sans contestation de votre part d'ici le {date}, la prestation sera validée automatiquement.",
+      "tip": {
+        "proofTitle": "Preuve de réalisation requise.",
+        "validateTitle": "Valider ouvre la suite.",
+        "validateText": "Les évaluations s'ouvrent, puis le solde éventuel est à régler. Un désaccord se signale avant la fin du délai, avec « Contester »."
+      }
     },
     "evidence": {
       "title": "Ajouter un justificatif",
@@ -1035,10 +1116,10 @@
     "mobileMoney": "Mobile Money",
     "mode": "Moyen utilisé",
     "payeeNumber": "Numéro de {name} : {number}",
-    "directInfo": "Le règlement est direct. ServNova ne reçoit pas cet argent. Vous effectuez le transfert, vous le déclarez ici, puis {name} confirme sa réception.",
+    "directInfo": "ServNova ne reçoit pas cet argent. Vous effectuez le transfert, vous le déclarez ici, puis {name} confirme sa réception.",
     "declaredBy": "{name} déclare avoir payé",
     "declaredAt": "Déclaré le {date}",
-    "confirmInfo": "Aucun « payé » sans votre confirmation. ServNova ne reçoit pas cet argent. Vérifiez votre téléphone : confirmez seulement si les {amount} sont arrivés.",
+    "confirmInfo": "ServNova ne reçoit pas cet argent. Vérifiez votre téléphone : confirmez seulement si les {amount} sont arrivés.",
     "statusLabel": "Statut du paiement",
     "statusRow": {
       "toDeclare": "À déclarer",
@@ -1072,7 +1153,8 @@
       "toPay": "Commission à payer",
       "mandateNeeded": "Cette commission est due. Approuvez un mandat de prélèvement Mobile Money : sans mandat approuvé, vous ne pouvez plus accepter de nouvelle commande.",
       "willBeDebited": "Cette commission sera prélevée par votre mandat Mobile Money.",
-      "fromNext": "À partir de la {n} opération, ServNova vous demandera d'approuver un mandat de prélèvement Mobile Money. Sans mandat approuvé, vous ne pourrez plus accepter de nouvelle commande."
+      "fromNext": "ServNova vous demandera d'approuver un mandat de prélèvement Mobile Money. Sans mandat approuvé, vous ne pourrez plus accepter de nouvelle commande.",
+      "fromNextTitle": "À partir de la {n} opération."
     },
     "commissionStatus": {
       "exempted": "Exonérée",
@@ -1135,7 +1217,9 @@
       "title": "Commissions",
       "line": "Exonérations : {used} sur {total} · mandat : {mandate}",
       "blocked": "{amount} impayés : régularisez pour accepter des commandes"
-    }
+    },
+    "directTitle": "Le règlement est direct.",
+    "confirmTitle": "Aucun « payé » sans votre confirmation."
   },
   "closure": {
     "reasons": {
@@ -1174,14 +1258,17 @@
       "open": "Contester la prestation",
       "title": "Contester la prestation",
       "help": "Expliquez ce qui ne va pas et joignez vos preuves (photos, documents). L'autre partie est prévenue et peut répondre ; un administrateur tranche.",
-      "reason": "Motif",
-      "description": "Ce qui s'est passé",
+      "reason": "Motif de la contestation",
+      "description": "Ce qui pose problème",
       "descriptionHint": "Décrivez précisément le problème constaté",
-      "addFile": "Joindre une preuve",
-      "note": "Pendant le litige, la validation automatique est suspendue.",
+      "addFile": "+ Joindre une capture ou un document",
+      "note": "La validation automatique est suspendue. Il décide à partir de l'historique et des justificatifs.",
       "noReason": "Choisissez un motif.",
       "noDescription": "Décrivez le problème.",
-      "send": "Ouvrir le litige"
+      "send": "Ouvrir un litige",
+      "descriptionHelp": "Décrivez précisément ce qui ne va pas. L'administrateur lit ce texte avec l'historique et les justificatifs.",
+      "tipTitle": "Un litige est tranché par l'administrateur.",
+      "left": "Reste {hours} h pour contester"
     },
     "piece": {
       "title": "Ajouter une preuve",
@@ -1206,7 +1293,14 @@
         "3": "Correct",
         "4": "Bien",
         "5": "Excellent"
-      }
+      },
+      "yourRating": "Votre note",
+      "tapStars": "Touchez une étoile",
+      "ratingOf": "{n} sur 5 · {label}",
+      "commentHelp": "Facultatif. Ce qui s'est bien ou mal passé, sans coordonnées personnelles (1 000 caractères au plus).",
+      "tipTitle": "Évaluation croisée.",
+      "tipText": "{name} vous évaluera aussi. Un seul avis par prestation, possible uniquement après la validation.",
+      "otherParty": "L'autre partie"
     }
   },
   "requests": {
@@ -1222,12 +1316,15 @@
       "notSelected": "Non retenue",
       "withdrawn": "Retirée"
     },
-    "remote": "À distance",
     "expires": "Ouverte jusqu'au {date}",
     "count": "{count} / {max} propositions",
     "budget": "Budget indicatif",
     "deadline": "Souhaité avant le",
-    "place": "Lieu",
+    "place": {
+      "label": "Lieu de réalisation",
+      "ADistance": "À distance",
+      "EnPresentiel": "En présentiel"
+    },
     "service": "Service",
     "error": "Impossible d'afficher vos demandes.",
     "client": {
@@ -1238,28 +1335,40 @@
       "sentNobody": "Demande publiée. Aucun prestataire du service ne couvre encore ce lieu : elle reste visible pour ceux qui s'inscriront avant son expiration."
     },
     "form": {
-      "title": "Nouvelle demande",
+      "title": "Publier une demande",
       "help": "Une demande concerne un seul service. Seuls les prestataires de ce service qui couvrent le lieu la voient, sans votre numéro ni votre adresse.",
-      "category": "Service recherché",
+      "category": "Service concerné",
       "categoryPick": "Choisir un service",
       "categoryHelp": "Choisissez la sous-catégorie la plus précise.",
       "categoryDone": "Valider",
       "location": "Ville ou quartier",
-      "locationPick": "À distance (aucun lieu)",
-      "locationHelp": "Sans lieu, la demande va à tous les prestataires du service.",
+      "locationPick": "Facultatif : toute la zone",
+      "locationHelp": "Facultatif. Avec un lieu, seuls les prestataires du service qui couvrent cette ville ou ce quartier reçoivent la demande ; sans lieu, tous ceux du service. Votre adresse n'est jamais montrée.",
       "locationSearch": "Tapez le nom d'une ville ou d'un quartier.",
       "locationPlaceholder": "Rechercher",
       "locationEmpty": "Aucun lieu trouvé.",
-      "titleField": "Titre",
+      "titleField": "Titre de la demande",
       "titleHint": "Ex. Fuite sous l'évier",
       "description": "Description du besoin",
       "descriptionHint": "Ce qu'il faut faire, quand, ce que vous fournissez…",
-      "deadline": "Souhaité avant le (facultatif)",
-      "deadlinePick": "Choisir une date",
-      "budget": "Budget indicatif (facultatif)",
+      "deadline": "Échéance souhaitée",
+      "deadlinePick": "Facultatif",
+      "budget": "Budget maximum",
       "submit": "Publier la demande",
       "required": "Choisissez un service, puis indiquez un titre et une description.",
-      "invalidBudget": "Le budget doit être un nombre entier positif."
+      "invalidBudget": "Le budget doit être un nombre entier positif.",
+      "categoryHint": "Seuls les prestataires de ce service la verront.",
+      "titleHelp": "Une phrase courte qui résume le besoin (120 caractères au plus).",
+      "descriptionHelp": "Décrivez ce qu'il faut faire, les quantités, ce que vous fournissez. Pas de numéro ni d'adresse : ils ne sont jamais montrés.",
+      "budgetHelp": "Facultatif. Le montant le plus haut que vous êtes prêt à payer, en francs CFA.",
+      "budgetHint": "Facultatif",
+      "deadlineHelp": "Facultatif. La date avant laquelle le travail devrait être fait.",
+      "place": "Lieu de réalisation",
+      "placeHelp": "À titre indicatif : comment vous voyez la réalisation. Cela ne change pas qui reçoit la demande. Touchez à nouveau pour ne rien préciser.",
+      "tipTitle": "Un besoin structuré, pas une annonce.",
+      "tipText": "Les prestataires du service vous répondent par une proposition privée. Vous les comparez, puis vous choisissez.",
+      "locationNone": "Sans lieu, la demande va à tous les prestataires du service.",
+      "locationSome": "Seuls les prestataires qui couvrent ce lieu la verront, sans votre adresse."
     },
     "detail": {
       "title": "Demande",
@@ -1296,7 +1405,7 @@
       "selected": "Proposition retenue : la prestation est planifiée."
     },
     "provider": {
-      "title": "Demandes",
+      "title": "Demandes de mon domaine",
       "feedTab": "Pour moi",
       "mineTab": "Mes propositions",
       "feedEmpty": "Aucune demande ouverte pour vos services dans votre zone pour l'instant. Vous serez prévenu dès qu'un client en publie une.",
@@ -1316,15 +1425,16 @@
       "selectedInfo": "Le client a retenu votre proposition : la prestation est planifiée.",
       "full": "Cette demande a reçu le nombre maximal de propositions.",
       "closedInfo": "Cette demande n'accepte plus de propositions.",
-      "privacy": "Le client reste anonyme jusqu'à ce qu'il retienne une proposition."
+      "privacy": "Le client reste anonyme jusqu'à ce qu'il retienne une proposition.",
+      "feedIntro": "Seules les demandes de vos services et de votre zone apparaissent ici. Le client reste anonyme jusqu'à ce qu'il retienne une proposition."
     },
     "sheet": {
-      "title": "Votre proposition",
+      "title": "Ma proposition",
       "help": "Le client voit votre prix, vos conditions et votre profil public. S'il la retient, la prestation est planifiée avec ces conditions.",
       "price": "Prix total",
-      "deposit": "Acompte (facultatif)",
+      "deposit": "Montant de l'acompte",
       "delay": "Délai",
-      "delayHint": "Ex. Demain matin, 2 jours",
+      "delayHint": "Ex. 2 jours",
       "start": "Date de début (facultatif)",
       "startPick": "Choisir une date",
       "conditions": "Conditions",
@@ -1333,8 +1443,28 @@
       "save": "Enregistrer",
       "invalidPrice": "Indiquez un prix entier positif.",
       "invalidDeposit": "L'acompte doit être inférieur au prix.",
-      "invalidStart": "La date de début doit être dans le futur."
-    }
+      "invalidStart": "La date de début doit être dans le futur.",
+      "private": "Privée",
+      "privateHint": "Visible uniquement par le client qui a publié la demande.",
+      "priceHelp": "Le prix total de la prestation, en francs CFA, sans décimales. Le client le compare aux autres propositions.",
+      "delayHelp": "Le temps qu'il vous faut, en quelques mots (ex. 3 jours, 2 semaines).",
+      "mode": "Règlement",
+      "modeHelp": "Paiement unique : le client règle tout à la fin. Acompte + solde : il règle une partie avant le début, le reste à la fin.",
+      "single": "Paiement unique",
+      "split": "Acompte + solde",
+      "depositHelp": "La part réglée avant le début de la prestation. Elle doit être inférieure au prix.",
+      "depositShare": "Acompte {percent} %",
+      "balance": "Solde à la fin",
+      "startHelp": "Facultatif. Quand vous pouvez commencer ; elle doit être dans le futur.",
+      "conditionsHelp": "Ce qui est compris, le matériel, les garanties. Elles deviennent les conditions de la prestation si le client retient votre proposition. Ni téléphone ni adresse."
+    },
+    "tile": {
+      "budget": "Budget max",
+      "deadline": "Échéance",
+      "none": "non précisé"
+    },
+    "location": "Ville ou quartier",
+    "anyPlace": "Toute la zone"
   },
   "deliveries": {
     "status": {
@@ -1350,9 +1480,11 @@
     "dropoffHidden": "Adresse de livraison visible après prise en charge",
     "until": "Jusqu'au {date}",
     "available": {
-      "title": "Livraisons à prendre",
-      "intro": "Les articles prêts dans votre zone. Le premier livreur qui accepte prend la livraison.",
-      "empty": "Aucune livraison dans votre zone pour le moment. Revenez plus tard ou actualisez."
+      "title": "Livraisons disponibles",
+      "intro": "Les livraisons dont le point de ramassage est dans votre zone.",
+      "empty": "Aucune livraison dans votre zone pour le moment. Revenez plus tard ou actualisez.",
+      "tipTitle": "Le premier livreur de la zone l'emporte.",
+      "tipText": "Dès que vous prenez une livraison en charge, elle disparaît de la liste des autres livreurs."
     },
     "mine": {
       "title": "Mes livraisons",
@@ -1407,7 +1539,7 @@
       "title": "Livraison ServNova",
       "courier": "Livreur",
       "showCode": "Afficher mon code de remise",
-      "codeLabel": "Code de remise",
+      "codeLabel": "Votre code de remise",
       "codeNote": "Donnez ce code au livreur seulement quand vous avez l'article en main.",
       "ready": "Déclarer l'article prêt",
       "readyAgain": "Relancer la recherche d'un livreur",
@@ -1453,6 +1585,11 @@
       "coverage": "Zone de livraison",
       "coverageHelp": "Jusqu'où vous allez chercher un article : votre quartier, votre ville, un rayon autour de votre localité, ou tout le pays.",
       "submit": "Activer le mode livreur"
+    },
+    "tile": {
+      "pickup": "Ramassage",
+      "dropoff": "Remise au client",
+      "fee": "Frais de livraison"
     }
   },
   "map": {

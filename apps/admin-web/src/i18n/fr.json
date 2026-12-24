@@ -1,6 +1,8 @@
 {
   "app": {
-    "name": "ServNova Administration"
+    "name": "ServNova Administration",
+    "space": "Administration",
+    "brand": "ServNova"
   },
   "common": {
     "helpButtonLabel": "Aide sur le champ « {field} »",

@@ -28,7 +28,7 @@ namespace ServNova.Modules.Matching.Features.Requests;
 /// client's identity and contact details are never given to a provider (EP-040); a provider sees their own proposal.
 /// </summary>
 public sealed record RequestView(
-    Guid Id, string Title, string Description, Guid CategoryId, string? CategoryName, Guid? LocationId, string? Location, DateOnly? Deadline,
+    Guid Id, string Title, string Description, Guid CategoryId, string? CategoryName, Guid? LocationId, string? Location, RequestPlace? Place, DateOnly? Deadline,
     Money? Budget, string Currency, RequestStatus Status, DateTimeOffset ExpiresAt, int RecipientCount, int ProposalCount, int MaxProposals,
     string Role, Guid? MyProposalId, ProposalStatus? MyProposalStatus, Guid? PrestationId, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
 
@@ -94,7 +94,7 @@ public sealed class RequestViewer(IMatchingDb db, IRequestAudience audience, IUs
             var chosen = selected.FirstOrDefault(s => s.RequestId == r.Id);
             Guid? prestation = chosen is not null && (isClient || my?.Id == chosen.Id) && born.TryGetValue(chosen.Id, out var p) ? p : null;
             return new RequestView(r.Id, r.Title, r.Description, r.CategoryId, names.GetValueOrDefault(r.CategoryId), r.LocationId,
-                r.LocationId is { } l ? places.GetValueOrDefault(l) : null, r.Deadline, r.Budget is { } b ? new Money(b, r.Currency) : null, r.Currency,
+                r.LocationId is { } l ? places.GetValueOrDefault(l) : null, r.Place, r.Deadline, r.Budget is { } b ? new Money(b, r.Currency) : null, r.Currency,
                 r.Status, r.ExpiresAt, isClient ? r.RecipientCount : 0, counts.GetValueOrDefault(r.Id), r.MaxProposals,
                 isClient ? RequestRoles.Client : RequestRoles.Provider, my?.Id, my?.Status, prestation, r.Version, r.CreatedAt, r.ModifiedAt);
         }).ToList();
@@ -183,13 +183,14 @@ public sealed class RequestAccess(IMatchingDb db, ICurrentUser current, IRequest
     }
 }
 
-public sealed record CreateRequestRequest(Guid? CategoryId, Guid? LocationId, string? Title, string? Description, DateOnly? Deadline, MoneyInput? Budget, string? Currency);
+public sealed record CreateRequestRequest(Guid? CategoryId, Guid? LocationId, RequestPlace? Place, string? Title, string? Description, DateOnly? Deadline, MoneyInput? Budget, string? Currency);
 
 public sealed class CreateRequestValidator : AbstractValidator<CreateRequestRequest>
 {
     public CreateRequestValidator()
     {
         RuleFor(r => r.CategoryId).NotNull();
+        RuleFor(r => r.Place).IsInEnum().When(r => r.Place is not null).WithErrorCode(FieldCodes.Invalid);
         RuleFor(r => r.Title).NotEmpty().MaximumLength(ServiceRequest.MaxTitleLength);
         RuleFor(r => r.Description).NotEmpty().MaximumLength(ServiceRequest.MaxDescriptionLength);
         RuleFor(r => r.Currency).Must(c => c is null || c.Length == 3).WithErrorCode(FieldCodes.Invalid);
@@ -232,7 +233,7 @@ public sealed class CreateRequestEndpoint(
         var hours = await parameters.GetIntAsync(ParameterKeys.RequestDurationHours, cancellationToken);
         var cap = await parameters.GetIntAsync(ParameterKeys.MaxProposalsPerRequest, cancellationToken);
         var created = new ServiceRequest(clock, current.Id, service.Id, request.LocationId, request.Title!, request.Description!, request.Deadline,
-            request.Budget?.Amount, currency, now + TimeSpan.FromHours(hours), cap, recipients.Count);
+            request.Budget?.Amount, currency, now + TimeSpan.FromHours(hours), cap, recipients.Count, request.Place);
         db.Requests.Add(created);
         await notifier.NotifyAsync(recipients, NotificationType.NouvelleDemande, "request.new", created, null, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);

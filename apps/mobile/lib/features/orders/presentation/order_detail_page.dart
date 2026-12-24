@@ -122,7 +122,14 @@ class _OrderDetailPageState extends State<OrderDetailPage> {
     final o = _order;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(title: Text(o == null ? Strings.t('orders.detail.title') : o.reference)),
+      appBar: AppBar(
+        title: Text(o == null
+            ? Strings.t('orders.detail.title')
+            // Mockup D10: a pending order the provider must answer.
+            : o.isProvider && o.status == TransactionStatus.pending
+                ? Strings.t('orders.detail.newTitle')
+                : o.reference),
+      ),
       body: o != null
           ? RefreshIndicator(onRefresh: _load, child: _Body(order: o, now: widget.now()))
           : _failure != null
@@ -182,12 +189,34 @@ class _Body extends StatelessWidget {
       if (o.lines.isNotEmpty)
         OrderCard(title: Strings.t('orders.detail.articles'), children: [
           for (final l in o.lines)
-            KeyValueRow('${l.designation} × ${l.quantity}',
-                l.unitPrice == null ? '' : Money(amount: l.unitPrice!.amount * l.quantity, currency: l.unitPrice!.currency).format()),
-          if (o.linesTotal != null) ...[const Divider(), KeyValueRow(Strings.t('orders.form.total'), o.linesTotal!.format(), strong: true)],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l.designation, style: t.bodyLarge),
+                    Text(Strings.t('orders.detail.quantity', params: {'n': l.quantity}), style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                  ]),
+                ),
+                if (l.unitPrice != null)
+                  Text(Money(amount: l.unitPrice!.amount * l.quantity, currency: l.unitPrice!.currency).format(),
+                      style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          if (o.linesTotal != null && o.lines.length > 1) ...[
+            const Divider(),
+            KeyValueRow(Strings.t('orders.form.total'), o.linesTotal!.format(), strong: true),
+          ],
+        ]),
+      if (o.handover != null)
+        OrderCard(children: [
+          Text(Strings.t('orders.detail.handoverChosen'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+          const SizedBox(height: 4),
+          Text(_handoverLabel(o.handover!), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(Strings.t('orders.detail.handoverHint.${o.handover!.name}.${o.isProvider ? 'provider' : 'client'}'),
+              style: t.bodyMedium?.copyWith(color: AppColors.muted)),
         ]),
       OrderCard(children: [
-        if (o.handover != null) KeyValueRow(Strings.t('orders.detail.handover'), _handoverLabel(o.handover!)),
         if (o.address != null)
           KeyValueRow(Strings.t('orders.detail.where'), [o.address!, if (place != null) place].join(', '))
         else if (place != null)

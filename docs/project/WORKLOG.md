@@ -216,3 +216,26 @@ Instance : Claude, branche `feat/lot9-recette` (issue de `feat/lot8-admin-web`).
 Fait : scénarios AT-01 à AT-13 écrits et automatisés (`AcceptanceTests`, 13/13) ; carte des prestataires (EP-036) au backend et dans l'application (écran « Voir la carte ») ; plateforme complète dans `docker-compose.yml` à la racine (base, API, administration), vérifiée par une construction et un démarrage réels ; test de charge (50 utilisateurs, 60 s, 0 erreur, p95 17 ms avec 150 offres, 16 ms avec 1 000) ; revue OWASP Top 10 avec deux corrections (en-têtes de sécurité et bannière, audit des dépendances en CI et Dependabot) ; test d'intégration instable corrigé (ordre des identifiants v7 sous horloge figée) ; `docs/recette.md` avec les valeurs proposées des tableaux 32 et 33.
 Décision : D80 (carte, `flutter_map` et `latlong2`), D81 (conteneurs), D82 (OWASP) ; contrat : EP-036 et schéma mapPin ; tracker M22, M32.
 Suit : captures du mémoire ; fusion des PR #23 à #31 dans l'ordre.
+
+## 2026-12-20 : refonte visuelle (design)
+Instance : Claude, branche `feat/design-refresh` (issue de `feat/lot9-recette`). Marly a demandé d'améliorer le design (« très très important »).
+Fait : mobile : palette et police des maquettes (Poppins embarquée), thème Material complet (`AppTheme` : barres, cartes, boutons, champs, puces, onglets, feuilles, dialogues, barre de navigation), en-tête ServNova commun avec choix de l'espace et menu des initiales, menu en barre du bas, tableau de bord prestataire (tuiles qui ne se coupent plus), frise des étapes de la prestation reliée, pastilles de statut sans bord, page de connexion avec logo et accroche ; couleurs codées en dur remplacées par `AppColors`. Administration : Poppins locale, menu latéral à icônes, tableau de bord à tuiles, connexion, champs, filtres, pastilles et tableaux restylés ; correction des noms de permissions affichés comme des clés. Vérifié à l'écran : application web (faux serveur) et administration contre la vraie API avec le jeu de démonstration. Tests : 480 mobiles, 89 administration.
+Décision : D84 ; tracker M33.
+Suit : retour de Marly sur le design ; captures du mémoire ; fusion des PR #23 à #31 puis de celle-ci.
+
+## 2026-12-21 : page « Qui êtes-vous ? » avant la connexion
+Instance : Claude, branche `feat/design-refresh`. Marly a demandé une page d'accueil de connexion façon Edusign avec le choix de l'acteur ; trois variantes dessinées (`accueil-connexion-variantes.png` dans les fichiers du projet), variante A codée en attendant son choix.
+Fait : `WelcomePage` (cartes Client, Prestataire, Livreur, renvoi de l'administrateur vers le web), `AuthGate.chosenRole`, pastille de l'espace et retour sur la connexion, ouverture de l'espace choisi après connexion, onglet Compte avec message si l'espace n'est pas encore activé. Tests : 484 mobiles. Essai contre la vraie API : prestataire démo vers son tableau de bord, client démo vers Compte (« Devenir prestataire »).
+Décision : D85 ; tracker M34.
+
+## 2026-12-22 : écrans alignés sur les maquettes
+Instance : Claude, branche `feat/design-refresh`. Marly : « la présentation doit suivre celle de la maquette » (D12 d'abord, puis tous les écrans qui ont une maquette).
+Fait : composants communs (`FormSection`, `FieldCaption`, `PickerBox`, `ChoiceTiles`, `RadioCard`, `FigureBox`, `TipBox`, `DashedButton`, `BottomAction`) ; D12 publier une demande ; D13 fil « Demandes de mon domaine » et proposition (Acompte + solde ou Paiement unique, répartition affichée) ; D16 justificatifs en lignes encadrées, bouton pointillé, conseil ; D25 compte à rebours de la validation automatique ; D26 et D27 en pages entières ; D09 modes de remise en lignes à pastille ; D10 « Nouvelle commande » ; D20, D21, D23 conseils titrés ; D18 trajet ramassage et remise ; D19 code en très grand ; D01 inscription en cartes ; D03 services en cartes ; D05 offre en cartes à tuiles. L'application garde une largeur de téléphone sur un grand écran. Outil de captures (`test/support/snap.dart`). Tests : 485 mobiles.
+Décision : D86 ; tracker M35.
+Suit : retour de Marly écran par écran ; captures du mémoire ; fusion des PR #23 à #31 puis #32.
+
+## 2026-12-22 : vrais champs sous la forme des maquettes
+Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la forme, l'application garde ses champs (« Ville ou quartier » présent, lieu de réalisation indicatif sans « Sur site »).
+Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
+Décision : D87.
+Ensuite : la couverture (D88) se règle dans Mon profil professionnel (EP-015 existante) ; elle n'était modifiable qu'à l'activation. Tests : 486 mobiles.

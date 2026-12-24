@@ -2,39 +2,32 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/strings.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../shared/widgets/brand_logo.dart';
 
-/// App bar of the provider space: logo, name, "Espace Prestataire", optional
-/// bell with unread dot and initials avatar. A control is hidden when its
-/// action is null (no dead buttons).
+/// Band at the top of the provider pages: "Espace prestataire" and the bell
+/// with its unread dot. The brand and the initials menu live in the shell
+/// header (D84). The bell is hidden when its action is null (no dead button).
 class ProviderHeader extends StatelessWidget {
   const ProviderHeader({
     super.key,
-    required this.initials,
     this.unread = 0,
     this.onBell,
-    this.onAvatar,
   });
 
-  final String initials;
   final int unread;
   final VoidCallback? onBell;
-  final VoidCallback? onAvatar;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Container(
-      color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      color: AppColors.background,
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
       child: Row(children: [
-        const BrandLogo(size: 44, color: AppColors.primary),
-        const SizedBox(width: 12),
+        const Icon(Icons.storefront_outlined, size: 20, color: AppColors.primary),
+        const SizedBox(width: 8),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Strings.t('app.name'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800, color: AppColors.navy)),
-            Text(Strings.t('provider.space'), style: t.bodyMedium?.copyWith(color: AppColors.primary)),
-          ]),
+          child: Text(Strings.t('provider.space'), style: t.titleSmall?.copyWith(color: AppColors.primary)),
         ),
         if (onBell != null)
           IconButton(
@@ -42,42 +35,32 @@ class ProviderHeader extends StatelessWidget {
             onPressed: onBell,
             icon: Badge(
               isLabelVisible: unread > 0,
-              smallSize: 10,
-              backgroundColor: AppColors.danger,
-              child: const Icon(Icons.notifications_none, size: 28, color: AppColors.primary),
+              smallSize: 9,
+              child: const Icon(Icons.notifications_none, size: 26, color: AppColors.ink),
             ),
           ),
-        const SizedBox(width: 4),
-        Tooltip(
-          message: Strings.t('provider.avatar'),
-          child: InkResponse(
-            onTap: onAvatar,
-            child: CircleAvatar(
-              radius: 24,
-              backgroundColor: AppColors.tint,
-              child: Text(initials, style: t.titleMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
-            ),
-          ),
-        ),
       ]),
     );
   }
 }
 
-/// "Jean M. · Prestataire" pill.
+/// "Jean M. · Prestataire" pill; opens the professional profile when [onTap]
+/// is set.
 class RoleChip extends StatelessWidget {
-  const RoleChip({super.key, this.displayName});
+  const RoleChip({super.key, this.displayName, this.onTap});
   final String? displayName;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final label = (displayName == null || displayName!.isEmpty)
         ? Strings.t('provider.roleChipNoName')
         : Strings.t('provider.roleChip', params: {'name': displayName!});
-    return Container(
+    final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: AppColors.iconBubble,
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(22),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -90,5 +73,6 @@ class RoleChip extends StatelessWidget {
         ),
       ]),
     );
+    return onTap == null ? pill : InkWell(borderRadius: BorderRadius.circular(22), onTap: onTap, child: pill);
   }
 }

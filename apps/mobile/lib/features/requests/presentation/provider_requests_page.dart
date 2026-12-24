@@ -70,7 +70,7 @@ class _ProviderRequestsPageState extends State<ProviderRequestsPage> {
     if (mounted) await _load();
   }
 
-  Widget _state<T>(LoadState<List<T>> state, String empty, Widget Function(T row) tile) {
+  Widget _state<T>(LoadState<List<T>> state, String empty, Widget Function(T row) tile, {String? intro}) {
     if (state.isLoading) return const Center(child: CircularProgressIndicator());
     if (state.hasFailed) {
       final f = state.failure!;
@@ -85,12 +85,17 @@ class _ProviderRequestsPageState extends State<ProviderRequestsPage> {
       onRefresh: _load,
       child: rows.isEmpty
           ? ListView(children: [RequestsMessage(icon: Icons.search_off, text: empty)])
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: rows.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (_, i) => tile(rows[i]),
-            ),
+          : ListView(padding: const EdgeInsets.all(16), children: [
+              if (intro != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(intro, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+                ),
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0) const SizedBox(height: 12),
+                tile(row),
+              ],
+            ]),
     );
   }
 
@@ -115,6 +120,7 @@ class _ProviderRequestsPageState extends State<ProviderRequestsPage> {
                 onTap: () => _open(r.id),
                 badge: r.myProposalStatus == null ? null : Pill(Strings.t('requests.provider.alreadyProposed'), proposedStyle),
               ),
+              intro: Strings.t('requests.provider.feedIntro'),
             ),
             _state<Proposal>(_mine, Strings.t('requests.provider.mineEmpty'), (p) => _ProposalTile(proposal: p, onTap: () => _open(p.requestId))),
           ]),

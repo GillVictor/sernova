@@ -4,6 +4,7 @@ import 'package:servnova_mobile/features/account/domain/account_summary.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_models.dart';
 import 'package:servnova_mobile/features/orders/domain/order_models.dart';
+import 'package:servnova_mobile/features/provider/domain/provider_activation.dart';
 import 'package:servnova_mobile/features/provider/domain/provider_models.dart';
 
 import '../../support/stub_space.dart';
@@ -75,6 +76,22 @@ void main() {
         workLocation: saved.workLocation,
       );
       expect(diffProfile(saved, d).values, {'portfolioUrl': null});
+    });
+
+    test('the coverage belongs to the profile: sent only when it changed, the radius with its mode', () {
+      ProfileDraft withCoverage(CoverageMode m, [String radius = '']) => ProfileDraft(
+            businessName: saved.businessName,
+            description: saved.description,
+            portfolioUrl: saved.portfolioUrl ?? '',
+            videoUrl: saved.videoUrl ?? '',
+            workLocation: saved.workLocation,
+            coverageMode: m,
+            radiusKm: radius,
+          );
+      expect(diffProfile(saved, withCoverage(saved.coverageMode)).isEmpty, isTrue);
+      expect(diffProfile(saved, withCoverage(CoverageMode.country)).values, {'coverageMode': 'Pays'});
+      expect(diffProfile(saved, withCoverage(CoverageMode.radius, '25')).values, {'coverageMode': 'Rayon', 'radiusKm': 25});
+      expect(validateProfileDraft(withCoverage(CoverageMode.radius, '0')), {'radiusKm': 'radiusRange'});
     });
 
     test('location is sent by id only when it changed', () {

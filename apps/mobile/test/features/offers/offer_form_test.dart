@@ -18,6 +18,7 @@ import 'package:servnova_mobile/features/offers/presentation/offer_form_page.dar
 import '../../support/stub_catalog_repository.dart';
 import '../provider/http_repositories_test.dart' show apiWith, json;
 import 'my_offers_test.dart' show StubMyOffers;
+import '../../support/snap.dart';
 
 const brand = AttributeDefinition(id: 'a1', name: 'Marque', valueType: AttributeValueType.text, required: true);
 const power = AttributeDefinition(id: 'a2', name: 'Puissance', valueType: AttributeValueType.number);
@@ -306,6 +307,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('offer-form-description')), 'Fuites et robinets.');
       await tester.enterText(find.byKey(const Key('offer-form-price')), '15000');
       await tester.enterText(find.byKey(const Key('offer-form-attr-a1')), 'Grohe');
+      await snap(tester, 'D05-offre', height: 1500);
       await tester.ensureVisible(find.byKey(const Key('offer-form-submit')));
       await tester.tap(find.byKey(const Key('offer-form-submit')));
       await tester.pumpAndSettle();

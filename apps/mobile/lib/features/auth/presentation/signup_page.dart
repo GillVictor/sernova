@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/field_label.dart';
 import '../domain/phone_number.dart';
 import 'signup_controller.dart';
@@ -143,11 +144,13 @@ class _SignupPageState extends State<SignupPage> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(title: Text(Strings.t('auth.signup.title'))),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: ListenableBuilder(
@@ -159,71 +162,75 @@ class _SignupPageState extends State<SignupPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          Strings.t('auth.signup.subtitle'),
-                          textAlign: TextAlign.center,
-                          style: t.bodyMedium?.copyWith(color: AppColors.muted),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(Strings.t('auth.signup.subtitle'), style: t.bodyMedium?.copyWith(color: AppColors.muted)),
                         ),
-                        const SizedBox(height: 24),
-                        _field(
-                          name: 'phone',
-                          fieldKey: const Key('signup-phone'),
-                          controller: _phone,
-                          error: _issue(_phoneLocalIssue, 'phone'),
-                          busy: c.busy,
-                          keyboardType: TextInputType.phone,
-                          autofill: const [AutofillHints.telephoneNumber],
-                        ),
-                        const SizedBox(height: 16),
-                        _field(
-                          name: 'displayName',
-                          fieldKey: const Key('signup-name'),
-                          controller: _name,
-                          error: _issue(_nameLocalIssue, 'displayName'),
-                          busy: c.busy,
-                          maxLength: 60,
-                          capitalization: TextCapitalization.words,
-                          autofill: const [AutofillHints.name],
-                        ),
-                        const SizedBox(height: 16),
-                        _field(
-                          name: 'email',
-                          fieldKey: const Key('signup-email'),
-                          controller: _email,
-                          error: _issue(_emailLocalIssue, 'email'),
-                          optional: true,
-                          busy: c.busy,
-                          maxLength: 254,
-                          keyboardType: TextInputType.emailAddress,
-                          autofill: const [AutofillHints.email],
-                        ),
-                        const SizedBox(height: 16),
-                        _field(
-                          name: 'password',
-                          fieldKey: const Key('signup-password'),
-                          controller: _password,
-                          error: _issue(_passwordLocalIssue, 'password'),
-                          busy: c.busy,
-                          password: true,
-                          autofill: const [AutofillHints.newPassword],
-                          suffix: IconButton(
-                            tooltip: Strings.t(_showPassword ? 'auth.signup.fields.password.hide' : 'auth.signup.fields.password.show'),
-                            icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
-                            onPressed: () => setState(() => _showPassword = !_showPassword),
+                        // Mockup D01: the identity in a first card, the
+                        // credentials in a second one.
+                        FormSection(children: [
+                          _field(
+                            name: 'displayName',
+                            fieldKey: const Key('signup-name'),
+                            controller: _name,
+                            error: _issue(_nameLocalIssue, 'displayName'),
+                            busy: c.busy,
+                            maxLength: 60,
+                            capitalization: TextCapitalization.words,
+                            autofill: const [AutofillHints.name],
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        _field(
-                          name: 'confirmPassword',
-                          fieldKey: const Key('signup-confirm'),
-                          controller: _confirm,
-                          error: _issue(_confirmLocalIssue, 'confirmPassword'),
-                          busy: c.busy,
-                          password: true,
-                          action: TextInputAction.done,
-                          autofill: const [AutofillHints.newPassword],
-                          onSubmitted: _submit,
-                        ),
+                          const SizedBox(height: 16),
+                          _field(
+                            name: 'phone',
+                            fieldKey: const Key('signup-phone'),
+                            controller: _phone,
+                            error: _issue(_phoneLocalIssue, 'phone'),
+                            busy: c.busy,
+                            keyboardType: TextInputType.phone,
+                            autofill: const [AutofillHints.telephoneNumber],
+                          ),
+                        ]),
+                        FormSection(children: [
+                          _field(
+                            name: 'email',
+                            fieldKey: const Key('signup-email'),
+                            controller: _email,
+                            error: _issue(_emailLocalIssue, 'email'),
+                            optional: true,
+                            busy: c.busy,
+                            maxLength: 254,
+                            keyboardType: TextInputType.emailAddress,
+                            autofill: const [AutofillHints.email],
+                          ),
+                          const SizedBox(height: 16),
+                          _field(
+                            name: 'password',
+                            fieldKey: const Key('signup-password'),
+                            controller: _password,
+                            error: _issue(_passwordLocalIssue, 'password'),
+                            busy: c.busy,
+                            password: true,
+                            autofill: const [AutofillHints.newPassword],
+                            suffix: IconButton(
+                              tooltip: Strings.t(_showPassword ? 'auth.signup.fields.password.hide' : 'auth.signup.fields.password.show'),
+                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                              onPressed: () => setState(() => _showPassword = !_showPassword),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _field(
+                            name: 'confirmPassword',
+                            fieldKey: const Key('signup-confirm'),
+                            controller: _confirm,
+                            error: _issue(_confirmLocalIssue, 'confirmPassword'),
+                            busy: c.busy,
+                            password: true,
+                            action: TextInputAction.done,
+                            autofill: const [AutofillHints.newPassword],
+                            onSubmitted: _submit,
+                          ),
+                        ]),
+                        Text(Strings.t('auth.signup.oneAccount'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
                         if (failure != null) ...[
                           const SizedBox(height: 16),
                           Semantics(

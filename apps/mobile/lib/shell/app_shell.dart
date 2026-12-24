@@ -7,14 +7,11 @@ import 'app_role.dart';
 import 'destinations.dart';
 import 'shell_controller.dart';
 import 'widgets/coming_soon_page.dart';
-import 'widgets/role_switcher.dart';
+import 'widgets/shell_header.dart';
 
-/// Where the menu is drawn. The right rail is the current choice; the bottom
-/// bar is ready for when the layout changes.
-enum NavPlacement { rightRail, bottomBar }
-
-/// Navigation shell: role switch on top of the menu (only for an account whose
-/// provider profile is active), then the pages of the current role.
+/// Navigation shell (D84): a brand header (ServNova, choice of space when the
+/// account holds several roles, initials menu), the pages of the current role,
+/// then the menu as a bottom bar, within reach of the thumb.
 /// Pages are built when first visited and then kept alive.
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -22,18 +19,15 @@ class AppShell extends StatefulWidget {
     required this.deps,
     this.countryCode = 'CG',
     this.preferredRole = AppRole.client,
-    this.placement = NavPlacement.rightRail,
     this.onLogout,
   });
 
   final AppDependencies deps;
   final String countryCode;
   final AppRole preferredRole;
-  final NavPlacement placement;
 
-  /// Signs the user out (EP-006). The "Se déconnecter" button is shown at the
-  /// bottom of the right-hand menu only when this is set (not in fake or
-  /// development-token mode). The bottom-bar layout has no place for it yet.
+  /// Signs the user out (EP-006). "Se déconnecter" is offered in the initials
+  /// menu only when this is set (not in fake or development-token mode).
   final VoidCallback? onLogout;
 
   @override
@@ -50,7 +44,14 @@ class _AppShellState extends State<AppShell> {
   @override
   void initState() {
     super.initState();
-    _c.load();
+    _c.load().then((_) {
+      final missing = _c.preferredMissing;
+      if (missing == null || !mounted) return;
+      _goToTab('account');
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(Strings.t('shell.preferredMissing.${missing.name}'))),
+      );
+    });
   }
 
   @override
@@ -111,92 +112,42 @@ class _AppShellState extends State<AppShell> {
           ],
         );
 
-        final switcher = _c.canSwitchRole
-            ? RoleSwitcher(
-                role: role,
-                roles: _c.roles,
-                onChanged: _c.selectRole,
-                axis: widget.placement == NavPlacement.rightRail ? Axis.vertical : Axis.horizontal,
-              )
-            : null;
-
-        if (widget.placement == NavPlacement.bottomBar) {
-          return Scaffold(
-            body: Column(children: [
-              if (switcher != null)
-                SafeArea(
-                  bottom: false,
-                  child: Padding(padding: const EdgeInsets.all(8), child: switcher),
-                ),
-              Expanded(child: pages),
-            ]),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: index,
-              onDestinationSelected: _c.selectTab,
-              destinations: [
-                for (final d in dests)
-                  NavigationDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
-                    label: Strings.t(d.labelKey),
-                  ),
-              ],
-            ),
-          );
-        }
-
+        final initials = _c.account.data?.initials ?? '';
         return Scaffold(
-          body: Row(children: [
+          body: Column(children: [
+            ShellHeader(
+              role: role,
+              roles: _c.roles,
+              canSwitchRole: _c.canSwitchRole,
+              onRoleChanged: _c.selectRole,
+              initials: initials,
+              displayName: _c.account.data?.displayName,
+              onOpenAccount: () => _goToTab('account'),
+              onLogout: widget.onLogout,
+            ),
             Expanded(child: pages),
-            const VerticalDivider(width: 1, color: AppColors.border),
-            Semantics(
-              label: Strings.t('shell.menu'),
-              child: SafeArea(
-                left: false,
-                // Scrolls on short screens instead of overflowing.
-                child: LayoutBuilder(
-                  builder: (context, constraints) => SingleChildScrollView(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                      child: IntrinsicHeight(
-                        child: NavigationRail(
-                          backgroundColor: AppColors.surface,
-                          minWidth: 76,
-                          labelType: NavigationRailLabelType.all,
-                          selectedIndex: index,
-                          onDestinationSelected: _c.selectTab,
-                          trailing: widget.onLogout == null
-                              ? null
-                              : Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: IconButton(
-                                    tooltip: Strings.t('shell.logout'),
-                                    icon: const Icon(Icons.logout),
-                                    onPressed: widget.onLogout,
-                                  ),
-                                ),
-                          leading: switcher == null
-                              ? null
-                              : Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: switcher,
-                                ),
-                          destinations: [
-                            for (final d in dests)
-                              NavigationRailDestination(
-                                icon: Icon(d.icon),
-                                selectedIcon: Icon(d.selectedIcon),
-                                label: Text(Strings.t(d.labelKey)),
-                              ),
-                          ],
-                        ),
-                      ),
+          ]),
+          bottomNavigationBar: Semantics(
+            label: Strings.t('shell.menu'),
+            container: true,
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AppColors.border)),
+              ),
+              child: NavigationBar(
+                selectedIndex: index,
+                onDestinationSelected: _c.selectTab,
+                destinations: [
+                  for (final d in dests)
+                    NavigationDestination(
+                      icon: Icon(d.icon),
+                      selectedIcon: Icon(d.selectedIcon),
+                      label: Strings.t(d.labelKey),
                     ),
-                  ),
-                ),
+                ],
               ),
             ),
-          ]),
+          ),
         );
       },
     );

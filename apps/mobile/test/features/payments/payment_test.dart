@@ -14,6 +14,7 @@ import 'package:servnova_mobile/features/payments/presentation/payment_page.dart
 import 'package:servnova_mobile/features/provider/domain/provider_models.dart';
 
 import '../provider/http_repositories_test.dart' show apiWith, json;
+import '../../support/snap.dart';
 
 /// A payment as the server sends it (schema payment).
 Map<String, dynamic> paymentJson({String status = 'Attendu', String role = 'payer', Map<String, dynamic>? commission}) => {
@@ -114,6 +115,7 @@ void main() {
       expect(find.text('À déclarer'), findsOneWidget);
       await tester.tap(find.byKey(const Key('pay-mtn')));
       await tester.pumpAndSettle();
+      await snap(tester, 'D20-regler', height: 1100);
       await tester.tap(find.byKey(const Key('payment-declare')));
       await tester.pumpAndSettle();
       final saved = (await repo.listForPrestation('p1')).single;
@@ -130,8 +132,10 @@ void main() {
       await pump(tester, PaymentPage(payments: repo, payment: p, title: 'Robe en wax', onOpenCommissions: () => opened = true));
       expect(find.text('Jordan M. déclare avoir payé'), findsOneWidget);
       expect(find.text('Mobile Money MTN'), findsOneWidget);
+      await snap(tester, 'D21-confirmer', height: 1100);
       await tester.tap(find.byKey(const Key('payment-confirm')));
       await tester.pumpAndSettle();
+      await snap(tester, 'D23a-commission-paiement', height: 1100);
       expect(find.text('Calcul de la commission'), findsOneWidget);
       expect(find.text('Exonération (1re opération)'), findsOneWidget);
       expect(find.text('1 sur 2 utilisée'), findsOneWidget);
@@ -161,6 +165,7 @@ void main() {
       expect(find.textContaining('vous ne pouvez plus accepter de commande'), findsOneWidget);
       expect(find.text('2 sur 2 utilisées'), findsOneWidget);
       expect(find.text('Non demandé'), findsOneWidget);
+      await snap(tester, 'D23b-mes-commissions', height: 1100);
       await tester.tap(find.byKey(const Key('mandate-request')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('mandate-phone')), '+242 06 123 45 67');

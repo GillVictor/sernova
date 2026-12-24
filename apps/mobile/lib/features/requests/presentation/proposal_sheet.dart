@@ -1,13 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format/date_time.dart';
+import '../../../core/format/money.dart';
 import '../../../core/l10n/strings.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/sheet_frame.dart';
 import '../../orders/presentation/order_widgets.dart';
+import '../../orders/presentation/status_ui.dart';
 import '../domain/request_models.dart';
+import 'request_widgets.dart';
 
-/// The provider's terms (EP-044, EP-045): price, optional deposit, delay, start
-/// date and conditions. Pops a [ProposalInput], or null when dismissed.
+/// The provider's terms (EP-044, EP-045), laid out as mockup D13: price and
+/// delay side by side, the payment as "Acompte + solde" or "Paiement unique"
+/// with the split shown, the start date and a message. Pops a
+/// [ProposalInput], or null when dismissed.
 class ProposalSheet extends StatefulWidget {
   const ProposalSheet({super.key, required this.currency, this.current, this.now = DateTime.now});
   final String currency;
@@ -24,6 +31,9 @@ class _ProposalSheetState extends State<ProposalSheet> {
   late final _delay = TextEditingController(text: widget.current?.delay ?? '');
   late final _conditions = TextEditingController(text: widget.current?.conditions ?? '');
   late DateTime? _start = widget.current?.startDate?.toLocal();
+
+  /// "Acompte + solde" chosen; the deposit field shows only then.
+  late bool _split = widget.current?.deposit != null;
   String? _error;
 
   @override
@@ -40,11 +50,12 @@ class _ProposalSheetState extends State<ProposalSheet> {
     if (picked != null) setState(() => _start = picked);
   }
 
+  static int? _read(TextEditingController c) => int.tryParse(c.text.replaceAll(RegExp(r'\s'), ''));
+
   void _submit() {
-    int? read(TextEditingController c) => int.tryParse(c.text.replaceAll(RegExp(r'\s'), ''));
-    final price = read(_price);
-    final hasDeposit = _deposit.text.trim().isNotEmpty;
-    final deposit = hasDeposit ? read(_deposit) : null;
+    final price = _read(_price);
+    final hasDeposit = _split && _deposit.text.trim().isNotEmpty;
+    final deposit = hasDeposit ? _read(_deposit) : null;
     String? error;
     if (price == null || price <= 0) {
       error = 'requests.sheet.invalidPrice';
@@ -59,7 +70,7 @@ class _ProposalSheetState extends State<ProposalSheet> {
     }
     Navigator.of(context).pop(ProposalInput(
       price: price!,
-      // On an update, an emptied deposit is sent as 0, which removes it.
+      // On an update, a removed deposit is sent as 0, which removes it.
       deposit: hasDeposit ? (deposit == 0 ? null : deposit) : (widget.current?.deposit != null ? 0 : null),
       delay: _delay.text,
       startDate: _start,
@@ -67,57 +78,119 @@ class _ProposalSheetState extends State<ProposalSheet> {
     ));
   }
 
+  Widget _field(String caption, String help, Widget field) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [FieldCaption(caption, help: help), field],
+      );
+
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     final unit = widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency;
+    final price = _read(_price);
+    final deposit = _read(_deposit);
+    final showSplit = _split && price != null && deposit != null && deposit > 0 && deposit < price;
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SheetFrame(
         title: Strings.t('requests.sheet.title'),
         help: Strings.t('requests.sheet.help'),
         child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
-          TextField(
-            key: const Key('proposal-price'),
-            controller: _price,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: Strings.t('requests.sheet.price'), suffixText: unit),
+          Row(children: [
+            Expanded(child: Text(Strings.t('requests.sheet.privateHint'), style: t.bodyMedium?.copyWith(color: AppColors.muted))),
+            const SizedBox(width: 8),
+            Pill(Strings.t('requests.sheet.private'), const OrderStatusStyle(AppColors.primary, AppColors.iconBubble, AppColors.iconBubble)),
+          ]),
+          const SizedBox(height: 14),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: _field(
+                Strings.t('requests.sheet.price'),
+                Strings.t('requests.sheet.priceHelp'),
+                TextField(
+                  key: const Key('proposal-price'),
+                  controller: _price,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(suffixText: unit),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _field(
+                Strings.t('requests.sheet.delay'),
+                Strings.t('requests.sheet.delayHelp'),
+                TextField(
+                  key: const Key('proposal-delay'),
+                  controller: _delay,
+                  maxLength: 100,
+                  decoration: InputDecoration(hintText: Strings.t('requests.sheet.delayHint'), counterText: ''),
+                ),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          FieldCaption(Strings.t('requests.sheet.mode'), help: Strings.t('requests.sheet.modeHelp')),
+          ChoiceTiles<bool>(
+            options: [
+              (true, Strings.t('requests.sheet.split'), const Key('proposal-split')),
+              (false, Strings.t('requests.sheet.single'), const Key('proposal-single')),
+            ],
+            selected: _split,
+            onChanged: (v) => setState(() => _split = v),
           ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('proposal-deposit'),
-            controller: _deposit,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: Strings.t('requests.sheet.deposit'), suffixText: unit),
+          if (_split) ...[
+            const SizedBox(height: 14),
+            _field(
+              Strings.t('requests.sheet.deposit'),
+              Strings.t('requests.sheet.depositHelp'),
+              TextField(
+                key: const Key('proposal-deposit'),
+                controller: _deposit,
+                keyboardType: TextInputType.number,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(suffixText: unit),
+              ),
+            ),
+            if (showSplit) ...[
+              const SizedBox(height: 10),
+              FigureBox(figures: [
+                (
+                  Strings.t('requests.sheet.depositShare', params: {'percent': (deposit * 100 / price).round()}),
+                  Money(amount: deposit, currency: widget.currency).format(),
+                ),
+                (Strings.t('requests.sheet.balance'), Money(amount: price - deposit, currency: widget.currency).format()),
+              ]),
+            ],
+          ],
+          const SizedBox(height: 14),
+          _field(
+            Strings.t('requests.sheet.start'),
+            Strings.t('requests.sheet.startHelp'),
+            PickerBox(
+              key: const Key('proposal-start'),
+              value: _start == null ? null : formatDateTime(_start!),
+              placeholder: Strings.t('requests.sheet.startPick'),
+              icon: Icons.event_outlined,
+              onTap: _pickStart,
+            ),
           ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('proposal-delay'),
-            controller: _delay,
-            maxLength: 100,
-            decoration: InputDecoration(labelText: Strings.t('requests.sheet.delay'), hintText: Strings.t('requests.sheet.delayHint')),
-          ),
-          Text(Strings.t('requests.sheet.start'), style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 6),
-          OutlinedButton.icon(
-            key: const Key('proposal-start'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), alignment: Alignment.centerLeft),
-            onPressed: _pickStart,
-            icon: const Icon(Icons.event_outlined),
-            label: Text(_start == null ? Strings.t('requests.sheet.startPick') : formatDateTime(_start!)),
-          ),
-          const SizedBox(height: 10),
-          TextField(
-            key: const Key('proposal-conditions'),
-            controller: _conditions,
-            maxLength: 1000,
-            minLines: 2,
-            maxLines: 5,
-            decoration: InputDecoration(
-              labelText: Strings.t('requests.sheet.conditions'),
-              hintText: Strings.t('requests.sheet.conditionsHint'),
+          const SizedBox(height: 14),
+          _field(
+            Strings.t('requests.sheet.conditions'),
+            Strings.t('requests.sheet.conditionsHelp'),
+            TextField(
+              key: const Key('proposal-conditions'),
+              controller: _conditions,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 5,
+              decoration: InputDecoration(hintText: Strings.t('requests.sheet.conditionsHint')),
             ),
           ),
           if (_error != null) InfoBox(_error!, warning: true),
+          const SizedBox(height: 4),
           FilledButton(
             key: const Key('proposal-submit'),
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),

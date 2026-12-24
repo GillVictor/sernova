@@ -65,7 +65,7 @@ public sealed class RequestTests(PostgresFixture postgres) : IClassFixture<Postg
 
         var created = await OkAsync(await KeyedAsync(client, "/api/v1/requests", new
         {
-            categoryId = await _api.CategoryAsync(Plumbing), locationId = await _api.CityAsync("Brazzaville"),
+            categoryId = await _api.CategoryAsync(Plumbing), locationId = await _api.CityAsync("Brazzaville"), place = "EnPresentiel",
             title = "Fuite sous l'évier", description = "L'eau coule.", currency = "XAF",
         }), HttpStatusCode.Created);
         Assert.Equal(2, created.GetProperty("recipientCount").GetInt32());
@@ -75,6 +75,7 @@ public sealed class RequestTests(PostgresFixture postgres) : IClassFixture<Postg
         var feed = await OkAsync(await first.GetAsync("/api/v1/requests/feed"));
         var item = Assert.Single(feed.GetProperty("items").EnumerateArray());
         Assert.Equal("Fuite sous l'évier", item.GetProperty("request").GetProperty("title").GetString());
+        Assert.Equal("EnPresentiel", item.GetProperty("request").GetProperty("place").GetString()); // indicative (D87)
         Assert.DoesNotContain("Awa", item.GetRawText(), StringComparison.Ordinal);
         Assert.Empty((await OkAsync(await otherService.GetAsync("/api/v1/requests/feed"))).GetProperty("items").EnumerateArray());
         await ProblemAssert.IsAsync(await otherService.GetAsync($"/api/v1/requests/{id}"), HttpStatusCode.Forbidden, "FORBIDDEN");
@@ -182,6 +183,11 @@ public sealed class RequestTests(PostgresFixture postgres) : IClassFixture<Postg
         {
             categoryId = await _api.CategoryAsync("Travaux"), title = "Parent", description = "x", currency = "XAF",
         }), HttpStatusCode.UnprocessableEntity, "CATEGORY_NOT_LEAF");
+        var unknownPlace = await KeyedAsync(client, "/api/v1/requests", new
+        {
+            categoryId = await _api.CategoryAsync(Plumbing), place = "Partout", title = "Lieu inconnu", description = "x", currency = "XAF",
+        });
+        await ProblemAssert.IsAsync(unknownPlace, HttpStatusCode.UnprocessableEntity, "VALIDATION_FAILED");
 
         // Past its (extended) end, the request expires; nothing can be selected any more.
         _api.Clock.Advance(TimeSpan.FromHours(97));

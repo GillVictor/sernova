@@ -76,7 +76,7 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
             CultureInfo.InvariantCulture);
         db.Requests.Add(new ServiceRequest(clock, clientId, await LeafAsync("Plomberie", cancellationToken), place, "Chauffe-eau qui ne chauffe plus",
             "Le chauffe-eau électrique de la salle de bain ne chauffe plus depuis deux jours. Le disjoncteur ne saute pas.",
-            deadline: null, budget: 25_000, currency: "XAF", now + TimeSpan.FromHours(hours), cap, recipientCount: 1));
+            deadline: null, budget: 25_000, currency: "XAF", now + TimeSpan.FromHours(hours), cap, recipientCount: 1, place: RequestPlace.EnPresentiel));
     }
 
     private async Task<User> AccountAsync(DemoAccount account, Country country, CancellationToken cancellationToken)

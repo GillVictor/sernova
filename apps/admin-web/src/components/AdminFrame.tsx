@@ -6,10 +6,11 @@ import { useEffect, type ReactNode } from "react";
 import { t, type MessageKey } from "@/i18n";
 import { SECTIONS, hasPermission } from "@/lib/permissions";
 import { useCurrentUser, useSession } from "@/lib/session";
+import { Icon } from "./Icon";
 import { RequirePermission } from "./RequirePermission";
 
 /**
- * Frame of every admin screen (lot 8): back to the login page without a session,
+ * Frame of every admin screen (lot 8, restyled by D84): back to the login page without a session,
  * the menu of the sections the admin may open (D33), the title, then the screen,
  * shown only with its permission. The server stays the authority (403).
  */
@@ -44,26 +45,48 @@ export function AdminFrame({
   }
 
   const sections = SECTIONS.filter((s) => hasPermission(me?.permissions, s.permission));
+  const name = me?.user.displayName ?? "";
   return (
     <div className="layout">
       <nav className="menu" aria-label={t("nav.menu")}>
-        <p className="menu__brand">{t("app.name")}</p>
+        <div className="menu__brand">
+          <span className="brand">{t("app.brand")}</span>
+          <span className="badge">{t("app.space")}</span>
+        </div>
         <ul>
           <li>
-            <Link href="/" aria-current={current === "home" ? "page" : undefined}>{t("nav.home")}</Link>
+            <Link href="/" aria-current={current === "home" ? "page" : undefined}>
+              <Icon name="home" />
+              <span>{t("nav.home")}</span>
+            </Link>
           </li>
           {sections.map((s) => (
             <li key={s.href}>
-              <Link href={s.href} aria-current={current === s.key ? "page" : undefined}>{t(`nav.${s.key}` as MessageKey)}</Link>
+              <Link href={s.href} aria-current={current === s.key ? "page" : undefined}>
+                <Icon name={s.key} />
+                <span>{t(`nav.${s.key}` as MessageKey)}</span>
+              </Link>
             </li>
           ))}
         </ul>
-        {me && <p className="muted">{me.user.displayName}</p>}
-        <button type="button" className="secondary" onClick={logout}>{t("home.logout")}</button>
+        <div className="menu__user">
+          {me && (
+            <div className="menu__who">
+              <span className="avatar" aria-hidden="true">{initials(name)}</span>
+              <span className="menu__name">{name}</span>
+            </div>
+          )}
+          <button type="button" className="ghost" onClick={logout}>
+            <Icon name="logout" size={18} />
+            {t("home.logout")}
+          </button>
+        </div>
       </nav>
       <main className="page">
-        <h1>{title}</h1>
-        {intro && <p className="muted">{intro}</p>}
+        <header className="page__head">
+          <h1>{title}</h1>
+          {intro && <p className="muted">{intro}</p>}
+        </header>
         {error && <p className="field__error" role="alert">{error}</p>}
         {!error &&
           (permission ? (
@@ -76,6 +99,13 @@ export function AdminFrame({
       </main>
     </div>
   );
+}
+
+/** "Admin Démo" → "AD". */
+export function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  return parts.slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
 }
 
 /** "12 déc. 2026, 14:05" in the browser's time zone. */

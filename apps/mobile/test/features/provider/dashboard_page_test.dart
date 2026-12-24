@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:servnova_mobile/features/provider/presentation/widgets/provider_header.dart';
 import 'package:servnova_mobile/core/l10n/strings.dart';
 import 'package:servnova_mobile/core/theme/app_theme.dart';
 import 'package:servnova_mobile/features/notifications/domain/notification_models.dart';
@@ -87,7 +88,7 @@ void main() {
     expect(find.text('Tout marquer lu'), findsNothing);
   });
 
-  testWidgets('"Voir les commandes" only with a handler; avatar opens the profile', (tester) async {
+  testWidgets('"Voir les commandes" only with a handler; the name pill opens the profile', (tester) async {
     await pumpDashboard(tester, withNotification());
     expect(find.text('Voir les commandes'), findsNothing);
 
@@ -95,7 +96,7 @@ void main() {
     var profile = false;
     await pumpDashboard(tester, withNotification(), onOpenOrders: () => orders = true, onOpenProfile: () => profile = true);
     await tester.tap(find.text('Voir les commandes'));
-    await tester.tap(find.text('JM'));
+    await tester.tap(find.byType(RoleChip));
     expect(orders, isTrue);
     expect(profile, isTrue);
   });

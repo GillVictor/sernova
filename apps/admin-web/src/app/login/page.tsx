@@ -40,6 +40,10 @@ export default function LoginPage() {
 
   return (
     <main className="card">
+      <div className="card__brand">
+        <span className="brand">{t("app.brand")}</span>
+        <span className="badge">{t("app.space")}</span>
+      </div>
       <h1>{t("login.title")}</h1>
       <form onSubmit={onSubmit} noValidate>
         <TextField

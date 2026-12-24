@@ -5418,6 +5418,11 @@ components:
       - Attribuee
       - Expiree
       - Fermee
+    LieuRealisation:
+      type: string
+      enum:
+      - ADistance
+      - EnPresentiel
     StatutProposition:
       type: string
       enum:
@@ -6234,7 +6239,11 @@ components:
         locationId:
           type: string
           format: uuid
-          description: Vide = à distance ou pays
+          description: Vide = toute la zone du service (tous les prestataires du service)
+        place:
+          allOf:
+          - $ref: '#/components/schemas/LieuRealisation'
+          description: 'Indicatif : ADistance ou EnPresentiel ; ne change pas les destinataires (D87)'
         title:
           type: string
           maxLength: 120
@@ -6766,6 +6775,7 @@ components:
       - categoryName
       - locationId
       - location
+      - place
       - deadline
       - budget
       - currency
@@ -6803,12 +6813,17 @@ components:
           - string
           - 'null'
           format: uuid
-          description: Vide = à distance
+          description: Vide = toute la zone du service
         location:
           type:
           - string
           - 'null'
           description: Ville ou quartier, jamais une adresse
+        place:
+          oneOf:
+          - $ref: '#/components/schemas/LieuRealisation'
+          - type: 'null'
+          description: 'Indicatif : ADistance ou EnPresentiel ; ne filtre rien (D87)'
         deadline:
           type:
           - string

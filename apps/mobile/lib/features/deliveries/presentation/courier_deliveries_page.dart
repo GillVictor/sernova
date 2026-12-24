@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/form_section.dart';
 import '../data/delivery_repository.dart';
 import '../domain/delivery_models.dart';
 import 'delivery_widgets.dart';
@@ -84,10 +85,13 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
               ]),
             ),
           for (final d in items) DeliveryTile(delivery: d, onTap: () => _open(d)),
+          if (widget.list == CourierList.available && items.isNotEmpty)
+            TipBox(title: Strings.t('deliveries.available.tipTitle'), text: Strings.t('deliveries.available.tipText')),
         ]),
       );
     }
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text(Strings.t('deliveries.$key.title')),
         actions: [IconButton(tooltip: Strings.t('common.refresh'), onPressed: _load, icon: const Icon(Icons.refresh))],
