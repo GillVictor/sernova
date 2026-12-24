@@ -60,3 +60,24 @@ jobs:
       # Infos stay visible but do not fail the job (Flutter 3.47+ marks package:flutter/material.dart deprecated).
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+  # OWASP « composants vulnérables » (mémoire, Tableau 30 ; D82): the job fails on a known vulnerability.
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Paquets NuGet vulnérables (transitifs compris)
+        run: |
+          dotnet restore backend
+          dotnet list backend package --vulnerable --include-transitive | tee nuget-audit.txt
+          if grep -q "has the following vulnerable packages" nuget-audit.txt; then exit 1; fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Paquets npm vulnérables (administration)
+        working-directory: apps/admin-web
+        run: |
+          npm ci
+          npm audit --audit-level=moderate

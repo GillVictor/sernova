@@ -6,6 +6,7 @@ import '../core/l10n/strings.dart';
 import '../features/account/presentation/client_account_page.dart';
 import '../features/catalog/domain/offer_models.dart';
 import '../features/catalog/presentation/offer_detail_page.dart';
+import '../features/catalog/presentation/provider_map_page.dart';
 import '../features/catalog/presentation/public_profile_page.dart';
 import '../features/catalog/presentation/search_results_page.dart';
 import '../features/deliveries/domain/delivery_models.dart';
@@ -217,6 +218,19 @@ final List<NavDestination> _client = [
       repository: shell.deps.catalog,
       countryCode: shell.countryCode,
       onOpenOffer: (item) => _openOffer(context, shell, item.offer.id),
+      onOpenMap: (category) => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => ProviderMapPage(
+          repository: shell.deps.catalog,
+          category: category,
+          onOpenProvider: (provider) => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PublicProviderPage(
+              repository: shell.deps.catalog,
+              provider: provider,
+              onOpenOffer: (o) => _openOffer(context, shell, o.id),
+            ),
+          )),
+        ),
+      )),
     ),
   ),
   NavDestination(

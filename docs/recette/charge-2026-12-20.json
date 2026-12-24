@@ -1,0 +1,79 @@
+{
+  "passage1_catalogue_150": {
+    "date": "2026-12-20T03:43:37.929Z",
+    "base": "http://localhost:5080/api/v1",
+    "users": 50,
+    "seconds": 60,
+    "requests": 5151,
+    "perSecond": 85.9,
+    "errors": 0,
+    "statuses": {
+      "200": 5151
+    },
+    "search": {
+      "count": 2971,
+      "p50": 7,
+      "p95": 15,
+      "p99": 343,
+      "max": 414
+    },
+    "detail": {
+      "count": 2180,
+      "p50": 9,
+      "p95": 18,
+      "p99": 146,
+      "max": 248
+    },
+    "all": {
+      "count": 5151,
+      "p50": 8,
+      "p95": 17,
+      "p99": 182,
+      "max": 414
+    },
+    "criterion": {
+      "thresholdMs": 2000,
+      "p95Ms": 17,
+      "met": true
+    }
+  },
+  "passage2_catalogue_1000": {
+    "date": "2026-12-20T03:45:03.151Z",
+    "base": "http://localhost:5080/api/v1",
+    "users": 50,
+    "seconds": 60,
+    "catalogue": 1000,
+    "requests": 5171,
+    "perSecond": 86.2,
+    "errors": 0,
+    "statuses": {
+      "200": 5171
+    },
+    "search": {
+      "count": 2951,
+      "p50": 9,
+      "p95": 16,
+      "p99": 134,
+      "max": 153
+    },
+    "detail": {
+      "count": 2220,
+      "p50": 9,
+      "p95": 15,
+      "p99": 63,
+      "max": 104
+    },
+    "all": {
+      "count": 5171,
+      "p50": 9,
+      "p95": 16,
+      "p99": 75,
+      "max": 153
+    },
+    "criterion": {
+      "thresholdMs": 2000,
+      "p95Ms": 16,
+      "met": true
+    }
+  }
+}

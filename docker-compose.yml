@@ -1,23 +1,66 @@
+# Whole platform for a demonstration or the acceptance tests (lot 9, D81): database, API, administration.
+#   copy .env.example .env      (then choose POSTGRES_PASSWORD)
+#   docker compose up -d --build
+#   administration: http://localhost:3000   API: http://localhost:5080/api/v1/health
+# The mobile app runs on its own (flutter run, docs/guide-essai.md section 4) against http://localhost:5080/api/v1.
+# For the day-to-day development, backend/docker-compose.yml starts the database only.
+name: servnova-stack
+
 services:
   db:
-    image: postgres:17
+    image: postgres:17-alpine
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: servnova
+      POSTGRES_USER: servnova
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    # No port on the host: only the API reaches the database.
     volumes:
-      - dbdata:/var/lib/postgresql/data
+      - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U servnova -d servnova"]
       interval: 5s
       timeout: 3s
-      retries: 10
-  mailpit:
-    image: axllent/mailpit
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # A test environment, not Production: SMS codes are written in the API log (D48) and the
+      # demonstration accounts are loaded (D74). Production needs the keys of backend/.env.example.
+      ASPNETCORE_ENVIRONMENT: Staging
+      # GSS Encryption Mode=Disable: no Kerberos in the container (avoids a libgssapi warning at each connection).
+      ConnectionStrings__Default: Host=db;Port=5432;Database=servnova;Username=servnova;Password=${POSTGRES_PASSWORD};GSS Encryption Mode=Disable
+      Seed__OnStartup: "true"
+      Seed__Demo: ${SEED_DEMO:-true}
+      Cors__AllowedOrigins__0: http://localhost:${ADMIN_PORT:-3000}
+      Cors__AllowedOrigins__1: http://localhost:8080
+      RateLimiting__Strict__PermitLimit: ${STRICT_PERMIT_LIMIT:-30}
+      # The load test (backend/tests/Load) sends everything from one address: raise it for that run only.
+      RateLimiting__Global__PermitLimit: ${GLOBAL_PERMIT_LIMIT:-100}
+      OpenApi__Enabled: "true"
     ports:
-      - "1025:1025"
-      - "8025:8025"
+      - "127.0.0.1:${API_PORT:-5080}:8080"
+    volumes:
+      - files:/data/files
+
+  admin:
+    build:
+      context: apps/admin-web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:${API_PORT:-5080}/api/v1
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-3000}:3000"
+
 volumes:
-  dbdata:
+  db:
+  files:

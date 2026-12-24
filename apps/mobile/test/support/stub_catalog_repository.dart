@@ -4,6 +4,7 @@ import 'package:servnova_mobile/core/format/money.dart';
 import 'package:servnova_mobile/features/catalog/data/catalog_repository.dart';
 import 'package:servnova_mobile/features/catalog/domain/attribute_definition.dart';
 import 'package:servnova_mobile/features/catalog/domain/enums.dart';
+import 'package:servnova_mobile/features/catalog/domain/map_pin.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_models.dart';
 import 'package:servnova_mobile/features/catalog/domain/offer_search_query.dart';
 import 'package:servnova_mobile/features/catalog/domain/public_profile.dart';
@@ -66,6 +67,19 @@ class StubCatalogRepository implements CatalogRepository {
   final List<String> fetchedOffers = [];
 
   final List<OfferSearchQuery> queries = [];
+
+  /// EP-036: answers with [pins] (or throws [pinsError]); records each bbox and category.
+  List<MapPin> pins = const [];
+  Object? pinsError;
+  final List<({String bbox, String? categoryId})> mapCalls = [];
+
+  @override
+  Future<List<MapPin>> fetchMapPins(MapBounds bounds, {String? categoryId}) async {
+    mapCalls.add((bbox: bounds.bbox, categoryId: categoryId));
+    if (pinsError != null) throw pinsError!;
+    return pins;
+  }
+
   int categoriesCalls = 0;
 
   @override

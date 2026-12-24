@@ -3,10 +3,12 @@
 Marketplace de mise en relation entre clients et prestataires de services (marché d'ancrage : Congo, zone CEMAC ; extension prévue).
 
 ## Pour démarrer
-1. Copier `.env.example` en `.env` et ajuster les valeurs.
-2. `docker compose up -d` (PostgreSQL 17 et Mailpit pour les e-mails de test).
-3. Suivre `docs/plan-S1.md`, tâche T0, pour créer la solution .NET.
-4. Lancer les tests : `dotnet test backend`.
+1. Copier `.env.example` en `.env` et choisir `POSTGRES_PASSWORD`.
+2. `docker compose up -d --build` : PostgreSQL 17, l'API (http://localhost:5080) et l'administration
+   (http://localhost:3000), avec les comptes de démonstration (D81).
+3. Développer : `docs/guide-essai.md` (API en profil `dev`, administration, application Flutter) et
+   `docs/depannage.md` en cas de souci.
+4. Lancer les tests : `dotnet test backend` (Docker requis). Recette : `docs/recette.md`.
 
 ## Documents de référence (ordre de priorité)
 1. `docs/reference/data-dictionary.xlsx` : schéma des données.

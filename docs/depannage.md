@@ -128,3 +128,13 @@ client voit un autre code. En Production, l'API refuse de démarrer sans `Delive
 saisie du livreur, ou relire le code (il suffit de rouvrir la prestation). Pour un code stable, fixer
 la clé dans `backend/.env` ou les secrets : `Deliveries__CodeKey=<base64 de 32 octets>` (en
 PowerShell : `[Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))`).
+
+## P-10 : `docker compose up` à la racine échoue (port déjà pris ou mot de passe refusé)
+**Cause** : la pile complète (lot 9) publie l'API sur 5080 et l'administration sur 3000 ; l'API du
+profil `dev` ou `npm run dev` utilisent les mêmes ports. Un mot de passe changé dans `.env` après le
+premier lancement est refusé : la base garde celui de sa création.
+**Solution** : arrêter l'API `dev` et l'administration lancée à la main, ou changer `API_PORT` et
+`ADMIN_PORT` dans `.env` (l'adresse de l'API de l'administration suit `API_PORT` à la construction :
+relancer avec `--build`). Pour un nouveau mot de passe : `docker compose down -v` (efface la base de
+la pile, pas celle du dossier `backend`), puis `docker compose up -d --build`.
+

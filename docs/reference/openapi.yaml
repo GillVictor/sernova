@@ -1576,14 +1576,20 @@ paths:
       x-useCase: UC04
       x-tranche: S2 Catalogue
       x-access: Public
-      description: 'Entrée : bbox, categoryId?, coverageOnly?. Réponse : 200 pin[{providerId, quartierPoint, offerCount}].
-        Notes : Un marqueur par prestataire ; niveau quartier'
+      description: 'Entrée : bbox (minLng,minLat,maxLng,maxLat), categoryId?, coverageOnly? (sans effet : pas de lieu de référence).
+        Réponse : 200 mapPin[] (500 au plus). Notes : Un marqueur par prestataire ayant une offre valable ; point de son quartier,
+        ou de sa ville sans quartier ; jamais d''adresse (D80)'
       parameters:
       - name: bbox
         in: query
         required: true
         schema:
           type: string
+          enum:
+          - minLng
+          - minLat
+          - maxLng
+          - maxLat
       - name: categoryId
         in: query
         required: false
@@ -1594,17 +1600,25 @@ paths:
         in: query
         required: false
         schema:
-          type: boolean
+          type: string
+          enum:
+          - 'sans effet : pas de lieu de référence'
       security: []
       responses:
         '200':
-          description: 200 pin[{providerId, quartierPoint, offerCount}]
+          description: 200 mapPin[] (500 au plus)
           content:
             application/json:
               schema:
-                type: object
-                description: 200 pin[{providerId, quartierPoint, offerCount}]
-                x-schema-status: indicative
+                type: array
+                items:
+                  $ref: '#/components/schemas/mapPin'
+        '422':
+          description: 'Codes : VALIDATION_FAILED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /requests:
     post:
       operationId: postRequests
@@ -7286,6 +7300,48 @@ components:
         updatedAt:
           type: string
           format: date-time
+    mapPin:
+      type: object
+      required:
+      - providerId
+      - businessName
+      - level
+      - rating
+      - reviewCount
+      - city
+      - quartier
+      - quartierPoint
+      - offerCount
+      properties:
+        providerId:
+          type: string
+          format: uuid
+        businessName:
+          type: string
+          description: Nom commercial
+        level:
+          $ref: '#/components/schemas/Niveau'
+        rating:
+          type:
+          - number
+          - 'null'
+          description: Moyenne des avis publiés
+        reviewCount:
+          type: integer
+        city:
+          type:
+          - string
+          - 'null'
+        quartier:
+          type:
+          - string
+          - 'null'
+        quartierPoint:
+          type: object
+          description: 'object : {lat, lng} en degrés : point de la localité déclarée (quartier ou ville), pas du domicile'
+        offerCount:
+          type: integer
+          description: Offres valables du prestataire
     PageOf_adminPrestation:
       type: object
       required:

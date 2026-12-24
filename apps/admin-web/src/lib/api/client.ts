@@ -246,12 +246,25 @@ export interface ApiClientOptions {
   baseUrl: string;
   /**
    * Refuse to send anything over a non-HTTPS URL (the contract says HTTPS only).
-   * Defaults to true in production builds; local development may use http.
+   * Defaults to true in production builds: https, or http on this machine only (isSafeOrigin).
    */
   requireHttps?: boolean;
   fetchImpl?: Fetch;
   /** Called when a refresh fails: the session is over. */
   onSessionLost?: () => void;
+}
+
+/**
+ * https, or http on this machine only (localhost, 127.0.0.1, ::1): the requests never leave it. Same rule as
+ * the API's allowed origins (Cors:AllowedOrigins); it lets the whole platform run locally (docker-compose.yml).
+ */
+export function isSafeOrigin(baseUrl: string): boolean {
+  try {
+    const url = new URL(baseUrl);
+    return url.protocol === "https:" || (url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname));
+  } catch {
+    return false;
+  }
 }
 
 export class ApiClient {
@@ -459,7 +472,7 @@ export class ApiClient {
   ): Promise<T> {
     const { body, auth = false, retry = true, params = {}, query = {} } = opts;
     // Fail closed: never send credentials or tokens over plain HTTP or to an unset URL.
-    if (!this.baseUrl || (this.requireHttps && !this.baseUrl.startsWith("https://"))) {
+    if (!this.baseUrl || (this.requireHttps && !isSafeOrigin(this.baseUrl))) {
       throw new ConfigError();
     }
     if (auth && !this.tokens) throw new ApiError(401, "UNAUTHENTICATED");

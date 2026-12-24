@@ -6,6 +6,7 @@ using ServNova.Api.Logging;
 using ServNova.Api.OpenApi;
 using ServNova.Api.Persistence;
 using ServNova.Api.RateLimiting;
+using ServNova.Api.Security;
 using ServNova.Api.Startup;
 using ServNova.Modules.Accounts;
 using ServNova.Modules.Catalog;
@@ -15,6 +16,7 @@ using ServNova.SharedKernel;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServNovaLogging();
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false); // no product banner (OWASP review, D82)
 builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
     .AddApplicationPart(typeof(AccountsModule).Assembly)
     .AddApplicationPart(typeof(CatalogModule).Assembly)
@@ -61,6 +63,7 @@ app.Services.GetRequiredService<ServNova.Platform.Files.FileLinks>(); // Files__
 await Commands.RunStartupTasksAsync(app);
 
 app.UseServNovaRequestLogging(); // first: every later line carries the TraceId
+app.UseServNovaSecurityHeaders(); // on every answer, errors included
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors(); // before the rate limiter: a preflight must not use up the quota

@@ -13,6 +13,7 @@ class ApiRoutes {
   static const categories = '/categories'; // EP-021
   static const locations = '/locations'; // EP-023
   static const offers = '/offers'; // EP-035
+  static const offersMap = '/offers/map'; // EP-036
   static const me = '/users/me'; // EP-009
   static const activateProvider = '/users/me/provider'; // EP-011
   static const myProvider = '/providers/me'; // EP-014 (read), EP-015 (update)
@@ -65,5 +66,4 @@ class ApiRoutes {
   static const availableDeliveries = '/deliveries/available'; // EP-099
   static const myDeliveries = '/deliveries/mine'; // EP-128
   static String deliveryAction(String id, String action) => '/deliveries/${Uri.encodeComponent(id)}/$action'; // EP-100 to EP-103
-  // EP-036 GET /offers/map comes with the map task.
 }

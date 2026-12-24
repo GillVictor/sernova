@@ -2,6 +2,7 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/format/money.dart';
 import '../domain/enums.dart';
 import '../domain/attribute_definition.dart';
+import '../domain/map_pin.dart';
 import '../domain/offer_models.dart';
 import '../domain/offer_search_query.dart';
 import '../domain/public_profile.dart';
@@ -38,6 +39,18 @@ class FakeCatalogRepository implements CatalogRepository {
           quartier: quartier,
         ),
       );
+
+  @override
+  Future<List<MapPin>> fetchMapPins(MapBounds bounds, {String? categoryId}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    // Brazzaville and two of its quartiers (points of the seed's localities).
+    const points = [(-4.2634, 15.2429), (-4.2767, 15.2836), (-4.2500, 15.2600)];
+    return [
+      for (var i = 0; i < _all.length && i < points.length; i++)
+        if (points[i].$1 >= bounds.south && points[i].$1 <= bounds.north && points[i].$2 >= bounds.west && points[i].$2 <= bounds.east)
+          MapPin(provider: _all[i].provider, lat: points[i].$1, lng: points[i].$2, offerCount: i + 1),
+    ];
+  }
 
   @override
   Future<OfferSearchPage> searchOffers(OfferSearchQuery query) async {
