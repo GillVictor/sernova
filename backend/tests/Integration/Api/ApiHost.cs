@@ -57,6 +57,7 @@ public sealed class ApiHost : WebApplicationFactory<Program>
         builder.UseSetting("Cors:AllowedOrigins:0", "https://admin.servnova.test");
         builder.UseSetting("Files:Root", FilesRoot);
         builder.UseSetting("Files:MaxBytes", "100000");
+        builder.UseSetting("ScheduledTasks:Enabled", "false"); // the tests run the tasks themselves (RunTasksAsync)
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<TimeProvider>();
@@ -101,6 +102,15 @@ public sealed class ApiHost : WebApplicationFactory<Program>
     }
 
     public HttpClient Authorized(Session session) => Authorized(session.Tokens.AccessToken);
+
+    /// <summary>Signs in again (after <see cref="Clock"/> moved past the 15 min access token) and returns a client.</summary>
+    public async Task<HttpClient> SignInAsync(Session session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        var login = await CreateClient().PostAsJsonAsync("/api/v1/auth/login", new { phone = session.Phone, password = Password });
+        login.EnsureSuccessStatusCode();
+        return Authorized((await login.Content.ReadFromJsonAsync<TokenPair>(Json))!.AccessToken);
+    }
 
     /// <summary>Id of a seeded category, by its path ("Services à domicile/Couture et retouches").</summary>
     public async Task<Guid> CategoryAsync(string path)
@@ -151,6 +161,9 @@ public sealed class ApiHost : WebApplicationFactory<Program>
         await db.SaveChangesAsync();
         Services.GetRequiredService<AccountCache>().Invalidate(session.UserId); // the sign-up already cached "no permission"
     }
+
+    /// <summary>Runs every scheduled task once, at the time of <see cref="Clock"/>.</summary>
+    public Task RunTasksAsync() => Services.GetRequiredService<ServNova.Api.Startup.ScheduledTaskRunner>().RunOnceAsync(CancellationToken.None);
 
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 }

@@ -59,7 +59,9 @@ class ApiClient {
   Future<Object?> getJson(String path, {Map<String, String> query = const {}}) =>
       _send('GET', path, query: query);
 
-  Future<Object?> postJson(String path, {Object? body}) => _send('POST', path, body: body);
+  /// [headers] carries e.g. `Idempotency-Key` (EP-051) or `If-Match`.
+  Future<Object?> postJson(String path, {Object? body, Map<String, String> headers = const {}}) =>
+      _send('POST', path, body: body, headers: headers);
 
   Future<Object?> patchJson(String path, {Object? body}) => _send('PATCH', path, body: body);
 
@@ -80,15 +82,16 @@ class ApiClient {
     Map<String, String> query = const {},
     Object? body,
     FileUpload? upload,
+    Map<String, String> headers = const {},
   }) async {
     final hadToken = ((await accessToken?.call()) ?? '').isNotEmpty;
     try {
-      return await _sendOnce(method, path, query: query, body: body, upload: upload);
+      return await _sendOnce(method, path, query: query, body: body, upload: upload, headers: headers);
     } on ApiException catch (e) {
       final renew = onUnauthorized;
       if (e.status != 401 || !hadToken || renew == null || path.startsWith('/auth/')) rethrow;
       if (!await renew()) rethrow;
-      return _sendOnce(method, path, query: query, body: body, upload: upload);
+      return _sendOnce(method, path, query: query, body: body, upload: upload, headers: headers);
     }
   }
 
@@ -98,6 +101,7 @@ class ApiClient {
     Map<String, String> query = const {},
     Object? body,
     FileUpload? upload,
+    Map<String, String> headers = const {},
   }) async {
     final uri = _baseUrl.replace(
       path: '${_baseUrl.path}$path',
@@ -121,6 +125,7 @@ class ApiClient {
       }
       req = json;
     }
+    req.headers.addAll(headers);
     req.headers['Accept'] = 'application/json';
     req.headers['Accept-Language'] = 'fr';
     final token = await accessToken?.call();

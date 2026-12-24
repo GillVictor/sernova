@@ -1,0 +1,477 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/api/api_failure.dart';
+import '../../../core/files/picked_file.dart';
+import '../../../core/format/date_time.dart';
+import '../../../core/l10n/strings.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/sheet_frame.dart';
+import '../data/order_repository.dart';
+import '../domain/order_models.dart';
+import 'order_widgets.dart';
+import 'status_ui.dart';
+
+/// Follow-up of a prestation (EP-066 to EP-069, EP-118 to EP-120; mockups D11
+/// and D16): status steps, frozen terms, evidence, history, and the actions
+/// the reader's role allows in the current status.
+class PrestationPage extends StatefulWidget {
+  const PrestationPage({
+    super.key,
+    required this.orders,
+    required this.prestationId,
+    this.files,
+    this.now = DateTime.now,
+    this.disputeWindowHours = 72,
+  });
+
+  final OrderRepository orders;
+  final String prestationId;
+
+  /// File chooser for evidence files; null hides the "Fichier" choice.
+  final FileSource? files;
+  final DateTime Function() now;
+
+  /// `delaiContestation`, shown in the provider's hint (the server enforces it).
+  final int disputeWindowHours;
+
+  @override
+  State<PrestationPage> createState() => _PrestationPageState();
+}
+
+class _PrestationPageState extends State<PrestationPage> {
+  Prestation? _p;
+  List<HistoryLine> _history = const [];
+  List<Evidence> _evidence = const [];
+  ApiFailure? _failure;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() => _failure = null);
+    try {
+      final results = await Future.wait([
+        widget.orders.getPrestation(widget.prestationId),
+        widget.orders.history(widget.prestationId),
+        widget.orders.evidence(widget.prestationId),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _p = results[0] as Prestation;
+        _history = results[1] as List<HistoryLine>;
+        _evidence = results[2] as List<Evidence>;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _failure = ApiFailure.from(e));
+    }
+  }
+
+  Future<void> _act(PrestationAction action) async {
+    String? reason;
+    if (action.needsReason) {
+      reason = await askReason(
+          context, Strings.t(action == PrestationAction.revoke ? 'orders.reason.revokeTitle' : 'orders.reason.refuseTitle'));
+      if (reason == null) return;
+    }
+    if (_busy || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await widget.orders.act(widget.prestationId, action, reason: reason);
+      if (mounted) showDone(context, Strings.t('orders.prestation.done.${action.name}'));
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _load();
+    }
+  }
+
+  Future<void> _addEvidence() async {
+    final added = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => EvidenceSheet(orders: widget.orders, prestationId: widget.prestationId, files: widget.files),
+    );
+    if (added == true && mounted) {
+      showDone(context, Strings.t('orders.prestation.done.evidence'));
+      await _load();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _p;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(title: Text(Strings.t('orders.prestation.title'))),
+      body: p != null
+          ? RefreshIndicator(onRefresh: _load, child: _body(context, p))
+          : _failure != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text(Strings.error(_failure!.code), textAlign: TextAlign.center),
+                      const SizedBox(height: 16),
+                      FilledButton(onPressed: _load, child: Text(Strings.t('common.retry'))),
+                    ]),
+                  ),
+                )
+              : const Center(child: CircularProgressIndicator()),
+      bottomNavigationBar: p == null ? null : _actions(p),
+    );
+  }
+
+  bool _acceptsEvidence(Prestation p) => switch (p.status) {
+        TransactionStatus.scheduled || TransactionStatus.inProgress || TransactionStatus.completed || TransactionStatus.disputed => true,
+        _ => false,
+      };
+
+  String? _info(Prestation p) {
+    String date(DateTime? d) => d == null ? '' : formatDateTime(d);
+    return switch (p.status) {
+      TransactionStatus.awaitingTerms => Strings.t(
+          p.isClient ? 'orders.prestation.info.awaitingTermsClient' : 'orders.prestation.info.awaitingTermsProvider',
+          params: {'date': date(p.termsDeadline)}),
+      TransactionStatus.scheduled => p.isProvider
+          ? Strings.t('orders.prestation.info.scheduledProvider', params: {
+              'deposit': (p.terms.deposit?.amount ?? 0) > 0 ? Strings.t('orders.prestation.info.depositNote') : '',
+            })
+          : Strings.t('orders.prestation.info.scheduledClient'),
+      TransactionStatus.inProgress => p.isProvider
+          ? Strings.t('orders.prestation.info.inProgressProvider', params: {'hours': widget.disputeWindowHours})
+          : Strings.t('orders.prestation.info.inProgressClient'),
+      TransactionStatus.completed => Strings.t(
+          p.isClient ? 'orders.prestation.info.completedClient' : 'orders.prestation.info.completedProvider',
+          params: {'date': date(p.validationDeadline)}),
+      TransactionStatus.validated => Strings.t('orders.prestation.info.validated'),
+      TransactionStatus.revoked => Strings.t('orders.prestation.info.revoked'),
+      _ => null,
+    };
+  }
+
+  Widget _body(BuildContext context, Prestation p) {
+    final t = Theme.of(context).textTheme;
+    final terms = p.terms;
+    final info = _info(p);
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+      OrderCard(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(p.title, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                [
+                  p.reference,
+                  if (p.counterpartName != null)
+                    Strings.t(p.isProvider ? 'orders.list.client' : 'orders.list.provider', params: {'name': p.counterpartName!}),
+                ].join(' · '),
+                style: t.bodyMedium?.copyWith(color: AppColors.muted),
+              ),
+            ]),
+          ),
+          StatusPill(p.status),
+        ]),
+        const SizedBox(height: 14),
+        _Steps(status: p.status),
+      ]),
+      if (info != null) InfoBox(info, warning: p.status == TransactionStatus.awaitingTerms && p.isClient),
+      OrderCard(
+        title: Strings.t('orders.prestation.terms'),
+        trailing: Text(Strings.t('orders.prestation.frozen'), style: const TextStyle(color: AppColors.muted)),
+        children: [
+          KeyValueRow(Strings.t('orders.prestation.price'), terms.price.format(), strong: true),
+          if (terms.deposit != null) KeyValueRow(Strings.t('orders.prestation.deposit'), terms.deposit!.format()),
+          if (terms.delay != null && terms.delay!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.delay'), terms.delay!),
+          if (terms.startsAt != null) KeyValueRow(Strings.t('orders.prestation.start'), formatDateTime(terms.startsAt!)),
+          if (terms.place != null && terms.place!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.place'), terms.place!),
+          if (terms.deliveryFee != null) KeyValueRow(Strings.t('orders.prestation.deliveryFee'), terms.deliveryFee!.format()),
+          if (p.isProvider && terms.commissionRate != null)
+            KeyValueRow(Strings.t('orders.prestation.commission'),
+                Strings.t('orders.prestation.commissionValue', params: {'rate': terms.commissionRate!})),
+          const SizedBox(height: 6),
+          Text(terms.description, style: t.bodyLarge),
+          const SizedBox(height: 8),
+          Text(Strings.t('orders.prestation.frozenNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
+        ],
+      ),
+      OrderCard(
+        title: Strings.t('orders.prestation.evidence'),
+        trailing: Text('${_evidence.length}', style: const TextStyle(color: AppColors.muted)),
+        children: [
+          if (_evidence.isEmpty)
+            Text(Strings.t('orders.prestation.evidenceEmpty'), style: const TextStyle(color: AppColors.muted)),
+          for (final e in _evidence)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: AppColors.iconBubble,
+                child: Icon(e.type == EvidenceType.link ? Icons.link : Icons.insert_drive_file_outlined, color: AppColors.primary),
+              ),
+              title: Text((e.description ?? '').isNotEmpty
+                  ? e.description!
+                  : e.url ?? Strings.t('orders.evidence.types.${e.type.name}')),
+              isThreeLine: e.url != null && (e.description ?? '').isNotEmpty,
+              subtitle: Text([
+                if (e.url != null && (e.description ?? '').isNotEmpty) e.url!,
+                Strings.t('orders.evidence.types.${e.type.name}'),
+                Strings.t('orders.prestation.actor.${e.author}'),
+                formatDateTime(e.createdAt),
+              ].join(' · ')),
+            ),
+          if (_acceptsEvidence(p)) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('prestation-add-evidence'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              onPressed: _busy ? null : _addEvidence,
+              child: Text(Strings.t('orders.prestation.addEvidence')),
+            ),
+            const SizedBox(height: 4),
+            Center(child: Text(Strings.t('orders.prestation.evidenceTypes'), style: t.bodySmall?.copyWith(color: AppColors.muted))),
+          ],
+        ],
+      ),
+      OrderCard(title: Strings.t('orders.prestation.history'), children: [
+        if (_history.isEmpty) Text(Strings.t('orders.prestation.historyEmpty'), style: const TextStyle(color: AppColors.muted)),
+        for (final h in _history.reversed)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Icon(Icons.circle, size: 10, color: h == _history.last ? AppColors.primary : AppColors.muted),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_event(h.to), style: t.bodyLarge),
+                  Text('${formatDateTime(h.at)} · ${Strings.t('orders.prestation.actor.${h.actor}')}',
+                      style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                  if (h.reason != null && h.reason!.isNotEmpty) Text('« ${h.reason!} »', style: t.bodySmall),
+                ]),
+              ),
+            ]),
+          ),
+      ]),
+    ]);
+  }
+
+  String _event(String status) {
+    final key = 'orders.prestation.event.$status';
+    final text = Strings.t(key);
+    return text == key ? status : text;
+  }
+
+  Widget? _actions(Prestation p) {
+    Widget primary(String key, PrestationAction a) => FilledButton(
+          key: Key('prestation-${a.name}'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+          onPressed: _busy ? null : () => _act(a),
+          child: Text(Strings.t(key)),
+        );
+    Widget secondary(String key, PrestationAction a) => OutlinedButton(
+          key: Key('prestation-${a.name}'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56), shape: const StadiumBorder()),
+          onPressed: _busy ? null : () => _act(a),
+          child: Text(Strings.t(key)),
+        );
+    final client = p.isClient;
+    final List<Widget> buttons = switch (p.status) {
+      TransactionStatus.awaitingTerms when client => [
+          secondary('orders.prestation.refuseTerms', PrestationAction.refuseTerms),
+          primary('orders.prestation.acceptTerms', PrestationAction.acceptTerms),
+        ],
+      TransactionStatus.scheduled when !client => [
+          secondary('orders.prestation.revoke', PrestationAction.revoke),
+          primary('orders.prestation.start', PrestationAction.start),
+        ],
+      TransactionStatus.inProgress when !client => [
+          secondary('orders.prestation.revoke', PrestationAction.revoke),
+          primary('orders.prestation.complete', PrestationAction.complete),
+        ],
+      TransactionStatus.scheduled || TransactionStatus.inProgress => [
+          secondary('orders.prestation.revoke', PrestationAction.revoke),
+        ],
+      TransactionStatus.completed when client => [primary('orders.prestation.validate', PrestationAction.validate)],
+      _ => const [],
+    };
+    if (buttons.isEmpty) return null;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        child: Row(children: [
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(flex: i == buttons.length - 1 && buttons.length > 1 ? 2 : 1, child: buttons[i]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// Steps of the mockup: À valider, Planifiée, En cours, Terminée, Validée.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.status});
+  final TransactionStatus status;
+
+  static const _order = [
+    TransactionStatus.awaitingTerms,
+    TransactionStatus.scheduled,
+    TransactionStatus.inProgress,
+    TransactionStatus.completed,
+    TransactionStatus.validated,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final reached = _order.indexOf(status == TransactionStatus.disputed ? TransactionStatus.completed : status);
+    final t = Theme.of(context).textTheme;
+    return Row(children: [
+      for (var i = 0; i < _order.length; i++)
+        Expanded(
+          child: Column(children: [
+            CircleAvatar(
+              radius: 13,
+              backgroundColor: i <= reached ? AppColors.primary : AppColors.iconBubble,
+              child: i < reached || (i == reached && status == TransactionStatus.validated)
+                  ? const Icon(Icons.check, size: 16, color: Colors.white)
+                  : Text('${i + 1}', style: t.labelMedium?.copyWith(color: i <= reached ? Colors.white : AppColors.muted)),
+            ),
+            const SizedBox(height: 4),
+            Text(Strings.t('orders.prestation.steps.${_order[i].name}'),
+                textAlign: TextAlign.center,
+                style: t.labelSmall?.copyWith(
+                    fontWeight: i == reached ? FontWeight.w800 : FontWeight.w500,
+                    color: i <= reached ? AppColors.ink : AppColors.muted)),
+          ]),
+        ),
+    ]);
+  }
+}
+
+/// Adding an evidence (EP-063): an https link, or a file of the user's own.
+class EvidenceSheet extends StatefulWidget {
+  const EvidenceSheet({super.key, required this.orders, required this.prestationId, this.files});
+  final OrderRepository orders;
+  final String prestationId;
+  final FileSource? files;
+
+  @override
+  State<EvidenceSheet> createState() => _EvidenceSheetState();
+}
+
+class _EvidenceSheetState extends State<EvidenceSheet> {
+  bool _link = true;
+  final _url = TextEditingController();
+  final _description = TextEditingController();
+  EvidenceType _type = EvidenceType.photo;
+  PickedFile? _file;
+  String? _error;
+  bool _sending = false;
+
+  @override
+  void dispose() {
+    _url.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    final f = await widget.files?.pick();
+    if (f != null && mounted) setState(() => _file = f);
+  }
+
+  Future<void> _send() async {
+    if (_link && !_url.text.trim().startsWith('https://')) {
+      setState(() => _error = Strings.t('orders.evidence.urlInvalid'));
+      return;
+    }
+    if (!_link && _file == null) {
+      setState(() => _error = Strings.t('orders.evidence.noFile'));
+      return;
+    }
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
+    try {
+      if (_link) {
+        await widget.orders.addLinkEvidence(widget.prestationId, url: _url.text, description: _description.text);
+      } else {
+        await widget.orders.addFileEvidence(widget.prestationId, type: _type, file: _file!, description: _description.text);
+      }
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      final f = ApiFailure.from(e);
+      if (mounted) setState(() => _error = Strings.error(f.code, retryAfterSeconds: f.retryAfterSeconds));
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SheetFrame(
+          title: Strings.t('orders.evidence.title'),
+          help: Strings.t('orders.evidence.help'),
+          child: ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(20, 0, 20, 20), children: [
+            if (widget.files != null)
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(value: true, label: Text(Strings.t('orders.evidence.link')), icon: const Icon(Icons.link)),
+                  ButtonSegment(value: false, label: Text(Strings.t('orders.evidence.file')), icon: const Icon(Icons.attach_file)),
+                ],
+                selected: {_link},
+                onSelectionChanged: (s) => setState(() => _link = s.first),
+              ),
+            const SizedBox(height: 12),
+            if (_link)
+              TextField(
+                key: const Key('evidence-url'),
+                controller: _url,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(labelText: Strings.t('orders.evidence.url')),
+              )
+            else ...[
+              Wrap(spacing: 8, children: [
+                for (final t in const [EvidenceType.photo, EvidenceType.document, EvidenceType.deliverable])
+                  ChoiceChip(
+                    label: Text(Strings.t('orders.evidence.types.${t.name}')),
+                    selected: _type == t,
+                    onSelected: (_) => setState(() => _type = t),
+                  ),
+              ]),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const Key('evidence-pick'),
+                onPressed: _pick,
+                icon: const Icon(Icons.upload_file),
+                label: Text(_file?.name ?? Strings.t('orders.evidence.pickFile')),
+              ),
+            ],
+            const SizedBox(height: 10),
+            TextField(
+              key: const Key('evidence-description'),
+              controller: _description,
+              maxLength: 300,
+              decoration: InputDecoration(labelText: Strings.t('orders.evidence.description')),
+            ),
+            if (_error != null) InfoBox(_error!, warning: true),
+            FilledButton(
+              key: const Key('evidence-send'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              onPressed: _sending ? null : _send,
+              child: Text(Strings.t('orders.evidence.send')),
+            ),
+          ]),
+        ),
+      );
+}

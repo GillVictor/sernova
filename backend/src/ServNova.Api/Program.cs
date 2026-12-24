@@ -20,6 +20,8 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>
     .AddApplicationPart(typeof(CatalogModule).Assembly)
     .AddApplicationPart(typeof(PlatformModule).Assembly)
     .AddApplicationPart(typeof(ServNova.Modules.Notifications.NotificationsModule).Assembly)
+    .AddApplicationPart(typeof(ServNova.Modules.Transactions.TransactionsModule).Assembly)
+    .AddApplicationPart(typeof(ServNova.Modules.Matching.MatchingModule).Assembly)
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()); // enumerations by name, as in the contract
@@ -29,6 +31,8 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>
 builder.Services.AddValidatorsFromAssembly(typeof(AccountsModule).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(CatalogModule).Assembly);
 builder.Services.AddValidatorsFromAssembly(typeof(PlatformModule).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(ServNova.Modules.Transactions.TransactionsModule).Assembly);
+builder.Services.AddValidatorsFromAssembly(typeof(ServNova.Modules.Matching.MatchingModule).Assembly);
 builder.Services.AddExceptionHandler<DomainExceptionHandler>(); // business refusals first
 builder.Services.AddExceptionHandler<UnhandledExceptionHandler>();
 builder.Services.AddProblemDetails(options => options.CustomizeProblemDetails = ProblemDetailsSetup.Customize);
@@ -40,6 +44,10 @@ builder.Services.AddPlatformModule(builder.Configuration);
 builder.Services.AddAccountsModule(builder.Configuration);
 builder.Services.AddCatalogModule();
 ServNova.Modules.Notifications.NotificationsModule.AddNotificationsModule(builder.Services);
+ServNova.Modules.Transactions.TransactionsModule.AddTransactionsModule(builder.Services);
+ServNova.Modules.Matching.MatchingModule.AddMatchingModule(builder.Services);
+builder.Services.AddSingleton<ServNova.Api.Startup.ScheduledTaskRunner>();
+builder.Services.AddHostedService(p => p.GetRequiredService<ServNova.Api.Startup.ScheduledTaskRunner>());
 
 var app = builder.Build();
 

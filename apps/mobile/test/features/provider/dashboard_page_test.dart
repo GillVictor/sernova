@@ -55,7 +55,7 @@ void main() {
 
     expect(find.text('Tableau de bord'), findsOneWidget);
     expect(find.text('Jean M. · Prestataire'), findsOneWidget);
-    expect(find.text('Commandes en cours'), findsOneWidget);
+    expect(find.text('Prestations en cours'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
     expect(find.text('96 %'), findsOneWidget);
@@ -65,16 +65,13 @@ void main() {
     expect(find.text('Taux'), findsOneWidget);
   });
 
-  testWidgets('lists the recent orders with reference, client and status', (tester) async {
+  testWidgets('lists the orders waiting for an answer with reference, client and status', (tester) async {
     await pumpDashboard(tester, withNotification());
 
-    expect(find.text('4 récentes'), findsOneWidget);
+    expect(find.text('4 en attente'), findsOneWidget);
     expect(find.textContaining('Création de site vitrine'), findsOneWidget);
     expect(find.text('Client : Marie L.'), findsOneWidget);
-    expect(find.text('En attente'), findsOneWidget);
-    expect(find.text('En cours'), findsOneWidget);
-    expect(find.text('Acceptée'), findsOneWidget);
-    expect(find.text('Terminée'), findsOneWidget);
+    expect(find.text('En attente'), findsNWidgets(4));
   });
 
   testWidgets('notifications show a relative time and can be marked as read', (tester) async {

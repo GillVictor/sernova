@@ -1,5 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- D64: EF Core abstractions only; the mappings and the PostgreSQL provider stay in ServNova.Persistence. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="FluentValidation" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\ServNova.SharedKernel\ServNova.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\ServNova.Platform\ServNova.Platform.csproj" />
+    <ProjectReference Include="..\Notifications\ServNova.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\Accounts\ServNova.Modules.Accounts.csproj" />
+    <ProjectReference Include="..\Catalog\ServNova.Modules.Catalog.csproj" />
   </ItemGroup>
 </Project>

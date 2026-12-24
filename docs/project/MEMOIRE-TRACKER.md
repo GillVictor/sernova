@@ -34,3 +34,5 @@ Le mémoire n'est pas modifié avant le dépôt final ; ce registre liste tout c
 | M22 | Ch. 5, tableaux 32 et 33 | Renseigner les statuts réels et les résultats AT-01 à AT-13 à la fin de la réalisation | Recette | À faire |
 | M23 | Ch. 4, § 2.1 et 2.3 | Remplacer « (Texte à insérer ici) » | | À faire |
 | M24 | Ch. 4, architecture (modules) | Le projet transverse `ServNova.Platform` (paramètres de la plateforme, fichiers) s'ajoute aux six modules ; les services d'un prestataire (ProfilCategorie) sont rangés dans le module Catalogue, qui dépend des Comptes. À mentionner si le schéma des modules est détaillé | D64, D65 | À faire |
+| M25 | Ch. 3, diagramme d'états de la prestation et ch. 4, § sécurité | La date de début convenue est une date et une heure ; l'adresse du client n'est visible du prestataire qu'après acceptation ; la création d'une commande exige une clé d'idempotence (D72) | D72 | À faire |
+

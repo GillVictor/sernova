@@ -9,7 +9,8 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Seed__OnStartup": "true",
         "Cors__AllowedOrigins__0": "http://localhost:3000",
-        "Cors__AllowedOrigins__1": "http://localhost:8080"
+        "Cors__AllowedOrigins__1": "http://localhost:8080",
+        "RateLimiting__Strict__PermitLimit": "30"
       }
     }
   }

@@ -22,6 +22,10 @@ namespace ServNova.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("order_number", "matching");
+
+            modelBuilder.HasSequence("prestation_number", "transactions");
+
             modelBuilder.Entity("ServNova.Modules.Accounts.Domain.Country", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1094,6 +1098,132 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Matching.Domain.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("address");
+
+                    b.Property<Guid?>("CancelledBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cancelled_by");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("DesiredStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("desired_start");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("details");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("HandoverMode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("handover_mode");
+
+                    b.Property<Guid?>("LocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("location_id");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("OfferTitle")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("offer_title");
+
+                    b.Property<string>("PlannedPaymentMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("planned_payment_mode");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_orders");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_reference");
+
+                    b.HasIndex("ClientId", "Status")
+                        .HasDatabaseName("ix_orders_client_id_status");
+
+                    b.HasIndex("ProviderId", "Status")
+                        .HasDatabaseName("ix_orders_provider_id_status");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("ix_orders_status_expires_at");
+
+                    b.ToTable("orders", "matching", t =>
+                        {
+                            t.HasCheckConstraint("ck_orders_client_not_provider", "client_id <> provider_id");
+
+                            t.HasCheckConstraint("ck_orders_handover_mode", "handover_mode IN ('RetraitClient', 'LivraisonVendeur', 'LivraisonPlateforme')");
+
+                            t.HasCheckConstraint("ck_orders_planned_payment_mode", "planned_payment_mode IN ('Especes', 'MobileMoney')");
+
+                            t.HasCheckConstraint("ck_orders_status", "status IN ('EnAttente', 'Acceptee', 'Annulee', 'Expiree')");
+                        });
+                });
+
             modelBuilder.Entity("ServNova.Modules.Notifications.Domain.ActionLogEntry", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1224,7 +1354,236 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_notifications_status", "status IN ('EnAttente', 'Envoye', 'Echec')");
 
-                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie')");
+                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Evidence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("link");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_evidence");
+
+                    b.HasIndex("FileId")
+                        .HasDatabaseName("ix_evidence_file_id");
+
+                    b.HasIndex("PrestationId")
+                        .HasDatabaseName("ix_evidence_prestation_id");
+
+                    b.ToTable("evidence", "transactions", t =>
+                        {
+                            t.HasCheckConstraint("ck_evidence_file_or_link", "(file_id IS NOT NULL) <> (link IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_evidence_type", "type IN ('Livrable', 'Photo', 'Document', 'Lien')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Prestation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("origin");
+
+                    b.Property<Guid?>("ProposalId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposal_id");
+
+                    b.Property<Guid>("ProviderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_id");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reference");
+
+                    b.Property<Guid?>("SlotId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("slot_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("character varying(21)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset?>("ValidationDeadline")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("validation_deadline");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_prestations");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_prestations_order_id");
+
+                    b.HasIndex("ProposalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_prestations_proposal_id");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_prestations_reference");
+
+                    b.HasIndex("SlotId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_prestations_slot_id");
+
+                    b.HasIndex("ClientId", "Status")
+                        .HasDatabaseName("ix_prestations_client_id_status");
+
+                    b.HasIndex("ProviderId", "Status")
+                        .HasDatabaseName("ix_prestations_provider_id_status");
+
+                    b.ToTable("prestations", "transactions", t =>
+                        {
+                            t.HasCheckConstraint("ck_prestations_client_not_provider", "client_id <> provider_id");
+
+                            t.HasCheckConstraint("ck_prestations_one_origin", "(order_id IS NOT NULL) <> (proposal_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_prestations_origin", "origin IN ('Commande', 'Proposition')");
+
+                            t.HasCheckConstraint("ck_prestations_status", "status IN ('EnAttenteDeValidation', 'Planifiee', 'EnCours', 'Terminee', 'Validee', 'Contestee', 'Revoquee')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.StatusHistoryEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("From")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("previous_status");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("ObjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("object_id");
+
+                    b.Property<string>("ObjectType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("object_type");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("To")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("new_status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_status_history");
+
+                    b.HasIndex("ObjectId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_status_history_object_id_sequence");
+
+                    b.HasIndex("ObjectType", "ObjectId")
+                        .HasDatabaseName("ix_status_history_object_type_object_id");
+
+                    b.ToTable("status_history", "transactions", t =>
+                        {
+                            t.HasCheckConstraint("ck_status_history_object_type", "object_type IN ('Commande', 'Prestation', 'Paiement', 'Livraison')");
+
+                            t.HasCheckConstraint("ck_status_history_sequence", "sequence >= 1");
                         });
                 });
 
@@ -1295,6 +1654,56 @@ namespace ServNova.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_files_purpose", "purpose IN ('Verification', 'Justificatif', 'PhotoArticle', 'PhotoProfil', 'PieceLitige')");
                         });
+                });
+
+            modelBuilder.Entity("ServNova.Platform.Idempotency.IdempotencyRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .HasColumnName("request_hash")
+                        .IsFixedLength();
+
+                    b.Property<string>("ResponseBody")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("response_body");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("status_code");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_idempotency_records");
+
+                    b.HasIndex("UserId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_idempotency_records_user_id_key");
+
+                    b.ToTable("idempotency_records", "platform");
                 });
 
             modelBuilder.Entity("ServNova.Platform.PlatformParameter", b =>
@@ -1518,6 +1927,145 @@ namespace ServNova.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_provider_services_categories_category_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Matching.Domain.Order", b =>
+                {
+                    b.OwnsMany("ServNova.Modules.Matching.Domain.OrderLine", "Lines", b1 =>
+                        {
+                            b1.Property<Guid>("OrderId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("order_id");
+
+                            b1.Property<Guid>("ItemId")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("uuid")
+                                .HasColumnName("item_id");
+
+                            b1.Property<string>("Designation")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("designation");
+
+                            b1.Property<int>("Quantity")
+                                .HasColumnType("integer")
+                                .HasColumnName("quantity");
+
+                            b1.Property<long>("UnitPrice")
+                                .HasColumnType("bigint")
+                                .HasColumnName("unit_price");
+
+                            b1.HasKey("OrderId", "ItemId")
+                                .HasName("pk_order_lines");
+
+                            b1.ToTable("order_lines", "matching", t =>
+                                {
+                                    t.HasCheckConstraint("ck_order_lines_quantity", "quantity >= 1");
+
+                                    t.HasCheckConstraint("ck_order_lines_unit_price", "unit_price >= 0");
+                                });
+
+                            b1.WithOwner()
+                                .HasForeignKey("OrderId")
+                                .HasConstraintName("fk_order_lines_orders_order_id");
+                        });
+
+                    b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Evidence", b =>
+                {
+                    b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
+                        .WithMany()
+                        .HasForeignKey("PrestationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_evidence_prestations_prestation_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Prestation", b =>
+                {
+                    b.OwnsOne("ServNova.Modules.Transactions.Domain.FrozenTerms", "Terms", b1 =>
+                        {
+                            b1.Property<Guid>("PrestationId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("prestation_id");
+
+                            b1.Property<decimal>("CommissionRate")
+                                .HasPrecision(5, 2)
+                                .HasColumnType("numeric(5,2)")
+                                .HasColumnName("commission_rate");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("character(3)")
+                                .HasColumnName("currency")
+                                .IsFixedLength();
+
+                            b1.Property<string>("Delay")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("delay");
+
+                            b1.Property<long?>("DeliveryFee")
+                                .HasColumnType("bigint")
+                                .HasColumnName("delivery_fee");
+
+                            b1.Property<long?>("Deposit")
+                                .HasColumnType("bigint")
+                                .HasColumnName("deposit");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(2000)
+                                .HasColumnType("character varying(2000)")
+                                .HasColumnName("description");
+
+                            b1.Property<string>("HandoverMode")
+                                .HasMaxLength(30)
+                                .HasColumnType("character varying(30)")
+                                .HasColumnName("handover_mode");
+
+                            b1.Property<string>("Modality")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("modality");
+
+                            b1.Property<string>("Place")
+                                .HasMaxLength(300)
+                                .HasColumnType("character varying(300)")
+                                .HasColumnName("place");
+
+                            b1.Property<long>("Price")
+                                .HasColumnType("bigint")
+                                .HasColumnName("price");
+
+                            b1.Property<DateTimeOffset?>("StartsAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("starts_at");
+
+                            b1.HasKey("PrestationId")
+                                .HasName("pk_frozen_terms");
+
+                            b1.ToTable("frozen_terms", "transactions", t =>
+                                {
+                                    t.HasCheckConstraint("ck_frozen_terms_delivery_fee", "delivery_fee IS NULL OR delivery_fee >= 0");
+
+                                    t.HasCheckConstraint("ck_frozen_terms_deposit", "deposit IS NULL OR (deposit >= 0 AND deposit < price)");
+
+                                    t.HasCheckConstraint("ck_frozen_terms_price", "price >= 0");
+                                });
+
+                            b1.WithOwner()
+                                .HasForeignKey("PrestationId")
+                                .HasConstraintName("fk_frozen_terms_prestations_prestation_id");
+                        });
+
+                    b.Navigation("Terms")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ServNova.Modules.Catalog.Domain.Offer", b =>

@@ -10,5 +10,7 @@ public interface IPlatformDb
 
     DbSet<StoredFile> Files { get; }
 
+    DbSet<Idempotency.IdempotencyRecord> IdempotencyRecords { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

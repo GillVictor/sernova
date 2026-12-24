@@ -10,6 +10,11 @@ import '../features/offers/domain/offer_draft.dart';
 import '../features/offers/presentation/my_offers_page.dart';
 import '../features/offers/presentation/offer_form_page.dart';
 import '../features/offers/presentation/offer_items_page.dart';
+import '../features/orders/domain/order_models.dart';
+import '../features/orders/presentation/order_detail_page.dart';
+import '../features/orders/presentation/order_form_page.dart';
+import '../features/orders/presentation/orders_page.dart';
+import '../features/orders/presentation/prestation_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
 import 'app_role.dart';
@@ -60,7 +65,8 @@ class NavDestination {
 }
 
 /// Offer detail, from which the provider's public profile opens (EP-019);
-/// an offer of that profile opens the offer detail again.
+/// an offer of that profile opens the offer detail again. "Commander" opens
+/// the order form (EP-051), then the order sent.
 void _openOffer(BuildContext context, ShellContext shell, String offerId) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => OfferDetailPage(
@@ -73,8 +79,48 @@ void _openOffer(BuildContext context, ShellContext shell, String offerId) =>
             onOpenOffer: (o) => _openOffer(context, shell, o.id),
           ),
         )),
+        onOrder: (detail) async {
+          final navigator = Navigator.of(context);
+          final messenger = ScaffoldMessenger.of(context);
+          final order = await navigator.push<Order>(MaterialPageRoute<Order>(
+            builder: (_) => OrderFormPage(
+              offer: detail,
+              orders: shell.deps.orders,
+              catalog: shell.deps.catalog,
+              countryCode: shell.countryCode,
+            ),
+          ));
+          if (order == null) return;
+          messenger.showSnackBar(SnackBar(
+            content: Text(Strings.t('orders.form.sent',
+                params: {'hours': (order.expiresAt.difference(order.createdAt ?? order.expiresAt).inMinutes / 60).round()})),
+          ));
+          if (context.mounted) await _openOrder(context, shell, order.id);
+        },
       ),
     ));
+
+/// An order (EP-117); its prestation opens from there.
+Future<void> _openOrder(BuildContext context, ShellContext shell, String orderId) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (pageContext) => OrderDetailPage(
+        orders: shell.deps.orders,
+        orderId: orderId,
+        onOpenPrestation: (id, {bool replace = false}) {
+          final route = MaterialPageRoute<void>(
+            builder: (_) => PrestationPage(orders: shell.deps.orders, prestationId: id, files: shell.deps.files),
+          );
+          final navigator = Navigator.of(pageContext);
+          replace ? navigator.pushReplacement(route) : navigator.push(route);
+        },
+      ),
+    ));
+
+Future<void> _openRow(BuildContext context, ShellContext shell, OrderSummary row) => row.kind == RowKind.order
+    ? _openOrder(context, shell, row.id)
+    : Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => PrestationPage(orders: shell.deps.orders, prestationId: row.id, files: shell.deps.files),
+      ));
 
 List<NavDestination> destinationsFor(AppRole role) =>
     role == AppRole.client ? _client : _provider;
@@ -100,11 +146,16 @@ final List<NavDestination> _client = [
     selectedIcon: Icons.assignment,
     labelKey: 'nav.requests',
   ),
-  const NavDestination(
+  NavDestination(
     id: 'orders',
     icon: Icons.shopping_cart_outlined,
     selectedIcon: Icons.shopping_cart,
     labelKey: 'nav.orders',
+    builder: (context, shell) => OrdersPage(
+      orders: shell.deps.orders,
+      role: 'client',
+      onOpen: (row) => _openRow(context, shell, row),
+    ),
   ),
   NavDestination(
     id: 'account',
@@ -136,6 +187,7 @@ final List<NavDestination> _provider = [
       requests: shell.deps.requests,
       notifications: shell.deps.notifications,
       onOpenOrders: () => shell.goToTab('orders'),
+      onOpenOrder: (row) => _openRow(context, shell, row),
       onOpenProfile: () => shell.goToTab('account'),
     ),
   ),
@@ -176,11 +228,16 @@ final List<NavDestination> _provider = [
     selectedIcon: Icons.search,
     labelKey: 'nav.requests',
   ),
-  const NavDestination(
+  NavDestination(
     id: 'orders',
     icon: Icons.assignment_outlined,
     selectedIcon: Icons.assignment,
     labelKey: 'nav.orders',
+    builder: (context, shell) => OrdersPage(
+      orders: shell.deps.orders,
+      role: 'provider',
+      onOpen: (row) => _openRow(context, shell, row),
+    ),
   ),
   NavDestination(
     id: 'account',

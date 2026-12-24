@@ -1,0 +1,66 @@
+using ServNova.Modules.Catalog.Domain;
+using ServNova.Modules.Transactions.Domain;
+using ServNova.SharedKernel;
+
+namespace ServNova.Modules.Transactions.Contracts;
+
+/// <summary>
+/// The status history (dictionary « HistoriqueStatut »), open to the modules that own a tracked object (orders in
+/// Matching, payments in Payments). Like the action log, a line joins the caller's unit of work.
+/// </summary>
+public interface IStatusHistory
+{
+    /// <summary>Adds the next line of the object (numbered 1, 2, 3... so that the order never depends on the clock).</summary>
+    Task RecordAsync(TrackedObject objectType, Guid objectId, string? previousStatus, string newStatus, Guid? actorId, string? reason = null,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>What a provider agreed when accepting an order (EP-052): the terms to freeze.</summary>
+public sealed record OrderAgreement(
+    Guid OrderId,
+    Guid ClientId,
+    Guid ProviderId,
+    string Title,
+    string Description,
+    Money Price,
+    long? Deposit,
+    string? Delay,
+    DateTimeOffset? StartsAt,
+    Modality Modality,
+    string? Place,
+    HandoverMode? HandoverMode,
+    long? DeliveryFee);
+
+/// <summary>Births of prestations, for the modules that agree on one (voie A: an accepted order).</summary>
+public interface IPrestationOpener
+{
+    /// <summary>Adds the prestation (EnAttenteDeValidation) and its first history line to the unit of work; returns its id.</summary>
+    Task<Guid> OpenFromOrderAsync(OrderAgreement agreement, Guid acceptedBy, CancellationToken cancellationToken = default);
+
+    /// <summary>The prestation as <paramref name="viewerId"/> sees it (schema prestation), once saved.</summary>
+    Task<object> ViewAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default);
+
+    /// <summary>The prestation born from each order, if any.</summary>
+    Task<IReadOnlyDictionary<Guid, Guid>> ForOrdersAsync(IReadOnlyCollection<Guid> orderIds, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// D54: a beneficiary with an unpaid commission that is due may not accept an order, send a proposal or take a
+/// delivery. Implemented by the Payments module (lot 4); until then no commission exists.
+/// </summary>
+public interface ICommissionGate
+{
+    Task<bool> HasUnpaidDueCommissionAsync(Guid beneficiaryId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Guard of « EnCours »: the agreed deposit is confirmed (Payments, lot 4).</summary>
+public interface IDepositGate
+{
+    Task<bool> IsDepositConfirmedAsync(Guid prestationId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Guard of « Terminee » for a sale delivered by ServNova: the delivery is confirmed (lot 7).</summary>
+public interface IDeliveryGate
+{
+    Task<bool> IsDeliveryConfirmedAsync(Guid prestationId, CancellationToken cancellationToken = default);
+}

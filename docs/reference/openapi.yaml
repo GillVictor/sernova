@@ -2796,7 +2796,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : DEPOSIT_NOT_CONFIRMED, INVALID_TRANSITION'
+          description: 'Codes : DEPOSIT_NOT_CONFIRMED, INVALID_TRANSITION, START_NOT_REACHED'
           content:
             application/problem+json:
               schema:
@@ -5401,6 +5401,12 @@ components:
       - LitigeDecide
       - NouveauMessage
       - ProfilVerifie
+      - CommandeRefusee
+      - CommandeExpiree
+      - ConditionsValidees
+      - ConditionsRefusees
+      - PrestationDemarree
+      - PrestationRevoquee
     StatutEnvoi:
       type: string
       enum:
@@ -6601,6 +6607,10 @@ components:
       status: 409
       title: L'acompte n'est pas encore confirmé.
       when: Démarrage sans acompte confirmé
+    START_NOT_REACHED:
+      status: 409
+      title: La date de début n'est pas encore atteinte.
+      when: Démarrage avant la date de début convenue (D72)
     DELIVERY_NOT_CONFIRMED:
       status: 409
       title: La livraison n'est pas confirmée.

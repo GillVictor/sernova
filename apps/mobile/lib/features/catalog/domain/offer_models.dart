@@ -189,6 +189,9 @@ class OfferDetail {
     required this.provider,
     this.photoUrls = const [],
     this.items = const [],
+    this.type = 'Service',
+    this.handoverModes = const [],
+    this.deliveryFee,
   });
 
   final OfferSummary offer;
@@ -196,6 +199,17 @@ class OfferDetail {
   final ProviderSummary provider;
   final List<String> photoUrls;
   final List<OfferItem> items;
+
+  /// `TypeOffre`: `Service` or `Bien` (a sale, ordered by articles).
+  final String type;
+
+  /// `ModeRemise` values offered for a sale (wire names).
+  final List<String> handoverModes;
+
+  /// Fee of the seller's delivery, when offered.
+  final Money? deliveryFee;
+
+  bool get isGood => type == 'Bien';
 
   /// Photos to show: the list, or the single cover photo when only that exists.
   List<String> get gallery =>
@@ -215,6 +229,12 @@ class OfferDetail {
         for (final e in (j['items'] as List? ?? const []))
           OfferItem.fromJson(e as Map<String, dynamic>),
       ],
+      type: (o['type'] as String?) ?? 'Service',
+      handoverModes: [
+        for (final m in (o['handoverModes'] as List? ?? const []))
+          if (m is String) m,
+      ],
+      deliveryFee: Money.tryParse(o['deliveryFee']),
     );
   }
 }

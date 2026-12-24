@@ -18,6 +18,8 @@ public static class CatalogModule
         services.AddScoped<OfferAvailability>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderOffers, ProviderOfferList>();
         services.AddScoped<ICategoryUsage, OfferCategoryUsage>();
+        services.AddScoped<Contracts.IOrderableOffers, OrderableOffers>();
+        services.AddScoped<Contracts.ISlotBook, SlotBook>();
         return services;
     }
 }
