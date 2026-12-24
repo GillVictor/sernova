@@ -106,7 +106,7 @@ public sealed class PrestationReader(ITransactionsDb db, ICurrentUser current)
 [ApiController]
 [Authorize]
 [Route(Policies.ApiBase + "/prestations")]
-public sealed class ListPrestationsEndpoint(ITransactionsDb db, ICurrentUser current, PrestationViewer viewer) : ControllerBase
+public sealed class ListPrestationsEndpoint(ITransactionsDb db, ICurrentUser current, PrestationViewer viewer, Messages.UnreadMessages unread) : ControllerBase
 {
     [HttpGet]
     public async Task<CursorPage<PrestationSummaryView>> Get(string? role, PrestationStatus? status, int? limit, string? cursor, CancellationToken cancellationToken)
@@ -132,7 +132,8 @@ public sealed class ListPrestationsEndpoint(ITransactionsDb db, ICurrentUser cur
 
         var rows = await query.OrderByDescending(p => p.Id).Take(take + 1).ToListAsync(cancellationToken);
         var names = await viewer.CounterpartNamesAsync(rows.Take(take), me, cancellationToken);
-        var views = rows.Select(p => PrestationViewer.Summary(p, names.GetValueOrDefault(p.Id))).ToList();
+        var waiting = await unread.CountAsync(rows.Select(p => p.Id).ToList(), me, cancellationToken);
+        var views = rows.Select(p => PrestationViewer.Summary(p, names.GetValueOrDefault(p.Id), waiting.GetValueOrDefault(p.Id))).ToList();
         return CursorPage.From(views, take, v => v.Id.ToString());
     }
 }

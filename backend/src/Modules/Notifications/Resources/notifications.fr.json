@@ -13,6 +13,8 @@
   "prestation.validated": "Le client a validé la prestation {reference}. Vous pouvez maintenant l'évaluer.",
   "prestation.revoked": "La prestation {reference} est révoquée : {reason}",
   "prestation.auto-validated": "La prestation {reference} est validée automatiquement : aucune contestation dans le délai. Vous pouvez maintenant évaluer l'autre partie.",
+  "message.from-client": "Le client vous a écrit au sujet de « {title} » ({reference}). Ouvrez la prestation pour lui répondre.",
+  "message.from-provider": "Le prestataire vous a écrit au sujet de « {title} » ({reference}). Ouvrez la prestation pour lui répondre.",
   "dispute.opened": "Un litige est ouvert sur la prestation {reference} : {reason}. Un administrateur va l'examiner ; vous pouvez ajouter vos preuves.",
   "dispute.decided": "Le litige sur la prestation {reference} est décidé : {reason}",
   "review.received": "Vous avez reçu une évaluation de {rating}/5 pour la prestation {reference}.",
