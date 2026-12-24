@@ -15,6 +15,7 @@ dependencies:
   file_picker: ^13.3.0 # sélection du justificatif de vérification (EP-024), D36 (proposée)
   flutter_map: ^8.4.0 # carte des prestataires (EP-036, F19), tuiles OpenStreetMap, D80
   latlong2: ^0.10.1 # coordonnées pour flutter_map, D80
+  geolocator: ^14.0.1 # position du livreur pendant une livraison (EP-132), D90
 
 dev_dependencies:
   flutter_test:

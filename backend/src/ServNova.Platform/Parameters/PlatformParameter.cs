@@ -50,6 +50,8 @@ public static class ParameterKeys
     public const string RegularisationDays = "delaiRegularisation";
     public const string HandoverCodeAttempts = "essaisCodeRemise";
     public const string DeliveryWithoutCourierHours = "delaiLivraisonSansPreneur";
+    public const string CourierPositionIntervalSeconds = "intervallePositionLivreur";
+    public const string CourierPositionRetentionMinutes = "conservationPositionLivreur";
     public const string DeliveryFeePerCity = "fraisLivraisonParVille";
     public const string MaxPendingOrdersPerClient = "maxCommandesEnAttenteParClient";
     public const string MaxOpenRequestsPerClient = "maxDemandesOuvertesParClient";

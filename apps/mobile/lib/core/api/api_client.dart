@@ -65,6 +65,8 @@ class ApiClient {
 
   Future<Object?> putJson(String path, {Object? body}) => _send('PUT', path, body: body);
 
+  Future<Object?> delete(String path) => _send('DELETE', path);
+
   /// Multipart upload (EP-024). Same token and 401 handling as the JSON calls;
   /// the answer is JSON. The time limit is longer than for a JSON call.
   Future<Object?> postMultipart(String path, FileUpload upload) => _send('POST', path, upload: upload);

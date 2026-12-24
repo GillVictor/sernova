@@ -67,5 +67,7 @@ class ApiRoutes {
   static String prestationReady(String prestationId) => '${prestation(prestationId)}/ready'; // EP-098
   static const availableDeliveries = '/deliveries/available'; // EP-099
   static const myDeliveries = '/deliveries/mine'; // EP-128
+  static String deliveryPosition(String id) => '/deliveries/${Uri.encodeComponent(id)}/position'; // EP-132, EP-133
+  static String deliveryTracking(String prestationId) => '${prestation(prestationId)}/delivery/position'; // EP-134
   static String deliveryAction(String id, String action) => '/deliveries/${Uri.encodeComponent(id)}/$action'; // EP-100 to EP-103
 }

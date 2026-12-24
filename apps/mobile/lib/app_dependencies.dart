@@ -1,6 +1,7 @@
 import 'core/api/api_client.dart';
 import 'core/files/picked_file.dart';
 import 'core/files/platform_file_source.dart';
+import 'core/location/geolocator_position_source.dart';
 import 'features/account/data/account_repository.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/catalog/data/fake_catalog_repository.dart';
@@ -8,6 +9,7 @@ import 'features/catalog/data/http_catalog_repository.dart';
 import 'features/closure/data/closure_repository.dart';
 import 'features/deliveries/data/delivery_repository.dart';
 import 'features/messages/data/message_repository.dart';
+import 'features/deliveries/presentation/position_sharing.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/offers/data/fake_my_offers_repository.dart';
 import 'features/offers/data/my_offers_repository.dart';
@@ -36,10 +38,12 @@ class AppDependencies {
     this.voieB,
     this.deliveries,
     this.messages,
+    this.sharing,
   });
 
   factory AppDependencies.http(ApiClient api) {
     final voieB = HttpRequestRepository(api);
+    final deliveries = HttpDeliveryRepository(api);
     return AppDependencies(
       catalog: HttpCatalogRepository(api),
       provider: HttpProviderRepository(api),
@@ -52,13 +56,15 @@ class AppDependencies {
       myOffers: HttpMyOffersRepository(api),
       payments: HttpPaymentRepository(api),
       closure: HttpClosureRepository(api),
-      deliveries: HttpDeliveryRepository(api),
       messages: HttpMessageRepository(api),
+      deliveries: deliveries,
+      sharing: PositionSharing(deliveries: deliveries, source: const GeolocatorPositionSource()),
     );
   }
 
   factory AppDependencies.fake({bool providerActive = true}) {
     final space = FakeProviderSpace(providerActive: providerActive);
+    final deliveries = FakeDeliveryRepository();
     return AppDependencies(
       catalog: FakeCatalogRepository(),
       provider: space,
@@ -71,8 +77,9 @@ class AppDependencies {
       payments: FakePaymentRepository(),
       closure: FakeClosureRepository(),
       voieB: FakeRequestRepository(),
-      deliveries: FakeDeliveryRepository(),
       messages: FakeMessageRepository(),
+      deliveries: deliveries,
+      sharing: PositionSharing(deliveries: deliveries, source: const GeolocatorPositionSource()),
     );
   }
 
@@ -105,4 +112,8 @@ class AppDependencies {
 
   /// Conversation of a prestation (D89). Null in tests: the "Discussion" card is hidden.
   final MessageRepository? messages;
+
+  /// The courier's live position (D90). One for the whole application: it
+  /// goes on while the courier moves between pages. Null hides the sharing.
+  final PositionSharing? sharing;
 }

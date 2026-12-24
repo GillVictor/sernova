@@ -240,6 +240,20 @@ fenêtre privée par compte).
    la réception.
 6. Prestataire : la vente peut maintenant être déclarée terminée (justificatif demandé, comme
    avant).
+#### Suivre le livreur en direct (D90)
+Le plus parlant : le livreur sur un téléphone, le client sur l'ordinateur (ou deux fenêtres, dont une
+privée).
+1. Livreur : après « Prendre la livraison », carte « Position en direct », « Partager ma position »,
+   puis autoriser la localisation. La carte affiche « Position envoyée il y a … s ».
+2. Client : prestation, carte « Livraison ServNova », « Suivre le livreur en direct ». La carte se met à
+   jour toutes les 10 secondes (paramètre `intervallePositionLivreur`) et affiche l'âge de la position.
+3. Vendeur : même bouton, mais seulement jusqu'au ramassage (la suite mène chez le client).
+4. Livreur : « Arrêter le partage » (le client lit « Le livreur ne partage pas sa position »), ou
+   « Je suis arrivé chez le client » : le suivi se termine et la position est effacée.
+Sans se déplacer, dans Chrome : F12, menu « ⋮ », « Plus d'outils », « Capteurs », « Emplacement », puis
+saisir par exemple -4.2610 et 15.2840, et changer ces valeurs. Dans un navigateur, la localisation
+exige `localhost` ou HTTPS.
+
 Tout compte peut devenir livreur : onglet « Compte », « Activer le mode livreur », localité de base
 et zone. Sans livreur, la livraison expire après `delaiLivraisonSansPreneur` heures ; le vendeur
 peut « Relancer la recherche d'un livreur ».
