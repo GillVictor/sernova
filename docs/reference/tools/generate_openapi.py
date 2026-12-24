@@ -58,6 +58,7 @@ RESPONSE_SCHEMA = {
     "EP-083": ("page", "adminVerification"), "EP-084": "adminVerification", "EP-085": "adminVerification",
     "EP-093": ("page", "journalLine"), "EP-126": ("page", "adminPrestation"),
     "EP-036": ("array", "mapPin"),
+    "EP-134": "courierTracking",
     "EP-129": "conversation", "EP-130": "message",
 }
 REQUEST_SCHEMA = {"EP-038": "requestInput", "EP-044": "proposalInput", "EP-045": "proposalInput"}

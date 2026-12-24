@@ -5419,6 +5419,144 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+  /deliveries/{id}/position:
+    put:
+      operationId: putDeliveriesByIdPosition
+      summary: Envoyer ma position pendant une livraison
+      tags:
+      - deliveries
+      x-ep: EP-132
+      x-useCase: UC22
+      x-tranche: S6 Notifications et livraison
+      x-access: Livreur de la livraison
+      description: 'Entrée : lat, lng, accuracy?. Réponse : 200 {refreshSeconds}. Notes : D90 ; volontaire ; livraison PriseEnCharge
+        ou Ramassee seulement ; remplace la position précédente, aucun trajet n''est gardé ; prochain envoi dans refreshSeconds
+        secondes (intervallePositionLivreur)'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lat: {}
+                lng: {}
+                accuracy: {}
+              x-schema-status: indicative
+              required:
+              - lat
+              - lng
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 {refreshSeconds}
+          content:
+            application/json:
+              schema:
+                type: object
+                description: 200 {refreshSeconds}
+                x-schema-status: indicative
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : INVALID_TRANSITION'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : VALIDATION_FAILED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    delete:
+      operationId: deleteDeliveriesByIdPosition
+      summary: Arrêter de partager ma position
+      tags:
+      - deliveries
+      x-ep: EP-133
+      x-useCase: UC22
+      x-tranche: S6 Notifications et livraison
+      x-access: Livreur de la livraison
+      description: 'Réponse : 204. Notes : D90 ; efface la dernière position ; sans effet si rien n''est partagé'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: '204'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /prestations/{id}/delivery/position:
+    get:
+      operationId: getPrestationsByIdDeliveryPosition
+      summary: Suivre le livreur en direct
+      tags:
+      - prestations
+      x-ep: EP-134
+      x-useCase: UC20
+      x-tranche: S6 Notifications et livraison
+      x-access: Partie à la prestation
+      description: 'Réponse : 200 courierTracking. Notes : D90 ; le client voit le livreur de la prise en charge à l''arrivée,
+        le vendeur seulement jusqu''au ramassage ; l''application relit toutes les refreshSeconds secondes quand la carte
+        est ouverte'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 courierTracking
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/courierTracking'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: 'Codes : NOT_A_DELIVERY, NOT_FOUND'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -7583,6 +7721,50 @@ components:
           - string
           - 'null'
           description: Messages plus anciens
+    courierTracking:
+      type: object
+      required:
+      - deliveryId
+      - status
+      - visible
+      - courierName
+      - position
+      - pickup
+      - dropoff
+      - refreshSeconds
+      properties:
+        deliveryId:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/StatutLivraison'
+        visible:
+          type: boolean
+          description: Vrai si le lecteur peut voir le livreur dans l'état actuel
+        courierName:
+          type:
+          - string
+          - 'null'
+          description: Null sans livreur
+        position:
+          type:
+          - object
+          - 'null'
+          description: 'object : {lat, lng, accuracy, recordedAt} : degrés, mètres (nullable), heure du serveur ; null si
+            rien n''est partagé ou si visible est faux'
+        pickup:
+          type:
+          - object
+          - 'null'
+          description: 'object : {label, lat, lng} : point de la localité de ramassage, jamais une adresse'
+        dropoff:
+          type:
+          - object
+          - 'null'
+          description: 'object : {label, lat, lng} : point de la localité de remise, jamais une adresse'
+        refreshSeconds:
+          type: integer
+          description: Prochaine lecture (intervallePositionLivreur)
     PageOf_adminPrestation:
       type: object
       required:
