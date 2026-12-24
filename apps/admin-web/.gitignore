@@ -3,3 +3,5 @@
 node_modules/
 next-env.d.ts
 .env*.local
+# Written by `next dev` (Next.js 16 agent rules); the repository keeps its own AGENTS.md at the root.
+AGENTS.md

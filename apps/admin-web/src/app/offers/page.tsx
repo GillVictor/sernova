@@ -1,16 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { AdminFrame } from "@/components/AdminFrame";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { TextField } from "@/components/TextField";
-import { RequirePermission } from "@/components/RequirePermission";
 import { t } from "@/i18n";
 import type { OfferToReview } from "@/lib/api/client";
 import { formatMoney } from "@/lib/money";
 import { errorMessage } from "@/lib/api/messages";
 import { OFFERS_REVIEW } from "@/lib/permissions";
-import { useCurrentUser, useSession } from "@/lib/session";
+import { useSession } from "@/lib/session";
 
 const MAX_REASON = 500; // Offer.MaxRejectionLength on the server
 
@@ -123,26 +121,9 @@ function ReviewScreen() {
 }
 
 export default function OffersReviewPage() {
-  const { authenticated } = useSession();
-  const router = useRouter();
-  const { me, error } = useCurrentUser();
-
-  useEffect(() => {
-    if (!authenticated) router.replace("/login");
-  }, [authenticated, router]);
-
-  if (!authenticated) return null;
-
   return (
-    <main className="page">
-      <p><Link href="/">{t("review.back")}</Link></p>
-      <h1>{t("review.title")}</h1>
-      {error && <p className="field__error" role="alert">{error}</p>}
-      {!error && (
-        <RequirePermission permissions={me ? me.permissions : null} code={OFFERS_REVIEW}>
-          <ReviewScreen />
-        </RequirePermission>
-      )}
-    </main>
+    <AdminFrame title={t("review.title")} permission={OFFERS_REVIEW} current="offers">
+      <ReviewScreen />
+    </AdminFrame>
   );
 }

@@ -86,9 +86,22 @@ npm install
 $env:NEXT_PUBLIC_API_BASE_URL="http://localhost:5080/api/v1"   # PowerShell (bash : export NEXT_PUBLIC_API_BASE_URL=...)
 npm run dev                                                      # http://localhost:3000
 ```
-À essayer : connexion, « Gérer les catégories », créer une catégorie, ajouter une caractéristique
-de type Liste, désactiver une catégorie, créer un doublon (message « Ce nom existe déjà »).
-Avec la permission `offers.review` : « Valider les offres » (valider et publier, ou refuser avec un motif).
+Se connecter avec le compte administrateur de démonstration (`+242060000003`, `Admin-Demo-2026!`).
+Le menu de gauche ne montre que les rubriques de vos permissions (le compte de démonstration les a toutes).
+- Tableau de bord : ce qui attend une action (vérifications, offres, litiges ouverts, prestations contestées).
+- Vérifications : sur le téléphone, le prestataire envoie une pièce (« Vérifier ma pièce d'identité »
+  dans son profil). Dans l'administration : « Ouvrir la pièce », puis « Valider » (niveau N2, ou N3 pour
+  l'activité) ou « Refuser » avec un motif. Le prestataire reçoit une notification.
+- Litiges : remplace le passage par Swagger du lot 5. « Voir le détail » (preuves), « Prendre en charge »,
+  puis choisir la décision, écrire le motif et « Rendre la décision ».
+- Prestations : filtrer par statut (ex. Contestée) ou par référence ; « Voir le détail » montre
+  conditions, règlements et historique.
+- Utilisateurs : rechercher (nom, numéro, e-mail), « Suspendre » avec un motif (déconnecte partout),
+  « Réactiver », « Modifier les permissions » (on ne peut pas retirer la dernière personne qui gère
+  les permissions).
+- Commissions, Paramètres (« Modifier » une valeur, écrite au journal), Journal (filtres par action,
+  type d'objet et période ; « Afficher la suite »).
+- Catégories et Offres à valider : comme au lot 2.
 Les jetons restent en mémoire : recharger la page demande une nouvelle connexion (OP-15).
 
 ## 4. Application mobile
@@ -174,10 +187,8 @@ Partir d'une prestation « Terminée » (étapes 1 à 4 de la voie A).
    Pendant l'exécution (« En cours »), chaque partie peut aussi contester depuis la carte « Un problème ? ».
 2. Prestataire : il reçoit une notification ; la carte « Litige » montre le motif, l'exposé et les
    preuves. « Ajouter une preuve » (fichier ou lien https).
-3. Administrateur (dans Swagger en attendant l'écran web du lot 8), connecté avec le compte
-   administrateur de démonstration : `GET /api/v1/admin/disputes`, copier l'`id` ;
-   `POST /api/v1/admin/disputes/{id}/take` ; puis `POST /api/v1/admin/disputes/{id}/decide` avec
-   `{"decision":"ClasseSansSuite","reason":"…"}`. Décisions possibles : `ClasseSansSuite`,
+3. Administrateur, dans l'administration web (section 3) : « Litiges », « Prendre en charge », puis la
+   décision et son motif (ou dans Swagger : `POST /api/v1/admin/disputes/{id}/take` puis `/decide`). Décisions possibles : `ClasseSansSuite`,
    `Avertissement`, `CorrectionAvis`, `Suspension` (suspend le compte de la partie visée) et
    `RevocationPrestation` (révoque la prestation) ; toutes les autres valident la prestation.
 4. Les deux parties voient la décision et son motif dans la carte « Litige ». Aucun argent ne bouge.

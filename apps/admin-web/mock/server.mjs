@@ -119,7 +119,19 @@ const handler = async (req, res) => {
 
   if (route === `GET ${BASE}/users/me`) {
     if (!accessTokens.has((req.headers.authorization ?? "").replace("Bearer ", ""))) return problem(res, 401, "UNAUTHENTICATED");
-    return json(res, 200, { user: { displayName: "Admin de démonstration" }, capacities: ["Client"], providerStatus: null, permissions: process.env.MOCK_NO_PERMISSION === "1" ? [] : ["categories.manage", "offers.review"] });
+    return json(res, 200, { user: { displayName: "Admin de démonstration" }, capacities: ["Client"], providerStatus: null, permissions: process.env.MOCK_NO_PERMISSION === "1" ? [] : ["categories.manage", "offers.review", "profiles.verify", "disputes.resolve", "prestations.supervise", "users.manage", "payments.supervise", "settings.manage", "journal.read"] });
+  }
+
+  // --- Lot 8 lists: the mock has no data for them, so they answer empty (never an error screen).
+  // The real API (guide d'essai) is the way to try these screens.
+  const emptyLists = ["verifications", "disputes", "prestations", "users", "commissions", "journal"];
+  if (req.method === "GET" && emptyLists.some((name) => path === `${BASE}/admin/${name}`)) {
+    if (!accessTokens.has((req.headers.authorization ?? "").replace("Bearer ", ""))) return problem(res, 401, "UNAUTHENTICATED");
+    return json(res, 200, { items: [], nextCursor: null });
+  }
+  if (route === `GET ${BASE}/admin/parameters`) {
+    if (!accessTokens.has((req.headers.authorization ?? "").replace("Bearer ", ""))) return problem(res, 401, "UNAUTHENTICATED");
+    return json(res, 200, []);
   }
 
   // --- Categories (EP-021, EP-022: public) ---

@@ -1,16 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { AdminFrame } from "@/components/AdminFrame";
 import { useCallback, useEffect, useState } from "react";
 import { AddAttributeForm, CreateCategoryForm, EditCategoryForm, flatten } from "@/components/CategoryForms";
 import { t } from "@/i18n";
 import type { Category } from "@/lib/api/client";
-import { RequirePermission } from "@/components/RequirePermission";
 import { errorMessage } from "@/lib/api/messages";
 import { CATEGORIES_MANAGE } from "@/lib/permissions";
 import { useCategoryAttributes } from "@/lib/useCategoryAttributes";
-import { useCurrentUser, useSession } from "@/lib/session";
+import { useSession } from "@/lib/session";
 
 function Tree({ nodes, selectedId, onSelect }: { nodes: Category[]; selectedId?: string; onSelect: (c: Category) => void }) {
   return (
@@ -132,26 +130,9 @@ function CategoriesScreen() {
 }
 
 export default function CategoriesPage() {
-  const { authenticated } = useSession();
-  const router = useRouter();
-  const { me, error } = useCurrentUser();
-
-  useEffect(() => {
-    if (!authenticated) router.replace("/login");
-  }, [authenticated, router]);
-
-  if (!authenticated) return null;
-
   return (
-    <main className="page">
-      <p><Link href="/">{t("category.back")}</Link></p>
-      <h1>{t("category.title")}</h1>
-      {error && <p className="field__error" role="alert">{error}</p>}
-      {!error && (
-        <RequirePermission permissions={me ? me.permissions : null} code={CATEGORIES_MANAGE}>
-          <CategoriesScreen />
-        </RequirePermission>
-      )}
-    </main>
+    <AdminFrame title={t("category.title")} permission={CATEGORIES_MANAGE} current="categories">
+      <CategoriesScreen />
+    </AdminFrame>
   );
 }

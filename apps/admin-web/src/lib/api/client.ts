@@ -84,6 +84,157 @@ export interface OfferToReview {
   provider: { id: string; businessName: string; level: VerificationLevel; city?: string | null };
 }
 
+export type AccountStatus = "Actif" | "Suspendu";
+
+/** EP-079 element (schema adminUser). Phone and e-mail are shown to users.manage only. */
+export interface AdminUser {
+  user: { id: string; phone: string; email?: string | null; displayName: string; createdAt: string };
+  status: AccountStatus;
+  lastLoginAt?: string | null;
+  capacities?: string[];
+  permissions?: string[];
+}
+
+export type ValidationState = "EnAttente" | "Validee" | "Rejetee";
+
+/** EP-083 element (schema adminVerification). */
+export interface AdminVerification {
+  id: string;
+  providerId: string;
+  businessName: string;
+  level: VerificationLevel;
+  type: "Telephone" | "Identite" | "Activite" | "Autre";
+  status: ValidationState;
+  fileId: string;
+  rejectionReason?: string | null;
+  requestedAt: string;
+  decidedAt?: string | null;
+}
+
+export type DisputeStatus = "Ouvert" | "EnTraitement" | "Resolu";
+export type DisputeDecision = "ClasseSansSuite" | "Avertissement" | "CorrectionAvis" | "Suspension" | "RevocationPrestation";
+
+/** Schema dispute (EP-072, EP-074); names are given to the administrator only. */
+export interface Dispute {
+  id: string;
+  prestationId: string;
+  prestationReference: string;
+  prestationTitle: string;
+  reason: "NonConforme" | "Incomplet" | "Retard" | "Autre";
+  description: string;
+  status: DisputeStatus;
+  openedBy: string;
+  clientName?: string | null;
+  providerName?: string | null;
+  handledByMe: boolean;
+  decision?: DisputeDecision | null;
+  decisionReason?: string | null;
+  openedAt: string;
+  decidedAt?: string | null;
+  evidence: {
+    id: string;
+    author: string;
+    fileName?: string | null;
+    fileUrl?: string | null;
+    link?: string | null;
+    description?: string | null;
+    createdAt: string;
+  }[];
+}
+
+export type PrestationStatus =
+  | "EnAttenteDeValidation" | "Planifiee" | "EnCours" | "Terminee" | "Validee" | "Contestee" | "Revoquee";
+
+/** EP-126 element (schema adminPrestation). */
+export interface AdminPrestation {
+  id: string;
+  reference: string;
+  origin: string;
+  title: string;
+  status: PrestationStatus;
+  clientName?: string | null;
+  providerName?: string | null;
+  total?: Money | null;
+  deliveryStatus?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** EP-066, the fields the supervisor reads. */
+export interface PrestationDetail {
+  id: string;
+  reference: string;
+  title: string;
+  status: PrestationStatus;
+  terms: { description: string; price: Money; deposit?: Money | null; startsAt?: string | null; place?: string | null; handoverMode?: string | null; deliveryFee?: Money | null };
+  delivery?: { status: string; courierName?: string | null; pickupPoint: string; dropoffPoint?: string | null } | null;
+}
+
+/** EP-067 line. */
+export interface HistoryLine {
+  from?: string | null;
+  to: string;
+  actor: string;
+  reason?: string | null;
+  at: string;
+}
+
+/** EP-055 element, the fields the supervisor reads. */
+export interface PaymentLine {
+  id: string;
+  nature: string;
+  amount: Money;
+  status: string;
+  mode?: string | null;
+  declaredAt?: string | null;
+  confirmedAt?: string | null;
+}
+
+/** EP-093 element (schema journalLine). */
+export interface JournalLine {
+  id: string;
+  actorId?: string | null;
+  actorName?: string | null;
+  action: string;
+  objectType: string;
+  objectId: string;
+  occurredAt: string;
+  details?: unknown;
+}
+
+export interface JournalFilters {
+  action?: string;
+  objectType?: string;
+  objectId?: string;
+  from?: string;
+  to?: string;
+}
+
+/** EP-094 element. */
+export interface Parameter {
+  key: string;
+  value: string;
+  unit: string;
+  description: string;
+  modifiedAt: string;
+}
+
+/** EP-123 element. */
+export interface AdminCommission {
+  id: string;
+  prestationReference: string;
+  base: Money;
+  rate: number;
+  amount: Money;
+  status: "Exoneree" | "Due" | "Reglee";
+  rank: number;
+  dueAt?: string | null;
+  settledAt?: string | null;
+  lastCollection?: { attempt: number; status: string; cause?: string | null; at: string } | null;
+  beneficiaryName?: string | null;
+  createdAt: string;
+}
+
 export interface Page<T> {
   items: T[];
   nextCursor?: string | null;
@@ -194,17 +345,129 @@ export class ApiClient {
     return this.send<void>(routes.rejectOffer, { body: { reason }, auth: true, params: { id } });
   }
 
+  // EP-079
+  listUsers(filters: { q?: string; status?: AccountStatus; cursor?: string } = {}): Promise<Page<AdminUser>> {
+    return this.send<Page<AdminUser>>(routes.users, { auth: true, query: { ...filters, limit: "50" } });
+  }
+
+  // EP-080
+  suspendUser(id: string, reason: string): Promise<AdminUser> {
+    return this.send<AdminUser>(routes.suspendUser, { auth: true, params: { id }, body: { reason } });
+  }
+
+  // EP-081
+  reactivateUser(id: string): Promise<AdminUser> {
+    return this.send<AdminUser>(routes.reactivateUser, { auth: true, params: { id } });
+  }
+
+  // EP-082
+  async setPermissions(id: string, codes: string[]): Promise<string[]> {
+    return (await this.send<{ codes: string[] }>(routes.setPermissions, { auth: true, params: { id }, body: { codes } })).codes;
+  }
+
+  // EP-083
+  listVerifications(status: ValidationState = "EnAttente", cursor?: string): Promise<Page<AdminVerification>> {
+    return this.send<Page<AdminVerification>>(routes.verifications, { auth: true, query: { status, cursor, limit: "50" } });
+  }
+
+  // EP-084
+  approveVerification(id: string): Promise<AdminVerification> {
+    return this.send<AdminVerification>(routes.approveVerification, { auth: true, params: { id } });
+  }
+
+  // EP-085
+  rejectVerification(id: string, reason: string): Promise<AdminVerification> {
+    return this.send<AdminVerification>(routes.rejectVerification, { auth: true, params: { id }, body: { reason } });
+  }
+
+  /** EP-025: a short signed link, absolute, to open in a new tab. */
+  async fileUrl(fileId: string): Promise<string> {
+    const link = await this.send<{ url: string }>(routes.fileUrl, { auth: true, params: { id: fileId } });
+    return this.absolute(link.url);
+  }
+
+  /** A server path such as /api/v1/files/content/... made absolute on the API host. */
+  absolute(path: string): string {
+    if (/^https?:\/\//.test(path)) return path;
+    const origin = new URL(this.baseUrl).origin;
+    return `${origin}${path.startsWith("/") ? "" : "/"}${path}`;
+  }
+
+  // EP-074
+  listDisputes(status?: DisputeStatus, cursor?: string): Promise<Page<Dispute>> {
+    return this.send<Page<Dispute>>(routes.disputes, { auth: true, query: { status, cursor, limit: "50" } });
+  }
+
+  // EP-072
+  getDispute(id: string): Promise<Dispute> {
+    return this.send<Dispute>(routes.dispute, { auth: true, params: { id } });
+  }
+
+  // EP-075
+  takeDispute(id: string): Promise<Dispute> {
+    return this.send<Dispute>(routes.takeDispute, { auth: true, params: { id } });
+  }
+
+  // EP-077
+  decideDispute(id: string, decision: DisputeDecision, reason: string): Promise<Dispute> {
+    return this.send<Dispute>(routes.decideDispute, { auth: true, params: { id }, body: { decision, reason } });
+  }
+
+  // EP-126
+  listPrestations(filters: { status?: PrestationStatus; q?: string; cursor?: string } = {}): Promise<Page<AdminPrestation>> {
+    return this.send<Page<AdminPrestation>>(routes.prestations, { auth: true, query: { ...filters, limit: "50" } });
+  }
+
+  // EP-066
+  getPrestation(id: string): Promise<PrestationDetail> {
+    return this.send<PrestationDetail>(routes.prestation, { auth: true, params: { id } });
+  }
+
+  // EP-067
+  prestationHistory(id: string): Promise<HistoryLine[]> {
+    return this.send<HistoryLine[]>(routes.prestationHistory, { auth: true, params: { id } });
+  }
+
+  // EP-055
+  prestationPayments(id: string): Promise<PaymentLine[]> {
+    return this.send<PaymentLine[]>(routes.prestationPayments, { auth: true, params: { id } });
+  }
+
+  // EP-093
+  journal(filters: JournalFilters = {}, cursor?: string): Promise<Page<JournalLine>> {
+    return this.send<Page<JournalLine>>(routes.journal, { auth: true, query: { ...filters, cursor, limit: "50" } });
+  }
+
+  // EP-094
+  listParameters(): Promise<Parameter[]> {
+    return this.send<Parameter[]>(routes.parameters, { auth: true });
+  }
+
+  // EP-095
+  updateParameter(key: string, value: string): Promise<Parameter> {
+    return this.send<Parameter>(routes.updateParameter, { auth: true, params: { key }, body: { value } });
+  }
+
+  // EP-123
+  listCommissions(status?: AdminCommission["status"], cursor?: string): Promise<Page<AdminCommission>> {
+    return this.send<Page<AdminCommission>>(routes.commissions, { auth: true, query: { status, cursor, limit: "50" } });
+  }
+
   private async send<T>(
     route: Route,
-    opts: { body?: unknown; auth?: boolean; retry?: boolean; params?: Record<string, string> } = {},
+    opts: { body?: unknown; auth?: boolean; retry?: boolean; params?: Record<string, string>; query?: Record<string, string | undefined> } = {},
   ): Promise<T> {
-    const { body, auth = false, retry = true, params = {} } = opts;
+    const { body, auth = false, retry = true, params = {}, query = {} } = opts;
     // Fail closed: never send credentials or tokens over plain HTTP or to an unset URL.
     if (!this.baseUrl || (this.requireHttps && !this.baseUrl.startsWith("https://"))) {
       throw new ConfigError();
     }
     if (auth && !this.tokens) throw new ApiError(401, "UNAUTHENTICATED");
-    const path = route.path.replace(/\{(\w+)\}/g, (_, k: string) => encodeURIComponent(params[k] ?? ""));
+    const search = new URLSearchParams();
+    for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== "") search.set(k, v);
+    const path =
+      route.path.replace(/\{(\w+)\}/g, (_, k: string) => encodeURIComponent(params[k] ?? "")) +
+      (search.size > 0 ? `?${search.toString()}` : "");
     const headers: Record<string, string> = { "Accept-Language": "fr" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (auth && this.tokens) headers.Authorization = `Bearer ${this.tokens.accessToken}`;

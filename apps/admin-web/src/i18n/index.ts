@@ -23,3 +23,13 @@ export function t(key: MessageKey, params: Record<string, string | number> = {})
 }
 
 export { messages };
+
+/**
+ * Label of a server enum value under a group (e.g. "prestations.nature"), or the
+ * raw value when the group has no entry: a new server value never shows a key.
+ */
+export function label(group: string, value: string | null | undefined): string {
+  if (!value) return t("common.none");
+  const text = t(`${group}.${value}` as MessageKey);
+  return text === `${group}.${value}` ? value : text;
+}

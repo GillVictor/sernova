@@ -5,6 +5,13 @@ type Forms = {
   category: typeof messages.category.fields;
   attribute: typeof messages.attribute.fields;
   review: typeof messages.review.fields;
+  users: typeof messages.users.fields;
+  verifications: typeof messages.verifications.fields;
+  disputes: typeof messages.disputes.fields;
+  prestations: typeof messages.prestations.fields;
+  journal: typeof messages.journal.fields;
+  parameters: typeof messages.parameters.fields;
+  permissionForm: typeof messages.permissionForm.fields;
 };
 
 export type FormName = keyof Forms;

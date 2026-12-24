@@ -54,5 +54,7 @@
   "payment.expected.delivery": "Prestation {reference} : les frais de livraison de {amount} sont à régler directement au livreur, puis à déclarer.",
   "payment.declared.delivery": "Livraison {reference} : le client déclare vous avoir réglé {amount} de frais de livraison. Confirmez dès réception.",
   "payment.confirmed.delivery": "Prestation {reference} : le livreur confirme avoir reçu {amount} de frais de livraison.",
-  "payment.not-received.delivery": "Prestation {reference} : le livreur n'a pas reçu les frais de livraison de {amount}. Vérifiez votre paiement et déclarez-le à nouveau."
+  "payment.not-received.delivery": "Prestation {reference} : le livreur n'a pas reçu les frais de livraison de {amount}. Vérifiez votre paiement et déclarez-le à nouveau.",
+  "verification.approved": "Votre justificatif ({type}) est validé. Niveau de vérification de votre profil : {level}.",
+  "verification.rejected": "Votre justificatif ({type}) est refusé : {reason}. Vous pouvez en envoyer un nouveau."
 }

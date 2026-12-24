@@ -14,6 +14,14 @@ const known = new Set([
   "DUPLICATE_NAME",
   "CATEGORY_IN_USE",
   "INVALID_TRANSITION",
+  "VERIFICATION_NOT_PENDING",
+  "CANNOT_SUSPEND_SELF",
+  "LAST_PERMISSION_MANAGER",
+  "UNKNOWN_PERMISSION",
+  "VERSION_CONFLICT",
+  "DISPUTE_ALREADY_TAKEN",
+  "DISPUTE_CLOSED",
+  "DISPUTE_NOT_IN_PROGRESS",
 ]);
 
 /** Turns an error into a French message. Stable codes only: server texts are never shown. */

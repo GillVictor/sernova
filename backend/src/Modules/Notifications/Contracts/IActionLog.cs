@@ -17,3 +17,18 @@ public interface IActionLog
 {
     void Record(ActionRecord record);
 }
+
+/// <summary>A line of the action log, as read back (EP-093).</summary>
+public sealed record ActionLine(
+    Guid Id, Guid? ActorId, string Action, string ObjectType, string ObjectId, DateTimeOffset OccurredAt, string? DetailsJson, string? IpAddress);
+
+/// <summary>Filters of EP-093; every one is optional. <paramref name="Before"/> is the keyset cursor (newest first).</summary>
+public sealed record ActionLogQuery(
+    Guid? ActorId = null, string? Action = null, string? ObjectType = null, string? ObjectId = null, DateTimeOffset? From = null,
+    DateTimeOffset? To = null, Guid? Before = null);
+
+/// <summary>Reads the action log, newest first. There is no way to change or remove a line (append only).</summary>
+public interface IActionLogReader
+{
+    Task<IReadOnlyList<ActionLine>> ReadAsync(ActionLogQuery query, int take, CancellationToken cancellationToken = default);
+}

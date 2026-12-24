@@ -12,8 +12,38 @@ using ServNova.SharedKernel.Web;
 
 namespace ServNova.Modules.Accounts.Features.Admin;
 
-/// <summary>An account as an administrator sees it (users.manage).</summary>
-public sealed record AdminUserView(UserView User, AccountStatus Status, DateTimeOffset? LastLoginAt);
+/// <summary>An account as an administrator sees it (users.manage), with its capacities and admin permissions (lot 8).</summary>
+public sealed record AdminUserView(
+    UserView User, AccountStatus Status, DateTimeOffset? LastLoginAt, IReadOnlyList<Capacity>? Capacities = null, IReadOnlyList<string>? Permissions = null);
+
+internal static class AdminUserViews
+{
+    /// <summary>Capacities (Client always, Prestataire and Livreur when their profile is active) and permission codes, for a page of users.</summary>
+    public static async Task<IReadOnlyDictionary<Guid, (IReadOnlyList<Capacity> Capacities, IReadOnlyList<string> Permissions)>> ExtrasAsync(
+        IAccountsDb db, IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    {
+        var providers = await db.ProviderProfiles.Where(p => ids.Contains(p.Id) && p.Status == ProfileStatus.Actif).Select(p => p.Id).ToListAsync(cancellationToken);
+        var couriers = await db.CourierProfiles.Where(p => ids.Contains(p.Id) && p.Status == ProfileStatus.Actif).Select(p => p.Id).ToListAsync(cancellationToken);
+        var permissions = await db.UserPermissions.Where(p => ids.Contains(p.UserId)).Select(p => new { p.UserId, p.Permission!.Code })
+            .ToListAsync(cancellationToken);
+        return ids.ToDictionary(id => id, id =>
+        {
+            var capacities = new List<Capacity> { Capacity.Client };
+            if (providers.Contains(id))
+                capacities.Add(Capacity.Prestataire);
+            if (couriers.Contains(id))
+                capacities.Add(Capacity.Livreur);
+            return ((IReadOnlyList<Capacity>)capacities,
+                (IReadOnlyList<string>)permissions.Where(p => p.UserId == id).Select(p => p.Code).Order(StringComparer.Ordinal).ToList());
+        });
+    }
+
+    public static async Task<AdminUserView> OfAsync(IAccountsDb db, User user, CancellationToken cancellationToken)
+    {
+        var extras = (await ExtrasAsync(db, [user.Id], cancellationToken))[user.Id];
+        return new AdminUserView(await UserView.OfAsync(db, user, cancellationToken), user.Status, user.LastLoginAt, extras.Capacities, extras.Permissions);
+    }
+}
 
 /// <summary>EP-079: GET /admin/users (users.manage). Newest first, keyset pagination on the UUID v7.</summary>
 [ApiController]
@@ -46,10 +76,11 @@ public sealed class ListUsersEndpoint(IAccountsDb db) : ControllerBase
 
         var users = await query.OrderByDescending(u => u.Id).Take(take + 1).ToListAsync(cancellationToken);
         var codes = await db.Countries.ToDictionaryAsync(c => c.Id, c => c.Code, cancellationToken);
+        var extras = await AdminUserViews.ExtrasAsync(db, users.Select(u => u.Id).ToList(), cancellationToken);
         var views = users.Select(u => new AdminUserView(
             new UserView(u.Id, u.Phone, u.Email, u.DisplayName, u.Language, u.CountryId is { } c ? codes.GetValueOrDefault(c) : null,
                 u.PhoneVerified, u.EmailVerified, u.PreferredPaymentMode, u.CreatedAt),
-            u.Status, u.LastLoginAt)).ToList();
+            u.Status, u.LastLoginAt, extras[u.Id].Capacities, extras[u.Id].Permissions)).ToList();
         return CursorPage.From(views, take, v => v.User.Id.ToString());
     }
 }
@@ -85,7 +116,7 @@ public sealed class SuspendUserEndpoint(
             cache.Invalidate(user.Id);
         }
 
-        return new AdminUserView(await UserView.OfAsync(db, user, cancellationToken), user.Status, user.LastLoginAt);
+        return await AdminUserViews.OfAsync(db, user, cancellationToken);
     }
 }
 
@@ -107,6 +138,6 @@ public sealed class ReactivateUserEndpoint(IAccountsDb db, TimeProvider clock, I
             cache.Invalidate(user.Id);
         }
 
-        return new AdminUserView(await UserView.OfAsync(db, user, cancellationToken), user.Status, user.LastLoginAt);
+        return await AdminUserViews.OfAsync(db, user, cancellationToken);
     }
 }
