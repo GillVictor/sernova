@@ -158,6 +158,31 @@ describe("disputes", () => {
     expect(client.decideDispute).toHaveBeenCalledWith("d1", "ClasseSansSuite", "Conforme");
     expect(await screen.findByText(/Décision enregistrée/)).toBeInTheDocument();
   });
+
+  it("reads the parties' messages only on request, oldest first, and never once decided", async () => {
+    const user = userEvent.setup();
+    const getMessages = vi.fn()
+      .mockResolvedValueOnce({ messages: [{ id: "m2", author: "provider", text: "Je repasse demain", sentAt: "2026-12-20T08:10:00Z" }], nextCursor: "c1" })
+      .mockResolvedValueOnce({ messages: [{ id: "m1", author: "client", text: "Le joint fuit", sentAt: "2026-12-20T08:00:00Z" }], nextCursor: null });
+    const decided = { ...dispute, id: "d2", prestationTitle: "Pose de carrelage", status: "Resolu" as const };
+    mount(<DisputesPage />, {
+      listDisputes: vi.fn().mockResolvedValue({ items: [dispute, decided] }),
+      getDispute: vi.fn().mockImplementation((id: string) => Promise.resolve(id === "d2" ? decided : dispute)),
+      getMessages,
+      absolute: (path: string) => path,
+    });
+    await user.click((await screen.findAllByRole("button", { name: "Voir le détail" }))[0]);
+    await user.click(screen.getByRole("button", { name: "Voir le détail" }));
+    // One button only: the decided dispute does not offer it.
+    const read = await screen.findByRole("button", { name: "Lire leurs messages" });
+    expect(getMessages).not.toHaveBeenCalled();
+    await user.click(read);
+    expect(await screen.findByText("Je repasse demain")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Messages plus anciens" }));
+    const first = await screen.findByText("Le joint fuit");
+    expect(getMessages).toHaveBeenLastCalledWith("p1", "c1");
+    expect(first.compareDocumentPosition(screen.getByText("Je repasse demain")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
 });
 
 const line: JournalLine = {

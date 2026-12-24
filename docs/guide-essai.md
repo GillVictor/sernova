@@ -244,6 +244,19 @@ Tout compte peut devenir livreur : onglet « Compte », « Activer le mode livre
 et zone. Sans livreur, la livraison expire après `delaiLivraisonSansPreneur` heures ; le vendeur
 peut « Relancer la recherche d'un livreur ».
 
+### Messagerie d'une prestation (D89)
+Deux fenêtres : le client (06 000 0002) et le prestataire (06 000 0001), avec une prestation en commun
+(voie A, étapes 1 et 2 ; la discussion s'ouvre dès que la commande est acceptée).
+1. Client : ouvrir la prestation, carte « Discussion », écrire un message, « Envoyer ».
+2. Prestataire : une notification arrive ; dans « Commandes », « Prestations », la ligne porte le
+   nombre de messages non lus. Ouvrir la prestation, « Discussion », répondre.
+3. Laisser les deux fenêtres ouvertes : un message apparaît chez l'autre en cinq secondes au plus, et
+   « Lu » s'affiche sous le dernier message lu.
+4. Client : contester la prestation (« En cours » ou « Terminée »). La discussion reste lisible mais
+   se ferme. Elle se ferme aussi quand la prestation est validée ou révoquée.
+5. Administrateur (section 3) : « Litiges », « Voir le détail », « Lire leurs messages ». Chaque
+   lecture est inscrite au Journal (`messages.read`) ; après la décision, il n'y a plus accès.
+
 ### Carte des prestataires (lot 9)
 Client (06 000 0002) : dans la recherche, bouton « Voir la carte ». Chaque pastille ronde compte
 les prestataires d'un quartier (ou d'une ville) ; toucher une pastille ouvre la carte du

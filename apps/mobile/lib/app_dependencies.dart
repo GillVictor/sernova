@@ -7,6 +7,7 @@ import 'features/catalog/data/fake_catalog_repository.dart';
 import 'features/catalog/data/http_catalog_repository.dart';
 import 'features/closure/data/closure_repository.dart';
 import 'features/deliveries/data/delivery_repository.dart';
+import 'features/messages/data/message_repository.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/offers/data/fake_my_offers_repository.dart';
 import 'features/offers/data/my_offers_repository.dart';
@@ -34,6 +35,7 @@ class AppDependencies {
     this.closure,
     this.voieB,
     this.deliveries,
+    this.messages,
   });
 
   factory AppDependencies.http(ApiClient api) {
@@ -51,6 +53,7 @@ class AppDependencies {
       payments: HttpPaymentRepository(api),
       closure: HttpClosureRepository(api),
       deliveries: HttpDeliveryRepository(api),
+      messages: HttpMessageRepository(api),
     );
   }
 
@@ -69,6 +72,7 @@ class AppDependencies {
       closure: FakeClosureRepository(),
       voieB: FakeRequestRepository(),
       deliveries: FakeDeliveryRepository(),
+      messages: FakeMessageRepository(),
     );
   }
 
@@ -98,4 +102,7 @@ class AppDependencies {
   /// Delivery by ServNova and the courier space (lot 7). Null in tests: the
   /// delivery card and "Devenir livreur" are hidden.
   final DeliveryRepository? deliveries;
+
+  /// Conversation of a prestation (D89). Null in tests: the "Discussion" card is hidden.
+  final MessageRepository? messages;
 }

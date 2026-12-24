@@ -49,6 +49,7 @@ class OrderSummary {
     this.counterpartName,
     this.total,
     this.updatedAt,
+    this.unreadMessages = 0,
   });
 
   final String id;
@@ -60,6 +61,9 @@ class OrderSummary {
   final Money? total;
   final DateTime? updatedAt;
 
+  /// Messages received and not read (D89); always 0 for an order.
+  final int unreadMessages;
+
   factory OrderSummary.fromPrestationJson(Map<String, dynamic> j) => OrderSummary(
         id: j['id'] as String,
         reference: (j['reference'] as String?) ?? '',
@@ -68,6 +72,7 @@ class OrderSummary {
         counterpartName: j['counterpartName'] as String?,
         total: Money.tryParse(j['total']),
         updatedAt: DateTime.tryParse((j['updatedAt'] as String?) ?? ''),
+        unreadMessages: (j['unreadMessages'] as num?)?.toInt() ?? 0,
       );
 
   factory OrderSummary.fromOrder(Order o) => OrderSummary(
@@ -352,6 +357,7 @@ class Prestation {
     this.dispute,
     this.reviews,
     this.delivery,
+    this.unreadMessages = 0,
   });
 
   final String id;
@@ -380,6 +386,9 @@ class Prestation {
 
   /// The delivery by ServNova of a sale, once the seller declared it ready (lot 7).
   final Delivery? delivery;
+
+  /// Messages of the other party not read yet (D89).
+  final int unreadMessages;
 
   /// The terms chose the delivery by ServNova (D78).
   bool get deliveredByPlatform => terms.handover == Handover.platformDelivery;
@@ -418,6 +427,7 @@ class Prestation {
         dispute: j['dispute'] is Map<String, dynamic> ? Dispute.fromJson(j['dispute'] as Map<String, dynamic>) : null,
         reviews: PrestationReviews.tryParse(j['review']),
         delivery: Delivery.tryParse(j['delivery']),
+        unreadMessages: (j['unreadMessages'] as num?)?.toInt() ?? 0,
       );
 }
 

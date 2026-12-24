@@ -34,6 +34,8 @@ class ApiRoutes {
   static String prestationHistory(String id) => '${prestation(id)}/history'; // EP-067
   static String prestationEvidence(String id) => '${prestation(id)}/evidence'; // EP-063, EP-068
   static String prestationAction(String id, String action) => '${prestation(id)}/$action'; // EP-062, EP-064, EP-069, EP-118 to EP-120
+  static String prestationMessages(String id) => '${prestation(id)}/messages'; // EP-129, EP-130
+  static String prestationMessagesRead(String id) => '${prestationMessages(id)}/read'; // EP-131
   static String prestationPayments(String id) => '${prestation(id)}/payments'; // EP-055
   static String prestationDisputes(String id) => '${prestation(id)}/disputes'; // EP-070
   static String prestationReviews(String id) => '${prestation(id)}/reviews'; // EP-073
