@@ -8,6 +8,7 @@ import '../../orders/presentation/order_widgets.dart';
 import '../data/delivery_repository.dart';
 import '../domain/delivery_models.dart';
 import 'delivery_widgets.dart';
+import 'live_tracking_page.dart';
 
 /// The delivery by ServNova of a sale, on the prestation page (lot 7, D78).
 /// The seller says the article is ready (EP-098); the client shows the
@@ -58,6 +59,13 @@ class _PrestationDeliveryCardState extends State<PrestationDeliveryCard> {
     }
   }
 
+  Future<void> _follow() async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => LiveTrackingPage(deliveries: widget.deliveries, prestationId: widget.prestation.id, asSeller: widget.prestation.isProvider),
+    ));
+    if (mounted) await widget.onChanged(); // the status may have moved meanwhile
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
@@ -65,6 +73,8 @@ class _PrestationDeliveryCardState extends State<PrestationDeliveryCard> {
     final d = widget.delivery;
     final canDeclareReady = p.isProvider && p.status == TransactionStatus.inProgress && (d == null || d.status == DeliveryStatus.expired);
     final canShowCode = p.isClient && d != null && d.status.underWay;
+    // The seller follows the courier until the pickup only (D90).
+    final canFollow = d != null && (p.isClient ? d.status.trackable : p.isProvider && d.status == DeliveryStatus.claimed);
     return OrderCard(
       key: const Key('prestation-delivery'),
       title: Strings.t('deliveries.card.title'),
@@ -79,6 +89,16 @@ class _PrestationDeliveryCardState extends State<PrestationDeliveryCard> {
           KeyValueRow(Strings.t('deliveries.detail.fee'), d.fee.format()),
           if (d.status == DeliveryStatus.awaitingCourier)
             KeyValueRow(Strings.t('deliveries.detail.expiresAt'), formatDateTime(d.expiresAt.toLocal())),
+        ],
+        if (canFollow) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const Key('delivery-follow'),
+            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: _follow,
+            icon: const Icon(Icons.delivery_dining_outlined),
+            label: Text(Strings.t('deliveries.tracking.open')),
+          ),
         ],
         if (_code != null) ...[
           const SizedBox(height: 10),

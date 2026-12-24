@@ -19,6 +19,8 @@ enum DeliveryStatus {
 
   /// The courier has the article or is on the way to take it.
   bool get underWay => this == claimed || this == pickedUp || this == delivered;
+  /// The courier may share a position (D90).
+  bool get trackable => this == claimed || this == pickedUp;
   bool get isFinal => this == confirmed || this == expired || this == cancelled;
 }
 

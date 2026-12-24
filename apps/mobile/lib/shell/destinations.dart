@@ -191,6 +191,7 @@ Future<void> _openDelivery(BuildContext context, ShellContext shell, Delivery d)
       builder: (_) => DeliveryDetailPage(
         deliveries: shell.deps.deliveries!,
         delivery: d,
+        sharing: shell.deps.sharing,
         payments: shell.deps.payments,
         onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       ),
