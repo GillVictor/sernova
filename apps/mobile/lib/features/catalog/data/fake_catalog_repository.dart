@@ -19,9 +19,7 @@ class FakeCatalogRepository implements CatalogRepository {
     _item('4', 'Entretien chauffe-eau', 'Plomberie', 18000, 4.5, 53, 'Sacré-Cœur'),
   ];
 
-  static OfferSearchItem _item(String id, String title, String cat, int price,
-          double rating, int reviews, String quartier) =>
-      OfferSearchItem(
+  static OfferSearchItem _item(String id, String title, String cat, int price, double rating, int reviews, String quartier) => OfferSearchItem(
         offer: OfferSummary(
           id: id,
           title: title,
@@ -47,9 +45,7 @@ class FakeCatalogRepository implements CatalogRepository {
     final q = (query.q ?? '').toLowerCase().trim();
     final items = _all.where((i) {
       if (q.isEmpty) return true;
-      return i.offer.title.toLowerCase().contains(q) ||
-          (i.offer.categoryName ?? '').toLowerCase().contains(q) ||
-          'plombier'.startsWith(q);
+      return i.offer.title.toLowerCase().contains(q) || (i.offer.categoryName ?? '').toLowerCase().contains(q) || 'plombier'.startsWith(q);
     }).toList();
     return OfferSearchPage(items: items);
   }

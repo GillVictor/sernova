@@ -21,8 +21,7 @@ class EditAccountPage extends StatefulWidget {
 }
 
 class _EditAccountPageState extends State<EditAccountPage> {
-  late final EditAccountController _c =
-      EditAccountController(account: widget.account, current: widget.current);
+  late final EditAccountController _c = EditAccountController(account: widget.account, current: widget.current);
   late final _name = TextEditingController(text: widget.current.displayName);
   late final _email = TextEditingController(text: widget.current.email ?? '');
   bool _submitted = false;
@@ -46,9 +45,7 @@ class _EditAccountPageState extends State<EditAccountPage> {
   }
 
   String? _server(String field) =>
-      (_c.failure?.fieldErrors.any((e) => e.field.toLowerCase() == field.toLowerCase()) ?? false)
-          ? _v('fieldRejected')
-          : null;
+      (_c.failure?.fieldErrors.any((e) => e.field.toLowerCase() == field.toLowerCase()) ?? false) ? _v('fieldRejected') : null;
 
   Future<void> _save() async {
     setState(() => _submitted = true);

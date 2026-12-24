@@ -12,8 +12,7 @@ enum PaymentStatus {
   const PaymentStatus(this.wire);
   final String wire;
 
-  static PaymentStatus parse(Object? v) =>
-      PaymentStatus.values.firstWhere((s) => s.wire == v && s != unknown, orElse: () => PaymentStatus.unknown);
+  static PaymentStatus parse(Object? v) => PaymentStatus.values.firstWhere((s) => s.wire == v && s != unknown, orElse: () => PaymentStatus.unknown);
 
   /// The client still owes it (declare, or declare again).
   bool get isOwed => this == expected || this == contested;
@@ -28,8 +27,7 @@ enum PaymentNature {
   const PaymentNature(this.wire);
   final String wire;
 
-  static PaymentNature parse(Object? v) =>
-      PaymentNature.values.firstWhere((n) => n.wire == v, orElse: () => PaymentNature.balance);
+  static PaymentNature parse(Object? v) => PaymentNature.values.firstWhere((n) => n.wire == v, orElse: () => PaymentNature.balance);
 }
 
 /// `ModePaiement`.
@@ -249,8 +247,7 @@ enum MandateStatus {
   const MandateStatus(this.wire);
   final String wire;
 
-  static MandateStatus parse(Object? v) =>
-      MandateStatus.values.firstWhere((s) => s.wire == v, orElse: () => MandateStatus.none);
+  static MandateStatus parse(Object? v) => MandateStatus.values.firstWhere((s) => s.wire == v, orElse: () => MandateStatus.none);
 
   /// A new mandate can be asked for.
   bool get canRequest => this == none || this == refused || this == revoked || this == expired;

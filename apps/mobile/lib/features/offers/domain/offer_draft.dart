@@ -141,7 +141,10 @@ Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) 
     'currency': currency,
     if (fee != null) 'deliveryFee': {'amount': fee, 'currency': currency},
     if (good && d.handoverModes.isNotEmpty)
-      'handoverModes': [for (final m in HandoverMode.values) if (d.handoverModes.contains(m)) m.wire],
+      'handoverModes': [
+        for (final m in HandoverMode.values)
+          if (d.handoverModes.contains(m)) m.wire
+      ],
     'attributes': [
       for (final e in d.attributes.entries)
         if (e.value.trim().isNotEmpty) {'definitionId': e.key, 'value': e.value.trim()},
@@ -152,6 +155,4 @@ Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) 
 /// Currency of the country of the profile (the contract's default for `currency`):
 /// CFA franc BEAC (XAF) or BCEAO (XOF); XAF when the country is not listed (OP-62).
 String defaultCurrencyFor(String countryCode) =>
-    const {'SN', 'CI', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GW'}.contains(countryCode.toUpperCase())
-        ? 'XOF'
-        : 'XAF';
+    const {'SN', 'CI', 'ML', 'BF', 'BJ', 'TG', 'NE', 'GW'}.contains(countryCode.toUpperCase()) ? 'XOF' : 'XAF';

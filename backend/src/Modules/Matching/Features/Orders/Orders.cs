@@ -286,7 +286,7 @@ public sealed record DeclineOrderRequest(string? Reason);
 [Route(Policies.ApiBase + "/orders")]
 public sealed class OrderActionsEndpoint(
     IMatchingDb db, TimeProvider clock, ICurrentUser current, OrderMachine machine, OrderViewer viewer, IOrderableOffers offers,
-    ICommissionGate commissions, ISlotBook slots, IPrestationOpener prestations) : ControllerBase
+    ICommissionGate commissions, ISlotBook slots, IPrestationOpener prestations, IPlatformParameters parameters) : ControllerBase
 {
     [HttpPost("{id:guid}/accept")]
     public async Task<IActionResult> Accept(Guid id, AcceptOrderRequest request, CancellationToken cancellationToken)
@@ -306,11 +306,17 @@ public sealed class OrderActionsEndpoint(
         if (startsAt is { } s && await slots.IsTakenAsync(order.ProviderId, s, cancellationToken))
             throw new DomainException("SLOT_TAKEN");
         var offer = await offers.FindAsync(order.OfferId, cancellationToken) ?? throw new DomainException("OFFER_NOT_AVAILABLE");
-        var deliveryFee = order.HandoverMode == HandoverMode.LivraisonPlateforme ? offer.DeliveryFee?.Amount : null;
+        // D60: a ServNova delivery costs the flat fee of the zone (fraisLivraisonParVille); a seller's own delivery, the offer's fee.
+        var deliveryFee = order.HandoverMode switch
+        {
+            HandoverMode.LivraisonPlateforme => await parameters.GetIntAsync(ParameterKeys.DeliveryFeePerCity, cancellationToken),
+            HandoverMode.LivraisonVendeur => offer.DeliveryFee?.Amount,
+            _ => (long?)null,
+        };
 
         var prestationId = await prestations.OpenFromOrderAsync(new OrderAgreement(order.Id, order.ClientId, order.ProviderId, order.OfferTitle,
             request.Description!, price, deposit is > 0 ? deposit : null, string.IsNullOrWhiteSpace(request.Delay) ? null : request.Delay.Trim(),
-            startsAt, offer.Modality, order.Address, order.HandoverMode, deliveryFee), current.Id, cancellationToken);
+            startsAt, offer.Modality, order.Address, order.HandoverMode, deliveryFee, order.LocationId), current.Id, cancellationToken);
         await machine.AppliedAsync(order, transition, current.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return StatusCode(StatusCodes.Status201Created, await prestations.ViewAsync(prestationId, current.Id, cancellationToken));

@@ -18,8 +18,7 @@ http.Response json(Object body, [int status = 200]) => http.Response.bytes(
       headers: {'content-type': 'application/json; charset=utf-8'},
     );
 
-ApiClient apiWith(Future<http.Response> Function(http.Request) handler, List<http.Request> log) =>
-    ApiClient(
+ApiClient apiWith(Future<http.Response> Function(http.Request) handler, List<http.Request> log) => ApiClient(
       baseUrl: Uri.parse('https://api.test/api/v1'),
       httpClient: MockClient((r) async {
         log.add(r);
@@ -30,11 +29,13 @@ ApiClient apiWith(Future<http.Response> Function(http.Request) handler, List<htt
 void main() {
   test('provider repository: GET /providers/me and PATCH with only the changes', () async {
     final log = <http.Request>[];
-    final repo = HttpProviderRepository(apiWith((r) async => json({
-          'businessName': 'Nouveau',
-          'level': 'N1',
-          'status': 'Actif',
-        }), log));
+    final repo = HttpProviderRepository(apiWith(
+        (r) async => json({
+              'businessName': 'Nouveau',
+              'level': 'N1',
+              'status': 'Actif',
+            }),
+        log));
 
     final p = await repo.fetchProfile();
     expect(log.last.method, 'GET');
@@ -48,26 +49,29 @@ void main() {
 
   test('provider repository: verifications list and malformed body -> UNKNOWN', () async {
     final log = <http.Request>[];
-    final ok = HttpProviderRepository(apiWith((r) async => json([
-          {'id': 'v1', 'type': 'Identite', 'status': 'EnAttente'}
-        ]), log));
+    final ok = HttpProviderRepository(apiWith(
+        (r) async => json([
+              {'id': 'v1', 'type': 'Identite', 'status': 'EnAttente'}
+            ]),
+        log));
     final list = await ok.fetchVerifications();
     expect(log.last.url.path, '/api/v1/providers/me/verifications');
     expect(list.single.state, ValidationState.pending);
 
     final bad = HttpProviderRepository(apiWith((r) async => json({'unexpected': true}), []));
-    await expectLater(bad.fetchVerifications(),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'UNKNOWN')));
+    await expectLater(bad.fetchVerifications(), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'UNKNOWN')));
   });
 
   test('order repository sends role, status wire value and limit', () async {
     final log = <http.Request>[];
-    final repo = HttpOrderRepository(apiWith((r) async => json({
-          'items': [
-            {'id': 't1', 'reference': '#1024', 'title': 'Site', 'status': 'EnAttente', 'counterpartName': 'Marie L.'}
-          ],
-          'nextCursor': 'c2',
-        }), log));
+    final repo = HttpOrderRepository(apiWith(
+        (r) async => json({
+              'items': [
+                {'id': 't1', 'reference': '#1024', 'title': 'Site', 'status': 'EnAttente', 'counterpartName': 'Marie L.'}
+              ],
+              'nextCursor': 'c2',
+            }),
+        log));
     final page = await repo.listMine(role: 'provider', status: TransactionStatus.inProgress, limit: 100);
     expect(log.last.url.path, '/api/v1/prestations');
     expect(log.last.url.queryParameters, {'role': 'provider', 'status': 'EnCours', 'limit': '100'});
@@ -77,9 +81,14 @@ void main() {
 
   test('request feed count: number of items, atLeast when a next page exists', () async {
     final log = <http.Request>[];
-    final one = HttpRequestFeedRepository(apiWith((r) async => json({
-          'items': [{'request': {}}, {'request': {}}],
-        }), log));
+    final one = HttpRequestFeedRepository(apiWith(
+        (r) async => json({
+              'items': [
+                {'request': {}},
+                {'request': {}}
+              ],
+            }),
+        log));
     final c1 = await one.countOpenRequests();
     expect(log.last.url.path, '/api/v1/requests/feed');
     expect(log.last.url.queryParameters, {'limit': '100'});

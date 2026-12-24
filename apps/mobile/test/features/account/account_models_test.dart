@@ -14,7 +14,10 @@ void main() {
   });
 
   test('a missing e-mail is null', () {
-    final a = AccountSummary.fromJson({'user': {'displayName': 'Awa N.'}, 'providerStatus': 'Actif'});
+    final a = AccountSummary.fromJson({
+      'user': {'displayName': 'Awa N.'},
+      'providerStatus': 'Actif'
+    });
     expect(a.email, isNull);
   });
 
@@ -26,10 +29,8 @@ void main() {
     );
 
     test('only the changed fields, trimmed', () {
-      expect(AccountChanges.between(current, displayName: ' Awa Nzila ', email: 'awa@example.com').values,
-          {'displayName': 'Awa Nzila'});
-      expect(AccountChanges.between(current, displayName: 'Awa N.', email: ' new@example.com ').values,
-          {'email': 'new@example.com'});
+      expect(AccountChanges.between(current, displayName: ' Awa Nzila ', email: 'awa@example.com').values, {'displayName': 'Awa Nzila'});
+      expect(AccountChanges.between(current, displayName: 'Awa N.', email: ' new@example.com ').values, {'email': 'new@example.com'});
     });
 
     test('nothing changed gives an empty set', () {

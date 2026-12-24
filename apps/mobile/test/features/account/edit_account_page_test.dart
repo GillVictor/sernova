@@ -42,8 +42,7 @@ Future<List<bool>> pumpPage(WidgetTester tester, StubSpace s, {AccountSummary me
   return popped;
 }
 
-String text(WidgetTester tester, String key) =>
-    tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+String text(WidgetTester tester, String key) => tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
 
 Future<void> save(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('edit-account-save')));
@@ -106,8 +105,7 @@ void main() {
 
   testWidgets('adding an e-mail when there was none is allowed', (tester) async {
     final s = StubSpace();
-    await pumpPage(tester, s,
-        me: const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown));
+    await pumpPage(tester, s, me: const AccountSummary(displayName: 'Awa N.', providerStatus: ProviderStatus.unknown));
     await tester.enterText(find.byKey(const Key('edit-account-email')), 'awa@example.com');
     await save(tester);
     expect(s.accountUpdates.single.values, {'email': 'awa@example.com'});

@@ -43,5 +43,16 @@
   "proposal.selected": "Votre proposition pour « {title} » est retenue : la prestation est planifiée.",
   "proposal.not-selected": "Une autre proposition a été retenue pour « {title} ».",
   "proposal.rejected": "Votre proposition pour « {title} » n'est pas retenue. {reason}",
-  "proposal.request-closed": "Le client a fermé sa demande « {title} » : votre proposition n'est pas retenue."
+  "proposal.request-closed": "Le client a fermé sa demande « {title} » : votre proposition n'est pas retenue.",
+  "delivery.available": "Nouvelle livraison près de vous : « {title} », {fee}. Le premier livreur qui l'accepte la prend.",
+  "delivery.claimed": "Un livreur a pris en charge la livraison de « {title} » ({reference}).",
+  "delivery.picked-up": "Le livreur a récupéré « {title} » ({reference}) et vient vers vous. Préparez votre code de remise.",
+  "delivery.arrived": "Le livreur est arrivé avec « {title} » ({reference}). Donnez-lui votre code de remise ; réglez-lui les frais de livraison de {fee}.",
+  "delivery.confirmed": "La livraison de « {title} » ({reference}) est confirmée par le code du client. Vous pouvez terminer la vente.",
+  "delivery.expired": "Aucun livreur n'a pris la livraison de « {title} » ({reference}) à temps. Le vendeur peut la publier de nouveau.",
+  "delivery.cancelled": "La livraison de « {title} » est annulée : {reason}",
+  "payment.expected.delivery": "Prestation {reference} : les frais de livraison de {amount} sont à régler directement au livreur, puis à déclarer.",
+  "payment.declared.delivery": "Livraison {reference} : le client déclare vous avoir réglé {amount} de frais de livraison. Confirmez dès réception.",
+  "payment.confirmed.delivery": "Prestation {reference} : le livreur confirme avoir reçu {amount} de frais de livraison.",
+  "payment.not-received.delivery": "Prestation {reference} : le livreur n'a pas reçu les frais de livraison de {amount}. Vérifiez votre paiement et déclarez-le à nouveau."
 }

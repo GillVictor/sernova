@@ -6,6 +6,7 @@ import 'features/catalog/data/catalog_repository.dart';
 import 'features/catalog/data/fake_catalog_repository.dart';
 import 'features/catalog/data/http_catalog_repository.dart';
 import 'features/closure/data/closure_repository.dart';
+import 'features/deliveries/data/delivery_repository.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/offers/data/fake_my_offers_repository.dart';
 import 'features/offers/data/my_offers_repository.dart';
@@ -32,6 +33,7 @@ class AppDependencies {
     this.payments,
     this.closure,
     this.voieB,
+    this.deliveries,
   });
 
   factory AppDependencies.http(ApiClient api) {
@@ -48,6 +50,7 @@ class AppDependencies {
       myOffers: HttpMyOffersRepository(api),
       payments: HttpPaymentRepository(api),
       closure: HttpClosureRepository(api),
+      deliveries: HttpDeliveryRepository(api),
     );
   }
 
@@ -65,6 +68,7 @@ class AppDependencies {
       payments: FakePaymentRepository(),
       closure: FakeClosureRepository(),
       voieB: FakeRequestRepository(),
+      deliveries: FakeDeliveryRepository(),
     );
   }
 
@@ -90,4 +94,8 @@ class AppDependencies {
 
   /// Requests and private proposals (lot 6, voie B). Null in tests: the tab shows "Bientôt disponible".
   final RequestRepository? voieB;
+
+  /// Delivery by ServNova and the courier space (lot 7). Null in tests: the
+  /// delivery card and "Devenir livreur" are hidden.
+  final DeliveryRepository? deliveries;
 }

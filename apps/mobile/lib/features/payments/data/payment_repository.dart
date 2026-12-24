@@ -36,8 +36,7 @@ class HttpPaymentRepository implements PaymentRepository {
   }
 
   @override
-  Future<Payment> declare(String paymentId, PayMode mode, {MobileOperator? operator, String? idempotencyKey}) async =>
-      _payment(await _api.postJson(
+  Future<Payment> declare(String paymentId, PayMode mode, {MobileOperator? operator, String? idempotencyKey}) async => _payment(await _api.postJson(
         ApiRoutes.paymentAction(paymentId, 'declare'),
         body: {'mode': mode.wire, if (mode == PayMode.mobileMoney && operator != null) 'operator': operator.wire},
         headers: {'Idempotency-Key': idempotencyKey ?? newIdempotencyKey()},
@@ -47,8 +46,7 @@ class HttpPaymentRepository implements PaymentRepository {
   Future<Payment> confirm(String paymentId) async => _payment(await _api.postJson(ApiRoutes.paymentAction(paymentId, 'confirm')));
 
   @override
-  Future<Payment> notReceived(String paymentId) async =>
-      _payment(await _api.postJson(ApiRoutes.paymentAction(paymentId, 'not-received')));
+  Future<Payment> notReceived(String paymentId) async => _payment(await _api.postJson(ApiRoutes.paymentAction(paymentId, 'not-received')));
 
   @override
   Future<CommissionsOverview> commissions({CommissionStatus? status}) async {

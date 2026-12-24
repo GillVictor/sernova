@@ -70,8 +70,7 @@ class _MyOffersPageState extends State<MyOffersPage> {
         appBar: AppBar(
           backgroundColor: AppColors.surface,
           automaticallyImplyLeading: false,
-          title: Text(Strings.t('offers.mine.title'),
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+          title: Text(Strings.t('offers.mine.title'), style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
         floatingActionButton: widget.onCreate == null
             ? null
@@ -89,8 +88,7 @@ class _MyOffersPageState extends State<MyOffersPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Text(
-                  Strings.error(_c.actionFailure!.code,
-                      retryAfterSeconds: _c.actionFailure!.retryAfterSeconds),
+                  Strings.error(_c.actionFailure!.code, retryAfterSeconds: _c.actionFailure!.retryAfterSeconds),
                   key: const Key('offers-action-error'),
                   style: const TextStyle(color: AppColors.danger),
                 ),
@@ -109,8 +107,7 @@ class _MyOffersPageState extends State<MyOffersPage> {
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(Strings.error(_c.failure!.code, retryAfterSeconds: _c.failure!.retryAfterSeconds),
-                  textAlign: TextAlign.center),
+              Text(Strings.error(_c.failure!.code, retryAfterSeconds: _c.failure!.retryAfterSeconds), textAlign: TextAlign.center),
               const SizedBox(height: 12),
               OutlinedButton(
                 key: const Key('offers-retry'),
@@ -125,22 +122,21 @@ class _MyOffersPageState extends State<MyOffersPage> {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Text(Strings.t('offers.mine.empty'),
-                  textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
+              child: Text(Strings.t('offers.mine.empty'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
             ),
           );
         }
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           children: [
-            for (final o in _c.items) _OfferCard(
+            for (final o in _c.items)
+              _OfferCard(
                 offer: o,
                 c: _c,
                 onDeactivate: _confirmDeactivate,
                 onOpenItems: widget.onOpenItems,
               ),
-            if (_c.moreFailure != null)
-              Text(Strings.t('offers.mine.moreFailed'), style: const TextStyle(color: AppColors.muted)),
+            if (_c.moreFailure != null) Text(Strings.t('offers.mine.moreFailed'), style: const TextStyle(color: AppColors.muted)),
             if (_c.hasMore)
               TextButton(
                 key: const Key('offers-more'),
@@ -211,8 +207,7 @@ class _OfferCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(
-              child: Text(offer.title,
-                  style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+              child: Text(offer.title, style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 8),
             _StatusChip(offer.status),
@@ -222,8 +217,7 @@ class _OfferCard extends StatelessWidget {
           if (offer.status == OfferStatus.underReview)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(Strings.t('offers.mine.reviewPending'),
-                  style: t.bodySmall?.copyWith(color: const Color(0xFFB45309))),
+              child: Text(Strings.t('offers.mine.reviewPending'), style: t.bodySmall?.copyWith(color: const Color(0xFFB45309))),
             ),
           if (offer.status == OfferStatus.draft && offer.rejectionReason != null)
             Padding(
@@ -249,8 +243,7 @@ class _OfferCard extends StatelessWidget {
                   key: Key('offer-publish-${offer.id}'),
                   onPressed: busy ? null : () => c.publish(offer.id),
                   child: busy
-                      ? const SizedBox(
-                          height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : Text(Strings.t('offers.mine.publish')),
                 ),
               OfferStatus.unknown => const SizedBox.shrink(),
@@ -275,7 +268,6 @@ class _StatusChip extends StatelessWidget {
       OfferStatus.deactivated => ('deactivated', AppColors.danger),
       OfferStatus.unknown => ('unknown', AppColors.muted),
     };
-    return Text(Strings.t('offers.mine.status.$key'),
-        style: TextStyle(color: color, fontWeight: FontWeight.w700));
+    return Text(Strings.t('offers.mine.status.$key'), style: TextStyle(color: color, fontWeight: FontWeight.w700));
   }
 }

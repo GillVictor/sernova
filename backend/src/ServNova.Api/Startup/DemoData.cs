@@ -15,8 +15,8 @@ namespace ServNova.Api.Startup;
 public sealed record DemoAccount(string Role, string Phone, string Password, string DisplayName);
 
 /// <summary>
-/// Demonstration data for development (D74): an administrator, a provider with three published offers (one sale),
-/// Mobile Money and free slots, and a client, all with a verified phone. Replayable: an account or an
+/// Demonstration data for development (D74): an administrator, a provider with three published offers (one sale, deliverable by ServNova),
+/// Mobile Money and free slots, a client and a courier (lot 7), all with a verified phone. Replayable: an account or an
 /// offer that exists is left as it is, and free slots are added only when none is left in the future.
 /// Refused in Production by <see cref="Commands"/>.
 /// </summary>
@@ -25,8 +25,9 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
     public static readonly DemoAccount Admin = new("Administrateur", "+242060000003", "Admin-Demo-2026!", "Admin Démo");
     public static readonly DemoAccount Provider = new("Prestataire", "+242060000001", "Marly-Demo-2026!", "Prestataire Démo");
     public static readonly DemoAccount Client = new("Client", "+242060000002", "Client-Demo-2026!", "Client Démo");
+    public static readonly DemoAccount Courier = new("Livreur", "+242060000004", "Livreur-Demo-2026!", "Livreur Démo");
 
-    public static IReadOnlyList<DemoAccount> Accounts { get; } = [Admin, Provider, Client];
+    public static IReadOnlyList<DemoAccount> Accounts { get; } = [Admin, Provider, Client, Courier];
 
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
@@ -36,6 +37,7 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
         var admin = await AccountAsync(Admin, country, cancellationToken);
         var provider = await AccountAsync(Provider, country, cancellationToken);
         var client = await AccountAsync(Client, country, cancellationToken);
+        var courier = await AccountAsync(Courier, country, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         var all = await db.Permissions.Select(p => p.Code).ToListAsync(cancellationToken);
@@ -44,7 +46,19 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
         await ProviderAsync(provider.Id, country, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await RequestAsync(client.Id, country, cancellationToken);
+        await CourierAsync(courier.Id, country, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Lot 7 (D78): a courier based in Brazzaville who takes the deliveries of the whole city.</summary>
+    private async Task CourierAsync(Guid courierId, Country country, CancellationToken cancellationToken)
+    {
+        if (await db.CourierProfiles.AnyAsync(p => p.Id == courierId, cancellationToken))
+            return;
+        var brazzaville = await db.Locations
+            .Where(l => l.CountryId == country.Id && l.City == "Brazzaville")
+            .OrderBy(l => l.District != null).Select(l => l.Id).FirstAsync(cancellationToken);
+        db.CourierProfiles.Add(new CourierProfile(clock, courierId, brazzaville, CoverageMode.Ville, radiusKm: null));
     }
 
     /// <summary>Voie B (D77): an open request of the demo client, in the demo provider's feed.</summary>
@@ -124,7 +138,8 @@ public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, Pas
             return;
         var offer = new Offer(clock, providerId, new OfferTerms(categoryId, title,
             "Vaisselle en bon état, vendue à l'unité. Retrait à Poto-Poto ou livraison dans Brazzaville.", OfferType.Bien, Modality.EnLocal,
-            PricingMode.Fixe, new Money(300, "XAF"), "XAF", new Money(1_000, "XAF"), [HandoverMode.RetraitClient, HandoverMode.LivraisonVendeur]));
+            PricingMode.Fixe, new Money(300, "XAF"), "XAF", new Money(1_000, "XAF"),
+            [HandoverMode.RetraitClient, HandoverMode.LivraisonVendeur, HandoverMode.LivraisonPlateforme]));
         db.OfferItems.Add(offer.AddItem(clock, "Assiette plate", new Money(500, "XAF"), available: true));
         db.OfferItems.Add(offer.AddItem(clock, "Verre à eau", new Money(300, "XAF"), available: true));
         db.OfferItems.Add(offer.AddItem(clock, "Marmite 10 litres", new Money(4_000, "XAF"), available: false));

@@ -17,12 +17,24 @@ import '../provider/http_repositories_test.dart' show apiWith, json;
 
 /// A payment as the server sends it (schema payment).
 Map<String, dynamic> paymentJson({String status = 'Attendu', String role = 'payer', Map<String, dynamic>? commission}) => {
-      'id': 'pay1', 'prestationId': 'p1', 'prestationReference': 'SN-2026-000007', 'nature': 'Acompte',
-      'amount': {'amount': 8000, 'currency': 'XAF'}, 'status': status, 'mode': status == 'Attendu' ? null : 'MobileMoney',
-      'operator': status == 'Attendu' ? null : 'MTN', 'role': role, 'counterpartName': 'Nadège',
+      'id': 'pay1',
+      'prestationId': 'p1',
+      'prestationReference': 'SN-2026-000007',
+      'nature': 'Acompte',
+      'amount': {'amount': 8000, 'currency': 'XAF'},
+      'status': status,
+      'mode': status == 'Attendu' ? null : 'MobileMoney',
+      'operator': status == 'Attendu' ? null : 'MTN',
+      'role': role,
+      'counterpartName': 'Nadège',
       'payeeAccount': role == 'payer' ? {'operator': 'MTN', 'number': '+242061234541', 'masked': false} : null,
-      'declaredAt': status == 'Attendu' ? null : '2026-12-19T10:58:00Z', 'confirmedAt': null, 'notReceivedAt': null,
-      'commission': commission, 'version': 1, 'createdAt': '2026-12-19T09:00:00Z', 'updatedAt': '2026-12-19T09:00:00Z',
+      'declaredAt': status == 'Attendu' ? null : '2026-12-19T10:58:00Z',
+      'confirmedAt': null,
+      'notReceivedAt': null,
+      'commission': commission,
+      'version': 1,
+      'createdAt': '2026-12-19T09:00:00Z',
+      'updatedAt': '2026-12-19T09:00:00Z',
     };
 
 Future<void> pump(WidgetTester tester, Widget page) async {
@@ -56,14 +68,26 @@ void main() {
       final repo = HttpPaymentRepository(apiWith((r) async {
         if (r.url.path.endsWith('/payments')) return json([paymentJson()]);
         return json({
-          'exemptionsUsed': 2, 'exemptionsTotal': 2, 'blocked': true,
+          'exemptionsUsed': 2,
+          'exemptionsTotal': 2,
+          'blocked': true,
           'mandate': {'id': null, 'status': 'NonDemande'},
           'items': [
-            {'id': 'c1', 'paymentId': 'pay1', 'prestationId': 'p1', 'prestationReference': 'SN-2026-000007',
-             'base': {'amount': 5000, 'currency': 'XAF'}, 'rate': 5, 'amount': {'amount': 250, 'currency': 'XAF'},
-             'status': 'Due', 'rank': 3, 'dueAt': '2026-12-19T10:00:00Z', 'settledAt': null,
-             'lastCollection': {'attempt': 1, 'status': 'Echoue', 'cause': 'solde insuffisant', 'at': '2026-12-19T11:00:00Z'},
-             'createdAt': '2026-12-19T10:00:00Z'},
+            {
+              'id': 'c1',
+              'paymentId': 'pay1',
+              'prestationId': 'p1',
+              'prestationReference': 'SN-2026-000007',
+              'base': {'amount': 5000, 'currency': 'XAF'},
+              'rate': 5,
+              'amount': {'amount': 250, 'currency': 'XAF'},
+              'status': 'Due',
+              'rank': 3,
+              'dueAt': '2026-12-19T10:00:00Z',
+              'settledAt': null,
+              'lastCollection': {'attempt': 1, 'status': 'Echoue', 'cause': 'solde insuffisant', 'at': '2026-12-19T11:00:00Z'},
+              'createdAt': '2026-12-19T10:00:00Z'
+            },
           ],
           'nextCursor': null,
         });
@@ -151,8 +175,13 @@ void main() {
   group('provider Mobile Money (EP-015)', () {
     const saved = ProviderProfile(businessName: 'Atelier', level: VerificationLevel.n0, status: ProviderStatus.active);
     ProfileDraft draft({String? op, String number = ''}) => ProfileDraft(
-        businessName: 'Atelier', description: '', portfolioUrl: '', videoUrl: '', workLocation: null,
-        mobileMoneyOperator: op, mobileMoneyNumber: number);
+        businessName: 'Atelier',
+        description: '',
+        portfolioUrl: '',
+        videoUrl: '',
+        workLocation: null,
+        mobileMoneyOperator: op,
+        mobileMoneyNumber: number);
 
     test('operator and number go together, in international form', () {
       expect(validateProfileDraft(draft(number: '0612')), {'mobileMoneyNumber': 'phone'});

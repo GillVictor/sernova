@@ -9,14 +9,17 @@
     "back": "Retour",
     "helpButtonLabel": "Aide : {field}",
     "loading": "Chargement…",
-    "remove": "Retirer"
+    "remove": "Retirer",
+    "refresh": "Actualiser"
   },
   "nav": {
     "home": "Accueil",
     "requests": "Demandes",
     "orders": "Commandes",
     "account": "Compte",
-    "offers": "Mes offres"
+    "offers": "Mes offres",
+    "availableDeliveries": "À livrer",
+    "myDeliveries": "Mes livraisons"
   },
   "errors": {
     "NETWORK": "Impossible de joindre le serveur. Vérifiez votre connexion.",
@@ -88,7 +91,15 @@
     "NOT_ELIGIBLE": "Cette demande ne correspond pas à vos services ou à votre zone.",
     "OWN_REQUEST": "Vous ne pouvez pas répondre à votre propre demande.",
     "PROPOSAL_NOT_ACTIVE": "Cette proposition n'est plus active.",
-    "TOO_MANY_OPEN_REQUESTS": "Vous avez déjà trop de demandes ouvertes. Fermez-en une avant d'en publier une autre."
+    "TOO_MANY_OPEN_REQUESTS": "Vous avez déjà trop de demandes ouvertes. Fermez-en une avant d'en publier une autre.",
+    "DELIVERY_EXPIRED": "Cette livraison n'est plus disponible : le délai est passé.",
+    "ALREADY_CLAIMED": "Un autre livreur a déjà pris cette livraison.",
+    "INVALID_CODE": "Code de remise incorrect. Demandez au client de vous le relire.",
+    "CODE_LOCKED": "Trop d'essais avec un mauvais code : la remise est bloquée. Contactez le support.",
+    "NOT_A_DELIVERY": "Cette prestation n'est pas livrée par ServNova.",
+    "NOT_A_SALE": "Seule la vente d'un article peut être livrée.",
+    "HANDOVER_IS_PICKUP": "Le client a choisi de retirer l'article lui-même : pas de livreur.",
+    "COURIER_ALREADY_ACTIVE": "Votre mode livreur est déjà actif."
   },
   "offers": {
     "items": {
@@ -306,6 +317,12 @@
       "intro": "Proposez vos services aux clients : créez votre profil professionnel en quelques informations.",
       "cta": "Créer mon profil prestataire",
       "active": "Votre profil prestataire est actif. Utilisez le bouton « Prestataire » du menu pour y passer."
+    },
+    "courier": {
+      "title": "Devenir livreur",
+      "intro": "Livrez les articles vendus sur ServNova près de chez vous. Vous êtes payé par le client à la remise.",
+      "cta": "Activer le mode livreur",
+      "active": "Votre mode livreur est actif. Utilisez le bouton « Livreur » du menu pour y passer."
     }
   },
   "search": {
@@ -608,7 +625,8 @@
     "role": {
       "client": "Client",
       "provider": "Prestataire",
-      "switchTo": "Passer en mode {role}"
+      "switchTo": "Passer en mode {role}",
+      "courier": "Livreur"
     },
     "comingSoon": {
       "title": "Bientôt disponible",
@@ -786,7 +804,6 @@
       "handover": "Mode de remise",
       "handoverFree": "Gratuit",
       "handoverToAgree": "À convenir",
-      "handoverSoon": "Bientôt disponible",
       "handoverPickup": "Retrait par moi-même",
       "handoverSeller": "Livraison par le vendeur",
       "handoverPlatform": "Livraison ServNova",
@@ -819,7 +836,8 @@
       "chooseItem": "Choisissez au moins un article.",
       "chooseHandover": "Choisissez un mode de remise.",
       "desiredStartHelp": "Une préférence pour le prestataire : il fixe la date définitive en acceptant.",
-      "resume": "Reprise de la prestation {reference}, révoquée. Vérifiez les informations et choisissez une nouvelle date."
+      "resume": "Reprise de la prestation {reference}, révoquée. Vérifiez les informations et choisissez une nouvelle date.",
+      "platformFeeNote": "Les frais de livraison ServNova sont réglés directement au livreur, à la remise de l'article."
     },
     "detail": {
       "title": "Commande",
@@ -990,6 +1008,7 @@
     "noneYet": "Aucun règlement attendu pour l'instant : l'acompte est attendu à la planification, le solde à la validation.",
     "noneFree": "Prestation gratuite : aucun règlement.",
     "titlePay": "Régler le prestataire",
+    "titlePayCourier": "Régler le livreur",
     "titlePayment": "Règlement",
     "titleConfirm": "Confirmer le règlement",
     "titleCommission": "Commission",
@@ -1315,6 +1334,125 @@
       "invalidPrice": "Indiquez un prix entier positif.",
       "invalidDeposit": "L'acompte doit être inférieur au prix.",
       "invalidStart": "La date de début doit être dans le futur."
+    }
+  },
+  "deliveries": {
+    "status": {
+      "awaitingCourier": "Cherche un livreur",
+      "claimed": "Prise en charge",
+      "pickedUp": "Ramassée",
+      "delivered": "Arrivée",
+      "confirmed": "Remise confirmée",
+      "expired": "Expirée",
+      "cancelled": "Annulée",
+      "unknown": "Inconnu"
+    },
+    "dropoffHidden": "Adresse de livraison visible après prise en charge",
+    "until": "Jusqu'au {date}",
+    "available": {
+      "title": "Livraisons à prendre",
+      "intro": "Les articles prêts dans votre zone. Le premier livreur qui accepte prend la livraison.",
+      "empty": "Aucune livraison dans votre zone pour le moment. Revenez plus tard ou actualisez."
+    },
+    "mine": {
+      "title": "Mes livraisons",
+      "intro": "Les livraisons que vous avez prises, en cours puis terminées.",
+      "empty": "Vous n'avez pas encore pris de livraison."
+    },
+    "detail": {
+      "title": "Livraison",
+      "route": "Trajet",
+      "pickup": "Retrait",
+      "dropoff": "Livraison",
+      "fee": "Frais de livraison",
+      "expiresAt": "Disponible jusqu'au",
+      "claimedAt": "Prise en charge",
+      "pickedUpAt": "Ramassée",
+      "deliveredAt": "Arrivée",
+      "confirmedAt": "Remise confirmée",
+      "attemptsLeft": "Essais de code restants",
+      "payment": "Paiement des frais",
+      "paymentNone": "Le paiement des frais apparaîtra ici.",
+      "info": {
+        "awaitingCourier": "Acceptez pour prendre cette livraison. L'adresse exacte s'affiche ensuite.",
+        "claimed": "Rendez-vous au point de retrait, puis confirmez le ramassage.",
+        "pickedUp": "Apportez l'article au client, puis indiquez que vous êtes arrivé.",
+        "delivered": "Demandez au client son code de remise à 6 chiffres et saisissez-le.",
+        "confirmed": "Remise confirmée. Le client vous règle les frais de livraison directement (espèces ou Mobile Money) ; confirmez la réception ci-dessous.",
+        "expired": "Personne n'a pris cette livraison à temps.",
+        "cancelled": "Cette livraison a été annulée.",
+        "unknown": "État inconnu : actualisez."
+      }
+    },
+    "actions": {
+      "claim": "Prendre la livraison",
+      "pickup": "J'ai récupéré l'article",
+      "deliver": "Je suis arrivé chez le client",
+      "confirm": "Saisir le code du client"
+    },
+    "done": {
+      "claimed": "Livraison prise en charge.",
+      "pickedUp": "Ramassage confirmé.",
+      "delivered": "Arrivée signalée au client.",
+      "confirmed": "Remise confirmée. Merci !"
+    },
+    "code": {
+      "title": "Code de remise",
+      "help": "Le client lit ce code dans son application, à la page de sa commande.",
+      "attempts": "Essais restants : {count}",
+      "label": "Code à 6 chiffres",
+      "submit": "Confirmer la remise"
+    },
+    "card": {
+      "title": "Livraison ServNova",
+      "courier": "Livreur",
+      "showCode": "Afficher mon code de remise",
+      "codeLabel": "Code de remise",
+      "codeNote": "Donnez ce code au livreur seulement quand vous avez l'article en main.",
+      "ready": "Déclarer l'article prêt",
+      "readyAgain": "Relancer la recherche d'un livreur",
+      "readyDone": "Article déclaré prêt : les livreurs de la zone sont prévenus.",
+      "none": {
+        "provider": "Quand l'article est prêt, déclarez-le : un livreur ServNova de la zone viendra le chercher.",
+        "client": "Le vendeur prépare l'article ; un livreur ServNova sera ensuite choisi."
+      },
+      "provider": {
+        "awaitingCourier": "Les livreurs de la zone sont prévenus.",
+        "claimed": "Un livreur vient chercher l'article.",
+        "pickedUp": "Le livreur a l'article.",
+        "delivered": "Le livreur est chez le client.",
+        "confirmed": "L'article a été remis au client.",
+        "expired": "Personne n'a pris la livraison à temps. Vous pouvez relancer la recherche.",
+        "cancelled": "La livraison a été annulée.",
+        "unknown": ""
+      },
+      "client": {
+        "awaitingCourier": "L'article est prêt ; on cherche un livreur.",
+        "claimed": "Un livreur va chercher votre article.",
+        "pickedUp": "Le livreur est en route vers vous.",
+        "delivered": "Le livreur est arrivé : donnez-lui votre code de remise.",
+        "confirmed": "Article reçu. Réglez les frais de livraison au livreur.",
+        "expired": "Aucun livreur n'a été trouvé à temps ; le vendeur peut relancer.",
+        "cancelled": "La livraison a été annulée.",
+        "unknown": ""
+      }
+    },
+    "ready": {
+      "title": "Article prêt",
+      "help": "Indiquez où le livreur récupère l'article (facultatif). Ne donnez pas de numéro de téléphone.",
+      "note": "Point de retrait",
+      "placeholder": "Ex. boutique, avenue de la Paix, en face de la pharmacie",
+      "submit": "Prévenir les livreurs"
+    },
+    "become": {
+      "title": "Devenir livreur",
+      "subtitle": "Choisissez la zone où vous acceptez de livrer. Vous verrez les livraisons qui partent de cette zone.",
+      "location": "Localité de base",
+      "locationHelp": "Ville ou quartier d'où vous partez. Votre adresse précise n'est jamais montrée.",
+      "locationRequired": "Choisissez votre localité de base.",
+      "coverage": "Zone de livraison",
+      "coverageHelp": "Jusqu'où vous allez chercher un article : votre quartier, votre ville, un rayon autour de votre localité, ou tout le pays.",
+      "submit": "Activer le mode livreur"
     }
   }
 }

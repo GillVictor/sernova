@@ -14,12 +14,6 @@ public sealed class NoDepositYet : IDepositGate
     public Task<bool> IsDepositConfirmedAsync(Guid prestationId, CancellationToken cancellationToken = default) => Task.FromResult(false);
 }
 
-/// <summary>Until the deliveries (lot 7): no delivery by ServNova can be confirmed.</summary>
-public sealed class NoDeliveryYet : IDeliveryGate
-{
-    public Task<bool> IsDeliveryConfirmedAsync(Guid prestationId, CancellationToken cancellationToken = default) => Task.FromResult(false);
-}
-
 /// <summary>Without the Payments module: no payment is ever expected.</summary>
 public sealed class NoPayments : IPaymentPlanner, IPaymentLedger
 {

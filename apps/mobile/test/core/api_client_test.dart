@@ -6,8 +6,7 @@ import 'package:http/testing.dart';
 import 'package:servnova_mobile/core/api/api_client.dart';
 import 'package:servnova_mobile/core/api/api_exception.dart';
 
-ApiClient client(MockClient mock) =>
-    ApiClient(baseUrl: Uri.parse('https://api.test/api/v1'), httpClient: mock);
+ApiClient client(MockClient mock) => ApiClient(baseUrl: Uri.parse('https://api.test/api/v1'), httpClient: mock);
 
 void main() {
   authTests();
@@ -24,11 +23,8 @@ void main() {
   });
 
   test('refuses a non-HTTPS base URL unless explicitly allowed', () {
-    expect(() => ApiClient(baseUrl: Uri.parse('http://api.test/api/v1')),
-        throwsA(isA<ConfigException>()));
-    expect(
-        () => ApiClient(baseUrl: Uri.parse('http://localhost:5000/api/v1'), allowInsecure: true),
-        returnsNormally);
+    expect(() => ApiClient(baseUrl: Uri.parse('http://api.test/api/v1')), throwsA(isA<ConfigException>()));
+    expect(() => ApiClient(baseUrl: Uri.parse('http://localhost:5000/api/v1'), allowInsecure: true), returnsNormally);
   });
 
   test('maps problem+json to ApiException with code, field errors, retry-after', () async {
@@ -58,8 +54,7 @@ void main() {
 
   test('non-JSON error body becomes code UNKNOWN', () async {
     final c = client(MockClient((r) async => http.Response('<html>', 502)));
-    await expectLater(c.getJson('/offers'),
-        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'UNKNOWN')));
+    await expectLater(c.getJson('/offers'), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'UNKNOWN')));
   });
 
   test('transport failure and timeout become NetworkException', () async {

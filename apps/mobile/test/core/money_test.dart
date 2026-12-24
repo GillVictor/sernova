@@ -12,8 +12,7 @@ void main() {
   });
 
   test('tryParse accepts {amount, currency} and rejects other shapes', () {
-    expect(Money.tryParse({'amount': 15000, 'currency': 'XAF'}),
-        const Money(amount: 15000, currency: 'XAF'));
+    expect(Money.tryParse({'amount': 15000, 'currency': 'XAF'}), const Money(amount: 15000, currency: 'XAF'));
     expect(Money.tryParse({'amount': 'x', 'currency': 'XAF'}), isNull);
     expect(Money.tryParse(null), isNull);
   });

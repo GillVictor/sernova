@@ -12,8 +12,7 @@ HttpAuthRepository repo(MockClient mock) => HttpAuthRepository(ApiClient(
       httpClient: mock,
     ));
 
-http.Response problem(int status, String code, {Object? errors, Map<String, String> extra = const {}}) =>
-    http.Response(
+http.Response problem(int status, String code, {Object? errors, Map<String, String> extra = const {}}) => http.Response(
       jsonEncode({'status': status, 'code': code, if (errors != null) 'errors': errors}),
       status,
       headers: {'content-type': 'application/problem+json', ...extra},
@@ -74,9 +73,8 @@ void main() {
           ])));
       await expectLater(
         r.register(phone: 'p', password: 'x', displayName: 'n', language: 'fr', countryCode: 'CG'),
-        throwsA(isA<ApiException>()
-            .having((e) => e.code, 'code', 'VALIDATION_FAILED')
-            .having((e) => e.fieldErrors.single.field, 'field', 'password')),
+        throwsA(
+            isA<ApiException>().having((e) => e.code, 'code', 'VALIDATION_FAILED').having((e) => e.fieldErrors.single.field, 'field', 'password')),
       );
     });
 

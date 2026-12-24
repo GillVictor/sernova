@@ -102,9 +102,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
     final code = _c.issues[field];
     if (code == null) return null;
     final group = field.startsWith('attr-') ? 'attr' : field;
-    return _localCodes.contains(code)
-        ? Strings.t('offers.form.errors.$group.$code')
-        : Strings.t('offers.form.errors.server');
+    return _localCodes.contains(code) ? Strings.t('offers.form.errors.$group.$code') : Strings.t('offers.form.errors.server');
   }
 
   Widget _label(String field, {bool optional = false}) => FieldLabel(
@@ -156,9 +154,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
                       child: InputDecorator(
                         decoration: InputDecoration(
                           suffixIcon: const Icon(Icons.keyboard_arrow_down),
-                          errorText: _c.categoryIssue != null
-                              ? Strings.t('offers.form.errors.category.${_c.categoryIssue}')
-                              : _error('category'),
+                          errorText: _c.categoryIssue != null ? Strings.t('offers.form.errors.category.${_c.categoryIssue}') : _error('category'),
                         ),
                         child: Text(
                           _c.category?.name ?? Strings.t('offers.form.fields.category.placeholder'),
@@ -242,9 +238,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
                         inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]'))],
                         decoration: InputDecoration(
                           hintText: Strings.t('offers.form.fields.price.placeholder'),
-                          suffixText: widget.currency == 'XAF' || widget.currency == 'XOF'
-                              ? 'FCFA'
-                              : widget.currency,
+                          suffixText: widget.currency == 'XAF' || widget.currency == 'XOF' ? 'FCFA' : widget.currency,
                           errorText: _error('price'),
                         ),
                       ),
@@ -273,9 +267,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
                             key: Key('offer-form-handover-${m.wire}'),
                             label: Text(Strings.t('offers.form.handover.${m.wire}')),
                             selected: _handover.contains(m),
-                            onSelected: _c.busy
-                                ? null
-                                : (on) => setState(() => on ? _handover.add(m) : _handover.remove(m)),
+                            onSelected: _c.busy ? null : (on) => setState(() => on ? _handover.add(m) : _handover.remove(m)),
                           ),
                       ]),
                     ],
@@ -292,12 +284,9 @@ class _OfferFormPageState extends State<OfferFormPage> {
                     const SizedBox(height: 24),
                     FilledButton(
                       key: const Key('offer-form-submit'),
-                      onPressed: (_c.busy || _c.definitionsStatus == DefinitionsStatus.loading)
-                          ? null
-                          : _submit,
+                      onPressed: (_c.busy || _c.definitionsStatus == DefinitionsStatus.loading) ? null : _submit,
                       child: _c.busy
-                          ? const SizedBox(
-                              height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
                           : Text(Strings.t('offers.form.submit')),
                     ),
                   ]);
@@ -321,8 +310,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
       case DefinitionsStatus.error:
         return [
           const SizedBox(height: 16),
-          Text(Strings.error(_c.definitionsFailure!.code,
-              retryAfterSeconds: _c.definitionsFailure!.retryAfterSeconds)),
+          Text(Strings.error(_c.definitionsFailure!.code, retryAfterSeconds: _c.definitionsFailure!.retryAfterSeconds)),
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
@@ -351,9 +339,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
         input = TextField(
           key: Key('offer-form-$key'),
           enabled: !_c.busy,
-          keyboardType: d.valueType == AttributeValueType.number
-              ? const TextInputType.numberWithOptions(decimal: true)
-              : TextInputType.text,
+          keyboardType: d.valueType == AttributeValueType.number ? const TextInputType.numberWithOptions(decimal: true) : TextInputType.text,
           onChanged: (v) => _attrs[d.id] = v,
           inputFormatters: [LengthLimitingTextInputFormatter(255)],
           decoration: InputDecoration(errorText: _error(key)),

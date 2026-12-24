@@ -54,11 +54,9 @@ void main() {
     expect(find.text('Vérifié'), findsOneWidget); // chip (badge icons carry no text)
   });
 
-  testWidgets('hides the verified chip below level N2 and the completion line when unknown',
-      (tester) async {
+  testWidgets('hides the verified chip below level N2 and the completion line when unknown', (tester) async {
     final repo = StubCatalogRepository(
-      onFetchOffer: (_) async =>
-          makeDetail(level: VerificationLevel.n1, completionRate: null),
+      onFetchOffer: (_) async => makeDetail(level: VerificationLevel.n1, completionRate: null),
     );
     await pumpDetail(tester, repo);
     expect(find.text('Vérifié'), findsNothing);
@@ -102,11 +100,7 @@ void main() {
   testWidgets('sale items list shows availability', (tester) async {
     final repo = StubCatalogRepository(
       onFetchOffer: (_) async => makeDetail(items: const [
-        OfferItem(
-            id: 'i1',
-            designation: 'Robe wax',
-            available: true,
-            price: Money(amount: 8000, currency: 'XAF')),
+        OfferItem(id: 'i1', designation: 'Robe wax', available: true, price: Money(amount: 8000, currency: 'XAF')),
         OfferItem(id: 'i2', designation: 'Pagne', available: false),
       ]),
     );

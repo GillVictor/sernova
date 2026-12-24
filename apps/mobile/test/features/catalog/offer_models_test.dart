@@ -67,8 +67,7 @@ void main() {
   });
 
   test('location label joins city and district', () {
-    expect(const LocationSuggestion(id: '1', city: 'Dakar', district: 'Plateau').label,
-        'Dakar, Plateau');
+    expect(const LocationSuggestion(id: '1', city: 'Dakar', district: 'Plateau').label, 'Dakar, Plateau');
     expect(const LocationSuggestion(id: '2', city: 'Brazzaville').label, 'Brazzaville');
   });
 
@@ -85,7 +84,12 @@ void main() {
       },
       'provider': {'id': 'p1', 'businessName': 'M. Diop', 'level': 'N3', 'completionRate': 98},
       'items': [
-        {'id': 'i1', 'designation': 'Article', 'price': {'amount': 1000, 'currency': 'XAF'}, 'available': true},
+        {
+          'id': 'i1',
+          'designation': 'Article',
+          'price': {'amount': 1000, 'currency': 'XAF'},
+          'available': true
+        },
         {'id': 'i2', 'designation': 'Autre'},
       ],
       'freeSlots': [],

@@ -49,10 +49,7 @@ class _SearchFieldState extends State<SearchField> {
           child: TextField(
             controller: _c,
             textInputAction: TextInputAction.search,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             decoration: InputDecoration(
               hintText: Strings.t('search.fields.query.placeholder'),
               border: InputBorder.none,

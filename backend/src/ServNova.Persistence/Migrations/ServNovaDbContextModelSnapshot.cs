@@ -1539,8 +1539,8 @@ namespace ServNova.Persistence.Migrations
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("character varying(21)")
+                        .HasMaxLength(22)
+                        .HasColumnType("character varying(22)")
                         .HasColumnName("type");
 
                     b.HasKey("Id")
@@ -1555,7 +1555,7 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_notifications_status", "status IN ('EnAttente', 'Envoye', 'Echec')");
 
-                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee', 'EvaluationRecue')");
+                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee', 'EvaluationRecue', 'LivraisonDisponible', 'LivraisonPriseEnCharge', 'LivraisonRamassee', 'LivraisonConfirmee', 'LivraisonExpiree', 'LivraisonAnnulee')");
                         });
                 });
 
@@ -2194,6 +2194,125 @@ namespace ServNova.Persistence.Migrations
                     b.ToTable("webhook_events", "payments", t =>
                         {
                             t.HasCheckConstraint("ck_webhook_events_operator", "operator IN ('MTN', 'Airtel')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Delivery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("claimed_at");
+
+                    b.Property<int>("CodeAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("code_attempts");
+
+                    b.Property<byte[]>("CodeSalt")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_salt");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<Guid?>("CourierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("courier_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("delivered_at");
+
+                    b.Property<Guid>("DropoffLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dropoff_location_id");
+
+                    b.Property<string>("DropoffPoint")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("dropoff_point");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<long>("Fee")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fee");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<DateTimeOffset?>("PickedUpAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("picked_up_at");
+
+                    b.Property<Guid>("PickupLocationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pickup_location_id");
+
+                    b.Property<string>("PickupPoint")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("pickup_point");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_deliveries");
+
+                    b.HasIndex("CourierId")
+                        .HasDatabaseName("ix_deliveries_courier_id");
+
+                    b.HasIndex("PrestationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_deliveries_prestation_id");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("ix_deliveries_status_expires_at");
+
+                    b.ToTable("deliveries", "transactions", t =>
+                        {
+                            t.HasCheckConstraint("ck_deliveries_attempts", "code_attempts >= 0");
+
+                            t.HasCheckConstraint("ck_deliveries_courier", "status IN ('EnAttenteLivreur', 'Expiree', 'Annulee') OR courier_id IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_deliveries_fee", "fee >= 0");
+
+                            t.HasCheckConstraint("ck_deliveries_status", "status IN ('EnAttenteLivreur', 'PriseEnCharge', 'Ramassee', 'Livree', 'Confirmee', 'Expiree', 'Annulee')");
                         });
                 });
 
@@ -2864,6 +2983,16 @@ namespace ServNova.Persistence.Migrations
                         .HasConstraintName("fk_dispute_evidence_disputes_dispute_id");
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Delivery", b =>
+                {
+                    b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
+                        .WithMany()
+                        .HasForeignKey("PrestationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_deliveries_prestations_prestation_id");
+                });
+
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Evidence", b =>
                 {
                     b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
@@ -2928,6 +3057,10 @@ namespace ServNova.Persistence.Migrations
                                 .HasMaxLength(300)
                                 .HasColumnType("character varying(300)")
                                 .HasColumnName("place");
+
+                            b1.Property<Guid?>("PlaceLocationId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("place_location_id");
 
                             b1.Property<long>("Price")
                                 .HasColumnType("bigint")

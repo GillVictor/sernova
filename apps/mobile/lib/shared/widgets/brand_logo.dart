@@ -7,6 +7,5 @@ class BrandLogo extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      Icon(Icons.handshake_outlined, size: size, color: color);
+  Widget build(BuildContext context) => Icon(Icons.handshake_outlined, size: size, color: color);
 }

@@ -57,18 +57,18 @@ void main() {
   group('HttpProviderRepository.setServices (EP-016)', () {
     test('PUT /providers/me/services with serviceIds; the 200 body is not read', () async {
       final log = <http.Request>[];
-      await HttpProviderRepository(apiWith((r) async => json({'anything': true}), log))
-          .setServices(['c1', 'c2']);
+      await HttpProviderRepository(apiWith((r) async => json({'anything': true}), log)).setServices(['c1', 'c2']);
       expect(log.single.method, 'PUT');
       expect(log.single.url.path, '/api/v1/providers/me/services');
-      expect(jsonDecode(log.single.body), {'serviceIds': ['c1', 'c2']});
+      expect(jsonDecode(log.single.body), {
+        'serviceIds': ['c1', 'c2']
+      });
     });
 
     for (final code in ['SERVICE_LIMIT_EXCEEDED', 'CATEGORY_INACTIVE']) {
       test('$code (422) keeps its code', () {
         expect(
-          HttpProviderRepository(apiWith((r) async => json({'status': 422, 'code': code}, 422), []))
-              .setServices(['c1']),
+          HttpProviderRepository(apiWith((r) async => json({'status': 422, 'code': code}, 422), [])).setServices(['c1']),
           throwsA(isA<ApiException>().having((e) => e.code, 'code', code)),
         );
       });

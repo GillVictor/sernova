@@ -9,8 +9,7 @@ enum DetailStatus { loading, ready, notFound, error }
 
 /// State of the offer detail screen (EP-037).
 class OfferDetailController extends ChangeNotifier {
-  OfferDetailController({required CatalogRepository repository, required this.offerId})
-      : _repo = repository;
+  OfferDetailController({required CatalogRepository repository, required this.offerId}) : _repo = repository;
 
   final CatalogRepository _repo;
   final String offerId;

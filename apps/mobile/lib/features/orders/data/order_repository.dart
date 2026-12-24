@@ -86,8 +86,7 @@ class HttpOrderRepository implements OrderRepository {
 
   @override
   Future<Order> createOrder(String offerId, OrderInput input, {required String idempotencyKey}) async {
-    final body = await _api.postJson(ApiRoutes.offerOrders(offerId),
-        body: input.toJson(), headers: {'Idempotency-Key': idempotencyKey});
+    final body = await _api.postJson(ApiRoutes.offerOrders(offerId), body: input.toJson(), headers: {'Idempotency-Key': idempotencyKey});
     return _order(body);
   }
 
@@ -131,8 +130,7 @@ class HttpOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<Evidence> addFileEvidence(String prestationId,
-      {required EvidenceType type, required PickedFile file, String? description}) async {
+  Future<Evidence> addFileEvidence(String prestationId, {required EvidenceType type, required PickedFile file, String? description}) async {
     final uploaded = await _api.postMultipart(
       ApiRoutes.files,
       FileUpload(field: 'file', filename: file.name, bytes: file.bytes, fields: const {'purpose': evidencePurpose}),

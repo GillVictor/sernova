@@ -8,6 +8,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/sheet_frame.dart';
 import '../../closure/data/closure_repository.dart';
 import '../../closure/presentation/closure_widgets.dart';
+import '../../deliveries/data/delivery_repository.dart';
+import '../../deliveries/presentation/prestation_delivery_card.dart';
 import '../../payments/data/payment_repository.dart';
 import '../../payments/domain/payment_models.dart';
 import '../../payments/presentation/payment_page.dart';
@@ -27,6 +29,7 @@ class PrestationPage extends StatefulWidget {
     required this.prestationId,
     this.files,
     this.payments,
+    this.deliveries,
     this.closure,
     this.onOpenCommissions,
     this.onOrderAgain,
@@ -42,6 +45,9 @@ class PrestationPage extends StatefulWidget {
 
   /// Direct settlement (lot 4); null hides the payments section.
   final PaymentRepository? payments;
+
+  /// Delivery by ServNova (lot 7); null hides the delivery card.
+  final DeliveryRepository? deliveries;
 
   /// Disputes and reviews (lot 5); null hides them.
   final ClosureRepository? closure;
@@ -99,8 +105,7 @@ class _PrestationPageState extends State<PrestationPage> {
   Future<void> _act(PrestationAction action) async {
     String? reason;
     if (action.needsReason) {
-      reason = await askReason(
-          context, Strings.t(action == PrestationAction.revoke ? 'orders.reason.revokeTitle' : 'orders.reason.refuseTitle'));
+      reason = await askReason(context, Strings.t(action == PrestationAction.revoke ? 'orders.reason.revokeTitle' : 'orders.reason.refuseTitle'));
       if (reason == null) return;
     }
     if (_busy || !mounted) return;
@@ -159,14 +164,14 @@ class _PrestationPageState extends State<PrestationPage> {
     }
   }
 
-  Future<void> _contest() => _sheet(
-      DisputeSheet(closure: widget.closure!, prestationId: widget.prestationId, files: widget.files), 'orders.prestation.done.contest');
+  Future<void> _contest() =>
+      _sheet(DisputeSheet(closure: widget.closure!, prestationId: widget.prestationId, files: widget.files), 'orders.prestation.done.contest');
 
-  Future<void> _addPiece(String disputeId) => _sheet(
-      DisputePieceSheet(closure: widget.closure!, disputeId: disputeId, files: widget.files), 'orders.prestation.done.piece');
+  Future<void> _addPiece(String disputeId) =>
+      _sheet(DisputePieceSheet(closure: widget.closure!, disputeId: disputeId, files: widget.files), 'orders.prestation.done.piece');
 
-  Future<void> _review(Prestation p) => _sheet(
-      ReviewSheet(closure: widget.closure!, prestationId: p.id, counterpartName: p.counterpartName), 'orders.prestation.done.review');
+  Future<void> _review(Prestation p) =>
+      _sheet(ReviewSheet(closure: widget.closure!, prestationId: p.id, counterpartName: p.counterpartName), 'orders.prestation.done.review');
 
   bool _canContest(Prestation p) => widget.closure != null && p.canContest(widget.now());
 
@@ -214,15 +219,13 @@ class _PrestationPageState extends State<PrestationPage> {
           ? Strings.t('orders.prestation.info.inProgressProvider', params: {'hours': widget.disputeWindowHours})
           : Strings.t('orders.prestation.info.inProgressClient'),
       TransactionStatus.disputed => Strings.t('orders.prestation.info.disputed'),
-      TransactionStatus.completed => Strings.t(
-          p.isClient ? 'orders.prestation.info.completedClient' : 'orders.prestation.info.completedProvider',
+      TransactionStatus.completed => Strings.t(p.isClient ? 'orders.prestation.info.completedClient' : 'orders.prestation.info.completedProvider',
           params: {'date': date(p.validationDeadline)}),
       TransactionStatus.validated => Strings.t('orders.prestation.info.validated'),
       TransactionStatus.revoked when p.resumeProposedAt != null => Strings.t(
           p.isClient ? 'orders.prestation.info.resumeProposedClient' : 'orders.prestation.info.resumeProposedProvider',
           params: {'date': date(p.resumeProposedAt)}),
-      TransactionStatus.revoked when p.canOrderAgain && widget.onOrderAgain != null =>
-        Strings.t('orders.prestation.info.revokedClient'),
+      TransactionStatus.revoked when p.canOrderAgain && widget.onOrderAgain != null => Strings.t('orders.prestation.info.revokedClient'),
       TransactionStatus.revoked when p.canProposeResume => Strings.t('orders.prestation.info.revokedProvider'),
       TransactionStatus.revoked => Strings.t('orders.prestation.info.revoked'),
       _ => null,
@@ -266,14 +269,16 @@ class _PrestationPageState extends State<PrestationPage> {
           if (terms.place != null && terms.place!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.place'), terms.place!),
           if (terms.deliveryFee != null) KeyValueRow(Strings.t('orders.prestation.deliveryFee'), terms.deliveryFee!.format()),
           if (p.isProvider && terms.commissionRate != null)
-            KeyValueRow(Strings.t('orders.prestation.commission'),
-                Strings.t('orders.prestation.commissionValue', params: {'rate': terms.commissionRate!})),
+            KeyValueRow(
+                Strings.t('orders.prestation.commission'), Strings.t('orders.prestation.commissionValue', params: {'rate': terms.commissionRate!})),
           const SizedBox(height: 6),
           Text(terms.description, style: t.bodyLarge),
           const SizedBox(height: 8),
           Text(Strings.t('orders.prestation.frozenNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
         ],
       ),
+      if (p.deliveredByPlatform && widget.deliveries != null)
+        PrestationDeliveryCard(prestation: p, delivery: p.delivery, deliveries: widget.deliveries!, onChanged: _load),
       if (p.dispute != null)
         DisputeCard(
           dispute: p.dispute!,
@@ -300,8 +305,7 @@ class _PrestationPageState extends State<PrestationPage> {
       if (widget.payments != null)
         OrderCard(title: Strings.t('payments.section'), children: [
           if (_payments.isEmpty)
-            Text(Strings.t(p.terms.price.amount == 0 ? 'payments.noneFree' : 'payments.noneYet'),
-                style: const TextStyle(color: AppColors.muted)),
+            Text(Strings.t(p.terms.price.amount == 0 ? 'payments.noneFree' : 'payments.noneYet'), style: const TextStyle(color: AppColors.muted)),
           for (final pay in _payments) PaymentTile(payment: pay, onTap: () => _openPayment(pay, p.title)),
           const SizedBox(height: 4),
           Text(Strings.t('payments.sectionNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
@@ -310,8 +314,7 @@ class _PrestationPageState extends State<PrestationPage> {
         title: Strings.t('orders.prestation.evidence'),
         trailing: Text('${_evidence.length}', style: const TextStyle(color: AppColors.muted)),
         children: [
-          if (_evidence.isEmpty)
-            Text(Strings.t('orders.prestation.evidenceEmpty'), style: const TextStyle(color: AppColors.muted)),
+          if (_evidence.isEmpty) Text(Strings.t('orders.prestation.evidenceEmpty'), style: const TextStyle(color: AppColors.muted)),
           for (final e in _evidence)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -319,9 +322,7 @@ class _PrestationPageState extends State<PrestationPage> {
                 backgroundColor: AppColors.iconBubble,
                 child: Icon(e.type == EvidenceType.link ? Icons.link : Icons.insert_drive_file_outlined, color: AppColors.primary),
               ),
-              title: Text((e.description ?? '').isNotEmpty
-                  ? e.description!
-                  : e.url ?? Strings.t('orders.evidence.types.${e.type.name}')),
+              title: Text((e.description ?? '').isNotEmpty ? e.description! : e.url ?? Strings.t('orders.evidence.types.${e.type.name}')),
               isThreeLine: e.url != null && (e.description ?? '').isNotEmpty,
               subtitle: Text([
                 if (e.url != null && (e.description ?? '').isNotEmpty) e.url!,
@@ -408,8 +409,8 @@ class _PrestationPageState extends State<PrestationPage> {
           if (_canContest(p))
             OutlinedButton(
               key: const Key('prestation-contest'),
-              style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56), shape: const StadiumBorder(), foregroundColor: AppColors.danger),
+              style:
+                  OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56), shape: const StadiumBorder(), foregroundColor: AppColors.danger),
               onPressed: _busy ? null : _contest,
               child: Text(Strings.t('orders.prestation.contest')),
             ),
@@ -474,9 +475,8 @@ class _Steps extends StatelessWidget {
             const SizedBox(height: 4),
             Text(Strings.t('orders.prestation.steps.${_order[i].name}'),
                 textAlign: TextAlign.center,
-                style: t.labelSmall?.copyWith(
-                    fontWeight: i == reached ? FontWeight.w800 : FontWeight.w500,
-                    color: i <= reached ? AppColors.ink : AppColors.muted)),
+                style: t.labelSmall
+                    ?.copyWith(fontWeight: i == reached ? FontWeight.w800 : FontWeight.w500, color: i <= reached ? AppColors.ink : AppColors.muted)),
           ]),
         ),
     ]);

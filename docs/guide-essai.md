@@ -38,10 +38,11 @@ ajoute seulement ce qui manque, à chaque démarrage. Téléphone vérifié, auc
 | Prestataire « Démo Plomberie » | `06 000 0001` (+242060000001) | `Marly-Demo-2026!` |
 | Client « Client Démo » | `06 000 0002` (+242060000002) | `Client-Demo-2026!` |
 | Administrateur (toutes les permissions) | `06 000 0003` (+242060000003) | `Admin-Demo-2026!` |
+| Livreur « Livreur Démo » (Brazzaville, toute la ville) | `06 000 0004` (+242060000004) | `Livreur-Demo-2026!` |
 
 Le prestataire travaille à Brazzaville (Plomberie, Électricité, Vide-grenier), a trois offres publiées
 (« Réparation de fuite d'eau », 15 000 FCFA ; « Installation de prise ou d'interrupteur », 5 000 FCFA
-de l'heure ; « Vaisselle et ustensiles », une vente avec trois articles),
+de l'heure ; « Vaisselle et ustensiles », une vente avec trois articles, livrable par ServNova),
 un numéro MTN Mobile Money (`+242 06 123 45 41`) et des créneaux libres sur les cinq prochains jours.
 Sans le profil `dev`, la même chose se lance à la main (API arrêtée) :
 `dotnet run --project src/ServNova.Api -- db:demo`. Ces mots de passe sont publics : jamais en
@@ -207,6 +208,30 @@ plus », Plomberie, Brazzaville), visible par le prestataire de démonstration.
    (`dureeDemande`), « Prolonger de 24 h » ou « Fermer la demande ».
 4. Si la prestation issue d'une proposition est révoquée avant son début, la demande rouvre et
    les autres propositions redeviennent actives.
+
+### Livraison par ServNova (lot 7)
+Trois comptes : le client (06 000 0002), le prestataire vendeur (06 000 0001), le livreur
+(06 000 0004). Le plus simple est d'ouvrir l'application web dans deux ou trois fenêtres (une
+fenêtre privée par compte).
+1. Client : ouvrir « Vaisselle et ustensiles », « Commander », ajouter des articles, choisir
+   « Livraison ServNova » (frais forfaitaires de 1 500 FCFA, paramètre `fraisLivraisonParVille`),
+   l'adresse et la localité (Brazzaville). Envoyer.
+2. Prestataire : « Passer en mode Prestataire », « Commandes », accepter avec un prix. Client :
+   valider les conditions. Prestataire : « Démarrer ». Puis, sur la prestation, carte « Livraison
+   ServNova » : « Déclarer l'article prêt », point de retrait facultatif, « Prévenir les livreurs ».
+3. Livreur : « Passer en mode Livreur », onglet « À livrer » : la livraison montre le retrait et la
+   ville d'arrivée (l'adresse exacte seulement après l'avoir prise). « Prendre la livraison »,
+   « J'ai récupéré l'article », « Je suis arrivé chez le client ».
+4. Client : sur la prestation, « Afficher mon code de remise » (6 chiffres).
+5. Livreur : « Saisir le code du client ». Un mauvais code enlève un essai (5 au plus,
+   `essaisCodeRemise`). Le bon code confirme la remise ; le paiement des frais (1 500 FCFA, en
+   espèces) apparaît « Attendu ». Client : « Régler le livreur », « J'ai payé ». Livreur : confirmer
+   la réception.
+6. Prestataire : la vente peut maintenant être déclarée terminée (justificatif demandé, comme
+   avant).
+Tout compte peut devenir livreur : onglet « Compte », « Activer le mode livreur », localité de base
+et zone. Sans livreur, la livraison expire après `delaiLivraisonSansPreneur` heures ; le vendeur
+peut « Relancer la recherche d'un livreur ».
 
 ## Ce qui est vérifié automatiquement
 - Backend : `cd backend && dotnet test` (Docker requis).

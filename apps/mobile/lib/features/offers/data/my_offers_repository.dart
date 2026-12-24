@@ -67,8 +67,7 @@ class HttpMyOffersRepository implements MyOffersRepository {
   Future<List<OfferItem>> fetchItems(String offerId) async {
     final body = await _api.getJson(ApiRoutes.offer(offerId));
     return parseBody(() => [
-          for (final e in ((body as Map<String, dynamic>)['items'] as List? ?? const []))
-            OfferItem.fromJson(e as Map<String, dynamic>),
+          for (final e in ((body as Map<String, dynamic>)['items'] as List? ?? const [])) OfferItem.fromJson(e as Map<String, dynamic>),
         ]);
   }
 

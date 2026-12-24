@@ -65,6 +65,7 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
     public DbSet<ServNova.Modules.Transactions.Domain.Evidence> Evidence => Set<ServNova.Modules.Transactions.Domain.Evidence>();
 
     public DbSet<ServNova.Modules.Transactions.Domain.StatusHistoryEntry> StatusHistory => Set<ServNova.Modules.Transactions.Domain.StatusHistoryEntry>();
+    public DbSet<ServNova.Modules.Transactions.Domain.Delivery> Deliveries => Set<ServNova.Modules.Transactions.Domain.Delivery>();
 
     public DbSet<ServNova.Modules.Payments.Domain.Payment> Payments => Set<ServNova.Modules.Payments.Domain.Payment>();
 

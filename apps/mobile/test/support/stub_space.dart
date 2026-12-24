@@ -34,29 +34,18 @@ ProviderProfile sampleProfile({
     );
 
 const sampleOrders = [
-  OrderSummary(id: 't1', reference: '#1024', title: 'Création de site vitrine',
-      status: TransactionStatus.pending, counterpartName: 'Marie L.'),
-  OrderSummary(id: 't2', reference: '#1021', title: "Réparation de fuite d'eau",
-      status: TransactionStatus.pending, counterpartName: 'Paul T.'),
-  OrderSummary(id: 't3', reference: '#1018', title: 'Cours de soutien en maths',
-      status: TransactionStatus.pending, counterpartName: 'Awa N.'),
-  OrderSummary(id: 't4', reference: '#1015', title: 'Dépannage informatique',
-      status: TransactionStatus.pending, counterpartName: 'Luc B.'),
+  OrderSummary(id: 't1', reference: '#1024', title: 'Création de site vitrine', status: TransactionStatus.pending, counterpartName: 'Marie L.'),
+  OrderSummary(id: 't2', reference: '#1021', title: "Réparation de fuite d'eau", status: TransactionStatus.pending, counterpartName: 'Paul T.'),
+  OrderSummary(id: 't3', reference: '#1018', title: 'Cours de soutien en maths', status: TransactionStatus.pending, counterpartName: 'Awa N.'),
+  OrderSummary(id: 't4', reference: '#1015', title: 'Dépannage informatique', status: TransactionStatus.pending, counterpartName: 'Luc B.'),
 ];
 
 /// Scriptable implementation of every provider-space repository.
 /// Set a `*Error` field to make that call fail.
-class StubSpace
-    implements
-        ProviderRepository,
-        AccountRepository,
-        OrderRepository,
-        RequestFeedRepository,
-        NotificationRepository {
+class StubSpace implements ProviderRepository, AccountRepository, OrderRepository, RequestFeedRepository, NotificationRepository {
   ProviderProfile profile = sampleProfile();
   List<VerificationRecord> verifications = [];
-  AccountSummary account =
-      const AccountSummary(displayName: 'Jean M.', providerStatus: ProviderStatus.active);
+  AccountSummary account = const AccountSummary(displayName: 'Jean M.', providerStatus: ProviderStatus.active);
   List<AppNotification> notifications = [];
   Count available = const Count(12);
   int inProgressCount = 3;
@@ -151,9 +140,7 @@ class StubSpace
     if (status == TransactionStatus.inProgress) {
       return OrderPage(
         items: [
-          for (var i = 0; i < inProgressCount; i++)
-            OrderSummary(
-                id: 'ip$i', reference: '#$i', title: 't', status: TransactionStatus.inProgress),
+          for (var i = 0; i < inProgressCount; i++) OrderSummary(id: 'ip$i', reference: '#$i', title: 't', status: TransactionStatus.inProgress),
         ],
         nextCursor: ordersNextCursor,
       );
@@ -167,8 +154,7 @@ class StubSpace
     if (ordersError != null) throw ordersError!;
     return OrderPage(items: [
       for (final o in sampleOrders.take(limit))
-        OrderSummary(id: o.id, reference: o.reference, title: o.title, status: o.status,
-            counterpartName: o.counterpartName, kind: RowKind.order),
+        OrderSummary(id: o.id, reference: o.reference, title: o.title, status: o.status, counterpartName: o.counterpartName, kind: RowKind.order),
     ]);
   }
 

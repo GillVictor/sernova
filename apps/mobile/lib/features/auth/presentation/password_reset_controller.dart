@@ -23,8 +23,7 @@ class PasswordResetController extends ChangeNotifier {
 
   /// EP-007. True when the request was accepted (it says nothing about the
   /// account, by design).
-  Future<bool> requestCode(String phone) =>
-      _run(() => _auth.forgotPassword(PhoneNumber.normalize(phone)));
+  Future<bool> requestCode(String phone) => _run(() => _auth.forgotPassword(PhoneNumber.normalize(phone)));
 
   /// EP-008. True when the password was changed.
   Future<bool> reset({

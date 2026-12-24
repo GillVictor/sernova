@@ -70,8 +70,7 @@ void main() {
       await pumpLogin(tester, StubAuthRepository());
       await openForgot(tester, typedPhone: '+242 06 123 45 67');
       expect(find.byType(ForgotPasswordPage), findsOneWidget);
-      expect(tester.widget<TextField>(find.byKey(const Key('forgot-phone'))).controller!.text,
-          '+242061234567');
+      expect(tester.widget<TextField>(find.byKey(const Key('forgot-phone'))).controller!.text, '+242061234567');
     });
 
     testWidgets('no link without the reset flow', (tester) async {
@@ -109,8 +108,7 @@ void main() {
     });
 
     testWidgets('RATE_LIMITED is shown and the page stays', (tester) async {
-      final auth = StubAuthRepository()
-        ..forgotError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 30);
+      final auth = StubAuthRepository()..forgotError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 30);
       await pumpLogin(tester, auth);
       await openForgot(tester);
       await requestCode(tester, '+242061234567');
@@ -173,8 +171,7 @@ void main() {
 
     for (final code in ['CODE_INVALID', 'CODE_EXPIRED']) {
       testWidgets('$code is shown and the page stays', (tester) async {
-        final auth = await toResetPage(
-            tester, StubAuthRepository()..resetError = ApiException(status: 422, code: code));
+        final auth = await toResetPage(tester, StubAuthRepository()..resetError = ApiException(status: 422, code: code));
         await fillReset(tester);
         await submitReset(tester);
         expect(find.text(Strings.error(code)), findsOneWidget);

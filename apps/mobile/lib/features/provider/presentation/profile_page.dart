@@ -43,8 +43,7 @@ class ProviderProfilePage extends StatefulWidget {
 }
 
 class _ProviderProfilePageState extends State<ProviderProfilePage> {
-  late final ProfileController _c =
-      ProfileController(provider: widget.provider, account: widget.account);
+  late final ProfileController _c = ProfileController(provider: widget.provider, account: widget.account);
   final _name = TextEditingController();
   final _description = TextEditingController();
   final _portfolio = TextEditingController();
@@ -160,18 +159,14 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     ));
     if (!mounted || !ok) return;
     messenger.showSnackBar(SnackBar(
-      content: Text(Strings.t(_c.nothingToSave
-          ? 'provider.profile.nothingToSave'
-          : 'provider.profile.saved')),
+      content: Text(Strings.t(_c.nothingToSave ? 'provider.profile.nothingToSave' : 'provider.profile.saved')),
     ));
   }
 
   String? _issue(String field) {
     final i = _c.issues[field];
     if (i == null) return null;
-    return i.local
-        ? Strings.t('provider.profile.validation.${i.key}')
-        : Strings.error(i.key);
+    return i.local ? Strings.t('provider.profile.validation.${i.key}') : Strings.error(i.key);
   }
 
   @override
@@ -201,8 +196,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(
-                Strings.error(_c.failure?.code ?? 'UNKNOWN',
-                    retryAfterSeconds: _c.failure?.retryAfterSeconds),
+                Strings.error(_c.failure?.code ?? 'UNKNOWN', retryAfterSeconds: _c.failure?.retryAfterSeconds),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -217,13 +211,11 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
-        Text(Strings.t('provider.profile.title'),
-            style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
+        Text(Strings.t('provider.profile.title'), style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: Text(Strings.t('provider.profile.subtitle'),
-                style: t.bodyLarge?.copyWith(color: AppColors.muted)),
+            child: Text(Strings.t('provider.profile.subtitle'), style: t.bodyLarge?.copyWith(color: AppColors.muted)),
           ),
           const SizedBox(width: 8),
           Flexible(child: RoleChip(displayName: _c.account?.displayName)),
@@ -233,16 +225,13 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(
-                child: Text(Strings.t('provider.profile.publicTitle'),
-                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                child: Text(Strings.t('provider.profile.publicTitle'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                    color: AppColors.tint, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.tint, borderRadius: BorderRadius.circular(12)),
                 child: Text(Strings.t('provider.profile.publicBadge'),
-                    style: t.labelMedium
-                        ?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
+                    style: t.labelMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800)),
               ),
             ]),
             const SizedBox(height: 16),
@@ -283,10 +272,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                   errorText: _issue('workLocation'),
                 ),
                 child: Text(
-                  _location?.label ??
-                      Strings.t('provider.profile.fields.location.placeholder'),
-                  style: TextStyle(
-                      color: _location == null ? AppColors.muted : AppColors.ink),
+                  _location?.label ?? Strings.t('provider.profile.fields.location.placeholder'),
+                  style: TextStyle(color: _location == null ? AppColors.muted : AppColors.ink),
                 ),
               ),
             ),
@@ -311,15 +298,13 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                       : const Icon(Icons.keyboard_arrow_down),
                   errorText: _c.servicesFailure == null
                       ? null
-                      : Strings.error(_c.servicesFailure!.code,
-                          retryAfterSeconds: _c.servicesFailure!.retryAfterSeconds),
+                      : Strings.error(_c.servicesFailure!.code, retryAfterSeconds: _c.servicesFailure!.retryAfterSeconds),
                 ),
                 child: Text(
                   (_c.profile?.services.isEmpty ?? true)
                       ? Strings.t('provider.profile.fields.services.placeholder')
                       : _c.profile!.services.map((d) => d.name).join(', '),
-                  style: TextStyle(
-                      color: (_c.profile?.services.isEmpty ?? true) ? AppColors.muted : AppColors.ink),
+                  style: TextStyle(color: (_c.profile?.services.isEmpty ?? true) ? AppColors.muted : AppColors.ink),
                 ),
               ),
             ),
@@ -367,8 +352,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                   onSelected: (on) => setState(() => _momoOperator = on ? op : null),
                 ),
             ]),
-            if (_issue('mobileMoneyOperator') != null)
-              Text(_issue('mobileMoneyOperator')!, style: const TextStyle(color: AppColors.danger)),
+            if (_issue('mobileMoneyOperator') != null) Text(_issue('mobileMoneyOperator')!, style: const TextStyle(color: AppColors.danger)),
             const SizedBox(height: 8),
             TextField(
               key: const Key('momo-number'),
@@ -384,8 +368,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
-                  Strings.error(_c.saveFailure!.code,
-                      retryAfterSeconds: _c.saveFailure!.retryAfterSeconds),
+                  Strings.error(_c.saveFailure!.code, retryAfterSeconds: _c.saveFailure!.retryAfterSeconds),
                   style: const TextStyle(color: AppColors.danger),
                 ),
               ),
@@ -393,10 +376,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(60)),
               onPressed: _c.saving ? null : _save,
               child: _c.saving
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                   : Text(Strings.t('provider.profile.save')),
             ),
           ]),
@@ -437,10 +417,7 @@ class _VerificationCard extends StatelessWidget {
     final records = c.verifications.where((v) => v.type == type).toList();
     if (records.isNotEmpty) return records.last.state;
     final level = c.profile?.level ?? VerificationLevel.unknown;
-    if (type == VerificationType.phone &&
-        (level == VerificationLevel.n1 ||
-            level == VerificationLevel.n2 ||
-            level == VerificationLevel.n3)) {
+    if (type == VerificationType.phone && (level == VerificationLevel.n1 || level == VerificationLevel.n2 || level == VerificationLevel.n3)) {
       return ValidationState.validated;
     }
     return null;
@@ -465,8 +442,7 @@ class _VerificationCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text(Strings.t('provider.profile.verification.title'),
-                style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            child: Text(Strings.t('provider.profile.verification.title'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -476,16 +452,13 @@ class _VerificationCard extends StatelessWidget {
               border: Border.all(color: const Color(0xFFB9CCF4)),
             ),
             child: Text(
-              Strings.t('provider.profile.verification.levelChip',
-                  params: {'name': verificationLevelLabel(level)}),
+              Strings.t('provider.profile.verification.levelChip', params: {'name': verificationLevelLabel(level)}),
               style: t.titleSmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
             ),
           ),
         ]),
         const SizedBox(height: 12),
-        if (c.verificationsFailed)
-          Text(Strings.t('provider.profile.verification.loadFailed'),
-              style: const TextStyle(color: AppColors.muted)),
+        if (c.verificationsFailed) Text(Strings.t('provider.profile.verification.loadFailed'), style: const TextStyle(color: AppColors.muted)),
         for (final type in const [
           VerificationType.phone,
           VerificationType.identity,
@@ -529,10 +502,7 @@ class _VerificationRow extends StatelessWidget {
             : pending
                 ? const Color(0xFFB45309)
                 : AppColors.muted;
-    final canRequest = onRequest != null &&
-        type != VerificationType.phone &&
-        !validated &&
-        !pending;
+    final canRequest = onRequest != null && type != VerificationType.phone && !validated && !pending;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -559,21 +529,17 @@ class _VerificationRow extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Strings.t('provider.profile.verification.rows.${_rowKey(type)}'),
-                style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
-            if (rejected && reason != null && reason!.isNotEmpty)
-              Text(reason!, style: t.bodySmall?.copyWith(color: AppColors.danger)),
+            Text(Strings.t('provider.profile.verification.rows.${_rowKey(type)}'), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+            if (rejected && reason != null && reason!.isNotEmpty) Text(reason!, style: t.bodySmall?.copyWith(color: AppColors.danger)),
           ]),
         ),
         if (canRequest)
           TextButton(
             onPressed: () => onRequest!(type),
-            child: Text(Strings.t('provider.profile.verification.states.$stateKey'),
-                style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            child: Text(Strings.t('provider.profile.verification.states.$stateKey'), style: TextStyle(color: color, fontWeight: FontWeight.w600)),
           )
         else
-          Text(Strings.t('provider.profile.verification.states.$stateKey'),
-              style: t.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
+          Text(Strings.t('provider.profile.verification.states.$stateKey'), style: t.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
       ]),
     );
   }

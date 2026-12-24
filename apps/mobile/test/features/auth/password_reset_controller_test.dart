@@ -15,8 +15,7 @@ void main() {
   });
 
   test('a rate-limited request keeps its code and delay', () async {
-    final auth = StubAuthRepository()
-      ..forgotError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 60);
+    final auth = StubAuthRepository()..forgotError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 60);
     final c = PasswordResetController(auth: auth);
     expect(await c.requestCode('+242061234567'), isFalse);
     expect(c.failure?.code, 'RATE_LIMITED');

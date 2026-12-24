@@ -18,8 +18,7 @@ void main() {
   late bool renewResult;
   late List<http.Request> seen;
 
-  ApiClient build(Future<http.Response> Function(http.Request, int attempt) answer,
-      {String? initialToken = 'old'}) {
+  ApiClient build(Future<http.Response> Function(http.Request, int attempt) answer, {String? initialToken = 'old'}) {
     token = initialToken ?? '';
     renewCalls = 0;
     renewResult = true;

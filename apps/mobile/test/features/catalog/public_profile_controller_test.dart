@@ -27,9 +27,7 @@ void main() {
   test('loadMoreReviews appends the next page with the cursor, until there is none', () async {
     final repo = StubCatalogRepository(
       onFetchProfile: (_) async => profile,
-      onFetchReviews: (_, cursor) async => cursor == null
-          ? ReviewPage(items: [review('r1')], nextCursor: 'c2')
-          : ReviewPage(items: [review('r2')]),
+      onFetchReviews: (_, cursor) async => cursor == null ? ReviewPage(items: [review('r1')], nextCursor: 'c2') : ReviewPage(items: [review('r2')]),
     );
     final c = PublicProfileController(repository: repo, providerId: 'p1');
     await c.load();
@@ -85,9 +83,7 @@ void main() {
       onFetchProfile: (_) async => profile,
       onFetchReviews: (_, cursor) async {
         if (cursor != null && fail) throw const NetworkException();
-        return cursor == null
-            ? ReviewPage(items: [review('r1')], nextCursor: 'c2')
-            : ReviewPage(items: [review('r2')]);
+        return cursor == null ? ReviewPage(items: [review('r1')], nextCursor: 'c2') : ReviewPage(items: [review('r2')]);
       },
     );
     final c = PublicProfileController(repository: repo, providerId: 'p1');

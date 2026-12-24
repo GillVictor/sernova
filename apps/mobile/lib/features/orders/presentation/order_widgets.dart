@@ -99,8 +99,7 @@ void showFailure(BuildContext context, Object error) {
   );
 }
 
-void showDone(BuildContext context, String message) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+void showDone(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 
 /// Asks for a reason (decline an order, refuse terms, revoke). Pops the text, or null.
 Future<String?> askReason(BuildContext context, String title) => showModalBottomSheet<String>(

@@ -13,12 +13,7 @@ import 'provider_repository.dart';
 
 /// Development data for the provider space (`--dart-define=USE_FAKE_API=true`).
 /// To be replaced by the mock server generated at P-07.
-class FakeProviderSpace
-    implements
-        ProviderRepository,
-        AccountRepository,
-        RequestFeedRepository,
-        NotificationRepository {
+class FakeProviderSpace implements ProviderRepository, AccountRepository, RequestFeedRepository, NotificationRepository {
   FakeProviderSpace({this.providerActive = true});
 
   /// false simulates a simple client (no active provider profile).
@@ -91,9 +86,7 @@ class FakeProviderSpace
       status: p.status,
       portfolioUrl: v.containsKey('portfolioUrl') ? v['portfolioUrl'] as String? : p.portfolioUrl,
       videoUrl: v.containsKey('videoUrl') ? v['videoUrl'] as String? : p.videoUrl,
-      workLocation: v.containsKey('workLocationId')
-          ? LocationSuggestion(id: v['workLocationId'] as String, city: 'Brazzaville')
-          : p.workLocation,
+      workLocation: v.containsKey('workLocationId') ? LocationSuggestion(id: v['workLocationId'] as String, city: 'Brazzaville') : p.workLocation,
       completionRate: p.completionRate,
       rating: p.rating,
       reviewCount: p.reviewCount,

@@ -1,5 +1,6 @@
 import '../../../core/format/money.dart';
 import '../../closure/domain/closure_models.dart';
+import '../../deliveries/domain/delivery_models.dart';
 
 /// Status of an order (`StatutCommande`) or of a prestation (`StatutPrestation`),
 /// docs/transaction-state-machine.md sections 1 and 2. [wire] is the value of
@@ -23,8 +24,8 @@ enum TransactionStatus {
   const TransactionStatus(this.wire);
   final String wire;
 
-  static TransactionStatus parse(Object? v) => TransactionStatus.values
-      .firstWhere((s) => s.wire.isNotEmpty && s.wire == v, orElse: () => TransactionStatus.unknown);
+  static TransactionStatus parse(Object? v) =>
+      TransactionStatus.values.firstWhere((s) => s.wire.isNotEmpty && s.wire == v, orElse: () => TransactionStatus.unknown);
 
   /// No action can follow (the row is kept for the history).
   bool get isFinal => switch (this) {
@@ -350,6 +351,7 @@ class Prestation {
     this.resumeProposedAt,
     this.dispute,
     this.reviews,
+    this.delivery,
   });
 
   final String id;
@@ -375,6 +377,12 @@ class Prestation {
 
   /// The cross reviews, for a party (D76).
   final PrestationReviews? reviews;
+
+  /// The delivery by ServNova of a sale, once the seller declared it ready (lot 7).
+  final Delivery? delivery;
+
+  /// The terms chose the delivery by ServNova (D78).
+  bool get deliveredByPlatform => terms.handover == Handover.platformDelivery;
 
   /// D76: during the execution either party may contest; once completed, the
   /// client only and before the validation deadline (the server decides).
@@ -409,6 +417,7 @@ class Prestation {
         resumeProposedAt: _date(j['resumeProposedAt']),
         dispute: j['dispute'] is Map<String, dynamic> ? Dispute.fromJson(j['dispute'] as Map<String, dynamic>) : null,
         reviews: PrestationReviews.tryParse(j['review']),
+        delivery: Delivery.tryParse(j['delivery']),
       );
 }
 
@@ -444,8 +453,7 @@ enum EvidenceType {
   const EvidenceType(this.wire);
   final String wire;
 
-  static EvidenceType parse(Object? v) =>
-      EvidenceType.values.firstWhere((t) => t.wire == v, orElse: () => EvidenceType.document);
+  static EvidenceType parse(Object? v) => EvidenceType.values.firstWhere((t) => t.wire == v, orElse: () => EvidenceType.document);
 }
 
 /// A line of EP-068. A file is opened through a short signed link (EP-025).

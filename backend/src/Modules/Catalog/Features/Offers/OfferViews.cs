@@ -57,7 +57,7 @@ public sealed record ProviderSummaryView(
 public sealed record OfferDetailOffer(
     Guid Id, string Title, string? CategoryName, OfferType Type, Modality Modality, PricingMode PricingMode, Money? Price, string? PhotoUrl,
     string Description, IReadOnlyList<string> PhotoUrls, IReadOnlyList<OfferAttributeView> Attributes, Money? DeliveryFee,
-    IReadOnlyList<HandoverMode> HandoverModes, OfferStatus? Status);
+    IReadOnlyList<HandoverMode> HandoverModes, OfferStatus? Status, Money? PlatformDeliveryFee = null);
 
 public sealed record SlotView(Guid Id, DateTimeOffset Start, DateTimeOffset End);
 

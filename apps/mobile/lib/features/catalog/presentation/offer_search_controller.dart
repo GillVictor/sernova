@@ -170,8 +170,7 @@ class OfferSearchController extends ChangeNotifier {
     return f;
   }
 
-  Future<List<LocationSuggestion>> searchLocations(String countryCode, String? q) =>
-      _repo.searchLocations(countryCode: countryCode, q: q);
+  Future<List<LocationSuggestion>> searchLocations(String countryCode, String? q) => _repo.searchLocations(countryCode: countryCode, q: q);
 
   void _notify() {
     if (!_disposed) notifyListeners();

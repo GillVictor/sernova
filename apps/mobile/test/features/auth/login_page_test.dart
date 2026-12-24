@@ -72,8 +72,7 @@ void main() {
   });
 
   testWidgets('wrong credentials: the contract error is shown in French', (tester) async {
-    final auth = StubAuthRepository()
-      ..loginError = const ApiException(status: 401, code: 'INVALID_CREDENTIALS');
+    final auth = StubAuthRepository()..loginError = const ApiException(status: 401, code: 'INVALID_CREDENTIALS');
     final session = await pumpLogin(tester, auth);
     await submit(tester, phone: '+242060000000', password: 'bad');
     expect(find.text(Strings.error('INVALID_CREDENTIALS')), findsOneWidget);
@@ -91,8 +90,7 @@ void main() {
   }
 
   testWidgets('rate limit: shows the delay from Retry-After', (tester) async {
-    final auth = StubAuthRepository()
-      ..loginError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 30);
+    final auth = StubAuthRepository()..loginError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 30);
     await pumpLogin(tester, auth);
     await submit(tester, phone: 'p', password: 'x');
     expect(find.text(Strings.error('RATE_LIMITED', retryAfterSeconds: 30)), findsOneWidget);

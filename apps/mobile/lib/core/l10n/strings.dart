@@ -34,9 +34,7 @@ class Strings {
   /// User-facing message for a stable contract error code (sheet "Erreurs").
   static String error(String code, {int? retryAfterSeconds}) {
     if (code == 'RATE_LIMITED') {
-      return retryAfterSeconds == null
-          ? t('errors.RATE_LIMITED_NO_DELAY')
-          : t('errors.RATE_LIMITED', params: {'seconds': retryAfterSeconds});
+      return retryAfterSeconds == null ? t('errors.RATE_LIMITED_NO_DELAY') : t('errors.RATE_LIMITED', params: {'seconds': retryAfterSeconds});
     }
     final key = 'errors.$code';
     final msg = t(key);

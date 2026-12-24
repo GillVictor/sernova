@@ -36,8 +36,7 @@ class OfferDetailPage extends StatefulWidget {
 }
 
 class _OfferDetailPageState extends State<OfferDetailPage> {
-  late final OfferDetailController _c =
-      OfferDetailController(repository: widget.repository, offerId: widget.offerId);
+  late final OfferDetailController _c = OfferDetailController(repository: widget.repository, offerId: widget.offerId);
 
   @override
   void initState() {
@@ -113,8 +112,7 @@ class _State extends StatelessWidget {
           Text(
             notFound
                 ? Strings.t('detail.notFound.subtitle')
-                : Strings.error(c.failure?.code ?? 'UNKNOWN',
-                    retryAfterSeconds: c.failure?.retryAfterSeconds),
+                : Strings.error(c.failure?.code ?? 'UNKNOWN', retryAfterSeconds: c.failure?.retryAfterSeconds),
             textAlign: TextAlign.center,
             style: t.bodyMedium?.copyWith(color: AppColors.muted),
           ),
@@ -151,8 +149,7 @@ class _Content extends StatelessWidget {
             PhotoGallery(
               urls: [for (final i in detail.photographedItems) i.photoUrl!],
               captions: [
-                for (final i in detail.photographedItems)
-                  GalleryCaption(title: i.designation, price: i.price?.format(), available: i.available),
+                for (final i in detail.photographedItems) GalleryCaption(title: i.designation, price: i.price?.format(), available: i.available),
               ],
             )
           else
@@ -175,8 +172,7 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 20),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
-            child: Text(offer.title,
-                style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
+            child: Text(offer.title, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.25)),
           ),
           if (verified)
             Padding(
@@ -218,8 +214,7 @@ class _Content extends StatelessWidget {
         ]),
         if (detail.description.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text(Strings.t('detail.description'),
-              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(Strings.t('detail.description'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           ExpandableText(
             detail.description,
@@ -228,14 +223,12 @@ class _Content extends StatelessWidget {
         ],
         if (detail.items.isNotEmpty) ...[
           const SizedBox(height: 24),
-          Text(Strings.t('detail.items'),
-              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(Strings.t('detail.items'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           for (final item in detail.items) _ItemRow(item: item),
         ],
         const SizedBox(height: 24),
-        Text(Strings.t('detail.provider'),
-            style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+        Text(Strings.t('detail.provider'), style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
         _ProviderBlock(provider: provider, verified: verified, onOpen: page.onOpenProvider),
       ],
@@ -252,16 +245,14 @@ class _RatingLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     if (rating == null || count == 0) {
-      return Text(Strings.t('search.offer.noReviews'),
-          style: t.bodyLarge?.copyWith(color: AppColors.muted));
+      return Text(Strings.t('search.offer.noReviews'), style: t.bodyLarge?.copyWith(color: AppColors.muted));
     }
     return Row(children: [
       const Icon(Icons.star, color: AppColors.star, size: 22),
       const SizedBox(width: 6),
       Text(formatRating(rating!), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(width: 6),
-      Text('(${Strings.t('search.offer.reviews', params: {'count': count})})',
-          style: t.titleMedium?.copyWith(color: AppColors.muted)),
+      Text('(${Strings.t('search.offer.reviews', params: {'count': count})})', style: t.titleMedium?.copyWith(color: AppColors.muted)),
     ]);
   }
 }
@@ -289,11 +280,7 @@ class _Chip extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 8),
-          Text(label,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(color: color, fontWeight: FontWeight.w600)),
+          Text(label, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color, fontWeight: FontWeight.w600)),
         ]),
       );
 }
@@ -312,26 +299,21 @@ class _ItemRow extends StatelessWidget {
         if (item.photoUrl != null) ...[
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Image.network(item.photoUrl!, width: 44, height: 44, fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox(width: 44, height: 44)),
+            child: Image.network(item.photoUrl!,
+                width: 44, height: 44, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 44, height: 44)),
           ),
           const SizedBox(width: 12),
         ],
         Expanded(
-          child: Text(item.designation,
-              style: t.bodyLarge?.copyWith(color: muted ? AppColors.muted : AppColors.ink)),
+          child: Text(item.designation, style: t.bodyLarge?.copyWith(color: muted ? AppColors.muted : AppColors.ink)),
         ),
         if (muted)
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: Text(Strings.t('detail.itemUnavailable'),
-                style: t.labelMedium?.copyWith(color: AppColors.danger)),
+            child: Text(Strings.t('detail.itemUnavailable'), style: t.labelMedium?.copyWith(color: AppColors.danger)),
           ),
         if (item.price != null)
-          Text(item.price!.format(),
-              style: t.titleSmall?.copyWith(
-                  color: muted ? AppColors.muted : AppColors.primary,
-                  fontWeight: FontWeight.w800)),
+          Text(item.price!.format(), style: t.titleSmall?.copyWith(color: muted ? AppColors.muted : AppColors.primary, fontWeight: FontWeight.w800)),
       ]),
     );
   }
@@ -360,9 +342,7 @@ class _ProviderBlock extends StatelessWidget {
           child: SizedBox(
             width: 84,
             height: 84,
-            child: avatar == null
-                ? placeholder
-                : Image.network(avatar, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder),
+            child: avatar == null ? placeholder : Image.network(avatar, fit: BoxFit.cover, errorBuilder: (_, __, ___) => placeholder),
           ),
         ),
         const SizedBox(width: 16),
@@ -370,8 +350,7 @@ class _ProviderBlock extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Flexible(
-                child: Text(provider.businessName,
-                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                child: Text(provider.businessName, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
               ),
               if (verified) ...[
                 const SizedBox(width: 6),

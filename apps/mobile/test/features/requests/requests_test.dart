@@ -41,7 +41,8 @@ Map<String, dynamic> _requestJson({String status = 'Ouverte', String role = 'cli
       'updatedAt': '2026-12-20T08:00:00Z',
     };
 
-ReceivedProposal _line(String id, int price, {String name = 'Atelier Ndinga', double? rating, int reviews = 0, ProposalStatus status = ProposalStatus.active}) =>
+ReceivedProposal _line(String id, int price,
+        {String name = 'Atelier Ndinga', double? rating, int reviews = 0, ProposalStatus status = ProposalStatus.active}) =>
     ReceivedProposal(
       proposal: Proposal(
         id: id,
@@ -92,7 +93,8 @@ void main() {
     });
 
     test('the draft and the terms send only what the contract expects', () {
-      final draft = RequestDraft(categoryId: 'c1', title: ' Fuite ', description: ' Eau ', currency: 'XAF', deadline: DateTime(2026, 1, 5), budget: 20000);
+      final draft =
+          RequestDraft(categoryId: 'c1', title: ' Fuite ', description: ' Eau ', currency: 'XAF', deadline: DateTime(2026, 1, 5), budget: 20000);
       expect(draft.toJson(), {
         'categoryId': 'c1',
         'title': 'Fuite',
@@ -141,12 +143,14 @@ void main() {
       repo.proposals['q1'] = [_line('p1', 18000, rating: 4.5, reviews: 3), _line('p2', 15000, name: 'Plomberie Moukala')];
       final opened = <String>[];
 
-      await pump(tester, RequestDetailPage(
-        requests: repo,
-        requestId: 'q1',
-        now: () => _now,
-        onOpenPrestation: (_, id) async => opened.add(id),
-      ));
+      await pump(
+          tester,
+          RequestDetailPage(
+            requests: repo,
+            requestId: 'q1',
+            now: () => _now,
+            onOpenPrestation: (_, id) async => opened.add(id),
+          ));
 
       expect(find.text("Fuite sous l'évier"), findsOneWidget);
       expect(find.text('Brazzaville, Poto-Poto'), findsOneWidget);
@@ -186,16 +190,18 @@ void main() {
         CategoryNode(id: 'travaux', name: 'Travaux', children: [CategoryNode(id: 'plomberie', name: 'Plomberie')]),
       ]);
 
-      await pump(tester, Builder(
-        builder: (context) => ClientRequestsPage(
-          requests: repo,
-          catalog: catalog,
-          countryCode: 'CG',
-          currency: 'XAF',
-          now: () => _now,
-          onOpenPrestation: (_, __) async {},
-        ),
-      ));
+      await pump(
+          tester,
+          Builder(
+            builder: (context) => ClientRequestsPage(
+              requests: repo,
+              catalog: catalog,
+              countryCode: 'CG',
+              currency: 'XAF',
+              now: () => _now,
+              onOpenPrestation: (_, __) async {},
+            ),
+          ));
       expect(find.text(Strings.t('requests.client.empty')), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('request-publish')));

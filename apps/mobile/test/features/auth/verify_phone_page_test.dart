@@ -45,8 +45,7 @@ void main() {
     await Strings.load();
   });
 
-  testWidgets('shows the number the code was sent to, and the code field has its help tooltip',
-      (tester) async {
+  testWidgets('shows the number the code was sent to, and the code field has its help tooltip', (tester) async {
     await pumpVerify(tester, StubAuthRepository());
     expect(find.text(Strings.t('auth.verify.intro', params: {'phone': phone})), findsOneWidget);
     expect(find.byTooltip(Strings.t('auth.verify.fields.code.help')), findsOneWidget);
@@ -90,8 +89,7 @@ void main() {
   });
 
   testWidgets('resend too soon: shows the delay', (tester) async {
-    final auth = StubAuthRepository()
-      ..resendError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 45);
+    final auth = StubAuthRepository()..resendError = const ApiException(status: 429, code: 'RATE_LIMITED', retryAfterSeconds: 45);
     await pumpVerify(tester, auth);
     await tester.tap(find.byKey(resendKey));
     await tester.pumpAndSettle();

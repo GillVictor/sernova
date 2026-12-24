@@ -23,8 +23,7 @@ void main() {
   });
 
   test('a rejected activation keeps the contract code', () async {
-    final s = StubSpace()
-      ..activateError = ApiException(status: 409, code: 'PROVIDER_ALREADY_ACTIVE');
+    final s = StubSpace()..activateError = ApiException(status: 409, code: 'PROVIDER_ALREADY_ACTIVE');
     final c = BecomeProviderController(s);
     expect(await c.activate(activation), isFalse);
     expect(c.failure?.code, 'PROVIDER_ALREADY_ACTIVE');

@@ -123,8 +123,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
         title: Row(mainAxisSize: MainAxisSize.min, children: [
           const BrandLogo(size: 32),
           const SizedBox(width: 12),
-          Text(Strings.t('app.name'),
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24)),
+          Text(Strings.t('app.name'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24)),
         ]),
       ),
       floatingActionButton: widget.onOpenMap == null
@@ -166,9 +165,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
               ),
               const SizedBox(width: 10),
               FilterChipButton(
-                label: _controller.sort == null
-                    ? Strings.t('search.fields.sort.label')
-                    : sortLabel(_controller.sort),
+                label: _controller.sort == null ? Strings.t('search.fields.sort.label') : sortLabel(_controller.sort),
                 help: Strings.t('search.fields.sort.help'),
                 active: _controller.sort != null,
                 onTap: _pickSort,
@@ -202,8 +199,7 @@ class _Results extends StatelessWidget {
           return _Message(
             icon: Icons.cloud_off,
             title: Strings.t('search.error.title'),
-            subtitle: Strings.error(c.failure?.code ?? 'UNKNOWN',
-                retryAfterSeconds: c.failure?.retryAfterSeconds),
+            subtitle: Strings.error(c.failure?.code ?? 'UNKNOWN', retryAfterSeconds: c.failure?.retryAfterSeconds),
             actions: [
               FilledButton(onPressed: c.refresh, child: Text(Strings.t('common.retry'))),
             ],
@@ -246,8 +242,7 @@ class _Results extends StatelessWidget {
                   ? Center(
                       child: TextButton(
                         onPressed: c.loadMore,
-                        child: Text(
-                            '${Strings.t('search.error.loadMore')} ${Strings.t('common.retry')}'),
+                        child: Text('${Strings.t('search.error.loadMore')} ${Strings.t('common.retry')}'),
                       ),
                     )
                   : const Padding(
@@ -263,8 +258,7 @@ class _Results extends StatelessWidget {
           },
         ),
       ),
-      if (c.status == SearchStatus.loading)
-        const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator()),
+      if (c.status == SearchStatus.loading) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator()),
     ]);
   }
 }
@@ -290,13 +284,9 @@ class _Message extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 56, color: AppColors.muted),
           const SizedBox(height: 16),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text(title, textAlign: TextAlign.center, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
-          Text(subtitle,
-              textAlign: TextAlign.center,
-              style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+          Text(subtitle, textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: AppColors.muted)),
           const SizedBox(height: 20),
           for (final a in actions) ...[a, const SizedBox(height: 8)],
         ]),

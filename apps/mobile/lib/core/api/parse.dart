@@ -11,11 +11,8 @@ T parseBody<T>(T Function() parse) {
 }
 
 /// `{items: [...], nextCursor}` helper (contract, "Pagination").
-List<T> parseItems<T>(Object? body, T Function(Map<String, dynamic>) fromJson) =>
-    parseBody(() => [
-          for (final e in ((body as Map<String, dynamic>)['items'] as List? ?? const []))
-            fromJson(e as Map<String, dynamic>),
-        ]);
+List<T> parseItems<T>(Object? body, T Function(Map<String, dynamic>) fromJson) => parseBody(() => [
+      for (final e in ((body as Map<String, dynamic>)['items'] as List? ?? const [])) fromJson(e as Map<String, dynamic>),
+    ]);
 
-String? parseNextCursor(Object? body) =>
-    parseBody(() => (body as Map<String, dynamic>)['nextCursor'] as String?);
+String? parseNextCursor(Object? body) => parseBody(() => (body as Map<String, dynamic>)['nextCursor'] as String?);

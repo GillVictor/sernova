@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ServNova.Modules.Transactions.Contracts;
+using ServNova.Modules.Transactions.Features.Deliveries;
 using ServNova.Modules.Transactions.Features.Prestations;
 using ServNova.Modules.Transactions.Infrastructure;
 using ServNova.Platform.Files;
@@ -19,10 +20,9 @@ public static class TransactionsModule
         services.AddScoped<IPrestationOpener, PrestationOpener>();
         services.AddScoped<IFileAccessRule, EvidenceFilesRule>();
         services.AddScoped<IScheduledTask, ExpireUnvalidatedTermsTask>();
-        // Replaced by the Payments module (lot 4) and the deliveries (lot 7).
+        // Replaced by the Payments module (lot 4).
         services.TryAddScoped<ICommissionGate, NoCommissionYet>();
         services.TryAddScoped<IDepositGate, NoDepositYet>();
-        services.TryAddScoped<IDeliveryGate, NoDeliveryYet>();
         services.TryAddScoped<IPaymentPlanner, NoPayments>();
         services.TryAddScoped<IPaymentLedger, NoPayments>();
         services.TryAddScoped<IClosureLedger, NoClosureYet>();
@@ -30,6 +30,13 @@ public static class TransactionsModule
         services.AddScoped<IPrestationClosure, PrestationClosure>();
         services.AddScoped<IScheduledTask, AutoValidatePrestationsTask>();
         services.AddScoped<IPrestationDirectory, PrestationDirectory>();
+        // Deliveries by ServNova (lot 7, D78).
+        services.AddSingleton<DeliveryCodes>();
+        services.AddScoped<DeliveryMachine>();
+        services.AddScoped<DeliveryViewer>();
+        services.AddScoped<CourierAccess>();
+        services.AddScoped<IDeliveryGate, DeliveryGate>();
+        services.AddScoped<IScheduledTask, ExpireDeliveriesTask>();
         return services;
     }
 }

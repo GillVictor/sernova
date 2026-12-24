@@ -37,6 +37,7 @@ public static class AccountsModule
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IUserDirectory, UserDirectory>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderDirectory>(p => p.GetRequiredService<ProviderDirectory>());
         services.AddScoped<ServNova.Modules.Accounts.Contracts.ILocationDirectory>(p => p.GetRequiredService<ProviderDirectory>());
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.ICourierDirectory, CourierDirectory>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

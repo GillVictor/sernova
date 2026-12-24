@@ -33,7 +33,7 @@ public sealed class PrestationOpener(
         ArgumentNullException.ThrowIfNull(agreement);
         var rate = await parameters.GetIntAsync(ParameterKeys.CommissionRate, cancellationToken);
         var terms = new FrozenTerms(agreement.Description.Trim(), agreement.Price.Amount, agreement.Price.Currency, agreement.Deposit, agreement.Delay,
-            agreement.StartsAt, agreement.Modality, agreement.Place, agreement.HandoverMode, agreement.DeliveryFee, rate);
+            agreement.StartsAt, agreement.Modality, agreement.Place, agreement.HandoverMode, agreement.DeliveryFee, rate, agreement.PlaceLocationId);
         var reference = await References.NextAsync(db.Database, Sequence, "SN", clock, cancellationToken);
         var prestation = Prestation.FromOrder(clock, reference, agreement.OrderId, agreement.ClientId, agreement.ProviderId, agreement.Title, terms);
         db.Prestations.Add(prestation);
@@ -195,7 +195,8 @@ public sealed class AddEvidenceValidator : AbstractValidator<AddEvidenceRequest>
 [Route(Policies.ApiBase + "/prestations")]
 public sealed class PrestationActionsEndpoint(
     ITransactionsDb db, TimeProvider clock, ICurrentUser current, PrestationMachine machine, PrestationViewer viewer, ISlotBook slots,
-    IDepositGate deposits, IDeliveryGate deliveries, IPlatformParameters parameters, IFileDirectory files, IProposalOrigin origins) : ControllerBase
+    IDepositGate deposits, IDeliveryGate deliveries, IPlatformParameters parameters, IFileDirectory files, IProposalOrigin origins,
+    Deliveries.DeliveryMachine deliveryMachine) : ControllerBase
 {
     /// <summary>EP-118: the client validates the terms; the slot that contains the start is reserved (SLOT_TAKEN otherwise).</summary>
     [HttpPost("{id:guid}/conditions/accept")]
@@ -245,11 +246,15 @@ public sealed class PrestationActionsEndpoint(
             // Voie B: revoked before it started, the request may reopen (state machine, section 2).
             if (p.ProposalId is { } proposal && transition.From == PrestationStatus.Planifiee)
                 await origins.RevokedBeforeStartAsync(proposal, cancellationToken);
+            // A delivery not confirmed yet stops with the sale (D78).
+            if (await db.Deliveries.SingleOrDefaultAsync(d => d.PrestationId == p.Id, cancellationToken) is { } delivery
+                && delivery.Cancel(clock, request?.Reason) is { } stopped)
+                await deliveryMachine.AppliedAsync(delivery, p, stopped, current.Id, cancellationToken);
             return transition;
         }, cancellationToken);
 
     /// <summary>
-    /// EP-124 (D75): after a revocation made by the client or the system, the provider invites the client to order
+    /// EP-127 (D75): after a revocation made by the client or the system, the provider invites the client to order
     /// again, once. Nothing changes in the status: the client resumes with a new order (EP-051, resumesPrestationId).
     /// </summary>
     [HttpPost("{id:guid}/resume-proposal")]
@@ -350,7 +355,7 @@ public sealed class PrestationDirectory(ITransactionsDb db) : IPrestationDirecto
 }
 
 /// <summary>The closing transitions driven by the Payments module (D76), through the state machine.</summary>
-public sealed class PrestationClosure(ITransactionsDb db, TimeProvider clock, PrestationMachine machine) : IPrestationClosure
+public sealed class PrestationClosure(ITransactionsDb db, TimeProvider clock, PrestationMachine machine, Deliveries.DeliveryMachine deliveryMachine) : IPrestationClosure
 {
     public async Task<PrestationFacts> OpenDisputeAsync(Guid prestationId, Guid actorId, string reason, CancellationToken cancellationToken = default)
     {
@@ -367,6 +372,9 @@ public sealed class PrestationClosure(ITransactionsDb db, TimeProvider clock, Pr
             ?? throw new DomainException("NOT_FOUND");
         var transition = prestation.Decide(clock, Party.Admin, revoke, reason);
         await machine.AppliedAsync(prestation, transition, adminId, cancellationToken);
+        if (revoke && await db.Deliveries.SingleOrDefaultAsync(d => d.PrestationId == prestationId, cancellationToken) is { } delivery
+            && delivery.Cancel(clock, reason) is { } stopped)
+            await deliveryMachine.AppliedAsync(delivery, prestation, stopped, adminId, cancellationToken);
     }
 }
 

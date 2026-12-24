@@ -95,7 +95,8 @@ class _PaymentPageState extends State<PaymentPage> {
         content: Text(Strings.t('payments.notReceivedBody', params: {'amount': _p.amount.format()})),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(Strings.t('common.cancel'))),
-          FilledButton(key: const Key('payment-not-received-sure'), onPressed: () => Navigator.pop(c, true), child: Text(Strings.t('payments.notReceived'))),
+          FilledButton(
+              key: const Key('payment-not-received-sure'), onPressed: () => Navigator.pop(c, true), child: Text(Strings.t('payments.notReceived'))),
         ],
       ),
     );
@@ -103,7 +104,10 @@ class _PaymentPageState extends State<PaymentPage> {
   }
 
   String get _heading {
-    if (_p.isPayer) return Strings.t(_p.status.isOwed ? 'payments.titlePay' : 'payments.titlePayment');
+    if (_p.isPayer) {
+      if (!_p.status.isOwed) return Strings.t('payments.titlePayment');
+      return Strings.t(_p.nature == PaymentNature.deliveryFee ? 'payments.titlePayCourier' : 'payments.titlePay');
+    }
     if (_p.status == PaymentStatus.confirmed && _p.commission != null) return Strings.t('payments.titleCommission');
     return Strings.t(_p.status == PaymentStatus.declared ? 'payments.titleConfirm' : 'payments.titlePayment');
   }
@@ -202,8 +206,7 @@ class _PaymentPageState extends State<PaymentPage> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(label, style: Theme.of(context).textTheme.bodyLarge),
-                    if (subtitle != null)
-                      Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted)),
+                    if (subtitle != null) Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.muted)),
                   ]),
                 ),
               ]),
@@ -219,9 +222,11 @@ class _PaymentPageState extends State<PaymentPage> {
 
     return OrderCard(title: Strings.t('payments.howTitle'), children: [
       option((mode: PayMode.cash, operator: null), Strings.t('payments.cash'), key: const Key('pay-cash')),
+      // A courier's number is never shown (D78): without a number known to the
+      // app, the delivery fee is paid in cash at the handover.
       for (final op in MobileOperator.values)
-        option((mode: PayMode.mobileMoney, operator: op), modeLabel(PayMode.mobileMoney, op),
-            subtitle: numberFor(op), key: Key('pay-${op.name}')),
+        if (p.nature != PaymentNature.deliveryFee || account?.operator == op)
+          option((mode: PayMode.mobileMoney, operator: op), modeLabel(PayMode.mobileMoney, op), subtitle: numberFor(op), key: Key('pay-${op.name}')),
     ]);
   }
 
@@ -236,7 +241,13 @@ class _PaymentPageState extends State<PaymentPage> {
     return OrderCard(children: [
       Row(children: [
         Expanded(child: Text(Strings.t('payments.statusLabel'), style: Theme.of(context).textTheme.bodyLarge)),
-        StatusChip(text: Strings.t(key), tone: p.status == PaymentStatus.confirmed ? ChipTone.success : p.status == PaymentStatus.contested ? ChipTone.danger : ChipTone.warning),
+        StatusChip(
+            text: Strings.t(key),
+            tone: p.status == PaymentStatus.confirmed
+                ? ChipTone.success
+                : p.status == PaymentStatus.contested
+                    ? ChipTone.danger
+                    : ChipTone.warning),
       ]),
     ]);
   }
@@ -252,7 +263,11 @@ class _PaymentPageState extends State<PaymentPage> {
         trailing: PaymentStatusPill(p.status),
         children: [
           Text(
-            [widget.title, if (p.counterpartName != null) p.counterpartName!, Strings.t('payments.received', params: {'amount': p.amount.format()})].join(' · '),
+            [
+              widget.title,
+              if (p.counterpartName != null) p.counterpartName!,
+              Strings.t('payments.received', params: {'amount': p.amount.format()})
+            ].join(' · '),
             style: t.bodyMedium?.copyWith(color: AppColors.muted),
           ),
         ],
@@ -261,9 +276,7 @@ class _PaymentPageState extends State<PaymentPage> {
         KeyValueRow(Strings.t('payments.commission.part'), c.base.format()),
         KeyValueRow(Strings.t('payments.commission.rate'), Strings.t('payments.commission.rateValue', params: {'rate': formatRate(c.rate)})),
         KeyValueRow(Strings.t('payments.commission.computed'), c.amount.format()),
-        if (exempted)
-          KeyValueRow(Strings.t('payments.commission.exemption', params: {'rank': ordinal(c.rank)}),
-              '− ${c.amount.format()}'),
+        if (exempted) KeyValueRow(Strings.t('payments.commission.exemption', params: {'rank': ordinal(c.rank)}), '− ${c.amount.format()}'),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(14),
@@ -335,4 +348,3 @@ String formatRate(num rate) {
 
 /// "1re", "2e", "3e" (French ordinals of the mockup).
 String ordinal(int n) => n == 1 ? Strings.t('payments.ordinalFirst') : Strings.t('payments.ordinal', params: {'n': n});
-

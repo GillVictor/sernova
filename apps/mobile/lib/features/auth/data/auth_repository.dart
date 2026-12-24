@@ -95,8 +95,7 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthTokens> login({required String phone, required String password}) async =>
-      AuthTokens.fromJson(
+  Future<AuthTokens> login({required String phone, required String password}) async => AuthTokens.fromJson(
         await _api.postJson(ApiRoutes.login, body: {'phone': phone, 'password': password}),
       );
 

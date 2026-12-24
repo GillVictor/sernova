@@ -51,10 +51,8 @@ void main() {
     expect(find.byKey(verifyKey), findsNothing);
   });
 
-  testWidgets('PHONE_NOT_VERIFIED offers to verify the number, which opens the code page',
-      (tester) async {
-    final auth = StubAuthRepository()
-      ..loginError = const ApiException(status: 403, code: 'PHONE_NOT_VERIFIED');
+  testWidgets('PHONE_NOT_VERIFIED offers to verify the number, which opens the code page', (tester) async {
+    final auth = StubAuthRepository()..loginError = const ApiException(status: 403, code: 'PHONE_NOT_VERIFIED');
     await pumpLogin(tester, auth, withSignup: true);
     expect(find.byKey(verifyKey), findsNothing, reason: 'only after that error');
 
@@ -71,8 +69,7 @@ void main() {
   });
 
   testWidgets('other login errors do not offer to verify the number', (tester) async {
-    final auth = StubAuthRepository()
-      ..loginError = const ApiException(status: 401, code: 'INVALID_CREDENTIALS');
+    final auth = StubAuthRepository()..loginError = const ApiException(status: 401, code: 'INVALID_CREDENTIALS');
     await pumpLogin(tester, auth, withSignup: true);
     await tester.enterText(find.byKey(const Key('login-phone')), '+242061234567');
     await tester.enterText(find.byKey(const Key('login-password')), 'bad');

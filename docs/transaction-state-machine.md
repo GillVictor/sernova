@@ -62,7 +62,7 @@ Les conditions (prix, acompte, délai, lieu, modalité, mode de remise, arrangem
 
 **Clôture (D76).** La validation automatique est une tâche planifiée (acteur système). Un litige au plus par prestation ; la décision de l'administrateur ne rembourse rien (D53) : RevocationPrestation mène à Revoked, toute autre décision à Validated ; Suspension suspend en plus le compte de la partie visée, CorrectionAvis masque les avis de la prestation. Les évaluations croisées s'ouvrent à Validated, pour `fenetreEvaluation` jours.
 
-**Reprise après révocation (D75).** `Revoked` reste final. Le client peut commander à nouveau l'offre : c'est une nouvelle commande (EP-051, `resumesPrestationId`) qui suit tout le cycle. Le prestataire peut, une fois, proposer cette reprise au client (EP-124), sauf s'il a lui-même révoqué ; la proposition ne change aucun statut.
+**Reprise après révocation (D75).** `Revoked` reste final. Le client peut commander à nouveau l'offre : c'est une nouvelle commande (EP-051, `resumesPrestationId`) qui suit tout le cycle. Le prestataire peut, une fois, proposer cette reprise au client (EP-127), sauf s'il a lui-même révoqué ; la proposition ne change aucun statut.
 
 Le paiement n'est **pas** un statut de la prestation : il est porté par `Paiement` (section 4).
 
@@ -102,6 +102,10 @@ Blocage : tant qu'un bénéficiaire a une commission `Due` exigible (mandat non 
 | PickedUp → Delivered → Confirmed | livreur | saisie du bon code (essais limités, `essaisCodeRemise`) | la vente peut passer `Completed` ; paiement des frais au livreur attendu |
 | AwaitingCourier → Expired | système | aucun preneur après `delaiLivraisonSansPreneur` | vendeur et client notifiés |
 | TakenOver/PickedUp → Cancelled | administrateur | décision tracée | |
+| Expired → AwaitingCourier | vendeur | prestation encore EnCours (EP-098 de nouveau) | nouvelle échéance, livreurs de nouveau notifiés |
+| tout état non final → Cancelled | partie ou administrateur | révocation de la prestation (EP-120, décision de litige) | livreur et parties notifiés |
+
+Précisions du lot 7 (D78) : le vendeur ne déclare l'article prêt que si la prestation est EnCours ; `Delivered` est une étape à part (le livreur dit « je suis arrivé »), `Confirmed` exige le code ; le code n'est jamais stocké (dérivé par HMAC d'une clé serveur et d'un sel) ; un mauvais code compte un essai même si la requête échoue, puis CODE_LOCKED. À la confirmation, le paiement FraisLivraison (client vers livreur) passe Attendu.
 
 ## 7. Tâches planifiées
 

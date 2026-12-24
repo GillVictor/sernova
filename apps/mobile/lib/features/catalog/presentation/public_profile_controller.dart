@@ -11,8 +11,7 @@ enum ProfileLoadStatus { loading, ready, notFound, error }
 /// The profile and the first page of reviews load together; a reviews failure
 /// never hides the profile.
 class PublicProfileController extends ChangeNotifier {
-  PublicProfileController({required CatalogRepository repository, required this.providerId})
-      : _repo = repository;
+  PublicProfileController({required CatalogRepository repository, required this.providerId}) : _repo = repository;
 
   static const pageSize = 20;
 

@@ -13,8 +13,7 @@ class AppNotification {
   final bool read;
   final DateTime? createdAt;
 
-  AppNotification asRead() =>
-      AppNotification(id: id, content: content, read: true, createdAt: createdAt);
+  AppNotification asRead() => AppNotification(id: id, content: content, read: true, createdAt: createdAt);
 
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(
         id: j['id'] as String,

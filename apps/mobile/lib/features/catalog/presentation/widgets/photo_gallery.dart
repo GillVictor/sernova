@@ -67,10 +67,8 @@ class _PhotoGalleryState extends State<PhotoGallery> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  Strings.t('detail.photoCounter',
-                      params: {'current': _index + 1, 'total': urls.length}),
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                  Strings.t('detail.photoCounter', params: {'current': _index + 1, 'total': urls.length}),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
                 ),
               ),
             ),
@@ -101,17 +99,14 @@ class _Caption extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(caption.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
           const SizedBox(height: 2),
           Text(
             [
               if (caption.price != null) caption.price!,
               Strings.t(caption.available ? 'detail.itemAvailable' : 'detail.itemUnavailable'),
             ].join(' · '),
-            style: TextStyle(
-                color: caption.available ? Colors.white : const Color(0xFFFFB4A9), fontWeight: FontWeight.w600, fontSize: 13),
+            style: TextStyle(color: caption.available ? Colors.white : const Color(0xFFFFB4A9), fontWeight: FontWeight.w600, fontSize: 13),
           ),
         ]),
       ),

@@ -63,8 +63,7 @@ class OfferCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       _IconLine(
                         icon: Icons.build_outlined,
-                        child: Text(offer.categoryName!,
-                            style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+                        child: Text(offer.categoryName!, style: t.bodyMedium?.copyWith(color: AppColors.muted)),
                       ),
                     ],
                     const SizedBox(height: 4),
@@ -96,8 +95,7 @@ class OfferCard extends StatelessWidget {
 
 String _withDistance(String location, double? km) {
   if (km == null) return location;
-  final away = Strings.t('search.offer.away',
-      params: {'km': km.toStringAsFixed(1).replaceAll('.', ',')});
+  final away = Strings.t('search.offer.away', params: {'km': km.toStringAsFixed(1).replaceAll('.', ',')});
   return '$location · $away';
 }
 
@@ -154,17 +152,14 @@ class _Rating extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     if (rating == null || count == 0) {
-      return Text(Strings.t('search.offer.noReviews'),
-          style: t.bodyMedium?.copyWith(color: AppColors.muted));
+      return Text(Strings.t('search.offer.noReviews'), style: t.bodyMedium?.copyWith(color: AppColors.muted));
     }
     return Row(children: [
       const Icon(Icons.star, size: 18, color: AppColors.star),
       const SizedBox(width: 4),
-      Text(formatRating(rating!),
-          style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800)),
+      Text(formatRating(rating!), style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(width: 4),
-      Text('(${Strings.t('search.offer.reviews', params: {'count': count})})',
-          style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+      Text('(${Strings.t('search.offer.reviews', params: {'count': count})})', style: t.bodyMedium?.copyWith(color: AppColors.muted)),
     ]);
   }
 }
@@ -180,8 +175,7 @@ class _Price extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        if (p.caption != null)
-          Text(p.caption!, style: t.bodySmall?.copyWith(color: AppColors.muted)),
+        if (p.caption != null) Text(p.caption!, style: t.bodySmall?.copyWith(color: AppColors.muted)),
         Text(
           p.text,
           style: t.titleMedium?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w800),

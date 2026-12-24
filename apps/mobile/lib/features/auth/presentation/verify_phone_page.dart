@@ -37,8 +37,7 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
     super.dispose();
   }
 
-  String? get _codeIssue =>
-      _submitted && _code.text.trim().isEmpty ? Strings.t('auth.verify.validation.codeRequired') : null;
+  String? get _codeIssue => _submitted && _code.text.trim().isEmpty ? Strings.t('auth.verify.validation.codeRequired') : null;
 
   Future<void> _submit() async {
     setState(() => _submitted = true);

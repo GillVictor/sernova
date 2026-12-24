@@ -19,14 +19,22 @@ final _now = DateTime.utc(2026, 12, 18, 9);
 const _provider = ProviderSummary(id: 'pr1', businessName: 'Démo Plomberie', level: VerificationLevel.n1, city: 'Brazzaville');
 
 OfferDetail service() => const OfferDetail(
-      offer: OfferSummary(id: 'off1', title: 'Réparation de fuite', pricingMode: PricingMode.fixed, modality: Modality.atHome,
+      offer: OfferSummary(
+          id: 'off1',
+          title: 'Réparation de fuite',
+          pricingMode: PricingMode.fixed,
+          modality: Modality.atHome,
           price: Money(amount: 15000, currency: 'XAF')),
       description: 'Intervention rapide.',
       provider: _provider,
     );
 
 OfferDetail good() => const OfferDetail(
-      offer: OfferSummary(id: 'off2', title: 'Lot de vaisselle', pricingMode: PricingMode.fixed, modality: Modality.onSite,
+      offer: OfferSummary(
+          id: 'off2',
+          title: 'Lot de vaisselle',
+          pricingMode: PricingMode.fixed,
+          modality: Modality.onSite,
           price: Money(amount: 5000, currency: 'XAF')),
       description: 'Assiettes.',
       provider: _provider,
@@ -88,7 +96,14 @@ void main() {
 
     testWidgets('a service at home sends the address, the locality and the payment mode', (tester) async {
       final orders = FakeOrderRepository(now: () => _now);
-      await pump(tester, OrderFormPage(offer: service(), orders: orders, catalog: StubCatalogRepository(locations: [const LocationSuggestion(id: 'l1', city: 'Brazzaville', district: 'Bacongo')]), countryCode: 'CG', idempotencyKey: 'k2'));
+      await pump(
+          tester,
+          OrderFormPage(
+              offer: service(),
+              orders: orders,
+              catalog: StubCatalogRepository(locations: [const LocationSuggestion(id: 'l1', city: 'Brazzaville', district: 'Bacongo')]),
+              countryCode: 'CG',
+              idempotencyKey: 'k2'));
 
       expect(find.text(Strings.t('orders.form.priceOnAccept')), findsOneWidget);
       await tester.enterText(find.byKey(const Key('order-address')), '12 rue Mbochi');
