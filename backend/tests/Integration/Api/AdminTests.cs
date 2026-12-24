@@ -174,7 +174,7 @@ public sealed class AdminTests(PostgresFixture postgres) : IClassFixture<Postgre
         Assert.Equal(1, await db.Countries.CountAsync());
         Assert.Equal(9, await db.Locations.CountAsync(l => l.District == null));
         Assert.Equal(11, await db.Permissions.CountAsync());
-        Assert.Equal(17, await db.Parameters.CountAsync());
+        Assert.Equal(19, await db.Parameters.CountAsync());
     }
 
     [Fact]

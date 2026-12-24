@@ -180,6 +180,91 @@ public sealed class DeliveryTests(PostgresFixture postgres) : IClassFixture<Post
             n => n.GetProperty("type").GetString() == "LivraisonAnnulee");
     }
 
+    private static object At(double lat, double lng) => new { lat, lng, accuracy = 12.4 };
+
+    /// <summary>D90 (EP-132 to EP-134).</summary>
+    [Fact]
+    public async Task The_client_follows_the_courier_until_the_arrival_and_the_seller_until_the_pickup()
+    {
+        var courier = await CourierAsync();
+        var other = await CourierAsync();
+        var (provider, client, id) = await RunningSaleAsync();
+        var follow = $"/api/v1/prestations/{id}/delivery/position";
+        await ProblemAssert.IsAsync(await client.GetAsync(follow), HttpStatusCode.NotFound, "NOT_A_DELIVERY");
+        var ready = await OkAsync(await provider.PostAsJsonAsync($"/api/v1/prestations/{id}/ready", new { }), HttpStatusCode.Created);
+        var delivery = $"/api/v1/deliveries/{ready.GetProperty("id").GetString()}";
+        var position = $"{delivery}/position";
+
+        // Nothing can be shared before the claim, nor by anybody else.
+        await ProblemAssert.IsAsync(await courier.PutAsJsonAsync(position, At(-4.26, 15.24)), HttpStatusCode.NotFound, "NOT_FOUND");
+        await OkAsync(await courier.PostAsync($"{delivery}/claim", null));
+        await ProblemAssert.IsAsync(await other.PutAsJsonAsync(position, At(-4.26, 15.24)), HttpStatusCode.NotFound, "NOT_FOUND");
+        await ProblemAssert.IsAsync(await other.DeleteAsync(position), HttpStatusCode.NotFound, "NOT_FOUND");
+        await ProblemAssert.IsAsync(await client.PutAsJsonAsync(position, At(-4.26, 15.24)), HttpStatusCode.Forbidden, "FORBIDDEN");
+        await ProblemAssert.IsAsync(await other.GetAsync(follow), HttpStatusCode.NotFound, "NOT_FOUND");
+        await ProblemAssert.IsAsync(await courier.PutAsJsonAsync(position, new { lat = 95, lng = 15 }), HttpStatusCode.UnprocessableEntity, "VALIDATION_FAILED");
+
+        // Sharing is a choice: until then the client sees that nothing is shared.
+        var before = await OkAsync(await client.GetAsync(follow));
+        Assert.True(before.GetProperty("visible").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, before.GetProperty("position").ValueKind);
+        Assert.Equal("Jules Livreur", before.GetProperty("courierName").GetString());
+        Assert.Equal("Brazzaville", before.GetProperty("dropoff").GetProperty("label").GetString());
+        Assert.DoesNotContain("Mbochi", before.GetRawText(), StringComparison.Ordinal);
+
+        Assert.Equal(10, (await OkAsync(await courier.PutAsJsonAsync(position, At(-4.2600, 15.2400)))).GetProperty("refreshSeconds").GetInt32());
+        await OkAsync(await courier.PutAsJsonAsync(position, At(-4.2610, 15.2410)));
+        var seen = (await OkAsync(await client.GetAsync(follow))).GetProperty("position");
+        Assert.Equal((-4.2610, 15.2410, 13), (seen.GetProperty("lat").GetDouble(), seen.GetProperty("lng").GetDouble(), seen.GetProperty("accuracy").GetInt32()));
+        Assert.NotEqual(JsonValueKind.Null, (await OkAsync(await provider.GetAsync(follow))).GetProperty("position").ValueKind);
+        await using (var db = _api.NewContext())
+            Assert.Equal(1, await db.CourierPositions.CountAsync()); // the last place, never a track
+
+        // The courier stops, then shares again.
+        await OkAsync(await courier.DeleteAsync(position), HttpStatusCode.NoContent);
+        Assert.Equal(JsonValueKind.Null, (await OkAsync(await client.GetAsync(follow))).GetProperty("position").ValueKind);
+        await OkAsync(await courier.PostAsync($"{delivery}/pickup", null));
+        await OkAsync(await courier.PutAsJsonAsync(position, At(-4.2700, 15.2500)));
+
+        // The way now leads to the client's home: the seller does not see it any more.
+        Assert.NotEqual(JsonValueKind.Null, (await OkAsync(await client.GetAsync(follow))).GetProperty("position").ValueKind);
+        var seller = await OkAsync(await provider.GetAsync(follow));
+        Assert.False(seller.GetProperty("visible").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, seller.GetProperty("position").ValueKind);
+
+        await OkAsync(await courier.PostAsync($"{delivery}/deliver", null));
+        await ProblemAssert.IsAsync(await courier.PutAsJsonAsync(position, At(-4.27, 15.25)), HttpStatusCode.Conflict, "INVALID_TRANSITION");
+        var arrived = await OkAsync(await client.GetAsync(follow));
+        Assert.Equal("Livree", arrived.GetProperty("status").GetString());
+        Assert.False(arrived.GetProperty("visible").GetBoolean());
+        await using (var db = _api.NewContext())
+            Assert.False(await db.CourierPositions.AnyAsync());
+    }
+
+    [Fact]
+    public async Task An_old_position_is_hidden_then_erased_and_a_revocation_erases_it_at_once()
+    {
+        var courier = await CourierAsync();
+        var (provider, client, id) = await RunningSaleAsync();
+        var ready = await OkAsync(await provider.PostAsJsonAsync($"/api/v1/prestations/{id}/ready", new { }), HttpStatusCode.Created);
+        var delivery = $"/api/v1/deliveries/{ready.GetProperty("id").GetString()}";
+        await OkAsync(await courier.PostAsync($"{delivery}/claim", null));
+        await OkAsync(await courier.PutAsJsonAsync($"{delivery}/position", At(-4.26, 15.24)));
+
+        _api.Clock.Advance(TimeSpan.FromMinutes(31));
+        client = await _api.SignInAsync(_client);
+        courier = await _api.SignInAsync(_courier);
+        Assert.Equal(JsonValueKind.Null, (await OkAsync(await client.GetAsync($"/api/v1/prestations/{id}/delivery/position"))).GetProperty("position").ValueKind);
+        await _api.RunTasksAsync();
+        await using (var db = _api.NewContext())
+            Assert.False(await db.CourierPositions.AnyAsync());
+
+        await OkAsync(await courier.PutAsJsonAsync($"{delivery}/position", At(-4.26, 15.24)));
+        await OkAsync(await client.PostAsJsonAsync($"/api/v1/prestations/{id}/revoke", new { reason = "Je n'en veux plus." }));
+        await using (var db = _api.NewContext())
+            Assert.False(await db.CourierPositions.AnyAsync());
+    }
+
     [Fact]
     public async Task Only_a_sale_delivered_by_ServNova_can_be_declared_ready()
     {

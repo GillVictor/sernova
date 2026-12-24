@@ -38,6 +38,8 @@ public static class TransactionsModule
         services.AddScoped<CourierAccess>();
         services.AddScoped<IDeliveryGate, DeliveryGate>();
         services.AddScoped<IScheduledTask, ExpireDeliveriesTask>();
+        // Live tracking of the courier (D90).
+        services.AddScoped<IScheduledTask, PurgeCourierPositionsTask>();
         return services;
     }
 }
