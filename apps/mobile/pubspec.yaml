@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.2.2 # client HTTP, justifié par D30 (proposée)
+  http: ^1.7.0 # client HTTP, justifié par D30 (proposée)
   flutter_secure_storage: ^11.2.0 # jeton de rafraîchissement dans le Keychain / Keystore, D31
   file_picker: ^13.3.0 # sélection du justificatif de vérification (EP-024), D36 (proposée)
   flutter_map: ^8.4.0 # carte des prestataires (EP-036, F19), tuiles OpenStreetMap, D80
