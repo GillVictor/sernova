@@ -131,6 +131,7 @@ Widget _prestationPage(BuildContext context, ShellContext shell, String id) => P
       payments: shell.deps.payments,
       closure: shell.deps.closure,
       deliveries: shell.deps.deliveries,
+      messages: shell.deps.messages,
       onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       onOrderAgain: (p) => _orderAgain(context, shell, p),
     );

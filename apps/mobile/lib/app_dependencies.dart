@@ -8,6 +8,7 @@ import 'features/catalog/data/fake_catalog_repository.dart';
 import 'features/catalog/data/http_catalog_repository.dart';
 import 'features/closure/data/closure_repository.dart';
 import 'features/deliveries/data/delivery_repository.dart';
+import 'features/messages/data/message_repository.dart';
 import 'features/deliveries/presentation/position_sharing.dart';
 import 'features/notifications/data/notification_repository.dart';
 import 'features/offers/data/fake_my_offers_repository.dart';
@@ -36,6 +37,7 @@ class AppDependencies {
     this.closure,
     this.voieB,
     this.deliveries,
+    this.messages,
     this.sharing,
   });
 
@@ -54,6 +56,7 @@ class AppDependencies {
       myOffers: HttpMyOffersRepository(api),
       payments: HttpPaymentRepository(api),
       closure: HttpClosureRepository(api),
+      messages: HttpMessageRepository(api),
       deliveries: deliveries,
       sharing: PositionSharing(deliveries: deliveries, source: const GeolocatorPositionSource()),
     );
@@ -74,6 +77,7 @@ class AppDependencies {
       payments: FakePaymentRepository(),
       closure: FakeClosureRepository(),
       voieB: FakeRequestRepository(),
+      messages: FakeMessageRepository(),
       deliveries: deliveries,
       sharing: PositionSharing(deliveries: deliveries, source: const GeolocatorPositionSource()),
     );
@@ -105,6 +109,9 @@ class AppDependencies {
   /// Delivery by ServNova and the courier space (lot 7). Null in tests: the
   /// delivery card and "Devenir livreur" are hidden.
   final DeliveryRepository? deliveries;
+
+  /// Conversation of a prestation (D89). Null in tests: the "Discussion" card is hidden.
+  final MessageRepository? messages;
 
   /// The courier's live position (D90). One for the whole application: it
   /// goes on while the courier moves between pages. Null hides the sharing.

@@ -82,6 +82,7 @@
     "RESUME_ALREADY_PROPOSED": "Vous avez déjà proposé de reprendre cette prestation.",
     "DISPUTE_WINDOW_CLOSED": "Le délai pour contester est dépassé.",
     "DISPUTE_CLOSED": "Ce litige est déjà décidé.",
+    "CONVERSATION_CLOSED": "La conversation est fermée : la prestation est contestée ou terminée.",
     "DISPUTE_ALREADY_TAKEN": "Un autre administrateur traite déjà ce litige.",
     "DISPUTE_NOT_IN_PROGRESS": "Ce litige n'est pas en traitement.",
     "REVIEW_ALREADY_SUBMITTED": "Vous avez déjà évalué cette prestation.",
@@ -1220,6 +1221,22 @@
     },
     "directTitle": "Le règlement est direct.",
     "confirmTitle": "Aucun « payé » sans votre confirmation."
+  },
+  "messages": {
+    "title": "Discussion",
+    "withClient": "Échangez avec le client sur cette prestation",
+    "withProvider": "Échangez avec le prestataire sur cette prestation",
+    "hint": "Votre message",
+    "send": "Envoyer",
+    "read": "Lu",
+    "older": "Voir les messages plus anciens",
+    "loading": "Chargement…",
+    "kept": "Les messages sont conservés et ne peuvent pas être modifiés. En cas de litige, un administrateur peut les lire.",
+    "empty": "Aucun message. Précisez ici un horaire, un accès ou un détail. Les messages sont conservés ; un administrateur peut les lire en cas de litige.",
+    "emptyClosed": "Aucun message n'a été échangé pour cette prestation.",
+    "closed": "Cette conversation est fermée. Vous pouvez toujours la relire.",
+    "offline": "Connexion interrompue. Les nouveaux messages s'afficheront dès son retour.",
+    "unread": "{count} message(s) non lu(s)"
   },
   "closure": {
     "reasons": {

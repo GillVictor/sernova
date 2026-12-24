@@ -5,7 +5,7 @@ import { AdminFrame, Status, formatDate } from "@/components/AdminFrame";
 import { SelectField } from "@/components/SelectField";
 import { TextField } from "@/components/TextField";
 import { t, type MessageKey } from "@/i18n";
-import type { Dispute, DisputeDecision, DisputeStatus } from "@/lib/api/client";
+import type { Conversation, Dispute, DisputeDecision, DisputeStatus } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/messages";
 import { DISPUTES_RESOLVE } from "@/lib/permissions";
 import { useSession } from "@/lib/session";
@@ -15,6 +15,56 @@ const DECISIONS: DisputeDecision[] = ["ClasseSansSuite", "Avertissement", "Corre
 const FILTERS: (DisputeStatus | "")[] = ["Ouvert", "EnTraitement", "Resolu", ""];
 
 const who = (role: string) => t(`disputes.who.${role === "provider" || role === "admin" ? role : "client"}` as MessageKey);
+
+/** The parties' conversation (EP-129, D89), read only on request since every reading is logged. */
+function DisputeMessages({ prestationId }: { prestationId: string }) {
+  const { client } = useSession();
+  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function load() {
+    setBusy(true);
+    setError(null);
+    try {
+      const page = await client.getMessages(prestationId, conversation?.nextCursor ?? undefined);
+      setConversation({ messages: [...(conversation?.messages ?? []), ...page.messages], nextCursor: page.nextCursor });
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section>
+      <h3>{t("disputes.messages")}</h3>
+      <Status error={error} />
+      {conversation === null ? (
+        <p>
+          <button type="button" className="secondary" disabled={busy} onClick={() => void load()}>{t("disputes.messagesShow")}</button>{" "}
+          <span className="muted">{t("disputes.messagesNote")}</span>
+        </p>
+      ) : conversation.messages.length === 0 ? (
+        <p className="muted">{t("disputes.noMessages")}</p>
+      ) : (
+        <>
+          {conversation.nextCursor && (
+            <button type="button" className="secondary" disabled={busy} onClick={() => void load()}>{t("disputes.messagesOlder")}</button>
+          )}
+          <ul>
+            {[...conversation.messages].reverse().map((m) => (
+              <li key={m.id}>
+                <span style={{ whiteSpace: "pre-wrap" }}>{m.text}</span>{" "}
+                <span className="muted">({t("disputes.by", { who: who(m.author) })}, {formatDate(m.sentAt)})</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
 
 function DisputeCard({ summary, onDone }: { summary: Dispute; onDone: (message: string) => void }) {
   const { client } = useSession();
@@ -104,6 +154,7 @@ function DisputeCard({ summary, onDone }: { summary: Dispute; onDone: (message: 
           )}
         </section>
       )}
+      {open && d.status !== "Resolu" && <DisputeMessages prestationId={d.prestationId} />}
       {d.status === "EnTraitement" && d.handledByMe && (
         <form onSubmit={submitDecision}>
           <h3>{t("disputes.decide")}</h3>
