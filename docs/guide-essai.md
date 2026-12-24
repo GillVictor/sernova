@@ -188,7 +188,25 @@ Partir d'une prestation « Terminée » (étapes 1 à 4 de la voie A).
    pour l'essayer plus vite, par exemple `{"value":"1"}` pour une heure ; cela vaut pour les
    prestations terminées ensuite).
 
-L'onglet « Demandes » affiche « Bientôt disponible » : ce parcours arrive au lot 6.
+### Voie B : demande et propositions privées (lot 6)
+Le jeu de démonstration contient déjà une demande ouverte du client (« Chauffe-eau qui ne chauffe
+plus », Plomberie, Brazzaville), visible par le prestataire de démonstration.
+1. Prestataire (06 000 0001) : « Passer en mode Prestataire », onglet « Demandes », sous-onglet
+   « Pour moi ». Ouvrir la demande : le client reste anonyme. « Faire une proposition » : prix,
+   acompte facultatif (inférieur au prix), délai, date de début facultative, conditions. Envoyer.
+   La proposition se modifie ou se retire tant que le client n'a pas choisi (un prestataire ne
+   répond qu'une fois, même après un retrait).
+2. Client (06 000 0002) : onglet « Demandes ». Ouvrir la demande : les propositions reçues, triées
+   par prix ou par note, avec la carte publique du prestataire. « Refuser » (avec un motif) ou
+   « Retenir » : la prestation s'ouvre directement « Planifiée » avec ces conditions ; s'il y a un
+   acompte, il est attendu (même suite que la voie A, étape 3 et suivantes). Les autres propositions
+   ne sont pas retenues et leurs auteurs sont prévenus.
+3. Publier une demande : « Publier une demande », choisir le service (sous-catégorie), la ville ou
+   « À distance », un titre, une description, une date souhaitée et un budget facultatifs. Le
+   message dit à combien de prestataires elle a été envoyée. Elle reste ouverte 72 h
+   (`dureeDemande`), « Prolonger de 24 h » ou « Fermer la demande ».
+4. Si la prestation issue d'une proposition est révoquée avant son début, la demande rouvre et
+   les autres propositions redeviennent actives.
 
 ## Ce qui est vérifié automatiquement
 - Backend : `cd backend && dotnet test` (Docker requis).

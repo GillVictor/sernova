@@ -16,6 +16,7 @@
     <ProjectReference Include="..\..\src\ServNova.Platform\ServNova.Platform.csproj" />
     <ProjectReference Include="..\..\src\Modules\Transactions\ServNova.Modules.Transactions.csproj" />
     <ProjectReference Include="..\..\src\Modules\Payments\ServNova.Modules.Payments.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Matching\ServNova.Modules.Matching.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

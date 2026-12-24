@@ -56,6 +56,10 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
 
     public DbSet<ServNova.Modules.Matching.Domain.Order> Orders => Set<ServNova.Modules.Matching.Domain.Order>();
 
+    public DbSet<ServNova.Modules.Matching.Domain.ServiceRequest> Requests => Set<ServNova.Modules.Matching.Domain.ServiceRequest>();
+
+    public DbSet<ServNova.Modules.Matching.Domain.Proposal> Proposals => Set<ServNova.Modules.Matching.Domain.Proposal>();
+
     public DbSet<ServNova.Modules.Transactions.Domain.Prestation> Prestations => Set<ServNova.Modules.Transactions.Domain.Prestation>();
 
     public DbSet<ServNova.Modules.Transactions.Domain.Evidence> Evidence => Set<ServNova.Modules.Transactions.Domain.Evidence>();

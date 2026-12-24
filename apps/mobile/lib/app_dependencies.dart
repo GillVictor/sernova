@@ -16,6 +16,7 @@ import 'features/payments/data/payment_repository.dart';
 import 'features/provider/data/fake_provider_space.dart';
 import 'features/provider/data/provider_repository.dart';
 import 'features/requests/data/request_feed_repository.dart';
+import 'features/requests/data/request_repository.dart';
 
 /// Repositories shared by the screens (plain constructor injection).
 class AppDependencies {
@@ -30,21 +31,25 @@ class AppDependencies {
     this.myOffers,
     this.payments,
     this.closure,
+    this.voieB,
   });
 
-  factory AppDependencies.http(ApiClient api) => AppDependencies(
-        catalog: HttpCatalogRepository(api),
-        provider: HttpProviderRepository(api),
-        account: HttpAccountRepository(api),
-        orders: HttpOrderRepository(api),
-        // The request feed (lot 6) is not served yet: swap in HttpRequestFeedRepository with it.
-        requests: const NotYetServedRequestFeedRepository(),
-        notifications: HttpNotificationRepository(api),
-        files: const PlatformFileSource(),
-        myOffers: HttpMyOffersRepository(api),
-        payments: HttpPaymentRepository(api),
-        closure: HttpClosureRepository(api),
-      );
+  factory AppDependencies.http(ApiClient api) {
+    final voieB = HttpRequestRepository(api);
+    return AppDependencies(
+      catalog: HttpCatalogRepository(api),
+      provider: HttpProviderRepository(api),
+      account: HttpAccountRepository(api),
+      orders: HttpOrderRepository(api),
+      requests: voieB,
+      voieB: voieB,
+      notifications: HttpNotificationRepository(api),
+      files: const PlatformFileSource(),
+      myOffers: HttpMyOffersRepository(api),
+      payments: HttpPaymentRepository(api),
+      closure: HttpClosureRepository(api),
+    );
+  }
 
   factory AppDependencies.fake({bool providerActive = true}) {
     final space = FakeProviderSpace(providerActive: providerActive);
@@ -59,6 +64,7 @@ class AppDependencies {
       myOffers: FakeMyOffersRepository(),
       payments: FakePaymentRepository(),
       closure: FakeClosureRepository(),
+      voieB: FakeRequestRepository(),
     );
   }
 
@@ -81,4 +87,7 @@ class AppDependencies {
 
   /// Disputes and reviews (lot 5). Null in tests: contest and review are hidden.
   final ClosureRepository? closure;
+
+  /// Requests and private proposals (lot 6, voie B). Null in tests: the tab shows "Bientôt disponible".
+  final RequestRepository? voieB;
 }

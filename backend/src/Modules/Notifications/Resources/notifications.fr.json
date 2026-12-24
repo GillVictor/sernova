@@ -36,5 +36,12 @@
   "dispute.decision.Avertissement": "Avertissement",
   "dispute.decision.CorrectionAvis": "Correction des avis",
   "dispute.decision.Suspension": "Suspension du compte",
-  "dispute.decision.RevocationPrestation": "Révocation de la prestation"
+  "dispute.decision.RevocationPrestation": "Révocation de la prestation",
+  "request.new": "Nouvelle demande pour vous : « {title} ». Faites une proposition avant qu'elle expire.",
+  "request.reopened": "La demande « {title} » est à nouveau ouverte : votre proposition est de nouveau en lice.",
+  "proposal.new": "Vous avez reçu une proposition pour votre demande « {title} ».",
+  "proposal.selected": "Votre proposition pour « {title} » est retenue : la prestation est planifiée.",
+  "proposal.not-selected": "Une autre proposition a été retenue pour « {title} ».",
+  "proposal.rejected": "Votre proposition pour « {title} » n'est pas retenue. {reason}",
+  "proposal.request-closed": "Le client a fermé sa demande « {title} » : votre proposition n'est pas retenue."
 }

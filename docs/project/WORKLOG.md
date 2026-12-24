@@ -193,3 +193,8 @@ Fait : transitions Contestée, validation automatique (tâche planifiée) et dé
 Décision : D76 ; contrat : schémas dispute, disputeEvidence, review, publicReview ; REVIEW_WINDOW_CLOSED ; tracker M28.
 Suit : retour de Marly, puis lot 6 (voie B).
 
+## 2026-12-19 : lot 6, voie B
+Instance : Claude, branche `feat/lot6-voie-b` (issue de `feat/lot5-closure`). Marly a demandé de continuer avec les lots suivants.
+Fait : module Matching, demandes et propositions (EP-038 à EP-050), diffusion par service et couverture (`IRequestAudience` de Catalog), choix qui ouvre la prestation Planifiée (créneau réservé, acompte attendu), réouverture de la demande après une révocation avant le début (`IProposalOrigin`), expiration planifiée ; migration `AddRequestsAndProposals` ; demande ouverte dans le jeu de démonstration. Corrigé en route : un montant envoyé sans devise donnait une erreur 500 (les entrées passent par `MoneyInput`). Mobile : onglet « Demandes » des deux rôles (publier, mes demandes, comparer par prix ou note, refuser, retenir ; fil « Pour moi », proposer, modifier, retirer, « Mes propositions »). Tests : 136 unitaires, 109 d'intégration, 28 d'API, 470 mobiles. Essai de bout en bout dans Chromium contre la vraie API : proposition du prestataire, publication d'une demande, choix par le client, prestation planifiée avec acompte attendu.
+Décision : D77 ; contrat : schémas request, proposal, proposalInput, proposer, receivedProposal ; EP-044, EP-045, EP-049 précisés ; tracker M29.
+Suit : retour de Marly, puis lot 7 (livraison).

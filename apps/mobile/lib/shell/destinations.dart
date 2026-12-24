@@ -21,6 +21,8 @@ import '../features/orders/presentation/prestation_page.dart';
 import '../features/payments/presentation/commissions_page.dart';
 import '../features/provider/presentation/dashboard_page.dart';
 import '../features/provider/presentation/profile_page.dart';
+import '../features/requests/presentation/client_requests_page.dart';
+import '../features/requests/presentation/provider_requests_page.dart';
 import 'app_role.dart';
 import 'widgets/coming_soon_page.dart';
 
@@ -71,8 +73,7 @@ class NavDestination {
 /// Offer detail, from which the provider's public profile opens (EP-019);
 /// an offer of that profile opens the offer detail again. "Commander" opens
 /// the order form (EP-051), then the order sent.
-void _openOffer(BuildContext context, ShellContext shell, String offerId) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
+void _openOffer(BuildContext context, ShellContext shell, String offerId) => Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => OfferDetailPage(
         repository: shell.deps.catalog,
         offerId: offerId,
@@ -105,8 +106,7 @@ void _openOffer(BuildContext context, ShellContext shell, String offerId) =>
     ));
 
 /// An order (EP-117); its prestation opens from there.
-Future<void> _openOrder(BuildContext context, ShellContext shell, String orderId) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(
+Future<void> _openOrder(BuildContext context, ShellContext shell, String orderId) => Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (pageContext) => OrderDetailPage(
         orders: shell.deps.orders,
         orderId: orderId,
@@ -158,6 +158,10 @@ Future<void> _orderAgain(BuildContext context, ShellContext shell, Prestation p)
   if (context.mounted) await _openOrder(context, shell, order.id);
 }
 
+/// Opens a prestation from a request or a proposal (voie B, lot 6).
+Future<void> _openPrestationFrom(BuildContext pageContext, ShellContext shell, String id) =>
+    Navigator.of(pageContext).push(MaterialPageRoute<void>(builder: (_) => _prestationPage(pageContext, shell, id)));
+
 /// "Mes commissions" (EP-059; mockup D23).
 Future<void> _openCommissions(BuildContext context, ShellContext shell) {
   final repo = shell.deps.payments;
@@ -171,8 +175,7 @@ Future<void> _openRow(BuildContext context, ShellContext shell, OrderSummary row
         builder: (_) => _prestationPage(context, shell, row.id),
       ));
 
-List<NavDestination> destinationsFor(AppRole role) =>
-    role == AppRole.client ? _client : _provider;
+List<NavDestination> destinationsFor(AppRole role) => role == AppRole.client ? _client : _provider;
 
 // ---------------------------------------------------------------- client
 // Menu of the client mockups: Accueil, Demandes, Commandes, Compte.
@@ -189,11 +192,23 @@ final List<NavDestination> _client = [
       onOpenOffer: (item) => _openOffer(context, shell, item.offer.id),
     ),
   ),
-  const NavDestination(
+  NavDestination(
     id: 'requests',
     icon: Icons.assignment_outlined,
     selectedIcon: Icons.assignment,
     labelKey: 'nav.requests',
+    builder: (context, shell) {
+      final repo = shell.deps.voieB;
+      return repo == null
+          ? ComingSoonPage(title: Strings.t('nav.requests'))
+          : ClientRequestsPage(
+              requests: repo,
+              catalog: shell.deps.catalog,
+              countryCode: shell.countryCode,
+              currency: defaultCurrencyFor(shell.countryCode),
+              onOpenPrestation: (pageContext, id) => _openPrestationFrom(pageContext, shell, id),
+            );
+    },
   ),
   NavDestination(
     id: 'orders',
@@ -273,11 +288,20 @@ final List<NavDestination> _provider = [
             );
     },
   ),
-  const NavDestination(
+  NavDestination(
     id: 'requests',
     icon: Icons.search,
     selectedIcon: Icons.search,
     labelKey: 'nav.requests',
+    builder: (context, shell) {
+      final repo = shell.deps.voieB;
+      return repo == null
+          ? ComingSoonPage(title: Strings.t('nav.requests'))
+          : ProviderRequestsPage(
+              requests: repo,
+              onOpenPrestation: (pageContext, id) => _openPrestationFrom(pageContext, shell, id),
+            );
+    },
   ),
   NavDestination(
     id: 'orders',

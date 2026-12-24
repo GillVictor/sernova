@@ -35,3 +35,9 @@ public sealed class NoClosureYet : IClosureLedger
     public Task<(object? Dispute, object? Review)> ForPrestationAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default) =>
         Task.FromResult<(object?, object?)>((null, null));
 }
+
+/// <summary>Until voie B exists (Matching): a revocation reopens nothing.</summary>
+public sealed class NoProposalOrigin : IProposalOrigin
+{
+    public Task RevokedBeforeStartAsync(Guid proposalId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+}

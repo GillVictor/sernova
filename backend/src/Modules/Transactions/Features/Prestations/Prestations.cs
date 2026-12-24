@@ -22,7 +22,8 @@ public static class PrestationPermissions
 }
 
 /// <summary>Implements <see cref="IPrestationOpener"/>: voie A, the prestation born from an accepted order.</summary>
-public sealed class PrestationOpener(ITransactionsDb db, TimeProvider clock, IStatusHistory history, IPlatformParameters parameters, PrestationViewer viewer)
+public sealed class PrestationOpener(
+    ITransactionsDb db, TimeProvider clock, IStatusHistory history, IPlatformParameters parameters, PrestationViewer viewer, ISlotBook slots, IPaymentPlanner payments)
     : IPrestationOpener
 {
     public const string Sequence = "transactions.prestation_number";
@@ -38,6 +39,36 @@ public sealed class PrestationOpener(ITransactionsDb db, TimeProvider clock, ISt
         db.Prestations.Add(prestation);
         await history.RecordAsync(TrackedObject.Prestation, prestation.Id, null, prestation.Status.ToString(), acceptedBy, cancellationToken: cancellationToken);
         return prestation.Id;
+    }
+
+    public async Task<Guid> OpenFromProposalAsync(ProposalAgreement agreement, Guid selectedBy, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(agreement);
+        var rate = await parameters.GetIntAsync(ParameterKeys.CommissionRate, cancellationToken);
+        var terms = new FrozenTerms(agreement.Description.Trim(), agreement.Price.Amount, agreement.Price.Currency, agreement.Deposit, agreement.Delay,
+            agreement.StartsAt, agreement.Modality, agreement.Place, null, null, rate);
+        var slot = agreement.StartsAt is { } start ? await slots.ReserveAsync(agreement.ProviderId, start, cancellationToken) : null;
+        var reference = await References.NextAsync(db.Database, Sequence, "SN", clock, cancellationToken);
+        var prestation = Prestation.FromProposal(clock, reference, agreement.ProposalId, agreement.ClientId, agreement.ProviderId, agreement.Title, terms, slot);
+        db.Prestations.Add(prestation);
+        await history.RecordAsync(TrackedObject.Prestation, prestation.Id, null, prestation.Status.ToString(), selectedBy, cancellationToken: cancellationToken);
+        // Scheduled at birth: the agreed deposit is expected now, as after EP-118 in voie A.
+        if (terms.Deposit is > 0 and var deposit)
+        {
+            await payments.ExpectAsync(new PaymentExpectation(prestation.Id, prestation.Reference, prestation.ClientId, prestation.ProviderId,
+                ExpectedPaymentKind.Deposit, new Money(deposit, terms.Currency), terms.CommissionRate), cancellationToken);
+        }
+
+        return prestation.Id;
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, Guid>> ForProposalsAsync(IReadOnlyCollection<Guid> proposalIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(proposalIds);
+        if (proposalIds.Count == 0)
+            return new Dictionary<Guid, Guid>();
+        return await db.Prestations.AsNoTracking().Where(p => p.ProposalId != null && proposalIds.Contains(p.ProposalId.Value))
+            .ToDictionaryAsync(p => p.ProposalId!.Value, p => p.Id, cancellationToken);
     }
 
     public async Task<object> ViewAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default)
@@ -164,7 +195,7 @@ public sealed class AddEvidenceValidator : AbstractValidator<AddEvidenceRequest>
 [Route(Policies.ApiBase + "/prestations")]
 public sealed class PrestationActionsEndpoint(
     ITransactionsDb db, TimeProvider clock, ICurrentUser current, PrestationMachine machine, PrestationViewer viewer, ISlotBook slots,
-    IDepositGate deposits, IDeliveryGate deliveries, IPlatformParameters parameters, IFileDirectory files) : ControllerBase
+    IDepositGate deposits, IDeliveryGate deliveries, IPlatformParameters parameters, IFileDirectory files, IProposalOrigin origins) : ControllerBase
 {
     /// <summary>EP-118: the client validates the terms; the slot that contains the start is reserved (SLOT_TAKEN otherwise).</summary>
     [HttpPost("{id:guid}/conditions/accept")]
@@ -211,6 +242,9 @@ public sealed class PrestationActionsEndpoint(
             var transition = p.Revoke(clock, party, request?.Reason);
             if (p.SlotId is { } slot)
                 await slots.ReleaseAsync(slot, cancellationToken);
+            // Voie B: revoked before it started, the request may reopen (state machine, section 2).
+            if (p.ProposalId is { } proposal && transition.From == PrestationStatus.Planifiee)
+                await origins.RevokedBeforeStartAsync(proposal, cancellationToken);
             return transition;
         }, cancellationToken);
 

@@ -31,11 +31,43 @@ public sealed record OrderAgreement(
     HandoverMode? HandoverMode,
     long? DeliveryFee);
 
-/// <summary>Births of prestations, for the modules that agree on one (voie A: an accepted order).</summary>
+/// <summary>What the client selected in voie B (EP-050): the proposal's terms, frozen as they are.</summary>
+public sealed record ProposalAgreement(
+    Guid ProposalId,
+    Guid ClientId,
+    Guid ProviderId,
+    string Title,
+    string Description,
+    Money Price,
+    long? Deposit,
+    string? Delay,
+    DateTimeOffset? StartsAt,
+    Modality Modality,
+    string? Place);
+
+/// <summary>
+/// Told when a prestation of voie B is revoked before it started (state machine, section 2): the request it came
+/// from may reopen. Implemented by Matching; nothing happens without it.
+/// </summary>
+public interface IProposalOrigin
+{
+    Task RevokedBeforeStartAsync(Guid proposalId, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Births of prestations, for the modules that agree on one (voie A: an accepted order; voie B: a selected proposal).</summary>
 public interface IPrestationOpener
 {
     /// <summary>Adds the prestation (EnAttenteDeValidation) and its first history line to the unit of work; returns its id.</summary>
     Task<Guid> OpenFromOrderAsync(OrderAgreement agreement, Guid acceptedBy, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Voie B: adds the prestation, scheduled at once, with its history line, its slot (SLOT_TAKEN if the start falls
+    /// in a taken slot) and its expected deposit, to the unit of work; returns its id.
+    /// </summary>
+    Task<Guid> OpenFromProposalAsync(ProposalAgreement agreement, Guid selectedBy, CancellationToken cancellationToken = default);
+
+    /// <summary>The prestation born from each proposal, if any.</summary>
+    Task<IReadOnlyDictionary<Guid, Guid>> ForProposalsAsync(IReadOnlyCollection<Guid> proposalIds, CancellationToken cancellationToken = default);
 
     /// <summary>The prestation as <paramref name="viewerId"/> sees it (schema prestation), once saved.</summary>
     Task<object> ViewAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default);

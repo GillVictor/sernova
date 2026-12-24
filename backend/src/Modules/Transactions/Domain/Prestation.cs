@@ -95,6 +95,18 @@ public sealed class Prestation : Entity
         return prestation;
     }
 
+    /// <summary>Voie B: born from the proposal the client selected; the proposal is the agreement, so it is scheduled at once.</summary>
+    public static Prestation FromProposal(TimeProvider clock, string reference, Guid proposalId, Guid clientId, Guid providerId, string title, FrozenTerms terms, Guid? slotId)
+    {
+        var prestation = new Prestation(clock, reference, PrestationOrigin.Proposition, clientId, providerId, title, terms)
+        {
+            ProposalId = proposalId,
+            Status = PrestationStatus.Planifiee,
+            SlotId = slotId,
+        };
+        return prestation;
+    }
+
     public string Reference { get; private set; } = null!;
 
     public PrestationOrigin Origin { get; private set; }

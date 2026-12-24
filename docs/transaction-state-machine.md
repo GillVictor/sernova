@@ -32,6 +32,11 @@ Proposition : `Active`, `Selected` (Retenue), `NotSelected` (NonRetenue), `Withd
 | Active → Selected | client | demande `Open` | crée la prestation **`Scheduled`** (la proposition vaut accord) ; la demande passe `Assigned` ; les autres propositions actives passent `NotSelected` |
 | Active → NotSelected | système | une autre proposition est retenue, ou la demande expire | |
 | NotSelected → Active | système | la prestation issue de la demande est révoquée **avant** son démarrage et la demande n'a pas expiré | la demande rouvre (`Assigned` → `Open`), prestataires notifiés |
+| Active → NotSelected | client | demande `Open` (EP-049, motif facultatif) | libère une place ; l'auteur est notifié (D77) |
+| Active → NotSelected | système | la demande est fermée par le client (EP-042) | auteurs notifiés |
+| Selected → NotSelected | système | la prestation issue de la proposition est révoquée avant son démarrage | seules les propositions écartées **par ce choix** redeviennent `Active` (D77) |
+
+Précisions (D77) : un prestataire répond **une seule fois** à une demande, même après avoir retiré sa proposition (ALREADY_PROPOSED) ; le plafond `maxPropositionsParDemande` compte les propositions actives et se contrôle sur la version de la demande (VERSION_CONFLICT en cas de course) ; aucune ligne d'historique n'est écrite pour la demande et la proposition (le dictionnaire limite `HistoriqueStatut` à Commande, Prestation, Paiement et Livraison), la prestation issue du choix a la sienne.
 
 ## 3. Prestation
 

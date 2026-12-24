@@ -45,7 +45,15 @@ class ApiRoutes {
   static const myCommissions = '/me/commissions'; // EP-059
   static const myMandate = '/me/mandate'; // EP-060, EP-122
   static String fileLink(String fileId) => '$files/${Uri.encodeComponent(fileId)}/url'; // EP-025
+  static const requests = '/requests'; // EP-038
+  static const myRequests = '/requests/mine'; // EP-039
+  static String request(String id) => '/requests/${Uri.encodeComponent(id)}'; // EP-040
+  static String requestAction(String id, String action) => '${request(id)}/$action'; // EP-041, EP-042
+  static String requestProposals(String id) => '${request(id)}/proposals'; // EP-044, EP-048
   static const requestFeed = '/requests/feed'; // EP-043
+  static const myProposals = '/proposals/mine'; // EP-047
+  static String proposal(String id) => '/proposals/${Uri.encodeComponent(id)}'; // EP-045
+  static String proposalAction(String id, String action) => '${proposal(id)}/$action'; // EP-046, EP-049, EP-050
   static const notifications = '/notifications'; // EP-109
   static const notificationsUnreadCount = '/notifications/unread-count'; // EP-110
   static const notificationsReadAll = '/notifications/read-all'; // EP-112

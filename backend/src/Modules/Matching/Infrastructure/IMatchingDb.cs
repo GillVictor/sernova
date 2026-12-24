@@ -9,6 +9,10 @@ public interface IMatchingDb
 {
     DbSet<Order> Orders { get; }
 
+    DbSet<ServiceRequest> Requests { get; }
+
+    DbSet<Proposal> Proposals { get; }
+
     DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
