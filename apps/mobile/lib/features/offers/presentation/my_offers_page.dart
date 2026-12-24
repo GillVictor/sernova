@@ -165,6 +165,7 @@ class _Filters extends StatelessWidget {
           for (final s in const [
             null,
             OfferStatus.draft,
+            OfferStatus.underReview,
             OfferStatus.published,
             OfferStatus.deactivated,
           ])
@@ -218,11 +219,17 @@ class _OfferCard extends StatelessWidget {
           ]),
           const SizedBox(height: 4),
           Text(meta, style: t.bodyMedium?.copyWith(color: AppColors.muted)),
-          if (offer.waitsForInternationalValidation)
+          if (offer.status == OfferStatus.underReview)
             Padding(
               padding: const EdgeInsets.only(top: 6),
-              child: Text(Strings.t('offers.mine.internationalPending'),
+              child: Text(Strings.t('offers.mine.reviewPending'),
                   style: t.bodySmall?.copyWith(color: const Color(0xFFB45309))),
+            ),
+          if (offer.status == OfferStatus.draft && offer.rejectionReason != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(Strings.t('offers.mine.rejected', params: {'reason': offer.rejectionReason!}),
+                  style: t.bodySmall?.copyWith(color: AppColors.danger)),
             ),
           const SizedBox(height: 8),
           Wrap(alignment: WrapAlignment.end, spacing: 8, children: [
@@ -233,7 +240,7 @@ class _OfferCard extends StatelessWidget {
                 child: Text(Strings.t('offers.mine.items')),
               ),
             switch (offer.status) {
-              OfferStatus.published => OutlinedButton(
+              OfferStatus.published || OfferStatus.underReview => OutlinedButton(
                   key: Key('offer-deactivate-${offer.id}'),
                   onPressed: busy ? null : () => onDeactivate(offer),
                   child: Text(Strings.t('offers.mine.deactivate.action')),
@@ -264,6 +271,7 @@ class _StatusChip extends StatelessWidget {
     final (key, color) = switch (status) {
       OfferStatus.published => ('published', AppColors.success),
       OfferStatus.draft => ('draft', AppColors.muted),
+      OfferStatus.underReview => ('underReview', const Color(0xFFB45309)),
       OfferStatus.deactivated => ('deactivated', AppColors.danger),
       OfferStatus.unknown => ('unknown', AppColors.muted),
     };

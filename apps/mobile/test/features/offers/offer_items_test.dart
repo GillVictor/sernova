@@ -41,8 +41,11 @@ void main() {
     });
 
     test('ItemChanges sends only what is set', () {
-      expect(const ItemChanges(available: false).toJson(), {'available': false});
-      expect(const ItemChanges(designation: 'B', price: 5).toJson(), {'designation': 'B', 'price': 5});
+      expect(const ItemChanges(available: false).toJson(currency: 'XAF'), {'available': false});
+      expect(const ItemChanges(designation: 'B', price: 5).toJson(currency: 'XAF'), {
+        'designation': 'B',
+        'price': {'amount': 5, 'currency': 'XAF'},
+      });
       expect(const ItemChanges().isEmpty, isTrue);
     });
   });
@@ -73,12 +76,16 @@ void main() {
     test('EP-031 POST items, EP-032 PATCH only the changes', () async {
       final log = <http.Request>[];
       final repo = HttpMyOffersRepository(apiWith((r) async => json({'id': 'i'}, 201), log));
-      await repo.addItem('o 1', designation: 'Riz', price: 500, available: true);
+      await repo.addItem('o 1', designation: 'Riz', price: 500, available: true, currency: 'XAF');
       expect(log[0].method, 'POST');
       expect(log[0].url.path, '/api/v1/offers/o%201/items');
-      expect(jsonDecode(log[0].body), {'designation': 'Riz', 'price': 500, 'available': true});
+      expect(jsonDecode(log[0].body), {
+        'designation': 'Riz',
+        'price': {'amount': 500, 'currency': 'XAF'},
+        'available': true,
+      });
 
-      await repo.updateItem('o1', 'i/2', const ItemChanges(available: false));
+      await repo.updateItem('o1', 'i/2', const ItemChanges(available: false), currency: 'XAF');
       expect(log[1].method, 'PATCH');
       expect(log[1].url.path, '/api/v1/offers/o1/items/i%2F2');
       expect(jsonDecode(log[1].body), {'available': false});
@@ -90,7 +97,7 @@ void main() {
               headers: {'content-type': 'application/problem+json'}),
           []));
       await expectLater(
-        repo.addItem('o', designation: 'A', price: 1, available: true),
+        repo.addItem('o', designation: 'A', price: 1, available: true, currency: 'XAF'),
         throwsA(isA<ApiException>().having((e) => e.code, 'code', 'OFFER_NOT_A_GOOD')),
       );
     });
@@ -141,7 +148,7 @@ void main() {
       expect(await c.edit(original, designation: 'Riz', priceText: '500'), isTrue);
       expect(s.itemUpdates, isEmpty);
       expect(await c.edit(original, designation: 'Riz blanc', priceText: '500'), isTrue);
-      expect(s.itemUpdates.single.changes.toJson(), {'designation': 'Riz blanc'});
+      expect(s.itemUpdates.single.changes.toJson(currency: 'XAF'), {'designation': 'Riz blanc'});
       expect(c.items.single.designation, 'Riz blanc');
     });
 
@@ -151,7 +158,7 @@ void main() {
       await c.load();
       expect(await c.setAvailable('i1', false), isTrue);
       expect(c.items.single.available, isFalse);
-      expect(s.itemUpdates.single.changes.toJson(), {'available': false});
+      expect(s.itemUpdates.single.changes.toJson(currency: 'XAF'), {'available': false});
 
       s.itemError = ApiException(status: 500, code: 'UNKNOWN');
       expect(await c.setAvailable('i1', true), isFalse);
@@ -209,7 +216,7 @@ void main() {
       final s = await pump(tester, items: [item('i1', 'Riz')]);
       await tester.tap(find.byKey(const Key('item-available-i1')));
       await tester.pumpAndSettle();
-      expect(s.itemUpdates.single.changes.toJson(), {'available': false});
+      expect(s.itemUpdates.single.changes.toJson(currency: 'XAF'), {'available': false});
       expect(tester.widget<Switch>(find.byKey(const Key('item-available-i1'))).value, isFalse);
     });
 
@@ -221,7 +228,7 @@ void main() {
       await tester.enterText(find.byKey(const Key('item-designation')), 'Riz blanc');
       await tester.tap(find.byKey(const Key('item-save')));
       await tester.pumpAndSettle();
-      expect(s.itemUpdates.single.changes.toJson(), {'designation': 'Riz blanc'});
+      expect(s.itemUpdates.single.changes.toJson(currency: 'XAF'), {'designation': 'Riz blanc'});
     });
 
     testWidgets('a server refusal shows its message in the sheet', (tester) async {

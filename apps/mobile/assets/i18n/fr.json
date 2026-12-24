@@ -38,11 +38,12 @@
     "CODE_INVALID": "Code incorrect. Vérifiez le code reçu par SMS.",
     "CODE_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",
     "PROVIDER_ALREADY_ACTIVE": "Votre profil prestataire est déjà actif.",
-    "DOMAIN_LIMIT_EXCEEDED": "Choisissez entre 1 et 5 domaines d'activité.",
-    "CATEGORY_INACTIVE": "Un des domaines choisis n'est plus disponible. Choisissez-en un autre.",
+    "SERVICE_LIMIT_EXCEEDED": "Choisissez entre 1 et 3 services.",
+    "CATEGORY_INACTIVE": "Un des services choisis n'est plus disponible. Choisissez-en un autre.",
     "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité.",
     "OFFER_INCOMPLETE": "Cette offre est incomplète. Complétez-la avant de la publier.",
-    "INTERNATIONAL_NOT_VALIDATED": "Une offre internationale doit d'abord être validée par un administrateur.",
+    "INVALID_TRANSITION": "Cette action n'est plus possible dans l'état actuel. Actualisez la page.",
+    "OFFER_LOCKED": "Cette offre est en cours de vérification : elle ne peut pas être modifiée pour l'instant.",
     "PROFILE_NOT_ACTIVE": "Votre profil prestataire n'est pas actif.",
     "OFFER_NOT_A_GOOD": "Les articles ne concernent que les offres de vente (type Bien).",
     "CATEGORY_NOT_LEAF": "Choisissez une sous-catégorie, plus précise.",
@@ -142,17 +143,12 @@
         "handover": {
           "label": "Remise du bien",
           "help": "Comment le client reçoit le bien : retrait chez vous, livraison, ou les deux."
-        },
-        "international": {
-          "label": "Portée de l'offre",
-          "help": "Une offre internationale reste invisible tant qu'un administrateur ne l'a pas validée.",
-          "switch": "Offre internationale"
         }
       },
       "type": { "Service": "Service", "Bien": "Bien" },
       "modality": { "ADomicile": "À domicile", "EnLocal": "En local", "ADistance": "À distance" },
       "pricing": { "Fixe": "Prix fixe", "Horaire": "Tarif horaire", "SurDevis": "Sur devis" },
-      "handover": { "Retrait": "Retrait", "Livraison": "Livraison" },
+      "handover": { "RetraitClient": "Retrait par le client", "LivraisonVendeur": "Je livre", "LivraisonPlateforme": "Livreur ServNova" },
       "errors": {
         "category": {
           "required": "Choisissez une catégorie.",
@@ -179,15 +175,18 @@
       "moreFailed": "La suite n'a pas pu être chargée.",
       "publish": "Publier",
       "items": "Articles",
-      "internationalPending": "Offre internationale : invisible tant qu'un administrateur ne l'a pas validée.",
+      "reviewPending": "Vous couvrez tout le pays : l'équipe ServNova vérifie l'offre avant de la rendre visible.",
+      "rejected": "Offre refusée par l'équipe ServNova : {reason}. Corrigez-la puis publiez-la de nouveau.",
       "filters": {
         "all": "Toutes",
         "Brouillon": "Brouillons",
+        "EnVerification": "En vérification",
         "Publiee": "Publiées",
         "Desactivee": "Désactivées"
       },
       "status": {
         "draft": "Brouillon",
+        "underReview": "En vérification",
         "published": "Publiée",
         "deactivated": "Désactivée",
         "unknown": "—"
@@ -248,7 +247,7 @@
         "label": "Toutes les catégories",
         "sheetTitle": "Catégorie",
         "all": "Toutes les catégories",
-        "help": "Limite les résultats à un domaine (ex. Plomberie). Choisissez « Toutes les catégories » pour retirer le filtre."
+        "help": "Limite les résultats à une catégorie (ex. Plomberie). Choisissez « Toutes les catégories » pour retirer le filtre."
       },
       "location": {
         "label": "Localité",
@@ -426,10 +425,10 @@
           "help": "Distance maximale, en kilomètres, autour de votre localité principale (de 1 à 500)."
         },
         "categories": {
-          "label": "Domaines d'activité",
-          "placeholder": "Choisir de 1 à 5 domaines",
-          "sheetTitle": "Domaines d'activité",
-          "help": "Les domaines dans lesquels vous proposez vos services. Choisissez-en de 1 à 5 : les clients vous trouveront par ces domaines.",
+          "label": "Services proposés",
+          "placeholder": "Choisir de 1 à 3 services",
+          "sheetTitle": "Services proposés",
+          "help": "Les services que vous proposez (ex. Plomberie). Choisissez-en de 1 à 3 : les clients vous trouveront par ces services.",
           "done": "Valider"
         }
       },
@@ -437,7 +436,7 @@
         "nameRequired": "Saisissez votre nom commercial.",
         "locationRequired": "Choisissez votre localité principale.",
         "radiusRange": "Saisissez un rayon entre 1 et 500 km.",
-        "categoriesRequired": "Choisissez au moins un domaine.",
+        "categoriesRequired": "Choisissez au moins un service.",
         "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
       },
       "submit": "Créer mon profil"
@@ -465,11 +464,11 @@
           "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
           "empty": "Aucune localité trouvée."
         },
-        "domains": {
-          "label": "Domaines d'activité",
-          "placeholder": "Choisir de 1 à 5 domaines",
-          "sheetTitle": "Domaines d'activité",
-          "help": "Les domaines dans lesquels vous proposez vos services (de 1 à 5). Les clients vous trouvent par ces domaines. Le changement est enregistré dès que vous validez.",
+        "services": {
+          "label": "Services proposés",
+          "placeholder": "Choisir de 1 à 3 services",
+          "sheetTitle": "Services proposés",
+          "help": "Les services que vous proposez (de 1 à 3). Les clients vous trouvent par ces services. Le changement est enregistré dès que vous validez.",
           "done": "Valider"
         },
         "portfolioUrl": {
@@ -555,8 +554,8 @@
       "fields": {
         "phone": {
           "label": "Numéro de téléphone",
-          "placeholder": "Votre numéro de téléphone",
-          "help": "Le numéro de téléphone utilisé pour créer votre compte."
+          "placeholder": "06 123 45 67 ou +242 …",
+          "help": "Le numéro de téléphone utilisé pour créer votre compte. Un numéro du Congo peut s'écrire sans indicatif (ex. 06 123 45 67)."
         },
         "password": {
           "label": "Mot de passe",
@@ -580,8 +579,8 @@
       "fields": {
         "phone": {
           "label": "Numéro de téléphone",
-          "placeholder": "+242 …",
-          "help": "Votre numéro au format international, avec l'indicatif du pays (ex. +242…). Un code de confirmation vous sera envoyé par SMS."
+          "placeholder": "06 123 45 67 ou +242 …",
+          "help": "Votre numéro de téléphone. Un numéro du Congo peut s'écrire sans indicatif (ex. 06 123 45 67) ; sinon, ajoutez l'indicatif du pays (ex. +221…). Un code de confirmation vous sera envoyé par SMS."
         },
         "displayName": {
           "label": "Nom affiché",
@@ -608,7 +607,7 @@
       },
       "validation": {
         "phoneRequired": "Saisissez votre numéro de téléphone.",
-        "phoneFormat": "Saisissez le numéro au format international, par ex. +242….",
+        "phoneFormat": "Numéro invalide. Exemple : 06 123 45 67 ou +242 06 123 45 67.",
         "displayNameRequired": "Saisissez le nom à afficher.",
         "emailFormat": "Cette adresse e-mail ne semble pas valide.",
         "passwordRequired": "Choisissez un mot de passe.",
@@ -624,13 +623,13 @@
       "fields": {
         "phone": {
           "label": "Numéro de téléphone",
-          "placeholder": "+242 …",
-          "help": "Le numéro de votre compte, au format international avec l'indicatif du pays (ex. +242…)."
+          "placeholder": "06 123 45 67 ou +242 …",
+          "help": "Le numéro de votre compte. Un numéro du Congo peut s'écrire sans indicatif (ex. 06 123 45 67)."
         }
       },
       "validation": {
         "phoneRequired": "Saisissez votre numéro de téléphone.",
-        "phoneFormat": "Saisissez le numéro au format international, par ex. +242…."
+        "phoneFormat": "Numéro invalide. Exemple : 06 123 45 67 ou +242 06 123 45 67."
       },
       "submit": "Recevoir le code"
     },

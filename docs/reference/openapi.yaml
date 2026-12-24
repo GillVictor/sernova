@@ -1017,7 +1017,7 @@ paths:
       x-useCase: UC03
       x-tranche: S2 Catalogue
       x-access: Prestataire
-      description: 'Entrée : categoryId, title, description, type, modality, pricingMode, price?, currency, scope, deliveryFee?,
+      description: 'Entrée : categoryId, title, description, type, modality, pricingMode, price?, currency, deliveryFee?,
         handoverModes?, attributes[{definitionId, value}]. Réponse : 201 offer (Brouillon).'
       requestBody:
         required: true
@@ -1036,7 +1036,6 @@ paths:
                 pricingMode: {}
                 price: {}
                 currency: {}
-                scope: {}
                 deliveryFee: {}
                 handoverModes: {}
               x-schema-status: indicative
@@ -1048,7 +1047,6 @@ paths:
               - modality
               - pricingMode
               - currency
-              - scope
               description: 'Autres éléments de l''entrée (forme libre) : attributes[{definitionId, value}]'
       security:
       - bearerAuth: []
@@ -1254,8 +1252,8 @@ paths:
       x-useCase: UC03
       x-tranche: S2 Catalogue
       x-access: Prestataire propriétaire
-      description: 'Réponse : 200 offer (Publiee). Notes : Une offre internationale reste invisible tant qu''elle n''est pas
-        validée'
+      description: 'Réponse : 200 offer (Publiee, ou EnVerification si le prestataire couvre tout le pays, D58). Notes : Couverture
+        Pays : l''offre passe par EnVerification et l''administrateur la valide (EP-087) avant publication (D58)'
       parameters:
       - name: id
         in: path
@@ -1267,12 +1265,12 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 offer (Publiee)
+          description: 200 offer (Publiee, ou EnVerification si le prestataire couvre tout le pays, D58)
           content:
             application/json:
               schema:
                 type: object
-                description: 200 offer (Publiee)
+                description: 200 offer (Publiee, ou EnVerification si le prestataire couvre tout le pays, D58)
                 x-schema-status: indicative
         '401':
           $ref: '#/components/responses/Unauthorized'
@@ -1283,7 +1281,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: 'Codes : INTERNATIONAL_NOT_VALIDATED'
+          description: 'Codes : INVALID_TRANSITION'
           content:
             application/problem+json:
               schema:
@@ -1339,7 +1337,8 @@ paths:
       x-useCase: UC03
       x-tranche: S2 Catalogue
       x-access: Prestataire
-      description: 'Entrée : status, limit, cursor. Réponse : 200 {items, nextCursor}.'
+      description: 'Entrée : status, limit, cursor. Réponse : 200 {items, nextCursor}. Notes : Élément : {id, title, categoryName?,
+        type, modality, pricingMode, price?, currency, photoUrl?, status, rejectionReason?, itemCount, updatedAt} (D70)'
       parameters:
       - name: status
         in: query
@@ -6525,7 +6524,7 @@ components:
     OFFER_LOCKED:
       status: 409
       title: Offre verrouillée
-      when: Modification d'un champ figé par une prestation en cours
+      when: Modification d'une offre en cours de vérification (EnVerification, D70)
     OFFER_NOT_A_GOOD:
       status: 422
       title: Offre sans articles

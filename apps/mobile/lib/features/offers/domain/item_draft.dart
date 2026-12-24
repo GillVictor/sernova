@@ -30,9 +30,10 @@ class ItemChanges {
 
   bool get isEmpty => designation == null && price == null && available == null;
 
-  Map<String, Object?> toJson() => {
+  /// [currency] is the offer's: an article is priced in it (`{amount, currency}`).
+  Map<String, Object?> toJson({required String currency}) => {
         if (designation != null) 'designation': designation,
-        if (price != null) 'price': price,
+        if (price != null) 'price': {'amount': price, 'currency': currency},
         if (available != null) 'available': available,
       };
 }

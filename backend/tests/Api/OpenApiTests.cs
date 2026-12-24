@@ -47,4 +47,33 @@ public class OpenApiTests
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task In_development_the_document_declares_the_bearer_scheme_for_the_authorize_button()
+    {
+        using var factory = new EnvFactory("Development");
+        var document = await factory.CreateClient().GetStringAsync("/openapi/v1.json");
+
+        Assert.Contains("\"securitySchemes\"", document, StringComparison.Ordinal);
+        Assert.Contains("\"bearer\"", document, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task In_development_the_swagger_page_is_served()
+    {
+        using var factory = new EnvFactory("Development");
+        var response = await factory.CreateClient().GetAsync("/swagger/index.html");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("swagger", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task In_production_the_swagger_page_is_never_served_even_with_the_document_enabled()
+    {
+        using var factory = new EnvFactory("Production", enabled: "true");
+        var response = await factory.CreateClient().GetAsync("/swagger/index.html");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

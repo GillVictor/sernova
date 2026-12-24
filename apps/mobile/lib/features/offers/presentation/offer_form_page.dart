@@ -45,7 +45,6 @@ class _OfferFormPageState extends State<OfferFormPage> {
   OfferType _type = OfferType.service;
   Modality _modality = Modality.atHome;
   PricingMode _pricing = PricingMode.fixed;
-  bool _international = false;
   final Set<HandoverMode> _handover = {};
   final Map<String, String> _attrs = {};
 
@@ -67,7 +66,6 @@ class _OfferFormPageState extends State<OfferFormPage> {
         modality: _modality,
         pricingMode: _pricing,
         priceText: _price.text,
-        international: _international,
         deliveryFeeText: _fee.text,
         handoverModes: _handover,
         attributes: _attrs,
@@ -281,15 +279,6 @@ class _OfferFormPageState extends State<OfferFormPage> {
                           ),
                       ]),
                     ],
-                    const SizedBox(height: 16),
-                    _label('international'),
-                    SwitchListTile(
-                      key: const Key('offer-form-international'),
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(Strings.t('offers.form.fields.international.switch')),
-                      value: _international,
-                      onChanged: _c.busy ? null : (v) => setState(() => _international = v),
-                    ),
                     if (failure != null) ...[
                       const SizedBox(height: 8),
                       Semantics(

@@ -11,9 +11,11 @@ enum OfferType {
 }
 
 /// `ModeRemise` (goods only).
+/// `ModeRemise` of the data dictionary.
 enum HandoverMode {
-  pickup('Retrait'),
-  delivery('Livraison');
+  pickup('RetraitClient'),
+  sellerDelivery('LivraisonVendeur'),
+  platformDelivery('LivraisonPlateforme');
 
   const HandoverMode(this.wire);
   final String wire;
@@ -51,7 +53,6 @@ class OfferDraft {
     this.modality = Modality.atHome,
     this.pricingMode = PricingMode.fixed,
     this.priceText = '',
-    this.international = false,
     this.deliveryFeeText = '',
     this.handoverModes = const {},
     this.attributes = const {},
@@ -64,7 +65,6 @@ class OfferDraft {
   final Modality modality;
   final PricingMode pricingMode;
   final String priceText;
-  final bool international;
   final String deliveryFeeText;
   final Set<HandoverMode> handoverModes;
 
@@ -124,8 +124,8 @@ Map<String, String> validateOfferDraft(OfferDraft d, List<AttributeDefinition> d
   return out;
 }
 
-/// EP-026 body. Call only after [validateOfferDraft] found nothing. The price
-/// is in the smallest currency unit; goods only carry delivery fee and handover
+/// EP-026 body. Call only after [validateOfferDraft] found nothing. Amounts are
+/// `{amount, currency}` in the smallest currency unit (contract, "Montants"); goods only carry delivery fee and handover
 /// modes; empty characteristics are left out.
 Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) {
   final good = d.type == OfferType.good;
@@ -137,10 +137,9 @@ Map<String, Object?> offerDraftToJson(OfferDraft d, {required String currency}) 
     'type': d.type.wire,
     'modality': d.modality.wire,
     'pricingMode': d.pricingMode.wire,
-    if (d.pricingMode.needsPrice) 'price': parseWholeAmount(d.priceText),
+    if (d.pricingMode.needsPrice) 'price': {'amount': parseWholeAmount(d.priceText), 'currency': currency},
     'currency': currency,
-    'scope': d.international ? 'Internationale' : 'Locale',
-    if (fee != null) 'deliveryFee': fee,
+    if (fee != null) 'deliveryFee': {'amount': fee, 'currency': currency},
     if (good && d.handoverModes.isNotEmpty)
       'handoverModes': [for (final m in HandoverMode.values) if (d.handoverModes.contains(m)) m.wire],
     'attributes': [

@@ -65,7 +65,9 @@ public sealed class FileLinks
         if (string.IsNullOrWhiteSpace(base64))
         {
             if (environment.IsProduction())
-                throw new InvalidOperationException("The secret Files__LinkKey is required in Production.");
+                throw new InvalidOperationException(
+                    "The secret Files__LinkKey is required in Production. On a development machine, start the API with the 'dev' launch profile " +
+                    "(dotnet run --project src/ServNova.Api --launch-profile dev), see docs/depannage.md, P-04.");
             return RandomNumberGenerator.GetBytes(32);
         }
 

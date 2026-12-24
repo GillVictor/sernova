@@ -12,6 +12,15 @@ flutter run --dart-define=API_BASE_URL=https://api.exemple.cg/api/v1
 ```
 Options : `DEFAULT_COUNTRY_CODE` (défaut `CG`).
 
+Essai contre le backend local (voir `docs/guide-essai.md`) :
+```
+# navigateur (Chrome) : HTTP autorisé pour localhost en mode debug seulement
+flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5080/api/v1
+# téléphone Android branché en USB : `adb reverse tcp:5080 tcp:5080`, puis la même adresse
+# émulateur Android : http://10.0.2.2:5080/api/v1
+```
+Un numéro du Congo peut se saisir sans indicatif (`06 123 45 67` devient `+242061234567`).
+
 Navigation : barre verticale à droite ; les deux boutons Client / Prestataire en haut de la barre
 n'apparaissent que si le profil prestataire du compte est actif (EP-009).
 ```
@@ -35,6 +44,8 @@ flutter run --dart-define=USE_FAKE_API=true --dart-define=START=provider
 ## Tester
 ```
 flutter analyze && flutter test
+# contre une API qui tourne (compte existant et vérifié) : test/live
+LIVE_API_BASE_URL=http://localhost:5080/api/v1 LIVE_PHONE=+242060000001 LIVE_PASSWORD=... flutter test test/live
 ```
 
 ## Règles

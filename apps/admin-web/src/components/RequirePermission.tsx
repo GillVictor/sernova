@@ -11,16 +11,19 @@ export function RequirePermission({
   permissions,
   code,
   children,
+  deniedMessage,
 }: {
   permissions: readonly string[] | null;
   code: string;
   children: ReactNode;
+  /** Defaults to the generic "no permission" text. */
+  deniedMessage?: string;
 }) {
   if (permissions === null) return <p className="muted">{t("permissions.loading")}</p>;
   if (!hasPermission(permissions, code)) {
     return (
       <p className="field__error" role="alert">
-        {t("permissions.denied")}
+        {deniedMessage ?? t("permissions.denied")}
       </p>
     );
   }
