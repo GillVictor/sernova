@@ -251,7 +251,10 @@ public sealed class DeliveryTests(PostgresFixture postgres) : IClassFixture<Post
         await OkAsync(await courier.PostAsync($"{delivery}/claim", null));
         await OkAsync(await courier.PutAsJsonAsync($"{delivery}/position", At(-4.26, 15.24)));
 
-        _api.Clock.Advance(TimeSpan.FromMinutes(31));
+        _api.Clock.Advance(TimeSpan.FromMinutes(2));
+        Assert.Equal(120, (await OkAsync(await client.GetAsync($"/api/v1/prestations/{id}/delivery/position"))).GetProperty("position").GetProperty("ageSeconds").GetInt32());
+
+        _api.Clock.Advance(TimeSpan.FromMinutes(29));
         client = await _api.SignInAsync(_client);
         courier = await _api.SignInAsync(_courier);
         Assert.Equal(JsonValueKind.Null, (await OkAsync(await client.GetAsync($"/api/v1/prestations/{id}/delivery/position"))).GetProperty("position").ValueKind);

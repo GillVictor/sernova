@@ -17,7 +17,8 @@ public sealed record PositionRequest(double? Lat, double? Lng, double? Accuracy)
 /// <summary>When the courier's phone sends the next position (parameter intervallePositionLivreur).</summary>
 public sealed record PositionReceipt(int RefreshSeconds);
 
-public sealed record TrackedPosition(double Lat, double Lng, int? Accuracy, DateTimeOffset RecordedAt);
+/// <summary><c>AgeSeconds</c> spares the reader a comparison with a phone clock that may be wrong.</summary>
+public sealed record TrackedPosition(double Lat, double Lng, int? Accuracy, DateTimeOffset RecordedAt, int AgeSeconds);
 
 /// <summary>The point of a locality (quartier or city), never an address (D80, D90).</summary>
 public sealed record TrackedPlace(string? Label, double Lat, double Lng);
@@ -97,7 +98,8 @@ public sealed class CourierTrackingEndpoint(
         var labels = await users.LocationLabelsAsync(new[] { delivery.PickupLocationId, delivery.DropoffLocationId }.Distinct().ToList(), cancellationToken);
         var courier = delivery.CourierId is { } c ? (await users.CardsAsync([c], cancellationToken)).GetValueOrDefault(c) : null;
         return new CourierTracking(delivery.Id, delivery.Status, visible, courier?.DisplayName,
-            position is null ? null : new TrackedPosition(position.Latitude, position.Longitude, position.AccuracyMeters, position.ReceivedAt),
+            position is null ? null : new TrackedPosition(position.Latitude, position.Longitude, position.AccuracyMeters, position.ReceivedAt,
+                (int)Math.Max(0, (clock.GetUtcNow() - position.ReceivedAt).TotalSeconds)),
             await PlaceAsync(delivery.PickupLocationId), await PlaceAsync(delivery.DropoffLocationId),
             await parameters.GetIntAsync(ParameterKeys.CourierPositionIntervalSeconds, cancellationToken));
 

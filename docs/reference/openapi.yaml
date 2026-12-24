@@ -7750,8 +7750,8 @@ components:
           type:
           - object
           - 'null'
-          description: 'object : {lat, lng, accuracy, recordedAt} : degrés, mètres (nullable), heure du serveur ; null si
-            rien n''est partagé ou si visible est faux'
+          description: 'object : {lat, lng, accuracy, recordedAt, ageSeconds} : degrés, mètres (nullable), heure du serveur,
+            âge en secondes ; null si rien n''est partagé ou si visible est faux'
         pickup:
           type:
           - object
