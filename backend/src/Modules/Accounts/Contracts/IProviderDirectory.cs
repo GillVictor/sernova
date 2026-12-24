@@ -15,6 +15,7 @@ public sealed record LocationPoint(Guid Id, string CountryCode, string CityKey, 
 /// What the catalogue shows of a provider next to an offer (schema providerSummary) and what it needs to
 /// apply the coverage. <see cref="City"/> and <see cref="Quartier"/> are public: a provider working from
 /// home shows the city only (S1-06). <see cref="Point"/> is for computations only and is never returned.
+/// The rating comes from the published reviews (lot 5).
 /// </summary>
 public sealed record ProviderCard(
     Guid Id,
@@ -26,7 +27,9 @@ public sealed record ProviderCard(
     LocationPoint? Point,
     CoverageMode CoverageMode,
     int? RadiusKm,
-    string? Currency);
+    string? Currency,
+    decimal? Rating = null,
+    int ReviewCount = 0);
 
 /// <summary>Where a beneficiary receives Mobile Money (provider or courier profile). Shown only to a client who owes them a payment.</summary>
 public sealed record PayeeAccount(MobileMoneyOperator Operator, string Number);

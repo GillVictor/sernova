@@ -19,6 +19,12 @@ public interface IPaymentsDb
 
     DbSet<WebhookEvent> WebhookEvents { get; }
 
+    DbSet<Dispute> Disputes { get; }
+
+    DbSet<DisputeEvidence> DisputeEvidence { get; }
+
+    DbSet<Review> Reviews { get; }
+
     DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

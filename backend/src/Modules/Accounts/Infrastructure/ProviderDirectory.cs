@@ -4,7 +4,7 @@ using ServNova.Modules.Accounts.Domain;
 
 namespace ServNova.Modules.Accounts.Infrastructure;
 
-public sealed class ProviderDirectory(IAccountsDb db) : IProviderDirectory, ILocationDirectory
+public sealed class ProviderDirectory(IAccountsDb db, IReviewDirectory reviews) : IProviderDirectory, ILocationDirectory
 {
     public async Task<PayeeAccount?> PayeeAccountAsync(Guid userId, CancellationToken cancellationToken = default)
     {
@@ -33,6 +33,7 @@ public sealed class ProviderDirectory(IAccountsDb db) : IProviderDirectory, ILoc
             .Select(l => new { l.Id, l.City, l.District, l.CityKeyValue, l.DistrictKey, l.Latitude, l.Longitude, l.Country!.Code, l.Country.Currency })
             .ToDictionaryAsync(l => l.Id, cancellationToken);
 
+        var ratings = await reviews.RatingsAsync(profiles.Select(p => p.Id).ToList(), cancellationToken);
         var cards = new Dictionary<Guid, ProviderCard>();
         foreach (var p in profiles)
         {
@@ -40,7 +41,9 @@ public sealed class ProviderDirectory(IAccountsDb db) : IProviderDirectory, ILoc
             var point = l is null ? null : new LocationPoint(l.Id, l.Code, l.CityKeyValue, l.DistrictKey, (double)l.Latitude, (double)l.Longitude);
             // Working from home: the city only, never the district of the home (S1-06).
             var quartier = p.ActiveLocation == ActiveLocation.Domicile ? null : l?.District;
-            cards[p.Id] = new ProviderCard(p.Id, p.BusinessName, p.Level, p.Status, l?.City, quartier, point, p.CoverageMode, p.RadiusKm, l?.Currency);
+            var rating = ratings.GetValueOrDefault(p.Id) ?? RatingSummary.None;
+            cards[p.Id] = new ProviderCard(p.Id, p.BusinessName, p.Level, p.Status, l?.City, quartier, point, p.CoverageMode, p.RadiusKm, l?.Currency,
+                rating.Rating, rating.Count);
         }
 
         return cards;

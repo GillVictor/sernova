@@ -46,11 +46,11 @@ public sealed record ProviderSummaryView(
     Guid Id, string BusinessName, VerificationLevel Level, decimal? Rating, int ReviewCount, string? City, string? Quartier,
     decimal? CompletionRate, string? AvatarUrl)
 {
-    // Rating, reviews and completion rate come with the prestations (lots 3 and 5): none yet.
+    // The completion rate (OP-24) and the avatar (OP-39) are not there yet.
     public static ProviderSummaryView Of(ProviderCard card)
     {
         ArgumentNullException.ThrowIfNull(card);
-        return new(card.Id, card.BusinessName, card.Level, null, 0, card.City, card.Quartier, null, null);
+        return new(card.Id, card.BusinessName, card.Level, card.Rating, card.ReviewCount, card.City, card.Quartier, null, null);
     }
 }
 

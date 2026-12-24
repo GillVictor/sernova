@@ -28,3 +28,10 @@ public sealed class NoPayments : IPaymentPlanner, IPaymentLedger
     public Task<IReadOnlyList<object>> ForPrestationAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<object>>([]);
 }
+
+/// <summary>Until the Payments module closes prestations (lot 5): no dispute, no review.</summary>
+public sealed class NoClosureYet : IClosureLedger
+{
+    public Task<(object? Dispute, object? Review)> ForPrestationAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default) =>
+        Task.FromResult<(object?, object?)>((null, null));
+}

@@ -1358,7 +1358,7 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_notifications_status", "status IN ('EnAttente', 'Envoye', 'Echec')");
 
-                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee')");
+                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee', 'EvaluationRecue')");
                         });
                 });
 
@@ -1532,6 +1532,155 @@ namespace ServNova.Persistence.Migrations
                             t.HasCheckConstraint("ck_commissions_rank", "rank >= 1");
 
                             t.HasCheckConstraint("ck_commissions_status", "status IN ('Exoneree', 'Due', 'Reglee')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.Dispute", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Decision")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("decision");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("decision_reason");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid?>("HandledBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("handled_by");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<Guid>("OpenedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("opened_by");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_disputes");
+
+                    b.HasIndex("PrestationId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_disputes_prestation_id");
+
+                    b.HasIndex("Status", "OpenedAt")
+                        .HasDatabaseName("ix_disputes_status_opened_at");
+
+                    b.ToTable("disputes", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_disputes_decided", "status <> 'Resolu' OR (decision IS NOT NULL AND decision_reason IS NOT NULL AND decided_at IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_disputes_decision", "decision IN ('ClasseSansSuite', 'Avertissement', 'CorrectionAvis', 'Suspension', 'RevocationPrestation')");
+
+                            t.HasCheckConstraint("ck_disputes_handled", "status = 'Ouvert' OR handled_by IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_disputes_parties", "opened_by <> target_id");
+
+                            t.HasCheckConstraint("ck_disputes_reason", "reason IN ('NonConforme', 'Incomplet', 'Retard', 'Autre')");
+
+                            t.HasCheckConstraint("ck_disputes_status", "status IN ('Ouvert', 'EnTraitement', 'Resolu')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.DisputeEvidence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("DisputeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dispute_id");
+
+                    b.Property<Guid?>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("link");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dispute_evidence");
+
+                    b.HasIndex("DisputeId")
+                        .HasDatabaseName("ix_dispute_evidence_dispute_id");
+
+                    b.HasIndex("FileId")
+                        .HasDatabaseName("ix_dispute_evidence_file_id")
+                        .HasFilter("file_id IS NOT NULL");
+
+                    b.ToTable("dispute_evidence", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_dispute_evidence_one_source", "(file_id IS NULL) <> (link IS NULL)");
                         });
                 });
 
@@ -1730,6 +1879,67 @@ namespace ServNova.Persistence.Migrations
                             t.HasCheckConstraint("ck_payments_operator", "operator IN ('MTN', 'Airtel')");
 
                             t.HasCheckConstraint("ck_payments_status", "status IN ('Attendu', 'Declare', 'Confirme', 'Conteste')");
+                        });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.Review", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("integer")
+                        .HasColumnName("rating");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_reviews");
+
+                    b.HasIndex("PrestationId", "AuthorId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_reviews_prestation_id_author_id");
+
+                    b.HasIndex("TargetId", "Status")
+                        .HasDatabaseName("ix_reviews_target_id_status");
+
+                    b.ToTable("reviews", "payments", t =>
+                        {
+                            t.HasCheckConstraint("ck_reviews_parties", "author_id <> target_id");
+
+                            t.HasCheckConstraint("ck_reviews_rating", "rating BETWEEN 1 AND 5");
+
+                            t.HasCheckConstraint("ck_reviews_status", "status IN ('Publiee', 'Signalee', 'Masquee')");
                         });
                 });
 
@@ -2435,6 +2645,16 @@ namespace ServNova.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_commissions_payments_payment_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Payments.Domain.DisputeEvidence", b =>
+                {
+                    b.HasOne("ServNova.Modules.Payments.Domain.Dispute", null)
+                        .WithMany()
+                        .HasForeignKey("DisputeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_dispute_evidence_disputes_dispute_id");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Evidence", b =>

@@ -72,6 +72,12 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
 
     public DbSet<ServNova.Modules.Payments.Domain.WebhookEvent> WebhookEvents => Set<ServNova.Modules.Payments.Domain.WebhookEvent>();
 
+    public DbSet<ServNova.Modules.Payments.Domain.Dispute> Disputes => Set<ServNova.Modules.Payments.Domain.Dispute>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.DisputeEvidence> DisputeEvidence => Set<ServNova.Modules.Payments.Domain.DisputeEvidence>();
+
+    public DbSet<ServNova.Modules.Payments.Domain.Review> Reviews => Set<ServNova.Modules.Payments.Domain.Review>();
+
     public DbSet<PlatformParameter> Parameters => Set<PlatformParameter>();
 
     public DbSet<StoredFile> Files => Set<StoredFile>();

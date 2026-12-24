@@ -116,3 +116,62 @@ public sealed class WebhookEventConfiguration : IEntityTypeConfiguration<Webhook
         builder.HasIndex(e => new { e.Operator, e.EventId }).IsUnique().HasFilter("signature_valid");
     }
 }
+
+/// <summary>Table payments.disputes (Litige): one per prestation (dictionary, Contraintes).</summary>
+public sealed class DisputeConfiguration : IEntityTypeConfiguration<Dispute>
+{
+    public void Configure(EntityTypeBuilder<Dispute> builder)
+    {
+        builder.ToTable("disputes", ModuleSchemas.Payments);
+        builder.Key();
+        builder.HasIndex(e => e.PrestationId).IsUnique();
+        builder.HasIndex(e => new { e.Status, e.OpenedAt });
+        builder.AsText(e => e.Reason, "reason");
+        builder.AsText(e => e.Status, "status");
+        builder.AsText(e => e.Decision, "decision");
+        builder.Property(e => e.Description).IsRequired().HasMaxLength(Dispute.MaxDescriptionLength);
+        builder.Property(e => e.DecisionReason).HasMaxLength(Dispute.MaxDecisionReasonLength);
+        builder.Property(e => e.Version).IsConcurrencyToken();
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("ck_disputes_parties", "opened_by <> target_id");
+            t.HasCheckConstraint("ck_disputes_decided", "status <> 'Resolu' OR (decision IS NOT NULL AND decision_reason IS NOT NULL AND decided_at IS NOT NULL)");
+            t.HasCheckConstraint("ck_disputes_handled", "status = 'Ouvert' OR handled_by IS NOT NULL");
+        });
+    }
+}
+
+/// <summary>Table payments.dispute_evidence (Justificatif of a Litige): a file or an https link.</summary>
+public sealed class DisputeEvidenceConfiguration : IEntityTypeConfiguration<DisputeEvidence>
+{
+    public void Configure(EntityTypeBuilder<DisputeEvidence> builder)
+    {
+        builder.ToTable("dispute_evidence", ModuleSchemas.Payments);
+        builder.Key();
+        builder.HasOne<Dispute>().WithMany().HasForeignKey(e => e.DisputeId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(e => e.DisputeId);
+        builder.HasIndex(e => e.FileId).HasFilter("file_id IS NOT NULL");
+        builder.Property(e => e.Link).HasMaxLength(DisputeEvidence.MaxLinkLength);
+        builder.Property(e => e.Description).HasMaxLength(DisputeEvidence.MaxDescriptionLength);
+        builder.ToTable(t => t.HasCheckConstraint("ck_dispute_evidence_one_source", "(file_id IS NULL) <> (link IS NULL)"));
+    }
+}
+
+/// <summary>Table payments.reviews (Evaluation): one per author and prestation.</summary>
+public sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
+{
+    public void Configure(EntityTypeBuilder<Review> builder)
+    {
+        builder.ToTable("reviews", ModuleSchemas.Payments);
+        builder.Key();
+        builder.HasIndex(e => new { e.PrestationId, e.AuthorId }).IsUnique();
+        builder.HasIndex(e => new { e.TargetId, e.Status });
+        builder.AsText(e => e.Status, "status");
+        builder.Property(e => e.Comment).HasMaxLength(Review.MaxCommentLength);
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("ck_reviews_rating", "rating BETWEEN 1 AND 5");
+            t.HasCheckConstraint("ck_reviews_parties", "author_id <> target_id");
+        });
+    }
+}

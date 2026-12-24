@@ -25,6 +25,9 @@ public static class TransactionsModule
         services.TryAddScoped<IDeliveryGate, NoDeliveryYet>();
         services.TryAddScoped<IPaymentPlanner, NoPayments>();
         services.TryAddScoped<IPaymentLedger, NoPayments>();
+        services.TryAddScoped<IClosureLedger, NoClosureYet>();
+        services.AddScoped<IPrestationClosure, PrestationClosure>();
+        services.AddScoped<IScheduledTask, AutoValidatePrestationsTask>();
         services.AddScoped<IPrestationDirectory, PrestationDirectory>();
         return services;
     }

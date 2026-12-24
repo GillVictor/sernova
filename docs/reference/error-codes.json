@@ -350,6 +350,11 @@
     "title": "Évaluation déjà déposée"
   },
   {
+    "code": "REVIEW_WINDOW_CLOSED",
+    "status": 409,
+    "title": "Le délai pour évaluer est dépassé."
+  },
+  {
     "code": "SERVICE_LIMIT_EXCEEDED",
     "status": 422,
     "title": "Trois services au plus."

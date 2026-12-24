@@ -66,7 +66,26 @@ public interface IDeliveryGate
 }
 
 /// <summary>What the Payments module may know of a prestation: its parties and how it is named, never the terms' text.</summary>
-public sealed record PrestationFacts(Guid Id, string Reference, string Title, Guid ClientId, Guid ProviderId, string Status);
+public sealed record PrestationFacts(Guid Id, string Reference, string Title, Guid ClientId, Guid ProviderId, string Status, DateTimeOffset UpdatedAt = default);
+
+/// <summary>
+/// The closing transitions that the Payments module drives (lot 5, D76): opening a dispute and deciding it. Each
+/// call checks the state machine, writes the history and notifies, in the caller's unit of work.
+/// </summary>
+public interface IPrestationClosure
+{
+    /// <summary>To Contestee (EP-070). The actor must be a party (NOT_FOUND otherwise). Returns the facts after the move.</summary>
+    Task<PrestationFacts> OpenDisputeAsync(Guid prestationId, Guid actorId, string reason, CancellationToken cancellationToken = default);
+
+    /// <summary>Contestee to Validee, or to Revoquee when <paramref name="revoke"/> (EP-077).</summary>
+    Task DecideAsync(Guid prestationId, Guid adminId, bool revoke, string reason, CancellationToken cancellationToken = default);
+}
+
+/// <summary>What the prestation view shows of its closing (dispute, reviews), for the viewer. Payments (lot 5).</summary>
+public interface IClosureLedger
+{
+    Task<(object? Dispute, object? Review)> ForPrestationAsync(Guid prestationId, Guid viewerId, CancellationToken cancellationToken = default);
+}
 
 public interface IPrestationDirectory
 {

@@ -756,7 +756,7 @@ paths:
       x-tranche: S1 Socle
       x-access: Public
       description: 'Réponse : 200 {businessName, level, rating, reviewCount, quartier, offers[]}. Notes : Localisation au
-        niveau quartier seulement'
+        niveau quartier seulement ; D76 : rating = moyenne des avis publiés (deux décimales), null sans avis'
       parameters:
       - name: id
         in: path
@@ -790,7 +790,8 @@ paths:
       x-useCase: UC02
       x-tranche: S1 Socle
       x-access: Public
-      description: 'Entrée : limit, cursor. Réponse : 200 {items, nextCursor}.'
+      description: 'Entrée : limit, cursor. Réponse : 200 {items, nextCursor}. Notes : D76 : avis publiés seulement, du plus
+        récent au plus ancien ; nom affiché de l''auteur, jamais un contact'
       parameters:
       - name: id
         in: path
@@ -815,9 +816,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_publicReview'
         '404':
           description: 'Codes : NOT_FOUND'
           content:
@@ -3000,7 +2999,8 @@ paths:
       x-tranche: S3 Voie A et paiement
       x-access: Partie à la prestation ou admin
       description: 'Réponse : 200 prestation (conditions figées, statut, paiements). Notes : Maquette D11 ; La réponse porte
-        aussi revokedBy (rôle de qui a révoqué) et resumeProposedAt (D75)'
+        aussi revokedBy (rôle de qui a révoqué) et resumeProposedAt (D75) ; dispute (schéma dispute, null sans litige) et
+        review {mine, received, canReview, deadline} pour les parties (D76)'
       parameters:
       - name: id
         in: path
@@ -3120,7 +3120,8 @@ paths:
       x-tranche: S5 Clôture et admin
       x-access: Partie à la prestation
       description: 'Entrée : reason (MotifLitige), description, evidenceFileIds[]?. Réponse : 201 dispute (Ouvert). Notes
-        : Maquette D27 ; suspend la validation automatique'
+        : Maquette D27 ; suspend la validation automatique ; D76 : en cours, l''une ou l''autre partie ; une fois Terminée,
+        le client seul (FORBIDDEN sinon) ; fichiers de finalité PieceLitige de l''appelant (FILE_NOT_OWNED) ; en-tête Idempotency-Key'
       parameters:
       - name: id
         in: path
@@ -3128,6 +3129,12 @@ paths:
         schema:
           type: string
           format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: 'Même clé avec un corps différent : 422 IDEMPOTENCY_KEY_REUSED'
       requestBody:
         required: true
         content:
@@ -3148,13 +3155,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 201 dispute (Ouvert)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/dispute'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          description: 'Droit manquant ; Codes : FILE_NOT_OWNED, FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
           description: 'Codes : DISPUTE_ALREADY_OPEN, DISPUTE_WINDOW_CLOSED, INVALID_TRANSITION'
           content:
@@ -3173,7 +3182,8 @@ paths:
       x-useCase: UC14
       x-tranche: S5 Clôture et admin
       x-access: Partie à la prestation
-      description: 'Entrée : fileId ou link, description?. Réponse : 201 evidence.'
+      description: 'Entrée : fileId ou link, description?. Réponse : 201 evidence. Notes : D76 : fichier PieceLitige de l''appelant
+        ou lien https'
       parameters:
       - name: id
         in: path
@@ -3199,13 +3209,15 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 201 evidence
-                x-schema-status: indicative
+                $ref: '#/components/schemas/disputeEvidence'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          description: 'Droit manquant ; Codes : FILE_NOT_OWNED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
           description: 'Codes : DISPUTE_CLOSED'
           content:
@@ -3224,7 +3236,8 @@ paths:
       x-useCase: UC14
       x-tranche: S5 Clôture et admin
       x-access: Partie à la prestation ou admin
-      description: 'Réponse : 200 dispute + evidence[].'
+      description: 'Réponse : 200 dispute + evidence[]. Notes : D76 : role = place du lecteur ; noms des parties pour l''admin
+        seulement ; pièces par lien signé de courte durée'
       parameters:
       - name: id
         in: path
@@ -3240,9 +3253,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 dispute + evidence[]
-                x-schema-status: indicative
+                $ref: '#/components/schemas/dispute'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3261,7 +3272,8 @@ paths:
       x-useCase: UC17
       x-tranche: S5 Clôture et admin
       x-access: Partie à la prestation
-      description: 'Entrée : rating 1..5, comment?. Réponse : 201 review. Notes : Évaluation croisée ; maquette D26'
+      description: 'Entrée : rating 1..5, comment?. Réponse : 201 review. Notes : Évaluation croisée ; maquette D26 ; D76
+        : dans fenetreEvaluation après la validation ; la partie évaluée est notifiée (EvaluationRecue)'
       parameters:
       - name: id
         in: path
@@ -3287,15 +3299,13 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 201 review
-                x-schema-status: indicative
+                $ref: '#/components/schemas/review'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: 'Codes : PRESTATION_NOT_VALIDATED, REVIEW_ALREADY_SUBMITTED'
+          description: 'Codes : PRESTATION_NOT_VALIDATED, REVIEW_ALREADY_SUBMITTED, REVIEW_WINDOW_CLOSED'
           content:
             application/problem+json:
               schema:
@@ -3312,7 +3322,8 @@ paths:
       x-useCase: UC18
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : disputes.resolve'
-      description: 'Entrée : status, limit, cursor. Réponse : 200 {items, nextCursor}.'
+      description: 'Entrée : status, limit, cursor. Réponse : 200 {items, nextCursor}. Notes : D76 : non résolus d''abord,
+        du plus ancien au plus récent'
       parameters:
       - name: status
         in: query
@@ -3337,9 +3348,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                description: 200 {items, nextCursor}
-                x-schema-status: indicative
+                $ref: '#/components/schemas/PageOf_dispute'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3354,7 +3363,7 @@ paths:
       x-useCase: UC18
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : disputes.resolve'
-      description: 'Réponse : 200 dispute (EnInstruction).'
+      description: 'Réponse : 200 dispute (EnTraitement).'
       parameters:
       - name: id
         in: path
@@ -3366,13 +3375,11 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 dispute (EnInstruction)
+          description: 200 dispute (EnTraitement)
           content:
             application/json:
               schema:
-                type: object
-                description: 200 dispute (EnInstruction)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/dispute'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -3395,8 +3402,10 @@ paths:
       x-useCase: UC18
       x-tranche: S5 Clôture et admin
       x-access: 'Admin : disputes.resolve'
-      description: 'Entrée : decision (DecisionLitige), reason. Réponse : 200 dispute (Decide). Notes : Contestée → Validée
-        ou Révoquée selon la décision ; journalisé ; maquette D32'
+      description: 'Entrée : decision (DecisionLitige), reason. Réponse : 200 dispute (Resolu). Notes : Contestée → Validée
+        ou Révoquée selon la décision ; journalisé ; maquette D32 ; D76 : aucun remboursement, la plateforme ne détient pas
+        de fonds (D53) ; RevocationPrestation révoque, toute autre décision valide ; Suspension suspend le compte de la partie
+        visée ; CorrectionAvis masque les avis de la prestation'
       parameters:
       - name: id
         in: path
@@ -3420,17 +3429,19 @@ paths:
       - bearerAuth: []
       responses:
         '200':
-          description: 200 dispute (Decide)
+          description: 200 dispute (Resolu)
           content:
             application/json:
               schema:
-                type: object
-                description: 200 dispute (Decide)
-                x-schema-status: indicative
+                $ref: '#/components/schemas/dispute'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Forbidden'
+          description: 'Droit manquant ; Codes : FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '409':
           description: 'Codes : DISPUTE_NOT_IN_PROGRESS'
           content:
@@ -3438,11 +3449,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : REFUND_EXCEEDS_PAID'
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+          $ref: '#/components/responses/ValidationFailed'
   /admin/users:
     get:
       operationId: getAdminUsers
@@ -5467,6 +5474,7 @@ components:
       - MandatRefuse
       - PrelevementEchoue
       - RepriseProposee
+      - EvaluationRecue
     StatutEnvoi:
       type: string
       enum:
@@ -6514,6 +6522,203 @@ components:
           type:
           - string
           - 'null'
+    dispute:
+      type: object
+      required:
+      - id
+      - prestationId
+      - prestationReference
+      - prestationTitle
+      - reason
+      - description
+      - status
+      - openedBy
+      - role
+      - clientName
+      - providerName
+      - handledByMe
+      - decision
+      - decisionReason
+      - openedAt
+      - decidedAt
+      - evidence
+      - version
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        prestationId:
+          type: string
+          format: uuid
+        prestationReference:
+          type: string
+          maxLength: 20
+          description: Ex. SN-2026-000123
+        prestationTitle:
+          type: string
+        reason:
+          $ref: '#/components/schemas/MotifLitige'
+        description:
+          type: string
+          maxLength: 2000
+        status:
+          $ref: '#/components/schemas/StatutLitige'
+        openedBy:
+          type: string
+          description: client ou provider
+        role:
+          type: string
+          description: 'client, provider ou admin : place du lecteur'
+        clientName:
+          type:
+          - string
+          - 'null'
+          description: Admin seulement
+        providerName:
+          type:
+          - string
+          - 'null'
+          description: Admin seulement
+        handledByMe:
+          type: boolean
+          description: Vrai pour l'administrateur qui instruit
+        decision:
+          oneOf:
+          - $ref: '#/components/schemas/DecisionLitige'
+          - type: 'null'
+          description: Dès Resolu
+        decisionReason:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+          description: Dès Resolu
+        openedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/disputeEvidence'
+          description: Vide dans la liste EP-074
+        version:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    disputeEvidence:
+      type: object
+      required:
+      - id
+      - author
+      - fileId
+      - fileName
+      - fileUrl
+      - link
+      - description
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        author:
+          type: string
+          description: client ou provider
+        fileId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Fichier PieceLitige
+        fileName:
+          type:
+          - string
+          - 'null'
+        fileUrl:
+          type:
+          - string
+          - 'null'
+          description: Lien signé de courte durée (EP-114)
+        link:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+          description: https seulement
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+        createdAt:
+          type: string
+          format: date-time
+    review:
+      type: object
+      required:
+      - id
+      - prestationId
+      - author
+      - rating
+      - comment
+      - status
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        prestationId:
+          type: string
+          format: uuid
+        author:
+          type: string
+          description: client ou provider
+        rating:
+          type: integer
+          description: 1 à 5
+        comment:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+        status:
+          $ref: '#/components/schemas/StatutEvaluation'
+        createdAt:
+          type: string
+          format: date-time
+    publicReview:
+      type: object
+      required:
+      - id
+      - rating
+      - comment
+      - authorName
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        rating:
+          type: integer
+          description: 1 à 5
+        comment:
+          type:
+          - string
+          - 'null'
+        authorName:
+          type:
+          - string
+          - 'null'
+          description: Nom affiché de l'auteur
+        createdAt:
+          type: string
+          format: date-time
     PageOf_commission:
       type: object
       required:
@@ -6524,6 +6729,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/commission'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_dispute:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/dispute'
         nextCursor:
           type:
           - string
@@ -6584,6 +6804,21 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/prestationSummary'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: Opaque ; null = dernière page
+    PageOf_publicReview:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/publicReview'
         nextCursor:
           type:
           - string
@@ -6972,3 +7207,7 @@ components:
       status: 409
       title: Cette prestation ne peut pas être reprise.
       when: 'EP-124 : prestation non révoquée, voie B, ou révoquée par le prestataire'
+    REVIEW_WINDOW_CLOSED:
+      status: 409
+      title: Le délai pour évaluer est dépassé.
+      when: 'EP-073 : plus de fenetreEvaluation jours après la validation (D76)'

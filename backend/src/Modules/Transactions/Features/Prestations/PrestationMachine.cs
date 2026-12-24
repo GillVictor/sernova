@@ -41,6 +41,11 @@ public sealed class PrestationMachine(IStatusHistory history, INotifier notifier
 
         var (template, type, recipients) = transition.To switch
         {
+            PrestationStatus.Validee or PrestationStatus.Revoquee when transition.By == Party.Admin =>
+                ("dispute.decided", NotificationType.LitigeDecide, new[] { prestation.ClientId, prestation.ProviderId }),
+            PrestationStatus.Contestee => ("dispute.opened", NotificationType.LitigeOuvert, new[] { Other(prestation, transition.By) }),
+            PrestationStatus.Validee when transition.By == Party.System =>
+                ("prestation.auto-validated", NotificationType.PrestationConfirmee, new[] { prestation.ClientId, prestation.ProviderId }),
             PrestationStatus.Planifiee => ("terms.accepted", NotificationType.ConditionsValidees, new[] { prestation.ProviderId }),
             PrestationStatus.Revoquee when transition.By == Party.System => ("terms.expired", NotificationType.PrestationRevoquee, new[] { prestation.ClientId, prestation.ProviderId }),
             PrestationStatus.Revoquee when transition.From == PrestationStatus.EnAttenteDeValidation => ("terms.refused", NotificationType.ConditionsRefusees, new[] { prestation.ProviderId }),

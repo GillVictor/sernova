@@ -184,8 +184,8 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferPhotos photos, Offe
         {
             OfferSort.distance => hits.OrderBy(h => h.Distance ?? double.MaxValue).ThenBy(h => h.Offer.Id),
             OfferSort.price => hits.OrderBy(h => h.Offer.PriceAmount ?? long.MaxValue).ThenBy(h => h.Offer.Id),
-            // No reviews before lot 5: every rating is null, so the order falls back to the identifier.
-            OfferSort.rating => hits.OrderBy(h => h.Offer.Id),
+            // Best rated first; providers without a review come last.
+            OfferSort.rating => hits.OrderByDescending(h => h.Provider.Rating ?? 0m).ThenByDescending(h => h.Provider.ReviewCount).ThenBy(h => h.Offer.Id),
             _ => hits, // newest first, as read
         };
 
