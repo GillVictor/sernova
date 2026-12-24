@@ -30,13 +30,14 @@ public sealed class StatusHistory(ITransactionsDb db, TimeProvider clock) : ISta
 /// The component of the state machine (state machine, common rules): after a transition the prestation accepted,
 /// it writes the history line and notifies the other party, in the same unit of work.
 /// </summary>
-public sealed class PrestationMachine(IStatusHistory history, INotifier notifier, IUserDirectory users)
+public sealed class PrestationMachine(IStatusHistory history, INotifier notifier, IUserDirectory users, IPaymentPlanner payments)
 {
     public async Task AppliedAsync(Prestation prestation, Transition transition, Guid? actorId, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(prestation);
         ArgumentNullException.ThrowIfNull(transition);
         await history.RecordAsync(TrackedObject.Prestation, prestation.Id, transition.From?.ToString(), transition.To.ToString(), actorId, transition.Reason, cancellationToken);
+        await ExpectPaymentsAsync(prestation, transition, cancellationToken);
 
         var (template, type, recipients) = transition.To switch
         {
@@ -59,6 +60,25 @@ public sealed class PrestationMachine(IStatusHistory history, INotifier notifier
                 new Dictionary<string, string> { ["reference"] = prestation.Reference, ["reason"] = transition.Reason ?? "", ["hours"] = hours },
                 prestation.Id);
         }
+    }
+
+    /// <summary>
+    /// D53: the client pays the provider directly. The deposit is expected once the prestation is scheduled, the rest
+    /// of the price once it is validated (state machine, section 4). A free prestation expects nothing.
+    /// </summary>
+    private async Task ExpectPaymentsAsync(Prestation p, Transition transition, CancellationToken cancellationToken)
+    {
+        var t = p.Terms;
+        var (kind, amount) = transition.To switch
+        {
+            PrestationStatus.Planifiee => (ExpectedPaymentKind.Deposit, t.Deposit ?? 0),
+            PrestationStatus.Validee => (ExpectedPaymentKind.Balance, t.Price - (t.Deposit ?? 0)),
+            _ => (ExpectedPaymentKind.Deposit, 0L),
+        };
+        if (amount <= 0)
+            return;
+        await payments.ExpectAsync(
+            new PaymentExpectation(p.Id, p.Reference, p.ClientId, p.ProviderId, kind, new Money(amount, t.Currency), t.CommissionRate), cancellationToken);
     }
 
     private static Guid Other(Prestation p, Party by) => by == Party.Client ? p.ProviderId : p.ClientId;

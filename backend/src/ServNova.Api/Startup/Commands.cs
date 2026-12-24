@@ -9,12 +9,12 @@ namespace ServNova.Api.Startup;
 
 /// <summary>
 /// Explicit maintenance commands (D49), run instead of the web server:
-/// <c>db:migrate</c>, <c>db:seed</c>, <c>admin:grant &lt;phone&gt; &lt;code&gt;...</c>.
+/// <c>db:migrate</c>, <c>db:seed</c>, <c>db:demo</c> (development only, D74), <c>admin:grant &lt;phone&gt; &lt;code&gt;...</c>.
 /// </summary>
 public static class Commands
 {
     public static bool IsCommand(string[] args) =>
-        args is { Length: > 0 } && args[0] is "db:migrate" or "db:seed" or "admin:grant";
+        args is { Length: > 0 } && args[0] is "db:migrate" or "db:seed" or "db:demo" or "admin:grant";
 
     public static async Task<int> RunAsync(WebApplication app, string[] args)
     {
@@ -32,6 +32,20 @@ public static class Commands
                 await services.GetRequiredService<ReferenceDataSeeder>()
                     .SeedAsync(allowUnverifiedCoordinates: !app.Environment.IsProduction());
                 Console.WriteLine("Reference data loaded.");
+                return 0;
+            case "db:demo":
+                if (app.Environment.IsProduction())
+                {
+                    await Console.Error.WriteLineAsync("db:demo is refused in Production (D74).");
+                    return 1;
+                }
+
+                await services.GetRequiredService<ServNovaDbContext>().Database.MigrateAsync();
+                await services.GetRequiredService<ReferenceDataSeeder>().SeedAsync(allowUnverifiedCoordinates: true);
+                await services.GetRequiredService<DemoDataSeeder>().SeedAsync();
+                Console.WriteLine("Demo data loaded:");
+                foreach (var account in DemoDataSeeder.Accounts)
+                    Console.WriteLine($"  {account.Role,-15} {account.Phone}  {account.Password}");
                 return 0;
             default:
                 return await GrantAsync(services, args[1..]);
@@ -71,18 +85,20 @@ public static class Commands
     }
 
     /// <summary>
-    /// Development and tests only: <c>Seed:OnStartup</c> migrates and loads the reference data, and
-    /// <c>Bootstrap:AdminPhone</c> gives every permission to that verified account. Both are refused in Production.
+    /// Development and tests only: <c>Seed:OnStartup</c> migrates and loads the reference data, <c>Seed:Demo</c>
+    /// adds the demonstration accounts (D74), and <c>Bootstrap:AdminPhone</c> gives every permission to that
+    /// verified account. All are refused in Production.
     /// </summary>
     public static async Task RunStartupTasksAsync(WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
         var seed = app.Configuration.GetValue<bool>("Seed:OnStartup");
+        var demo = app.Configuration.GetValue<bool>("Seed:Demo");
         var adminPhone = app.Configuration["Bootstrap:AdminPhone"];
-        if (!seed && string.IsNullOrWhiteSpace(adminPhone))
+        if (!seed && !demo && string.IsNullOrWhiteSpace(adminPhone))
             return;
         if (app.Environment.IsProduction())
-            throw new InvalidOperationException("Seed:OnStartup and Bootstrap:AdminPhone are refused in Production (D49).");
+            throw new InvalidOperationException("Seed:OnStartup, Seed:Demo and Bootstrap:AdminPhone are refused in Production (D49).");
 
         await using var scope = app.Services.CreateAsyncScope();
         var services = scope.ServiceProvider;
@@ -91,6 +107,9 @@ public static class Commands
             await services.GetRequiredService<ServNovaDbContext>().Database.MigrateAsync();
             await services.GetRequiredService<ReferenceDataSeeder>().SeedAsync(allowUnverifiedCoordinates: true);
         }
+
+        if (demo)
+            await services.GetRequiredService<DemoDataSeeder>().SeedAsync();
 
         if (!string.IsNullOrWhiteSpace(adminPhone))
         {

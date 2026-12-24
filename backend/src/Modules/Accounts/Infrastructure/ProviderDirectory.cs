@@ -6,6 +6,17 @@ namespace ServNova.Modules.Accounts.Infrastructure;
 
 public sealed class ProviderDirectory(IAccountsDb db) : IProviderDirectory, ILocationDirectory
 {
+    public async Task<PayeeAccount?> PayeeAccountAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var provider = await db.ProviderProfiles.Where(p => p.Id == userId)
+            .Select(p => new { p.MobileMoneyOperator, p.MobileMoneyNumber }).SingleOrDefaultAsync(cancellationToken);
+        if (provider is { MobileMoneyOperator: { } op, MobileMoneyNumber: { } number })
+            return new PayeeAccount(op, number);
+        var courier = await db.CourierProfiles.Where(p => p.Id == userId)
+            .Select(p => new { p.MobileMoneyOperator, p.MobileMoneyNumber }).SingleOrDefaultAsync(cancellationToken);
+        return courier is { MobileMoneyOperator: { } cop, MobileMoneyNumber: { } cnumber } ? new PayeeAccount(cop, cnumber) : null;
+    }
+
     public Task<ProviderInfo?> FindAsync(Guid userId, CancellationToken cancellationToken = default) =>
         db.ProviderProfiles.Where(p => p.Id == userId)
             .Select(p => new ProviderInfo(p.Id, p.Status, p.Level))

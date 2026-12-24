@@ -168,3 +168,15 @@ Corrigé en route : le fichier `notifications.fr.json` partait dans un assemblag
 Décision : D72. Contrat : START_NOT_REACHED (409) ajouté à EP-062.
 Suit : retour de Marly ; lot 4 (règlement direct et commission), qui lèvera le blocage de l'acompte.
 
+## 2026-12-19 : lot 4, règlement direct et commission
+Instance : Claude, branche `feat/lot4-payments` (issue de `feat/lot3-voie-a`). Marly a demandé de passer au lot 4 avant d'essayer le lot 3 (essais groupés).
+Fait : module Payments (paiement, commission, mandat, tentative de prélèvement, rappel de l'opérateur), EP-055 à EP-060, EP-121 à EP-123 ; paiements attendus créés par la machine de la prestation ; gardes de l'acompte et de la commission réelles ; tâches de prélèvement et opérateur simulé ; numéro Mobile Money du prestataire sur EP-015. Mobile : règlements dans la prestation, écrans D20, D21, D23, « Mes commissions » et demande de mandat, carte du tableau de bord. Essai de bout en bout dans Chromium (déclaration par le client, confirmation et commission exonérée côté prestataire).
+Décision : D73 ; Marly a choisi de montrer le numéro Mobile Money complet au client seulement pendant le paiement.
+Suit : essai de Marly (lots 3 et 4), puis lot 5 (clôture : validation automatique, évaluation, contestation).
+À signaler : le compteur d'opérations du profil n'est plus utilisé (le rang des commissions le remplace) ; la supervision web des commissions viendra au lot 8.
+
+
+## 2026-12-19 : données de démonstration
+Instance : Claude, branche `feat/lot4-payments`. Marly n'avait aucune donnée pour essayer les lots 3 et 4.
+Fait : `DemoDataSeeder` (administrateur, prestataire avec deux offres publiées, Mobile Money et créneaux, client), lancé par `Seed__Demo=true` dans le profil `dev` ou par `db:demo` ; refusé en Production ; test d'intégration (rejouable, connexion des trois comptes). Guide d'essai : section 1 bis avec les numéros et mots de passe.
+Décision : D74.

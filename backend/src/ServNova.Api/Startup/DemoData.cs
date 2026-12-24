@@ -1,0 +1,107 @@
+using Microsoft.EntityFrameworkCore;
+using ServNova.Modules.Accounts.Domain;
+using ServNova.Modules.Accounts.Features.Admin;
+using ServNova.Modules.Accounts.Infrastructure;
+using ServNova.Modules.Catalog.Domain;
+using ServNova.Persistence;
+using ServNova.SharedKernel;
+
+namespace ServNova.Api.Startup;
+
+/// <summary>A demonstration account: the password is a public demo value, never a secret (development only).</summary>
+public sealed record DemoAccount(string Role, string Phone, string Password, string DisplayName);
+
+/// <summary>
+/// Demonstration data for development (D74): an administrator, a provider with two published offers,
+/// Mobile Money and free slots, and a client, all with a verified phone. Replayable: an account or an
+/// offer that exists is left as it is, and free slots are added only when none is left in the future.
+/// Refused in Production by <see cref="Commands"/>.
+/// </summary>
+public sealed class DemoDataSeeder(ServNovaDbContext db, TimeProvider clock, PasswordHasher hasher, PermissionService permissions)
+{
+    public static readonly DemoAccount Admin = new("Administrateur", "+242060000003", "Admin-Demo-2026!", "Admin Démo");
+    public static readonly DemoAccount Provider = new("Prestataire", "+242060000001", "Marly-Demo-2026!", "Prestataire Démo");
+    public static readonly DemoAccount Client = new("Client", "+242060000002", "Client-Demo-2026!", "Client Démo");
+
+    public static IReadOnlyList<DemoAccount> Accounts { get; } = [Admin, Provider, Client];
+
+    public async Task SeedAsync(CancellationToken cancellationToken = default)
+    {
+        var country = await db.Countries.SingleOrDefaultAsync(c => c.Code == "CG", cancellationToken)
+            ?? throw new InvalidOperationException("Reference data is missing: run db:seed first.");
+
+        var admin = await AccountAsync(Admin, country, cancellationToken);
+        var provider = await AccountAsync(Provider, country, cancellationToken);
+        await AccountAsync(Client, country, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+
+        var all = await db.Permissions.Select(p => p.Code).ToListAsync(cancellationToken);
+        await permissions.ReplaceAsync(null, admin.Id, all, "demo", cancellationToken);
+
+        await ProviderAsync(provider.Id, country, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task<User> AccountAsync(DemoAccount account, Country country, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.SingleOrDefaultAsync(u => u.Phone == account.Phone, cancellationToken);
+        if (user is not null)
+            return user;
+        user = new User(clock, account.Phone, account.DisplayName, "fr", country.Id, hasher.Hash(account.Password), email: null);
+        user.VerifyPhone(clock);
+        db.Users.Add(user);
+        return user;
+    }
+
+    private async Task ProviderAsync(Guid providerId, Country country, CancellationToken cancellationToken)
+    {
+        var brazzaville = await db.Locations
+            .Where(l => l.CountryId == country.Id && l.City == "Brazzaville")
+            .OrderBy(l => l.District != null).Select(l => l.Id).FirstAsync(cancellationToken);
+        var profile = await db.ProviderProfiles.SingleOrDefaultAsync(p => p.Id == providerId, cancellationToken);
+        if (profile is null)
+        {
+            profile = new ProviderProfile(clock, providerId, "Démo Plomberie", brazzaville, CoverageMode.Ville, radiusKm: null);
+            // A number of the simulated operator that is always accepted (ends neither with 98 nor 99).
+            profile.SetMobileMoney(clock, MobileMoneyOperator.MTN, "+242061234541");
+            db.ProviderProfiles.Add(profile);
+        }
+
+        var plumbing = await LeafAsync("Plomberie", cancellationToken);
+        var electricity = await LeafAsync("Électricité", cancellationToken);
+        var services = await db.ProviderServices.Where(s => s.ProviderId == providerId).Select(s => s.CategoryId).ToListAsync(cancellationToken);
+        foreach (var category in new[] { plumbing, electricity }.Where(c => !services.Contains(c)))
+            db.ProviderServices.Add(new ProviderService(providerId, category, clock.GetUtcNow()));
+
+        await OfferAsync(providerId, plumbing, "Réparation de fuite d'eau",
+            "Recherche et réparation d'une fuite (robinet, siphon, raccord). Pièces simples comprises.", PricingMode.Fixe, 15_000, cancellationToken);
+        await OfferAsync(providerId, electricity, "Installation de prise ou d'interrupteur",
+            "Pose ou remplacement d'une prise, d'un interrupteur ou d'un point lumineux.", PricingMode.Horaire, 5_000, cancellationToken);
+
+        var now = clock.GetUtcNow();
+        if (!await db.Slots.AnyAsync(s => s.ProviderId == providerId && s.State == SlotState.Libre && s.Start > now, cancellationToken))
+        {
+            // Brazzaville is UTC+1: 9 h to 12 h and 14 h to 17 h, local time, for the next five days.
+            var day = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+            for (var i = 1; i <= 5; i++)
+            {
+                db.Slots.Add(new Slot(clock, providerId, day.AddDays(i).AddHours(8), day.AddDays(i).AddHours(11)));
+                db.Slots.Add(new Slot(clock, providerId, day.AddDays(i).AddHours(13), day.AddDays(i).AddHours(16)));
+            }
+        }
+    }
+
+    private async Task<Guid> LeafAsync(string name, CancellationToken cancellationToken) =>
+        await db.Categories.Where(c => c.Name == name && c.ParentId != null).Select(c => c.Id).FirstAsync(cancellationToken);
+
+    private async Task OfferAsync(
+        Guid providerId, Guid categoryId, string title, string description, PricingMode pricing, long price, CancellationToken cancellationToken)
+    {
+        if (await db.Offers.AnyAsync(o => o.ProviderId == providerId && o.Title == title, cancellationToken))
+            return;
+        var offer = new Offer(clock, providerId, new OfferTerms(categoryId, title, description, OfferType.Service, Modality.ADomicile,
+            pricing, new Money(price, "XAF"), "XAF", DeliveryFee: null, HandoverModes: []));
+        offer.Publish(clock, needsReview: false);
+        db.Offers.Add(offer);
+    }
+}

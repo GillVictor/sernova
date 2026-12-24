@@ -6,6 +6,10 @@ import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/sheet_frame.dart';
+import '../../payments/data/payment_repository.dart';
+import '../../payments/domain/payment_models.dart';
+import '../../payments/presentation/payment_page.dart';
+import '../../payments/presentation/payment_widgets.dart';
 import '../data/order_repository.dart';
 import '../domain/order_models.dart';
 import 'order_widgets.dart';
@@ -20,6 +24,8 @@ class PrestationPage extends StatefulWidget {
     required this.orders,
     required this.prestationId,
     this.files,
+    this.payments,
+    this.onOpenCommissions,
     this.now = DateTime.now,
     this.disputeWindowHours = 72,
   });
@@ -29,6 +35,12 @@ class PrestationPage extends StatefulWidget {
 
   /// File chooser for evidence files; null hides the "Fichier" choice.
   final FileSource? files;
+
+  /// Direct settlement (lot 4); null hides the payments section.
+  final PaymentRepository? payments;
+
+  /// Opens "Mes commissions" from a confirmed payment (provider).
+  final VoidCallback? onOpenCommissions;
   final DateTime Function() now;
 
   /// `delaiContestation`, shown in the provider's hint (the server enforces it).
@@ -42,6 +54,7 @@ class _PrestationPageState extends State<PrestationPage> {
   Prestation? _p;
   List<HistoryLine> _history = const [];
   List<Evidence> _evidence = const [];
+  List<Payment> _payments = const [];
   ApiFailure? _failure;
   bool _busy = false;
 
@@ -58,12 +71,14 @@ class _PrestationPageState extends State<PrestationPage> {
         widget.orders.getPrestation(widget.prestationId),
         widget.orders.history(widget.prestationId),
         widget.orders.evidence(widget.prestationId),
+        widget.payments?.listForPrestation(widget.prestationId) ?? Future.value(const <Payment>[]),
       ]);
       if (!mounted) return;
       setState(() {
         _p = results[0] as Prestation;
         _history = results[1] as List<HistoryLine>;
         _evidence = results[2] as List<Evidence>;
+        _payments = results[3] as List<Payment>;
       });
     } catch (e) {
       if (mounted) setState(() => _failure = ApiFailure.from(e));
@@ -88,6 +103,15 @@ class _PrestationPageState extends State<PrestationPage> {
       if (mounted) setState(() => _busy = false);
       await _load();
     }
+  }
+
+  Future<void> _openPayment(Payment payment, String title) async {
+    final repo = widget.payments;
+    if (repo == null) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => PaymentPage(payments: repo, payment: payment, title: title, onOpenCommissions: widget.onOpenCommissions),
+    ));
+    if (mounted) await _load();
   }
 
   Future<void> _addEvidence() async {
@@ -200,6 +224,15 @@ class _PrestationPageState extends State<PrestationPage> {
           Text(Strings.t('orders.prestation.frozenNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
         ],
       ),
+      if (widget.payments != null)
+        OrderCard(title: Strings.t('payments.section'), children: [
+          if (_payments.isEmpty)
+            Text(Strings.t(p.terms.price.amount == 0 ? 'payments.noneFree' : 'payments.noneYet'),
+                style: const TextStyle(color: AppColors.muted)),
+          for (final pay in _payments) PaymentTile(payment: pay, onTap: () => _openPayment(pay, p.title)),
+          const SizedBox(height: 4),
+          Text(Strings.t('payments.sectionNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
+        ]),
       OrderCard(
         title: Strings.t('orders.prestation.evidence'),
         trailing: Text('${_evidence.length}', style: const TextStyle(color: AppColors.muted)),

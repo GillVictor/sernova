@@ -29,6 +29,23 @@ Le profil `dev` (`src/ServNova.Api/Properties/launchSettings.json`) démarre l'A
 localités, catégories, permissions, paramètres) et autorise l'administration (port 3000) et
 l'application web (port 8080). Vérifier : http://localhost:5080/api/v1/health répond `{"status":"ok"}`.
 
+## 1 bis. Comptes de démonstration (déjà créés)
+Le profil `dev` charge aussi un jeu de démonstration (`Seed__Demo=true`, D74), sans rien effacer : il
+ajoute seulement ce qui manque, à chaque démarrage. Téléphone vérifié, aucun code SMS à saisir.
+
+| Rôle | Numéro (à saisir dans l'application) | Mot de passe |
+|---|---|---|
+| Prestataire « Démo Plomberie » | `06 000 0001` (+242060000001) | `Marly-Demo-2026!` |
+| Client « Client Démo » | `06 000 0002` (+242060000002) | `Client-Demo-2026!` |
+| Administrateur (toutes les permissions) | `06 000 0003` (+242060000003) | `Admin-Demo-2026!` |
+
+Le prestataire travaille à Brazzaville (Plomberie, Électricité), a deux offres publiées (« Réparation
+de fuite d'eau », 15 000 FCFA ; « Installation de prise ou d'interrupteur », 5 000 FCFA de l'heure),
+un numéro MTN Mobile Money (`+242 06 123 45 41`) et des créneaux libres sur les cinq prochains jours.
+Sans le profil `dev`, la même chose se lance à la main (API arrêtée) :
+`dotnet run --project src/ServNova.Api -- db:demo`. Ces mots de passe sont publics : jamais en
+production (l'API refuse `Seed__Demo` et `db:demo` en Production).
+
 ## 2. Créer un compte et le rendre administrateur
 1. Créer un compte dans l'application mobile (étape 4) ou avec la requête EP-001.
 2. Le code SMS apparaît dans la fenêtre de l'API : `DEV SMS to *********0001 (Verification): code 428775`.
@@ -100,8 +117,8 @@ vérification » : l'administrateur la valide ou la refuse (avec un motif) dans 
 de l'administration web, et le prestataire voit le motif dans « Mes offres ».
 Notifications : la cloche et le bloc du tableau de bord lisent la vraie API (vides pour l'instant).
 
-Voie A (lot 3), avec deux comptes (par exemple le compte administrateur, qui est aussi prestataire,
-et un compte client créé dans une autre fenêtre de navigation privée) :
+Voie A (lot 3), avec deux comptes : les comptes de démonstration Prestataire et Client (section
+1 bis), chacun dans sa fenêtre (par exemple une fenêtre normale et une fenêtre de navigation privée) :
 1. Client : ouvrir une offre, « Commander cette offre », remplir l'adresse et la localité (service à
    domicile) ou choisir les articles et le mode de remise (vente), puis « Envoyer la commande ».
 2. Prestataire : la commande apparaît dans « Commandes à traiter » du tableau de bord et dans l'onglet
@@ -111,8 +128,27 @@ et un compte client créé dans une autre fenêtre de navigation privée) :
 4. Prestataire : « Démarrer la prestation » (à partir de la date de début), « Ajouter un justificatif »
    (un lien https ou un fichier), puis « Déclarer la prestation terminée ».
 5. Client : « Valider la prestation ». L'historique montre chaque étape, avec qui l'a faite.
-À noter : un acompte bloque le démarrage tant que le règlement (lot 4) n'existe pas, et la
-« Livraison ServNova » est affichée mais pas encore proposée (lot 7) ; D72.
+À noter : la « Livraison ServNova » est affichée mais pas encore proposée (lot 7) ; D72.
+
+### Règlement direct et commission (lot 4)
+Le règlement se fait entre le client et le prestataire : ServNova ne reçoit pas l'argent, il note
+la déclaration du client et la confirmation du prestataire (D53, D73).
+1. Prestataire : onglet Compte, champ « Mobile Money pour être payé » : choisir MTN ou Airtel,
+   saisir le numéro (`+242 06 123 45 67`), « Enregistrer ».
+2. Faire une commande puis l'accepter avec un acompte (par exemple 5 000 FCFA sur 15 000).
+   Client : valider les conditions. La prestation montre « Règlements : Acompte, Attendu ».
+3. Client : toucher l'acompte. L'écran « Régler le prestataire » (maquette D20) montre le numéro
+   complet du prestataire tant que le paiement est dû. Choisir le moyen, « J'ai payé ».
+4. Prestataire : ouvrir la prestation, toucher l'acompte : « Je confirme avoir reçu » (D21) ou
+   « Je n'ai rien reçu » (le client peut alors déclarer à nouveau). Après confirmation, l'écran
+   « Commission » (D23) montre le calcul : les deux premières opérations sont exonérées.
+5. Le démarrage est possible une fois l'acompte confirmé ; à la validation, le solde est attendu.
+6. Troisième opération confirmée : la commission (5 %) est due. Sans mandat approuvé, le
+   prestataire ne peut plus accepter de commande (COMMISSION_UNPAID). Tableau de bord, carte
+   « Commissions », puis « Demander le mandat ». L'opérateur est simulé : le mandat est approuvé
+   dans la minute, puis la commission est prélevée (« Réglée »). Pour la démonstration, un numéro
+   de mandat finissant par 99 est refusé, et un numéro finissant par 98 voit ses prélèvements
+   échouer (nouvelle tentative 24 h après, blocage après 7 jours).
 
 L'onglet « Demandes » affiche « Bientôt disponible » : ce parcours arrive au lot 6.
 
