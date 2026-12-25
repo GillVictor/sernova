@@ -1,0 +1,204 @@
+country_code,city,district,latitude,longitude,coord_status,source,source_id
+CM,Bafoussam,Banengo,5.4643,10.4168,verifie,openstreetmap,n3290306486
+CM,Bafoussam,Famla,5.4777,10.4195,verifie,openstreetmap,n4982549489
+CM,Bafoussam,Gouache,5.4880,10.3938,verifie,openstreetmap,n8322053900
+CM,Bafoussam,Kouogouo,5.4845,10.4038,verifie,openstreetmap,n8321956851
+CM,Bafoussam,Ndiangdam,5.4568,10.4340,verifie,openstreetmap,n2461016772
+CM,Bafoussam,Toket,5.4676,10.3965,verifie,openstreetmap,n3290306487
+CM,Bamenda,Bamendankwe,5.9327,10.1970,verifie,openstreetmap,n1749739028
+CM,Bamenda,Chomba,5.9114,10.0960,verifie,openstreetmap,n2461016086
+CM,Bamenda,Mankon,6.0056,10.1039,verifie,openstreetmap,n2461016522
+CM,Bamenda,Mulang,5.9784,10.1524,verifie,openstreetmap,n1749739019
+CM,Bamenda,Musang,5.9684,10.1468,verifie,openstreetmap,n1749739014
+CM,Bamenda,Nitop,5.9581,10.1377,verifie,openstreetmap,n1749739080
+CM,Bamenda,Nkwen,5.9885,10.1841,verifie,openstreetmap,n2461016991
+CM,Bamenda,Nsongwa,5.9292,10.1245,verifie,openstreetmap,n2461016995
+CM,Bamenda,Ntamulung,5.9596,10.1582,verifie,openstreetmap,n1749739040
+CM,Bamenda,Ntarinkon,5.9675,10.1432,verifie,openstreetmap,n1749739002
+CM,Bamenda,Ntasen,5.9933,10.1619,verifie,openstreetmap,n4494583917
+CM,Bamenda,Up Station,5.9499,10.1656,verifie,openstreetmap,n4339521840
+CM,Bertoua,Kano,4.5844,13.7183,verifie,openstreetmap,n2462073545
+CM,Bertoua,Kpokolota,4.5854,13.6865,verifie,openstreetmap,n4988090911
+CM,Bertoua,Tindamba,4.5818,13.6963,verifie,openstreetmap,n3858638919
+CM,Buea,Small Soppo,4.1469,9.2415,verifie,openstreetmap,n1765147376
+CM,Douala,Akwa,4.0525,9.6963,verifie,openstreetmap,n401736801
+CM,Douala,Bali,4.0400,9.6930,verifie,openstreetmap,n923991867
+CM,Douala,Bassa,4.0459,9.7290,verifie,openstreetmap,n732138353
+CM,Douala,Beedi,4.0612,9.7663,verifie,openstreetmap,n732125844
+CM,Douala,Bépanda,4.0565,9.7227,verifie,openstreetmap,n732146009
+CM,Douala,Bessengue,4.0566,9.7112,verifie,openstreetmap,n4511233080
+CM,Douala,Bois des Singes,4.0080,9.7079,verifie,openstreetmap,n923991897
+CM,Douala,Bojongo,4.0866,9.6190,verifie,openstreetmap,n4476903210
+CM,Douala,Bonaberi,4.0822,9.6650,verifie,openstreetmap,n331132274
+CM,Douala,Bonadiwoto,4.0162,9.7217,verifie,openstreetmap,n732146578
+CM,Douala,Bonadoumbe,4.0231,9.6989,verifie,openstreetmap,n923991881
+CM,Douala,Bonamoussadi,4.0944,9.7394,verifie,openstreetmap,n923991898
+CM,Douala,Bonamouti,4.0718,9.7144,verifie,openstreetmap,n732147509
+CM,Douala,Bonanjo,4.0430,9.6865,verifie,openstreetmap,n923991868
+CM,Douala,Bonapriso,4.0256,9.6930,verifie,openstreetmap,n923991909
+CM,Douala,Bonateki,4.0703,9.7176,verifie,openstreetmap,n4511232654
+CM,Douala,Bonendale 1,4.1122,9.6376,verifie,openstreetmap,n732124800
+CM,Douala,Bonendale 2,4.1164,9.6544,verifie,openstreetmap,n732150309
+CM,Douala,Brazzaville,4.0234,9.7293,verifie,openstreetmap,n923991880
+CM,Douala,Camp Yabassi,4.0432,9.7092,verifie,openstreetmap,n923991889
+CM,Douala,Cité des Palmiers,4.0543,9.7641,verifie,openstreetmap,n732147708
+CM,Douala,Cité SIC,4.0539,9.7307,verifie,openstreetmap,n1315046994
+CM,Douala,Congo,4.0374,9.7053,verifie,openstreetmap,n923991902
+CM,Douala,Deido,4.0638,9.7152,verifie,openstreetmap,n923991906
+CM,Douala,Denver,4.0915,9.7323,verifie,openstreetmap,n1110299419
+CM,Douala,Kambo,4.0237,9.7941,verifie,openstreetmap,n923991892
+CM,Douala,Koto,4.1004,9.7556,verifie,openstreetmap,n732145852
+CM,Douala,Koumassi,4.0358,9.6933,verifie,openstreetmap,n923991872
+CM,Douala,Logbaba,4.0329,9.7603,verifie,openstreetmap,n732153825
+CM,Douala,Logbessou I,4.0845,9.7842,verifie,openstreetmap,n923991895
+CM,Douala,Logbessou II,4.0811,9.7970,verifie,openstreetmap,n923991905
+CM,Douala,Logpom,4.0769,9.7712,verifie,openstreetmap,n732147906
+CM,Douala,Mabanda,4.0706,9.6573,verifie,openstreetmap,n5764157778
+CM,Douala,Madagascar,4.0337,9.7360,verifie,openstreetmap,n923991901
+CM,Douala,Makepe,4.0638,9.7410,verifie,openstreetmap,n923991888
+CM,Douala,Malangue,4.0685,9.7614,verifie,openstreetmap,n923991885
+CM,Douala,Ndobo,4.1018,9.6360,verifie,openstreetmap,n732120179
+CM,Douala,Ndogbati,4.0495,9.7237,verifie,openstreetmap,n732119292
+CM,Douala,Ndogbong,4.0645,9.7521,verifie,openstreetmap,n923991899
+CM,Douala,Ndoghem,4.0516,9.7338,verifie,openstreetmap,n923991912
+CM,Douala,Ndogpassi III,4.0101,9.7567,verifie,openstreetmap,n1168413580
+CM,Douala,Ndogsimbi,4.0404,9.7312,verifie,openstreetmap,n923991865
+CM,Douala,Ndokoti,4.0434,9.7437,verifie,openstreetmap,n732123798
+CM,Douala,New Bell,4.0315,9.7058,verifie,openstreetmap,n732152105
+CM,Douala,New Deido,4.0595,9.7147,verifie,openstreetmap,n923991908
+CM,Douala,Ngangue,4.0208,9.7068,verifie,openstreetmap,n732123651
+CM,Douala,Ngwele,4.0911,9.6505,verifie,openstreetmap,n4476903211
+CM,Douala,Nkolmbong,4.0183,9.7955,verifie,openstreetmap,n923991879
+CM,Douala,Nkolminta,4.0372,9.7261,verifie,openstreetmap,n732134565
+CM,Douala,Nkololoun,4.0335,9.7195,verifie,openstreetmap,n923991894
+CM,Douala,Nkomba,4.0716,9.6734,verifie,openstreetmap,n732125745
+CM,Douala,Nyalla,4.0334,9.7744,verifie,openstreetmap,n923991904
+CM,Douala,Nylon,4.0282,9.7308,verifie,openstreetmap,n923991896
+CM,Douala,Oyak,4.0266,9.7398,verifie,openstreetmap,n957643660
+CM,Douala,Sodiko,4.0977,9.6624,verifie,openstreetmap,n732131868
+CM,Douala,Village,4.0118,9.7294,verifie,openstreetmap,n1315048700
+CM,Douala,Yassa,3.9913,9.8104,verifie,openstreetmap,n923991900
+CM,Douala,Youpwe,4.0105,9.6996,verifie,openstreetmap,n923991871
+CM,Dschang,Apouh,5.4130,10.0380,verifie,openstreetmap,n6383896560
+CM,Dschang,Foléké,5.4227,10.0849,verifie,openstreetmap,n2461016235
+CM,Dschang,Fotetsa,5.4342,9.9980,verifie,openstreetmap,n6383896563
+CM,Dschang,Keleng,5.4479,10.0769,verifie,openstreetmap,n4793350854
+CM,Dschang,Lefock,5.4388,10.0533,verifie,openstreetmap,n4453279572
+CM,Dschang,Mingmeto,5.4393,10.0569,verifie,openstreetmap,n4453244658
+CM,Dschang,Mingou,5.4453,10.0456,verifie,openstreetmap,n4453282831
+CM,Dschang,Ngui,5.4348,10.0553,verifie,openstreetmap,n4453244655
+CM,Dschang,Nteu,5.4767,10.0817,verifie,openstreetmap,n6383896553
+CM,Dschang,Siteu,5.4632,10.0465,verifie,openstreetmap,n4453267568
+CM,Dschang,Toutsang,5.4354,10.0681,verifie,openstreetmap,n6383896557
+CM,Dschang,Tsinbing,5.4558,10.0824,verifie,openstreetmap,n4793385260
+CM,Ebolowa,Ebolowa-Si,2.9100,11.1391,verifie,openstreetmap,n2460662921
+CM,Ebolowa,Elat,2.9093,11.1585,verifie,openstreetmap,n4450887881
+CM,Ebolowa,Mekalat,2.9130,11.1663,verifie,openstreetmap,n4450887882
+CM,Edéa,Ntoumba,3.7879,10.1435,verifie,openstreetmap,n6144851473
+CM,Foumban,Manga,5.7192,10.9027,verifie,openstreetmap,n3782449232
+CM,Foumban,Manka,5.7387,10.9121,verifie,openstreetmap,n3782443543
+CM,Foumban,Njinka,5.7367,10.8998,verifie,openstreetmap,n3782443544
+CM,Foumban,Njissé,5.7229,10.8904,verifie,openstreetmap,n3782415094
+CM,Garoua,Bockle,9.2931,13.4404,verifie,openstreetmap,n3037426318
+CM,Garoua,Kourmi,9.2374,13.4028,verifie,openstreetmap,n3037426849
+CM,Garoua,Lainde,9.3442,13.4296,verifie,openstreetmap,n6753127085
+CM,Garoua,Nassarao,9.3619,13.4408,verifie,openstreetmap,n3037427345
+CM,Garoua,Ouro Bobbo,9.3240,13.3243,verifie,openstreetmap,n3037427416
+CM,Garoua,Poumpoumré,9.3312,13.4090,verifie,openstreetmap,n5892756021
+CM,Kribi,Bwambé,2.8881,9.9032,verifie,openstreetmap,w1484131293
+CM,Kribi,Mokolo,2.9390,9.9149,verifie,openstreetmap,n4405932208
+CM,Kribi,Mpango,2.9301,9.9120,verifie,openstreetmap,n2460663112
+CM,Kribi,Ngoyé,2.9529,9.9104,verifie,openstreetmap,n4407429559
+CM,Kribi,Petit Paris,2.9475,9.9161,verifie,openstreetmap,n4407429558
+CM,Kribi,Zaïre,2.9436,9.9195,verifie,openstreetmap,n4407429557
+CM,Limbe,Bonadikombo,4.0566,9.2242,verifie,openstreetmap,n3037751268
+CM,Limbe,Bota Land,4.0107,9.1763,verifie,openstreetmap,n2456087144
+CM,Limbe,Livanda,4.0283,9.2130,verifie,openstreetmap,n8111999046
+CM,Limbe,Wovia,4.0088,9.1678,verifie,openstreetmap,n2456087293
+CM,Maroua,Djarengol,10.6321,14.3282,verifie,openstreetmap,n2933225703
+CM,Maroua,Domayo,10.5520,14.2484,verifie,openstreetmap,n7917188185
+CM,Maroua,Dougoiwo,10.5544,14.2458,verifie,openstreetmap,n7917135482
+CM,Maroua,Harde,10.5588,14.2593,verifie,openstreetmap,n7917188188
+CM,Maroua,Makabaye,10.5765,14.3012,verifie,openstreetmap,n2933226636
+CM,Maroua,Meskine,10.5550,14.2527,verifie,openstreetmap,n2933226680
+CM,Maroua,Ouro Tchede,10.5846,14.2826,verifie,openstreetmap,n7937985191
+CM,Maroua,Palar,10.6012,14.2875,verifie,openstreetmap,n7938142068
+CM,Maroua,Zokok Laddeo,10.5847,14.2623,verifie,openstreetmap,n4119251651
+CM,Ngaoundéré,Baladji,7.3291,13.5825,verifie,openstreetmap,w659954364
+CM,Ngaoundéré,Bamyanga,7.2768,13.5736,verifie,openstreetmap,n9370825650
+CM,Ngaoundéré,Béka Hosséré,7.3068,13.5586,verifie,openstreetmap,w659954221
+CM,Ngaoundéré,Bini,7.4126,13.5510,verifie,openstreetmap,n3393712454
+CM,Ngaoundéré,Camp norvégien,7.2995,13.5962,verifie,openstreetmap,w659954253
+CM,Ngaoundéré,Centre administratif,7.3159,13.5793,verifie,openstreetmap,w659954499
+CM,Ngaoundéré,Centre commercial,7.3198,13.5767,verifie,openstreetmap,w659954470
+CM,Ngaoundéré,Dang,7.4288,13.5575,verifie,openstreetmap,n3393712455
+CM,Ngaoundéré,Haoussa,7.3219,13.5940,verifie,openstreetmap,w659954468
+CM,Ngaoundéré,Haut Plateau,7.2990,13.5827,verifie,openstreetmap,w659954588
+CM,Ngaoundéré,Joli Soir,7.3259,13.5883,verifie,openstreetmap,w659954371
+CM,Ngaoundéré,Lamidat,7.3212,13.5889,verifie,openstreetmap,w659954469
+CM,Ngaoundéré,Madagascar,7.3349,13.5859,verifie,openstreetmap,w659954351
+CM,Ngaoundéré,Maloumri,7.3232,13.5879,verifie,openstreetmap,w659954378
+CM,Ngaoundéré,Mbideng,7.3079,13.5875,verifie,openstreetmap,w659954317
+CM,Ngaoundéré,Ndelbé,7.3113,13.5973,verifie,openstreetmap,w659954545
+CM,Ngaoundéré,Onaref,7.3228,13.5671,verifie,openstreetmap,w659954218
+CM,Ngaoundéré,Petit Séminaire,7.2938,13.5930,verifie,openstreetmap,w659954591
+CM,Ngaoundéré,Sabongari Gare,7.3321,13.5902,verifie,openstreetmap,w659954366
+CM,Ngaoundéré,Troua Mala,7.3226,13.5834,verifie,openstreetmap,w659954466
+CM,Yaoundé,Ahala,3.8037,11.5010,verifie,openstreetmap,r3092477
+CM,Yaoundé,Awae,3.8360,11.5506,verifie,openstreetmap,r3093622
+CM,Yaoundé,Bastos,3.8940,11.5109,verifie,openstreetmap,r3096136
+CM,Yaoundé,Biteng,3.8497,11.5600,verifie,openstreetmap,r3093727
+CM,Yaoundé,Biyem-Assi,3.8405,11.4865,verifie,openstreetmap,r3092212
+CM,Yaoundé,Briqueterie,3.8750,11.5083,verifie,openstreetmap,r2758168
+CM,Yaoundé,Carrière,3.8863,11.4910,verifie,openstreetmap,r2759515
+CM,Yaoundé,Centre administratif,3.8560,11.5124,verifie,openstreetmap,r3093834
+CM,Yaoundé,Centre commercial,3.8714,11.5207,verifie,openstreetmap,r3095523
+CM,Yaoundé,Cité Verte,3.8745,11.4890,verifie,openstreetmap,r2749617
+CM,Yaoundé,École de Police,3.8776,11.5125,verifie,openstreetmap,r3096222
+CM,Yaoundé,Éfoulan,3.8344,11.5064,verifie,openstreetmap,r3092500
+CM,Yaoundé,Ékoumdoum,3.8250,11.5395,verifie,openstreetmap,r3093598
+CM,Yaoundé,Ékounou,3.8416,11.5341,verifie,openstreetmap,r3093696
+CM,Yaoundé,Élig-Dzoa,3.8899,11.5298,verifie,openstreetmap,r3095870
+CM,Yaoundé,Élig-Éssono,3.8776,11.5230,verifie,openstreetmap,r3095543
+CM,Yaoundé,Émana,3.9328,11.5223,verifie,openstreetmap,r3096029
+CM,Yaoundé,Essos,3.8759,11.5435,verifie,openstreetmap,r3094047
+CM,Yaoundé,Étam-Bafia,3.8518,11.5255,verifie,openstreetmap,r3093770
+CM,Yaoundé,Ététak,3.8772,11.4824,verifie,openstreetmap,r2958524
+CM,Yaoundé,Étoa-Méki,3.8815,11.5279,verifie,openstreetmap,r3095550
+CM,Yaoundé,Étoudi,3.9150,11.5253,verifie,openstreetmap,r3095982
+CM,Yaoundé,Étoug-Ébé,3.8521,11.4759,verifie,openstreetmap,r3091709
+CM,Yaoundé,Fébé,3.9243,11.4877,verifie,openstreetmap,r3096968
+CM,Yaoundé,Grand-Messa,3.8708,11.5105,verifie,openstreetmap,r2758161
+CM,Yaoundé,Kondengui,3.8546,11.5441,verifie,openstreetmap,r3093748
+CM,Yaoundé,Madagascar,3.8795,11.4979,verifie,openstreetmap,r2758121
+CM,Yaoundé,Mbankolo,3.9021,11.4867,verifie,openstreetmap,r2759994
+CM,Yaoundé,Melen,3.8646,11.4964,verifie,openstreetmap,r3091627
+CM,Yaoundé,Mendong,3.8346,11.4727,verifie,openstreetmap,r3092257
+CM,Yaoundé,Messa Angono,3.8883,11.4845,verifie,openstreetmap,r2760249
+CM,Yaoundé,Messame-Ndongo,3.7929,11.5110,verifie,openstreetmap,r3093537
+CM,Yaoundé,Mfandena,3.8924,11.5380,verifie,openstreetmap,r3095229
+CM,Yaoundé,Mimboman,3.8630,11.5592,verifie,openstreetmap,r3093762
+CM,Yaoundé,Mokolo,3.8756,11.4984,verifie,openstreetmap,r2758122
+CM,Yaoundé,Mvan,3.8226,11.5163,verifie,openstreetmap,r3092564
+CM,Yaoundé,Mvog-Ada,3.8635,11.5284,verifie,openstreetmap,r3093835
+CM,Yaoundé,Mvog-Betsi,3.8628,11.4783,verifie,openstreetmap,r3091994
+CM,Yaoundé,Mvog-Mbi,3.8514,11.5203,verifie,openstreetmap,r3093787
+CM,Yaoundé,Mvolye,3.8439,11.5044,verifie,openstreetmap,r3092158
+CM,Yaoundé,Ngoa-Ékélé,3.8558,11.4992,verifie,openstreetmap,r3092133
+CM,Yaoundé,Ngousso,3.9026,11.5491,verifie,openstreetmap,r3095397
+CM,Yaoundé,Nkolbisson,3.8751,11.4493,verifie,openstreetmap,r3092096
+CM,Yaoundé,Nkolmesseng,3.8869,11.5633,verifie,openstreetmap,r3094330
+CM,Yaoundé,Nkol-Ndongo,3.8590,11.5327,verifie,openstreetmap,r3093788
+CM,Yaoundé,Nkom-Kana,3.8873,11.4944,verifie,openstreetmap,r2759847
+CM,Yaoundé,Nkomo,3.8399,11.5612,verifie,openstreetmap,r3093639
+CM,Yaoundé,Nlongkak,3.8870,11.5190,verifie,openstreetmap,r3095854
+CM,Yaoundé,Nsam,3.8290,11.5090,verifie,openstreetmap,r3092535
+CM,Yaoundé,Nsimeyong,3.8212,11.4874,verifie,openstreetmap,r3092327
+CM,Yaoundé,Obili,3.8540,11.4885,verifie,openstreetmap,r3091813
+CM,Yaoundé,Obobogo,3.8206,11.4997,verifie,openstreetmap,r3092510
+CM,Yaoundé,Odza,3.7986,11.5291,verifie,openstreetmap,r3093586
+CM,Yaoundé,Oliga,3.8900,11.4961,verifie,openstreetmap,r2759849
+CM,Yaoundé,Oyom-Abang,3.8759,11.4730,verifie,openstreetmap,r2958528
+CM,Yaoundé,Quartier Fouda,3.8744,11.5302,verifie,openstreetmap,r3095230
+CM,Yaoundé,Simbock,3.8210,11.4732,verifie,openstreetmap,r3092291
+CM,Yaoundé,Tsinga,3.8874,11.4993,verifie,openstreetmap,r2758190

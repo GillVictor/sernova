@@ -120,7 +120,7 @@ public sealed class CreateOrderValidator : AbstractValidator<CreateOrderRequest>
 [Route(Policies.ApiBase + "/offers")]
 public sealed class CreateOrderEndpoint(
     IMatchingDb db, TimeProvider clock, ICurrentUser current, IOrderableOffers offers, IUserDirectory users, ILocationDirectory locations,
-    IPlatformParameters parameters, OrderMachine machine, OrderViewer viewer, IPrestationDirectory prestations) : ControllerBase
+    IPlatformParameters parameters, OrderMachine machine, OrderViewer viewer, IPrestationDirectory prestations, IProviderDirectory providers) : ControllerBase
 {
     public const string Sequence = "matching.order_number";
 
@@ -150,8 +150,14 @@ public sealed class CreateOrderEndpoint(
             : request.HandoverMode is HandoverMode.LivraisonVendeur or HandoverMode.LivraisonPlateforme;
         if (needsAddress && (string.IsNullOrWhiteSpace(request.Address) || request.LocationId is null))
             throw new DomainException("ADDRESS_REQUIRED");
-        if (request.LocationId is { } locationId && await locations.FindAsync(locationId, cancellationToken) is null)
-            throw DomainException.Invalid("locationId");
+        if (request.LocationId is { } locationId)
+        {
+            var place = await locations.FindAsync(locationId, cancellationToken) ?? throw DomainException.Invalid("locationId");
+            // No order crosses a border (D58, D92): neither the work nor the payment could follow.
+            var seller = (await providers.CardsAsync([offer.ProviderId], cancellationToken)).GetValueOrDefault(offer.ProviderId);
+            if (seller?.Point is { } home && home.CountryCode != place.CountryCode)
+                throw DomainException.Invalid("locationId", FieldCodes.NotAllowed);
+        }
 
         // D62: the planned mode defaults to the client's preferred one; it is shown to the provider before accepting.
         var paymentMode = request.PlannedPaymentMode

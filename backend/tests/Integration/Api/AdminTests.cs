@@ -21,9 +21,9 @@ public sealed class AdminTests(PostgresFixture postgres) : IClassFixture<Postgre
     {
         var cities = await (await _api.CreateClient().GetAsync("/api/v1/locations?countryCode=CG")).ReadAsync<List<JsonElement>>();
 
-        Assert.Equal(9, cities!.Count); // Kintélé waits for its coordinates
+        Assert.Equal(17, cities!.Count);
         var names = cities.Select(c => c.GetProperty("city").GetString()!).ToList();
-        Assert.Equal(names.Order(StringComparer.Ordinal), names);
+        Assert.Equal(names.OrderBy(ServNova.Modules.Accounts.Domain.CityKey.Of, StringComparer.Ordinal), names);
         Assert.All(cities, c => Assert.False(c.TryGetProperty("latitude", out _)));
     }
 
@@ -59,18 +59,18 @@ public sealed class AdminTests(PostgresFixture postgres) : IClassFixture<Postgre
         await _api.GrantAsync(admin, "locations.manage");
         var client = _api.Authorized(admin);
 
-        var created = await client.PostAsJsonAsync("/api/v1/admin/locations", new { countryCode = "CG", city = "Brazzaville", district = "Poto-Poto", latitude = -4.26m, longitude = 15.28m });
+        var created = await client.PostAsJsonAsync("/api/v1/admin/locations", new { countryCode = "CG", city = "Brazzaville", district = "Mikalou", latitude = -4.26m, longitude = 15.28m });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        Assert.Equal("Poto-Poto", (await created.ReadAsync<JsonElement>()).GetProperty("district").GetString());
+        Assert.Equal("Mikalou", (await created.ReadAsync<JsonElement>()).GetProperty("district").GetString());
 
-        var duplicate = await client.PostAsJsonAsync("/api/v1/admin/locations", new { countryCode = "cg", city = "brazzaville", district = "poto poto", latitude = -4.26m, longitude = 15.28m });
+        var duplicate = await client.PostAsJsonAsync("/api/v1/admin/locations", new { countryCode = "cg", city = "brazzaville", district = "mikàlou", latitude = -4.26m, longitude = 15.28m });
         await ProblemAssert.IsAsync(duplicate, HttpStatusCode.Conflict, "DUPLICATE_LOCATION");
 
         await ProblemAssert.HasFieldErrorAsync(
             await client.PostAsJsonAsync("/api/v1/admin/locations", new { countryCode = "CG", city = "Nulle part", latitude = 91m, longitude = 0m }), "latitude", "OUT_OF_RANGE");
 
-        var found = await (await _api.CreateClient().GetAsync("/api/v1/locations?q=poto")).ReadAsync<List<JsonElement>>();
-        Assert.Contains(found!, l => l.GetProperty("district").GetString() == "Poto-Poto");
+        var found = await (await _api.CreateClient().GetAsync("/api/v1/locations?q=mikal")).ReadAsync<List<JsonElement>>();
+        Assert.Contains(found!, l => l.GetProperty("district").GetString() == "Mikalou");
     }
 
     [Fact]
@@ -171,18 +171,27 @@ public sealed class AdminTests(PostgresFixture postgres) : IClassFixture<Postgre
             await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().SeedAsync(allowUnverifiedCoordinates: true);
 
         await using var db = _api.NewContext();
-        Assert.Equal(1, await db.Countries.CountAsync());
-        Assert.Equal(9, await db.Locations.CountAsync(l => l.District == null));
+        Assert.Equal(2, await db.Countries.CountAsync());
+        Assert.Equal(37, await db.Locations.CountAsync(l => l.District == null));
+        Assert.Equal(277, await db.Locations.CountAsync(l => l.District != null));
         Assert.Equal(11, await db.Permissions.CountAsync());
         Assert.Equal(19, await db.Parameters.CountAsync());
     }
 
+    /// <summary>D92: every locality now has a verified source, so production loads the same files.</summary>
     [Fact]
-    public async Task Outside_development_unverified_coordinates_are_refused()
+    public async Task Outside_development_the_verified_localities_are_loaded()
     {
         await using var scope = _api.Services.CreateAsyncScope();
-        var seeder = scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => seeder.SeedAsync(allowUnverifiedCoordinates: false));
+        await scope.ServiceProvider.GetRequiredService<ReferenceDataSeeder>().SeedAsync(allowUnverifiedCoordinates: false);
+    }
+
+    [Fact]
+    public void Outside_development_unverified_coordinates_are_refused()
+    {
+        Assert.Throws<InvalidOperationException>(() => ReferenceDataSeeder.EnsureVerified("Kinkala", "a verifier", allowUnverified: false));
+        ReferenceDataSeeder.EnsureVerified("Kinkala", "a verifier", allowUnverified: true);
+        ReferenceDataSeeder.EnsureVerified("Kinkala", "verifie", allowUnverified: false);
     }
 }

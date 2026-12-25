@@ -14,13 +14,16 @@ import 'payment_widgets.dart';
 /// (mockup D20); the beneficiary confirms or says nothing arrived (D21), then
 /// sees the commission of the operation (D23).
 class PaymentPage extends StatefulWidget {
-  const PaymentPage({super.key, required this.payments, required this.payment, required this.title, this.onOpenCommissions});
+  const PaymentPage({super.key, required this.payments, required this.payment, required this.title, this.countryCode = 'CG', this.onOpenCommissions});
 
   final PaymentRepository payments;
   final Payment payment;
 
   /// Title of the prestation, frozen at the agreement.
   final String title;
+
+  /// Gives the Mobile Money operators proposed (D92).
+  final String countryCode;
 
   /// Opens "Mes commissions" (provider); null hides the button.
   final VoidCallback? onOpenCommissions;
@@ -228,7 +231,7 @@ class _PaymentPageState extends State<PaymentPage> {
       option((mode: PayMode.cash, operator: null), Strings.t('payments.cash'), key: const Key('pay-cash')),
       // A courier's number is never shown (D78): without a number known to the
       // app, the delivery fee is paid in cash at the handover.
-      for (final op in MobileOperator.values)
+      for (final op in {...MobileOperator.of(widget.countryCode), if (account != null) account.operator})
         if (p.nature != PaymentNature.deliveryFee || account?.operator == op)
           option((mode: PayMode.mobileMoney, operator: op), modeLabel(PayMode.mobileMoney, op), subtitle: numberFor(op), key: Key('pay-${op.name}')),
     ]);

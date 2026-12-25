@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ServNova.Modules.Accounts.Domain;
 using ServNova.Persistence.Conventions;
@@ -19,6 +20,12 @@ public sealed class CountryConfiguration : IEntityTypeConfiguration<Country>
         builder.Property(e => e.Name).IsRequired().HasMaxLength(80);
         builder.Property(e => e.Currency).IsRequired().HasMaxLength(3).IsFixedLength();
         builder.Property(e => e.PhonePrefix).IsRequired().HasMaxLength(5);
+        // "MTN,Orange": a short list read with its country, never searched.
+        builder.Property(e => e.MobileOperators).IsRequired().HasMaxLength(60)
+            .HasConversion(
+                v => string.Join(',', v),
+                v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(Enum.Parse<MobileMoneyOperator>).ToList(),
+                new ValueComparer<IReadOnlyList<MobileMoneyOperator>>((a, b) => a!.SequenceEqual(b!), v => v.Aggregate(0, (h, o) => HashCode.Combine(h, o)), v => v.ToList()));
         builder.Property(e => e.Active).HasDefaultValue(true);
     }
 }

@@ -36,11 +36,15 @@ class ShellContext {
     required this.deps,
     required this.countryCode,
     required this.goToTab,
+    required this.place,
     this.reloadAccount,
   });
 
   final AppDependencies deps;
   final String countryCode;
+
+  /// The place chosen in the search, kept for the map, an order or a request.
+  final ValueNotifier<LocationSuggestion?> place;
 
   /// Selects another tab of the current role by its [NavDestination.id].
   final void Function(String id) goToTab;
@@ -97,6 +101,7 @@ void _openOffer(BuildContext context, ShellContext shell, String offerId) => Nav
               orders: shell.deps.orders,
               catalog: shell.deps.catalog,
               countryCode: shell.countryCode,
+              initialLocation: shell.place.value,
             ),
           ));
           if (order == null) return;
@@ -127,6 +132,7 @@ Future<void> _openOrder(BuildContext context, ShellContext shell, String orderId
 Widget _prestationPage(BuildContext context, ShellContext shell, String id) => PrestationPage(
       orders: shell.deps.orders,
       prestationId: id,
+      countryCode: shell.countryCode,
       files: shell.deps.files,
       payments: shell.deps.payments,
       closure: shell.deps.closure,
@@ -172,7 +178,7 @@ Future<void> _openPrestationFrom(BuildContext pageContext, ShellContext shell, S
 Future<void> _openCommissions(BuildContext context, ShellContext shell) {
   final repo = shell.deps.payments;
   if (repo == null) return Future.value();
-  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CommissionsPage(payments: repo)));
+  return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CommissionsPage(payments: repo, countryCode: shell.countryCode)));
 }
 
 Future<void> _openRow(BuildContext context, ShellContext shell, OrderSummary row) => row.kind == RowKind.order
@@ -193,6 +199,7 @@ Future<void> _openDelivery(BuildContext context, ShellContext shell, Delivery d)
         deliveries: shell.deps.deliveries!,
         delivery: d,
         sharing: shell.deps.sharing,
+        countryCode: shell.countryCode,
         payments: shell.deps.payments,
         onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       ),
@@ -220,10 +227,13 @@ final List<NavDestination> _client = [
       repository: shell.deps.catalog,
       countryCode: shell.countryCode,
       onOpenOffer: (item) => _openOffer(context, shell, item.offer.id),
-      onOpenMap: (category) => Navigator.of(context).push(MaterialPageRoute<void>(
+      onLocationChanged: (place) => shell.place.value = place,
+      onOpenMap: (category, place) => Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => ProviderMapPage(
           repository: shell.deps.catalog,
           category: category,
+          place: place,
+          countryCode: shell.countryCode,
           onOpenProvider: (provider) => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) => PublicProviderPage(
               repository: shell.deps.catalog,
@@ -249,6 +259,7 @@ final List<NavDestination> _client = [
               catalog: shell.deps.catalog,
               countryCode: shell.countryCode,
               currency: defaultCurrencyFor(shell.countryCode),
+              place: shell.place,
               onOpenPrestation: (pageContext, id) => _openPrestationFrom(pageContext, shell, id),
             );
     },

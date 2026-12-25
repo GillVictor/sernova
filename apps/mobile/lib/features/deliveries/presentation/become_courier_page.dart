@@ -40,7 +40,12 @@ class _BecomeCourierPageState extends State<BecomeCourierPage> {
   }
 
   int? get _radiusValue => int.tryParse(_radius.text.trim());
-  String? get _locationIssue => _location == null ? Strings.t('deliveries.become.locationRequired') : null;
+  String? get _locationIssue {
+    final place = _location;
+    if (place == null) return Strings.t('deliveries.become.locationRequired');
+    return _coverage == CoverageMode.neighborhood && place.district == null ? Strings.t('provider.become.validation.districtRequired') : null;
+  }
+
   String? get _radiusIssue {
     if (_coverage != CoverageMode.radius) return null;
     final r = _radiusValue;
@@ -53,13 +58,15 @@ class _BecomeCourierPageState extends State<BecomeCourierPage> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => LocationPickerSheet(
+        catalog: widget.catalog,
+        countryCode: widget.countryCode,
         title: Strings.t('deliveries.become.location'),
         help: Strings.t('deliveries.become.locationHelp'),
         searchHelp: Strings.t('provider.profile.fields.location.searchHelp'),
         placeholder: Strings.t('provider.profile.fields.location.placeholder'),
         emptyLabel: Strings.t('provider.profile.fields.location.empty'),
         selectedId: _location?.id,
-        search: (q) => widget.catalog.searchLocations(countryCode: widget.countryCode, q: q),
+        quarterRequired: _coverage == CoverageMode.neighborhood,
       ),
     );
     final picked = r?.value;
@@ -112,6 +119,7 @@ class _BecomeCourierPageState extends State<BecomeCourierPage> {
                   child: InputDecorator(
                     decoration: InputDecoration(
                       errorText: _submitted ? _locationIssue : null,
+                      errorMaxLines: 2,
                       suffixIcon: const Icon(Icons.arrow_drop_down),
                     ),
                     child: Text(_location?.label ?? Strings.t('provider.become.fields.location.placeholder'),

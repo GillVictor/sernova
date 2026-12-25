@@ -109,8 +109,8 @@ class ProviderProfile {
   /// Services offered (categories), 1 to 3 once the profile is complete (EP-016).
   final List<CategoryRef> services;
 
-  /// Where clients pay by Mobile Money (D53): `MTN` or `Airtel`, and the number
-  /// (+242...). Shown to a client only while they owe a payment.
+  /// Where clients pay by Mobile Money (D53): one of the operators of the
+  /// country, and the number (+242..., +237...). Shown to a client only while they owe a payment.
   final String? mobileMoneyOperator;
   final String? mobileMoneyNumber;
 
@@ -256,6 +256,11 @@ Map<String, String> validateProfileDraft(ProfileDraft d) {
     } else if (!isHttpUrl(v)) {
       errors[field] = 'url';
     }
+  }
+  // A quarter coverage starts from a quarter (D92).
+  final place = d.workLocation;
+  if (d.coverageMode == CoverageMode.neighborhood && place != null && place.district == null) {
+    errors['workLocation'] = 'districtRequired';
   }
   if (d.coverageMode == CoverageMode.radius) {
     final r = int.tryParse(d.radiusKm.trim());

@@ -56,6 +56,10 @@ class StubCatalogRepository implements CatalogRepository {
   List<CategoryNode> categories;
   List<LocationSuggestion> locations;
   Object? categoriesError;
+
+  /// EP-023 with a city: its quarters, by city id.
+  Map<String, List<LocationSuggestion>> quarters = {};
+  final List<({String countryCode, String? cityId, String? q})> locationCalls = [];
   Map<String, List<AttributeDefinition>> attributes = {};
   Object? attributesError;
   final List<String> attributeCalls = [];
@@ -123,10 +127,13 @@ class StubCatalogRepository implements CatalogRepository {
   @override
   Future<List<LocationSuggestion>> searchLocations({
     required String countryCode,
+    String? cityId,
     String? q,
-    int limit = 10,
-  }) async =>
-      locations;
+    int limit = 20,
+  }) async {
+    locationCalls.add((countryCode: countryCode, cityId: cityId, q: q));
+    return cityId == null ? locations : quarters[cityId] ?? const [];
+  }
 }
 
 OfferDetail makeDetail({

@@ -47,6 +47,7 @@ public sealed class ActivateProviderEndpoint(
             throw new DomainException("PROVIDER_ALREADY_ACTIVE");
         if (!await db.Locations.AnyAsync(l => l.Id == request.WorkLocationId, cancellationToken))
             throw new DomainException("LOCATION_REQUIRED", [new FieldError("workLocationId", FieldCodes.Invalid)]);
+        await QuarterRule.CheckAsync(db, request.CoverageMode!.Value, request.WorkLocationId, "workLocationId", cancellationToken);
 
         var profile = new ProviderProfile(clock, userId, request.BusinessName.Trim(), request.WorkLocationId!.Value, request.CoverageMode!.Value, request.RadiusKm);
         db.ProviderProfiles.Add(profile);
@@ -114,7 +115,8 @@ public sealed class UpdateProviderValidator : AbstractValidator<UpdateProviderRe
 [Authorize]
 [Route(Policies.ApiBase + "/providers/me")]
 public sealed class UpdateMyProviderEndpoint(
-    IAccountsDb db, TimeProvider clock, ICurrentUser current, IProviderServices services, IActionLog actionLog, IReviewDirectory reviews) : ControllerBase
+    IAccountsDb db, TimeProvider clock, ICurrentUser current, IProviderServices services, IActionLog actionLog, IReviewDirectory reviews,
+    IMobileOperators operators) : ControllerBase
 {
     [HttpPatch]
     public async Task<ProviderProfileView> Patch(UpdateProviderRequest request, CancellationToken cancellationToken)
@@ -133,10 +135,18 @@ public sealed class UpdateMyProviderEndpoint(
             request.ActiveLocation.IsSet ? SharedKernel.Patch.Of(request.ActiveLocation.Value!.Value) : default,
             request.CoverageMode.IsSet ? SharedKernel.Patch.Of(request.CoverageMode.Value!.Value) : default,
             request.RadiusKm, Trimmed(request.WorkLandmark));
+        if (request.CoverageMode.IsSet || request.WorkLocationId.IsSet || request.HomeLocationId.IsSet || request.ActiveLocation.IsSet)
+            await QuarterRule.CheckAsync(db, profile.CoverageMode, profile.ActiveLocationId,
+                profile.ActiveLocation == ActiveLocation.Travail ? "workLocationId" : "homeLocationId", cancellationToken);
         if (request.MobileMoneyOperator.IsSet || request.MobileMoneyNumber.IsSet)
+        {
             profile.SetMobileMoney(clock,
                 request.MobileMoneyOperator.IsSet ? request.MobileMoneyOperator.Value : profile.MobileMoneyOperator,
                 request.MobileMoneyNumber.IsSet ? request.MobileMoneyNumber.Value?.Trim() : profile.MobileMoneyNumber);
+            if (profile is { MobileMoneyOperator: { } op, MobileMoneyNumber: { } number })
+                await operators.EnsureAsync(op, number, "mobileMoneyOperator", "mobileMoneyNumber", cancellationToken);
+        }
+
         actionLog.Record(new ActionRecord(current.Id, "providers.update", "provider", current.Id.ToString()));
         await db.SaveChangesAsync(cancellationToken);
         return await ProviderViews.OwnerViewAsync(db, services, reviews, profile, cancellationToken);
@@ -144,6 +154,17 @@ public sealed class UpdateMyProviderEndpoint(
 
     private static Patch<string?> Trimmed(Patch<string?> value) =>
         value.IsSet ? SharedKernel.Patch.Of<string?>(string.IsNullOrWhiteSpace(value.Value) ? null : value.Value.Trim()) : default;
+}
+
+/// <summary>The coverage « Quartier » needs a base that names its quarter (D28, D92): 422 DISTRICT_REQUIRED otherwise.</summary>
+public static class QuarterRule
+{
+    public static async Task CheckAsync(IAccountsDb db, CoverageMode mode, Guid? locationId, string field, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        if (mode == CoverageMode.Quartier && locationId is { } id && await db.Locations.AnyAsync(l => l.Id == id && l.District == null, cancellationToken))
+            throw new DomainException("DISTRICT_REQUIRED", [new FieldError(field, FieldCodes.Invalid)]);
+    }
 }
 
 /// <summary>Public provider profile (EP-019): district level at most, never the home, never a contact.</summary>
@@ -289,6 +310,7 @@ public sealed class ActivateCourierEndpoint(IAccountsDb db, TimeProvider clock, 
             throw new DomainException("COURIER_ALREADY_ACTIVE");
         var location = (await ProviderViews.LocationsAsync(db, [request.LocationId!.Value], cancellationToken)).GetValueOrDefault(request.LocationId.Value)
             ?? throw new DomainException("LOCATION_REQUIRED", [new FieldError("locationId", FieldCodes.Invalid)]);
+        await QuarterRule.CheckAsync(db, request.CoverageMode!.Value, location.Id, "locationId", cancellationToken);
         var profile = new CourierProfile(clock, userId, location.Id, request.CoverageMode!.Value, request.RadiusKm);
         db.CourierProfiles.Add(profile);
         actionLog.Record(new ActionRecord(userId, "couriers.activate", "courier", userId.ToString()));

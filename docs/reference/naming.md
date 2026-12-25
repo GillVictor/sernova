@@ -61,6 +61,7 @@ Pays → `accounts.countries` :
 | nom | `name` | `varchar(80)` |
 | devise | `currency` | `char(3)`, ISO 4217 |
 | indicatifTelephone | `phone_prefix` | `varchar(5)`, par exemple `+242` |
+| operateursMobileMoney | `mobile_operators` | `varchar`, opérateurs séparés par des virgules, par exemple `MTN,Orange` (D92) |
 | actif | `active` | `boolean`, défaut vrai |
 
 Localite → `accounts.locations` :

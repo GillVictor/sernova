@@ -21,7 +21,15 @@ import 'sharing_card.dart';
 /// (EP-101), say it arrived (EP-102), then type the client's code (EP-103).
 /// Once confirmed, the fee owed by the client shows as a payment (EP-055).
 class DeliveryDetailPage extends StatefulWidget {
-  const DeliveryDetailPage({super.key, required this.deliveries, required this.delivery, this.payments, this.sharing, this.onOpenCommissions});
+  const DeliveryDetailPage({
+    super.key,
+    required this.deliveries,
+    required this.delivery,
+    this.payments,
+    this.sharing,
+    this.countryCode = 'CG',
+    this.onOpenCommissions,
+  });
 
   final DeliveryRepository deliveries;
   final Delivery delivery;
@@ -29,6 +37,9 @@ class DeliveryDetailPage extends StatefulWidget {
 
   /// Live position (D90); null hides the sharing.
   final PositionSharing? sharing;
+
+  /// Country of the account: Mobile Money operators of the payments.
+  final String countryCode;
   final VoidCallback? onOpenCommissions;
 
   @override
@@ -99,7 +110,8 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
     final repo = widget.payments;
     if (repo == null) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => PaymentPage(payments: repo, payment: p, title: _d.title, onOpenCommissions: widget.onOpenCommissions),
+      builder: (_) =>
+          PaymentPage(payments: repo, payment: p, title: _d.title, countryCode: widget.countryCode, onOpenCommissions: widget.onOpenCommissions),
     ));
     await _loadPayments();
   }

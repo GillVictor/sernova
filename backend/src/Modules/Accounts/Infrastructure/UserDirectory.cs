@@ -11,7 +11,8 @@ public sealed class UserDirectory(IAccountsDb db) : IUserDirectory
         if (userIds.Count == 0)
             return new Dictionary<Guid, UserCard>();
         return await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id))
-            .Select(u => new UserCard(u.Id, u.DisplayName, u.Language, u.PreferredPaymentMode))
+            .Select(u => new UserCard(u.Id, u.DisplayName, u.Language, u.PreferredPaymentMode,
+                db.Countries.Where(c => c.Id == u.CountryId).Select(c => c.Code).FirstOrDefault()))
             .ToDictionaryAsync(u => u.Id, cancellationToken);
     }
 

@@ -21,6 +21,7 @@ class SignupController extends ChangeNotifier {
   final SessionController _session;
 
   /// ISO 3166-1 alpha-2, sent with the registration (country of residence).
+  /// The one proposed first; the page lets the user choose (D92).
   final String countryCode;
 
   /// ISO 639-1, the interface language (the app only has French for now).
@@ -43,6 +44,7 @@ class SignupController extends ChangeNotifier {
     required String password,
     required String displayName,
     String? email,
+    String? countryCode,
   }) =>
       _run(() async {
         final mail = email?.trim() ?? '';
@@ -51,7 +53,7 @@ class SignupController extends ChangeNotifier {
           password: password,
           displayName: displayName.trim(),
           language: language,
-          countryCode: countryCode,
+          countryCode: countryCode ?? this.countryCode,
           email: mail.isEmpty ? null : mail,
         );
         return true;

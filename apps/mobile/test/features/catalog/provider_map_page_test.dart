@@ -76,7 +76,7 @@ void main() {
     final repo = StubCatalogRepository();
     await pumpMap(tester, repo);
     expect(find.text('Aucun prestataire dans cette zone. Déplacez ou dézoomez la carte.'), findsOneWidget);
-    expect(find.text('Chaque prestataire est placé sur son quartier, jamais à son adresse.'), findsOneWidget);
+    expect(find.textContaining('Jamais à son adresse.'), findsOneWidget);
 
     repo.pinsError = const ApiException(status: 500, code: 'UNKNOWN');
     await pumpMap(tester, repo);

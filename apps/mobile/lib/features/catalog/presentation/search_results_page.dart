@@ -24,6 +24,7 @@ class SearchResultsPage extends StatefulWidget {
     this.onOpenOffer,
     this.onPublishNeed,
     this.onOpenMap,
+    this.onLocationChanged,
   });
 
   final CatalogRepository repository;
@@ -37,8 +38,12 @@ class SearchResultsPage extends StatefulWidget {
   /// "Publier un besoin" (voie B) shown on the empty state.
   final VoidCallback? onPublishNeed;
 
-  /// Map (EP-036), with the category chosen in the search. The "Voir la carte" button is hidden while this is null.
-  final void Function(CategoryNode? category)? onOpenMap;
+  /// The place chosen in the search (null: the whole country), so that the next
+  /// forms start from it.
+  final ValueChanged<LocationSuggestion?>? onLocationChanged;
+
+  /// Map (EP-036), with the category and the place chosen in the search. The "Voir la carte" button is hidden while this is null.
+  final void Function(CategoryNode? category, LocationSuggestion? place)? onOpenMap;
 
   @override
   State<SearchResultsPage> createState() => _SearchResultsPageState();
@@ -49,6 +54,7 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     repository: widget.repository,
     debounce: widget.debounce,
     initialQuery: widget.initialQuery,
+    countryCode: widget.countryCode,
   );
   final _scroll = ScrollController();
 
@@ -57,6 +63,12 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
     super.initState();
     _scroll.addListener(_maybeLoadMore);
     _controller.refresh();
+  }
+
+  @override
+  void didUpdateWidget(SearchResultsPage old) {
+    super.didUpdateWidget(old);
+    if (old.countryCode != widget.countryCode) _controller.setCountry(widget.countryCode);
   }
 
   @override
@@ -88,6 +100,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => LocationPickerSheet(
+        catalog: widget.repository,
+        countryCode: widget.countryCode,
         title: Strings.t('search.fields.location.sheetTitle'),
         help: Strings.t('search.fields.location.help'),
         searchHelp: Strings.t('search.fields.location.searchHelp'),
@@ -95,10 +109,11 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
         emptyLabel: Strings.t('search.fields.location.empty'),
         allLabel: Strings.t('search.fields.location.all'),
         selectedId: _controller.location?.id,
-        search: (q) => _controller.searchLocations(widget.countryCode, q),
       ),
     );
-    if (r != null) _controller.setLocation(r.value);
+    if (r == null) return;
+    _controller.setLocation(r.value);
+    widget.onLocationChanged?.call(r.value);
   }
 
   Future<void> _pickSort() async {
@@ -119,7 +134,8 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       floatingActionButton: widget.onOpenMap == null
           ? null
           : FloatingActionButton.extended(
-              onPressed: () => widget.onOpenMap!(_controller.category),
+              heroTag: 'search-map', // the requests tab has its own button in the same stack
+              onPressed: () => widget.onOpenMap!(_controller.category, _controller.location),
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               icon: const Icon(Icons.public),

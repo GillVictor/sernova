@@ -80,13 +80,27 @@ public static class Coverage
     public static double DistanceKm(double lat1, double lng1, double lat2, double lng2) => CoverageRule.DistanceKm(lat1, lng1, lat2, lng2);
 
     /// <summary>
-    /// True when the provider works at the client's place. A remote offer (ADistance) is reachable from anywhere;
+    /// True when the provider works at the client's place. A remote offer (ADistance) is reachable from the whole country (D58);
     /// otherwise the shared rule of <see cref="CoverageRule"/> applies (D70).
     /// </summary>
     public static bool Covers(ProviderCard provider, Modality modality, LocationPoint? place, double? distanceKm)
     {
         ArgumentNullException.ThrowIfNull(provider);
-        return modality == Modality.ADistance || CoverageRule.Covers(provider.Point, provider.CoverageMode, provider.RadiusKm, place, distanceKm);
+        if (modality == Modality.ADistance)
+            return place is null || provider.Point is null || place.CountryCode == provider.Point.CountryCode;
+        return CoverageRule.Covers(provider.Point, provider.CoverageMode, provider.RadiusKm, place, distanceKm);
+    }
+}
+
+/// <summary>The optional <c>countryCode</c> of the search and of the map (D92).</summary>
+public static class CountryFilter
+{
+    public static string? Of(string? countryCode) => string.IsNullOrWhiteSpace(countryCode) ? null : countryCode.Trim().ToUpperInvariant();
+
+    public static bool Matches(string? country, ProviderCard provider)
+    {
+        ArgumentNullException.ThrowIfNull(provider);
+        return country is null || provider.Point is null || provider.Point.CountryCode == country;
     }
 }
 
@@ -105,7 +119,7 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferPhotos photos, Offe
 
     [HttpGet]
     public async Task<CursorPage<OfferSearchItemView>> Get(
-        string? q, Guid? categoryId, Guid? locationId, double? lat, double? lng, bool? coverageOnly,
+        string? q, Guid? categoryId, Guid? locationId, double? lat, double? lng, bool? coverageOnly, string? countryCode,
         long? priceMin, long? priceMax, OfferSort? sort, int? limit, string? cursor, CancellationToken cancellationToken)
     {
         var take = PageRequest.NormalizeLimit(limit);
@@ -122,6 +136,9 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferPhotos photos, Offe
         if (locationId is { } lid)
             place = await locations.FindAsync(lid, cancellationToken) ?? throw DomainException.Invalid("locationId");
         var reference = place is not null ? (place.Latitude, place.Longitude) : lat is { } la && lng is { } ln ? (la, ln) : ((double, double)?)null;
+
+        // One country at a time (D58, D92): the one of the place, else the one asked for.
+        var country = place?.CountryCode ?? CountryFilter.Of(countryCode);
 
         var categories = await availability.VisibleCategoriesAsync(cancellationToken);
         if (categoryId is { } cid)
@@ -151,9 +168,13 @@ public sealed class SearchOffersEndpoint(ICatalogDb db, OfferPhotos photos, Offe
         {
             if (!cards.TryGetValue(offer.ProviderId, out var card) || card.Status != ProfileStatus.Actif)
                 continue;
-            double? distance = reference is { } r && card.Point is { } p ? Math.Round(Coverage.DistanceKm(r.Item1, r.Item2, p.Latitude, p.Longitude), 1) : null;
-            if (reference is not null && applyCoverage && !Coverage.Covers(card, offer.Modality, place, distance))
+            if (!CountryFilter.Matches(country, card))
                 continue;
+            double? DistanceTo(LocationPoint? point) =>
+                reference is { } r && point is { } p ? Math.Round(Coverage.DistanceKm(r.Item1, r.Item2, p.Latitude, p.Longitude), 1) : null;
+            if (reference is not null && applyCoverage && !Coverage.Covers(card, offer.Modality, place, DistanceTo(card.Point)))
+                continue;
+            var distance = DistanceTo(card.PublicPoint); // shown: never from a home's quarter (D92)
             hits.Add((offer, card, distance));
         }
 

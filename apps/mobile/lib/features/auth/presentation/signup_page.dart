@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/domain/country.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/form_section.dart';
@@ -25,6 +26,7 @@ class _SignupPageState extends State<SignupPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  late Country _country = Country.of(widget.controller.countryCode);
   bool _showPassword = false;
   bool _submitted = false;
 
@@ -85,6 +87,7 @@ class _SignupPageState extends State<SignupPage> {
       password: _password.text,
       displayName: _name.text,
       email: _email.text,
+      countryCode: _country.code,
     );
     if (ok && mounted) {
       await Navigator.of(context).push(MaterialPageRoute<void>(
@@ -108,6 +111,7 @@ class _SignupPageState extends State<SignupPage> {
     Widget? suffix,
     TextCapitalization capitalization = TextCapitalization.none,
     VoidCallback? onSubmitted,
+    String? hint,
   }) =>
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,7 +136,7 @@ class _SignupPageState extends State<SignupPage> {
             inputFormatters: maxLength == null ? null : [LengthLimitingTextInputFormatter(maxLength)],
             onSubmitted: onSubmitted == null ? null : (_) => onSubmitted(),
             decoration: InputDecoration(
-              hintText: Strings.t('auth.signup.fields.$name.placeholder'),
+              hintText: hint ?? Strings.t('auth.signup.fields.$name.placeholder'),
               errorText: error,
               suffixIcon: suffix,
             ),
@@ -180,8 +184,20 @@ class _SignupPageState extends State<SignupPage> {
                             autofill: const [AutofillHints.name],
                           ),
                           const SizedBox(height: 16),
+                          FieldLabel(
+                            label: Strings.t('auth.signup.fields.country.label'),
+                            help: Strings.t('auth.signup.fields.country.help'),
+                          ),
+                          const SizedBox(height: 4),
+                          ChoiceTiles<Country>(
+                            selected: _country,
+                            onChanged: c.busy ? null : (country) => setState(() => _country = country),
+                            options: [for (final country in Country.all) (country, country.name, Key('signup-country-${country.code}'))],
+                          ),
+                          const SizedBox(height: 16),
                           _field(
                             name: 'phone',
+                            hint: _country.phoneExample,
                             fieldKey: const Key('signup-phone'),
                             controller: _phone,
                             error: _issue(_phoneLocalIssue, 'phone'),

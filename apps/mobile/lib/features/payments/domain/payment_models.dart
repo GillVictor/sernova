@@ -1,3 +1,4 @@
+import '../../../core/domain/country.dart';
 import '../../../core/format/money.dart';
 
 /// `StatutPaiement` (D53): the client pays the beneficiary directly; the
@@ -52,10 +53,16 @@ enum PayMode {
 /// `OperateurMobileMoney`.
 enum MobileOperator {
   mtn('MTN'),
-  airtel('Airtel');
+  airtel('Airtel'),
+  orange('Orange');
 
   const MobileOperator(this.wire);
   final String wire;
+
+  /// The operators of a country (D92).
+  static List<MobileOperator> of(String countryCode) => [
+        for (final wire in Country.of(countryCode).operators) MobileOperator.values.firstWhere((o) => o.wire == wire),
+      ];
 
   static MobileOperator? parse(Object? v) {
     for (final o in MobileOperator.values) {

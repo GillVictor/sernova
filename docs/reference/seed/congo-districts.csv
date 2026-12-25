@@ -1,0 +1,75 @@
+country_code,city,district,latitude,longitude,coord_status,source,source_id
+CG,Brazzaville,Bacongo,-4.2932,15.2579,verifie,openstreetmap,n29827644
+CG,Brazzaville,Batignolles,-4.2649,15.2518,verifie,openstreetmap,n1538403250
+CG,Brazzaville,Centre-ville,-4.2733,15.2828,verifie,overture-places,mediane de 123 lieux
+CG,Brazzaville,Diata,-4.2721,15.2478,verifie,overture-places,mediane de 25 lieux
+CG,Brazzaville,Djiri,-4.1620,15.2795,verifie,openstreetmap,n10775259330
+CG,Brazzaville,Itatolo,-4.1479,15.2768,verifie,openstreetmap,n10775264437
+CG,Brazzaville,Madibou,-4.3088,15.1813,verifie,openstreetmap,n11214284926
+CG,Brazzaville,Makabandilou,-4.1440,15.2947,verifie,openstreetmap,n12668682411
+CG,Brazzaville,Makélékélé,-4.2924,15.2351,verifie,openstreetmap,n3300966998
+CG,Brazzaville,Mfilou,-4.2186,15.2145,verifie,openstreetmap,n11210621438
+CG,Brazzaville,Moukondo,-4.2316,15.2680,verifie,openstreetmap,n3291596705
+CG,Brazzaville,Moukoundzi-Ngouaka,-4.2851,15.2472,verifie,openstreetmap,n6412187195
+CG,Brazzaville,Moungali,-4.2536,15.2593,verifie,openstreetmap,n3300967740
+CG,Brazzaville,Mpila,-4.2559,15.2952,verifie,openstreetmap,n3295662335
+CG,Brazzaville,Nganga Lingolo,-4.3344,15.1437,verifie,openstreetmap,n3300965113
+CG,Brazzaville,Nkombo,-4.1919,15.2467,verifie,openstreetmap,n3295642804
+CG,Brazzaville,Ouenzé,-4.2437,15.2841,verifie,openstreetmap,n436070754
+CG,Brazzaville,Plateau des 15 ans,-4.2595,15.2627,verifie,openstreetmap,n3295662334
+CG,Brazzaville,Poto-Poto,-4.2711,15.2788,verifie,openstreetmap,n3300968378
+CG,Brazzaville,Soukissa,-4.2333,15.2745,verifie,openstreetmap,n6412187193
+CG,Brazzaville,Talangaï,-4.2214,15.2943,verifie,openstreetmap,n435984270
+CG,Dolisie,Bacongo,-4.2124,12.6760,verifie,openstreetmap,n4866300333
+CG,Dolisie,Baloumbou,-4.2072,12.6708,verifie,openstreetmap,n4907789781
+CG,Dolisie,Bas Fleuri,-4.1892,12.6700,verifie,openstreetmap,n5196507095
+CG,Dolisie,Capable,-4.2014,12.6671,verifie,openstreetmap,n5137851549
+CG,Dolisie,Centre-ville,-4.1936,12.6720,verifie,openstreetmap,n6596846565
+CG,Dolisie,Congo Africain,-4.2011,12.6757,verifie,openstreetmap,n6584281284
+CG,Dolisie,Dimebeko,-4.2200,12.6856,verifie,openstreetmap,n5188479697
+CG,Dolisie,Gaïa,-4.2023,12.6865,verifie,openstreetmap,n4866287209
+CG,Dolisie,Kinguebe,-4.1710,12.6545,verifie,openstreetmap,n5188548290
+CG,Dolisie,Lissanga,-4.1791,12.6512,verifie,openstreetmap,n5188548288
+CG,Dolisie,Manganzi,-4.2177,12.6976,verifie,openstreetmap,n5188479696
+CG,Dolisie,Mbounda,-4.1792,12.6392,verifie,openstreetmap,n3300966499
+CG,Dolisie,Mont Fleuri,-4.1869,12.6747,verifie,openstreetmap,n5196507094
+CG,Dolisie,Mpassi-Ngolo,-4.2314,12.6889,verifie,openstreetmap,n5183961117
+CG,Dolisie,Petit Zanaga,-4.1926,12.6621,verifie,openstreetmap,n4878881128
+CG,Dolisie,Tahiti,-4.2229,12.6757,verifie,openstreetmap,n4964119971
+CG,Dolisie,Tsila,-4.1813,12.6661,verifie,openstreetmap,n3300968712
+CG,Pointe-Noire,Base Aéroport,-4.8014,11.8758,verifie,openstreetmap,n4472668332
+CG,Pointe-Noire,Bissongo,-4.7830,11.9126,verifie,openstreetmap,n3300964464
+CG,Pointe-Noire,Camp SIC Tié-Tié,-4.7939,11.8834,verifie,openstreetmap,n4472927896
+CG,Pointe-Noire,Centre-ville,-4.7974,11.8538,verifie,overture-places,mediane de 86 lieux
+CG,Pointe-Noire,Congo Malembé,-4.7911,11.8866,verifie,openstreetmap,w447495474
+CG,Pointe-Noire,Djinji,-4.7961,11.8386,verifie,openstreetmap,n3300965062
+CG,Pointe-Noire,Fouks,-4.7817,11.8837,verifie,openstreetmap,w447495477
+CG,Pointe-Noire,KM 4,-4.8050,11.8676,verifie,openstreetmap,w450328677
+CG,Pointe-Noire,La Poudrière,-4.8083,11.8933,verifie,openstreetmap,n4488517167
+CG,Pointe-Noire,Loandjili,-4.7670,11.8732,verifie,openstreetmap,w447649781
+CG,Pointe-Noire,Losange,-4.8015,11.8462,verifie,openstreetmap,n3300966516
+CG,Pointe-Noire,Loussala,-4.7936,11.9180,verifie,openstreetmap,n3300966547
+CG,Pointe-Noire,Lumumba,-4.7839,11.8667,verifie,openstreetmap,n3300967287
+CG,Pointe-Noire,Mahouata,-4.7841,11.8768,verifie,openstreetmap,w447503805
+CG,Pointe-Noire,Matendé,-4.7767,11.8774,verifie,openstreetmap,w450381301
+CG,Pointe-Noire,Mbota,-4.7729,11.9029,verifie,openstreetmap,n3300967330
+CG,Pointe-Noire,Mouyondzi,-4.7996,11.8866,verifie,openstreetmap,n4891951404
+CG,Pointe-Noire,Mpaka 120,-4.8135,11.9002,verifie,openstreetmap,w452053201
+CG,Pointe-Noire,Mpita,-4.8101,11.8603,verifie,openstreetmap,n3300967786
+CG,Pointe-Noire,Mvou-Mvou,-4.7836,11.8704,verifie,overture-places,mediane de 9 lieux
+CG,Pointe-Noire,Ndaka Soussou,-4.7973,11.8952,verifie,openstreetmap,n4472927892
+CG,Pointe-Noire,Ngoyo,-4.8431,11.8985,verifie,openstreetmap,n3300967853
+CG,Pointe-Noire,Nkouikou,-4.7617,11.8880,verifie,openstreetmap,n3300968173
+CG,Pointe-Noire,OCH,-4.7948,11.8760,verifie,openstreetmap,w450395459
+CG,Pointe-Noire,Roc de Tchikobo,-4.7964,11.8430,verifie,openstreetmap,n3300968175
+CG,Pointe-Noire,Roy,-4.7825,11.8723,verifie,openstreetmap,w447503806
+CG,Pointe-Noire,Saint-François,-4.7869,11.8859,verifie,openstreetmap,n4472927895
+CG,Pointe-Noire,Siafoumou,-4.7261,11.8664,verifie,openstreetmap,n3300968397
+CG,Pointe-Noire,Socoprise,-4.8147,11.8761,verifie,openstreetmap,w450340029
+CG,Pointe-Noire,Songolo,-4.7598,11.8583,verifie,openstreetmap,n3300968408
+CG,Pointe-Noire,Tchiali,-4.7404,11.8742,verifie,openstreetmap,n4445361426
+CG,Pointe-Noire,Tchimbamba,-4.8268,11.8820,verifie,openstreetmap,w450342280
+CG,Pointe-Noire,Tchiniambi,-4.7746,11.8857,verifie,openstreetmap,n3300968663
+CG,Pointe-Noire,Tié-Tié,-4.7972,11.8898,verifie,overture-places,mediane de 25 lieux
+CG,Pointe-Noire,Vindoulou,-4.7045,11.9349,verifie,openstreetmap,n3300968719
+CG,Pointe-Noire,Voungou,-4.7912,11.9061,verifie,openstreetmap,n3300968729

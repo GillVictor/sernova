@@ -25,5 +25,5 @@ public enum DevicePlatform { Android, iOS, Web }
 
 public enum PaymentMode { Especes, MobileMoney }
 
-public enum MobileMoneyOperator { MTN, Airtel }
+public enum MobileMoneyOperator { MTN, Airtel, Orange }
 #pragma warning restore CA1707

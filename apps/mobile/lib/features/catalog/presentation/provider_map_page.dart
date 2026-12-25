@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../core/domain/country.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../data/catalog_repository.dart';
@@ -19,6 +20,8 @@ class ProviderMapPage extends StatefulWidget {
     super.key,
     required this.repository,
     this.category,
+    this.place,
+    this.countryCode = 'CG',
     this.onOpenProvider,
     this.showTiles = true,
     this.debounce = const Duration(milliseconds: 350),
@@ -28,15 +31,28 @@ class ProviderMapPage extends StatefulWidget {
 
   /// Category chosen in the search, kept on the map.
   final CategoryNode? category;
+
+  /// Place chosen in the search: the map opens on it (D92).
+  final LocationSuggestion? place;
+
+  /// Without a place, the map opens on the main city of this country.
+  final String countryCode;
   final void Function(ProviderSummary provider)? onOpenProvider;
 
   /// The OpenStreetMap background; the widget tests run without network.
   final bool showTiles;
   final Duration debounce;
 
-  /// Brazzaville, where the V1 starts (country of anchoring: Congo).
-  static const initialCenter = LatLng(-4.2634, 15.2429);
-  static const initialZoom = 12.0;
+  static const cityZoom = 12.0;
+  static const quarterZoom = 14.0;
+
+  LatLng get initialCenter {
+    if (place case LocationSuggestion(:final latitude?, :final longitude?)) return LatLng(latitude, longitude);
+    final country = Country.of(countryCode);
+    return LatLng(country.mapLatitude, country.mapLongitude);
+  }
+
+  double get initialZoom => place?.district == null ? cityZoom : quarterZoom;
 
   @override
   State<ProviderMapPage> createState() => _ProviderMapPageState();
@@ -97,8 +113,8 @@ class _ProviderMapPageState extends State<ProviderMapPage> {
         FlutterMap(
           mapController: _map,
           options: MapOptions(
-            initialCenter: ProviderMapPage.initialCenter,
-            initialZoom: ProviderMapPage.initialZoom,
+            initialCenter: widget.initialCenter,
+            initialZoom: widget.initialZoom,
             minZoom: 5,
             maxZoom: 17,
             onMapReady: _fetch,
