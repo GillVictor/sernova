@@ -64,15 +64,27 @@ Les conditions (prix, acompte, délai, lieu, modalité, mode de remise, arrangem
 
 **Reprise après révocation (D75).** `Revoked` reste final. Le client peut commander à nouveau l'offre : c'est une nouvelle commande (EP-051, `resumesPrestationId`) qui suit tout le cycle. Le prestataire peut, une fois, proposer cette reprise au client (EP-127), sauf s'il a lui-même révoqué ; la proposition ne change aucun statut.
 
+**Devis (D91).** Les conditions et la proposition peuvent porter un devis : la liste des outils et matériaux compris dans le prix. Avec un devis, acompte ≤ total des articles ≤ prix ; sans devis, acompte < prix. Le devis est figé avec les conditions.
+
+Un besoin imprévu passe par un devis complémentaire, qui ne change ni les conditions ni le statut de la prestation. États : `Pending` (EnAttente), `Accepted` (Accepte), `Refused` (Refuse), `Withdrawn` (Retire), `Lapsed` (Caduc). Finals : tous sauf `Pending`.
+
+| De → Vers | Acteur | Garde | Effets |
+|---|---|---|---|
+| (création) → Pending | prestataire | prestation `Scheduled` ou `InProgress`, motif, au moins un article, aucun autre devis en attente | client notifié |
+| Pending → Accepted | client | prestation `Scheduled` ou `InProgress` | paiement `Supplement` (Complement) `Expected`, en plus du prix ; prestataire notifié |
+| Pending → Refused | client | motif facultatif | prestataire notifié ; la prestation continue comme convenu |
+| Pending → Withdrawn | prestataire | | |
+| Pending → Lapsed | système | la prestation passe `Completed`, `Disputed` ou `Revoked` | |
+
 Le paiement n'est **pas** un statut de la prestation : il est porté par `Paiement` (section 4).
 
 ## 4. Paiement (règlement direct, D53)
 
-États : `Expected` (Attendu), `Declared` (Déclaré), `Confirmed` (Confirmé), `Contested` (Contesté : « rien reçu »). Nature : `Deposit` (Acompte) ou `Balance` (Solde). Un paiement par bénéficiaire et par nature : la vente livrée en a deux (vendeur, livreur).
+États : `Expected` (Attendu), `Declared` (Déclaré), `Confirmed` (Confirmé), `Contested` (Contesté : « rien reçu »). Nature : `Deposit` (Acompte), `Balance` (Solde), `DeliveryFee` (FraisLivraison) ou `Supplement` (Complement, D91). Un paiement par bénéficiaire et par nature : la vente livrée en a deux (vendeur, livreur).
 
 | De → Vers | Acteur | Garde | Effets |
 |---|---|---|---|
-| (création) → Expected | système | acompte convenu (à la planification) ; solde (à la validation) ; frais de livraison (à la remise) | montant issu des conditions figées |
+| (création) → Expected | système | acompte convenu (à la planification) ; solde (à la validation) ; frais de livraison (à la remise) ; complément (à l'acceptation d'un devis complémentaire, D91) | montant issu des conditions figées |
 | Expected → Declared | client | mode effectif choisi (Espèces ou MobileMoney) | bénéficiaire notifié |
 | Declared → Confirmed | bénéficiaire uniquement | | mode effectif enregistré ; **commission calculée** (section 5) |
 | Declared → Contested | bénéficiaire | « je n'ai rien reçu » | client notifié ; peut déclarer à nouveau (Contested → Declared) ; l'administrateur voit le signalement |
