@@ -440,7 +440,8 @@ paths:
       x-tranche: S1 Socle
       x-access: Authentifié
       description: 'Entrée : businessName, workLocationId, coverageMode, radiusKm?, serviceIds[1..3]. Réponse : 201 providerProfile.
-        Notes : Profil créé en statut Actif si le minimum est renseigné'
+        Notes : Profil créé en statut Actif si le minimum est renseigné. Couverture Quartier : la base doit nommer un quartier
+        (D92).'
       requestBody:
         required: true
         content:
@@ -478,7 +479,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : LOCATION_REQUIRED, SERVICE_LIMIT_EXCEEDED'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : DISTRICT_REQUIRED, LOCATION_REQUIRED, SERVICE_LIMIT_EXCEEDED'
           content:
             application/problem+json:
               schema:
@@ -582,7 +583,8 @@ paths:
       description: 'Entrée : businessName?, description?, portfolioUrl?, videoUrl?, workLocationId?, homeLocationId?, activeLocation?,
         coverageMode?, radiusKm?, workLandmark?, mobileMoneyOperator?, mobileMoneyNumber?. Réponse : 200 providerProfile.
         Notes : Ne jamais exposer le domicile précis. Un champ facultatif envoyé à null est effacé (voir Conventions : PATCH
-        et null). Mobile Money : opérateur et numéro (E.164) ensemble ou ni l''un ni l''autre (lot 4, D73).'
+        et null). Mobile Money : opérateur et numéro (E.164) ensemble ou ni l''un ni l''autre (lot 4, D73). Couverture Quartier
+        : la base doit nommer un quartier (D92).'
       requestBody:
         required: true
         content:
@@ -621,7 +623,8 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : ACTIVE_LOCATION_EMPTY, RADIUS_REQUIRED, VALIDATION_FAILED'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : ACTIVE_LOCATION_EMPTY, DISTRICT_REQUIRED, RADIUS_REQUIRED,
+            VALIDATION_FAILED'
           content:
             application/problem+json:
               schema:
@@ -888,7 +891,8 @@ paths:
       x-useCase: UC03
       x-tranche: S1 Socle
       x-access: Public
-      description: 'Entrée : countryCode, q, limit. Réponse : 200 location[].'
+      description: 'Entrée : countryCode, q, cityId, limit. Réponse : 200 location[]. Notes : Sans q : les villes. Avec q
+        : villes et quartiers dont le nom contient q. Avec cityId : les quartiers de cette ville, filtrés par q (D92).'
       parameters:
       - name: countryCode
         in: query
@@ -900,6 +904,12 @@ paths:
         required: false
         schema:
           type: string
+      - name: cityId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
       - name: limit
         in: query
         required: false
@@ -915,6 +925,12 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/location'
+        '422':
+          description: 'Codes : VALIDATION_FAILED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /files:
     post:
       operationId: postFiles
@@ -1084,10 +1100,11 @@ paths:
       x-useCase: UC04
       x-tranche: S2 Catalogue
       x-access: Public
-      description: 'Entrée : q, categoryId, locationId ou lat+lng, coverageOnly, priceMin, priceMax, sort (distance, rating,
-        price), limit, cursor. Réponse : 200 {items[{offer, provider, distanceKm}], nextCursor}. Notes : Ne renvoie que les
-        offres valables ; couverture du prestataire appliquée. Sens du tri fixe (voir Conventions : Tri et curseur). Voir
-        Schémas : offerSearchItem.'
+      description: 'Entrée : q, categoryId, locationId ou lat+lng, coverageOnly, countryCode, priceMin, priceMax, sort (distance,
+        rating, price), limit, cursor. Réponse : 200 {items[{offer, provider, distanceKm}], nextCursor}. Notes : Ne renvoie
+        que les offres valables ; couverture du prestataire appliquée. Sens du tri fixe (voir Conventions : Tri et curseur).
+        Voir Schémas : offerSearchItem. countryCode limite la recherche à un pays ; avec locationId, le pays est celui du
+        lieu (D92). La distance d''un prestataire qui travaille à domicile part du centre de sa ville.'
       parameters:
       - name: q
         in: query
@@ -1121,6 +1138,11 @@ paths:
         required: false
         schema:
           type: boolean
+      - name: countryCode
+        in: query
+        required: false
+        schema:
+          type: string
       - name: priceMin
         in: query
         required: false
@@ -1578,7 +1600,7 @@ paths:
       x-access: Public
       description: 'Entrée : bbox (minLng,minLat,maxLng,maxLat), categoryId?, coverageOnly? (sans effet : pas de lieu de référence).
         Réponse : 200 mapPin[] (500 au plus). Notes : Un marqueur par prestataire ayant une offre valable ; point de son quartier,
-        ou de sa ville sans quartier ; jamais d''adresse (D80)'
+        ou de sa ville sans quartier ; jamais d''adresse (D80) ; Travail à domicile : point de la ville (D92)'
       parameters:
       - name: bbox
         in: query
@@ -1630,7 +1652,8 @@ paths:
       x-tranche: S4 Voie B
       x-access: Client (authentifié)
       description: 'Entrée : categoryId, locationId?, title, description, deadline?, budget?, currency. Réponse : 201 {requestId,
-        recipientCount}. Notes : Diffusion asynchrone aux prestataires éligibles ; Idempotency-Key'
+        recipientCount}. Notes : Diffusion asynchrone aux prestataires éligibles ; Idempotency-Key ; Sans lieu : prestataires
+        du service dans le pays du client (D92)'
       parameters:
       - name: Idempotency-Key
         in: header
@@ -2285,7 +2308,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : ADDRESS_REQUIRED'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : ADDRESS_REQUIRED, VALIDATION_FAILED'
           content:
             application/problem+json:
               schema:
@@ -2717,7 +2740,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : VALIDATION_FAILED'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '503':
           description: 'Codes : OPERATOR_UNAVAILABLE'
           content:
@@ -5043,7 +5070,8 @@ paths:
       x-useCase: UC01
       x-tranche: S1 Socle
       x-access: Authentifié
-      description: 'Entrée : locationId, coverageMode, radiusKm?. Réponse : 201 courierProfile. Notes : D61'
+      description: 'Entrée : locationId, coverageMode, radiusKm?. Réponse : 201 courierProfile. Notes : D61. Couverture Quartier
+        : la base doit nommer un quartier (D92).'
       requestBody:
         required: true
         content:
@@ -5080,7 +5108,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : LOCATION_REQUIRED'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : DISTRICT_REQUIRED, LOCATION_REQUIRED'
           content:
             application/problem+json:
               schema:
@@ -5565,6 +5593,7 @@ components:
       enum:
       - MTN
       - Airtel
+      - Orange
     StatutCommission:
       type: string
       enum:
@@ -5694,6 +5723,8 @@ components:
       - id
       - city
       - countryCode
+      - point
+      - districtCount
       properties:
         id:
           type: string
@@ -5711,6 +5742,16 @@ components:
           type: string
           maxLength: 2
           description: None
+        point:
+          type:
+          - object
+          - 'null'
+          description: 'object : {lat, lng} en degrés : centre de la ville ou du quartier, lieu public (D92)'
+        districtCount:
+          type:
+          - integer
+          - 'null'
+          description: Nombre de quartiers connus ; villes seulement (D92)
     category:
       type: object
       required:
@@ -7617,6 +7658,10 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   x-error-codes:
+    DISTRICT_REQUIRED:
+      status: 422
+      title: Quartier requis
+      when: Couverture Quartier avec une localité au niveau ville (D92)
     VALIDATION_FAILED:
       status: 422
       title: Données invalides

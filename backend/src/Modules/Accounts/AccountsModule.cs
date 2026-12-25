@@ -36,6 +36,7 @@ public static class AccountsModule
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IAccountSanctions, AccountSanctions>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IUserDirectory, UserDirectory>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.IProviderDirectory>(p => p.GetRequiredService<ProviderDirectory>());
+        services.AddScoped<ServNova.Modules.Accounts.Contracts.IMobileOperators, MobileOperators>();
         services.AddScoped<ServNova.Modules.Accounts.Contracts.ILocationDirectory>(p => p.GetRequiredService<ProviderDirectory>());
         services.AddScoped<ServNova.Modules.Accounts.Contracts.ICourierDirectory, CourierDirectory>();
 

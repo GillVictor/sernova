@@ -33,6 +33,15 @@ public sealed class ProviderDirectory(IAccountsDb db, IReviewDirectory reviews) 
             .Select(l => new { l.Id, l.City, l.District, l.CityKeyValue, l.DistrictKey, l.Latitude, l.Longitude, l.Country!.Code, l.Country.Currency })
             .ToDictionaryAsync(l => l.Id, cancellationToken);
 
+        // Working from home: only the city is public, so its centre stands for the quarter (S1-06, D92).
+        var homeCities = profiles.Where(p => p.ActiveLocation == ActiveLocation.Domicile && p.ActiveLocationId is not null)
+            .Select(p => locations.GetValueOrDefault(p.ActiveLocationId!.Value)?.CityKeyValue).OfType<string>().Distinct().ToList();
+        var cities = homeCities.Count == 0
+            ? []
+            : await db.Locations.Where(l => l.DistrictKey == null && homeCities.Contains(l.CityKeyValue))
+                .Select(l => new LocationPoint(l.Id, l.Country!.Code, l.CityKeyValue, null, (double)l.Latitude, (double)l.Longitude))
+                .ToListAsync(cancellationToken);
+
         var ratings = await reviews.RatingsAsync(profiles.Select(p => p.Id).ToList(), cancellationToken);
         var cards = new Dictionary<Guid, ProviderCard>();
         foreach (var p in profiles)
@@ -43,7 +52,12 @@ public sealed class ProviderDirectory(IAccountsDb db, IReviewDirectory reviews) 
             var quartier = p.ActiveLocation == ActiveLocation.Domicile ? null : l?.District;
             var rating = ratings.GetValueOrDefault(p.Id) ?? RatingSummary.None;
             cards[p.Id] = new ProviderCard(p.Id, p.BusinessName, p.Level, p.Status, l?.City, quartier, point, p.CoverageMode, p.RadiusKm, l?.Currency,
-                rating.Rating, rating.Count);
+                rating.Rating, rating.Count)
+            {
+                PublicPoint = p.ActiveLocation == ActiveLocation.Domicile && point?.DistrictKey is not null
+                    ? cities.SingleOrDefault(c => c.CountryCode == point.CountryCode && c.CityKey == point.CityKey)
+                    : point,
+            };
         }
 
         return cards;

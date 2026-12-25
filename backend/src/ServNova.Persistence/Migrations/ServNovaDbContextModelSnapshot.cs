@@ -56,6 +56,12 @@ namespace ServNova.Persistence.Migrations
                         .HasColumnName("currency")
                         .IsFixedLength();
 
+                    b.Property<string>("MobileOperators")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("mobile_operators");
+
                     b.Property<DateTimeOffset>("ModifiedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("modified_at");
@@ -140,7 +146,7 @@ namespace ServNova.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_courier_profiles_coverage_mode", "coverage_mode IN ('Quartier', 'Ville', 'Rayon', 'Pays')");
 
-                            t.HasCheckConstraint("ck_courier_profiles_mobile_money_operator", "mobile_money_operator IN ('MTN', 'Airtel')");
+                            t.HasCheckConstraint("ck_courier_profiles_mobile_money_operator", "mobile_money_operator IN ('MTN', 'Airtel', 'Orange')");
 
                             t.HasCheckConstraint("ck_courier_profiles_radius", "(coverage_mode = 'Rayon') = (radius_km IS NOT NULL)");
 
@@ -408,7 +414,7 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_provider_profiles_level", "level IN ('N0', 'N1', 'N2', 'N3')");
 
-                            t.HasCheckConstraint("ck_provider_profiles_mobile_money_operator", "mobile_money_operator IN ('MTN', 'Airtel')");
+                            t.HasCheckConstraint("ck_provider_profiles_mobile_money_operator", "mobile_money_operator IN ('MTN', 'Airtel', 'Orange')");
 
                             t.HasCheckConstraint("ck_provider_profiles_radius", "(coverage_mode = 'Rayon') = (radius_km IS NOT NULL)");
 
@@ -1960,7 +1966,7 @@ namespace ServNova.Persistence.Migrations
 
                     b.ToTable("mandates", "payments", t =>
                         {
-                            t.HasCheckConstraint("ck_mandates_operator", "operator IN ('MTN', 'Airtel')");
+                            t.HasCheckConstraint("ck_mandates_operator", "operator IN ('MTN', 'Airtel', 'Orange')");
 
                             t.HasCheckConstraint("ck_mandates_status", "status IN ('NonDemande', 'EnAttenteApprobation', 'Approuve', 'Refuse', 'Revoque', 'Expire')");
                         });
@@ -2080,7 +2086,7 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_payments_nature", "nature IN ('Acompte', 'Solde', 'FraisLivraison')");
 
-                            t.HasCheckConstraint("ck_payments_operator", "operator IN ('MTN', 'Airtel')");
+                            t.HasCheckConstraint("ck_payments_operator", "operator IN ('MTN', 'Airtel', 'Orange')");
 
                             t.HasCheckConstraint("ck_payments_status", "status IN ('Attendu', 'Declare', 'Confirme', 'Conteste')");
                         });
@@ -2200,7 +2206,7 @@ namespace ServNova.Persistence.Migrations
 
                     b.ToTable("webhook_events", "payments", t =>
                         {
-                            t.HasCheckConstraint("ck_webhook_events_operator", "operator IN ('MTN', 'Airtel')");
+                            t.HasCheckConstraint("ck_webhook_events_operator", "operator IN ('MTN', 'Airtel', 'Orange')");
                         });
                 });
 

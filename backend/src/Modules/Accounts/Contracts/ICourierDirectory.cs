@@ -17,10 +17,17 @@ public interface ICourierDirectory
 /// <summary>
 /// The coverage rule shared by providers (search, requests) and couriers (deliveries). A reference given as coordinates
 /// only has no city: the city and district modes then compare distances (15 km for a city, 3 km for a district), see D70.
+/// Since the quarters are loaded (D92): a quarter reaches its neighbours (3 km between the two centres, because the
+/// list mixes arrondissements and the quarters inside them); a place given at the level of the city may be in any
+/// quarter, so it reaches the providers of all of them; nothing crosses a border.
 /// </summary>
 public static class CoverageRule
 {
     private const double EarthRadiusKm = 6371.0;
+
+    /// <summary>Distance between two centres under which a city or a quarter is « the same place ».</summary>
+    public const double CityKm = 15;
+    public const double QuarterKm = 3;
 
     public static double DistanceKm(double lat1, double lng1, double lat2, double lng2)
     {
@@ -33,15 +40,16 @@ public static class CoverageRule
 
     public static bool Covers(LocationPoint? home, CoverageMode mode, int? radiusKm, LocationPoint? place, double? distanceKm)
     {
-        if (home is null)
+        if (home is null || (place is not null && place.CountryCode != home.CountryCode))
             return false;
         return mode switch
         {
-            CoverageMode.Pays => place is null || place.CountryCode == home.CountryCode,
-            CoverageMode.Ville => place is not null ? place.CountryCode == home.CountryCode && place.CityKey == home.CityKey : distanceKm <= 15,
+            CoverageMode.Pays => true,
+            CoverageMode.Ville => place is not null ? place.CityKey == home.CityKey : distanceKm <= CityKm,
             CoverageMode.Quartier => place is not null
-                ? place.CityKey == home.CityKey && place.DistrictKey is not null && place.DistrictKey == home.DistrictKey
-                : distanceKm <= 3,
+                ? place.CityKey == home.CityKey
+                    && (place.DistrictKey is null || home.DistrictKey is null || place.DistrictKey == home.DistrictKey || distanceKm <= QuarterKm)
+                : distanceKm <= QuarterKm,
             CoverageMode.Rayon => distanceKm is { } d && radiusKm is { } r && d <= r,
             _ => false,
         };

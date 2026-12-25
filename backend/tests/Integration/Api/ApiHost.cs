@@ -79,15 +79,17 @@ public sealed class ApiHost : WebApplicationFactory<Program>
     /// <summary>A new Congolese number for each call (tests never share an account).</summary>
     public static string NewPhone() => "+24206" + Interlocked.Increment(ref _phoneCounter).ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
 
+    public static string NewCameroonPhone() => "+23769" + Interlocked.Increment(ref _phoneCounter).ToString("D7", System.Globalization.CultureInfo.InvariantCulture);
+
     public const string Password = "Un-mot-de-passe-solide";
 
     /// <summary>Registers and verifies an account; returns its tokens.</summary>
-    public async Task<Session> SignUpAsync(string? phone = null, string displayName = "Awa Test")
+    public async Task<Session> SignUpAsync(string? phone = null, string displayName = "Awa Test", string countryCode = "CG")
     {
-        phone ??= NewPhone();
+        phone ??= countryCode == "CM" ? NewCameroonPhone() : NewPhone();
         var client = CreateClient();
         var register = await client.PostAsJsonAsync("/api/v1/auth/register",
-            new { phone, password = Password, displayName, language = "fr", countryCode = "CG" });
+            new { phone, password = Password, displayName, language = "fr", countryCode });
         register.EnsureSuccessStatusCode();
         var verify = await client.PostAsJsonAsync("/api/v1/auth/verify-phone", new { phone, code = Sms.LastCode(phone) });
         verify.EnsureSuccessStatusCode();
@@ -134,6 +136,13 @@ public sealed class ApiHost : WebApplicationFactory<Program>
     {
         await using var db = NewContext();
         return (await db.Locations.SingleAsync(l => l.City == city && l.District == null)).Id;
+    }
+
+    /// <summary>A quarter of the seed (D92).</summary>
+    public async Task<Guid> QuarterAsync(string city, string district)
+    {
+        await using var db = NewContext();
+        return (await db.Locations.SingleAsync(l => l.City == city && l.District == district)).Id;
     }
 
     /// <summary>Signs up and activates the provider capacity with one service.</summary>

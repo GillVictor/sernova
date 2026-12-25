@@ -66,7 +66,7 @@ public sealed class Beneficiaries(IProviderDirectory providers, IPaymentsDb db)
 [Route(Policies.ApiBase + "/me")]
 public sealed class MyCommissionsEndpoint(
     IPaymentsDb db, TimeProvider clock, ICurrentUser current, Beneficiaries beneficiaries, IPlatformParameters parameters, ICommissionGate gate,
-    PaymentViewer viewer, IMobileMoneyGateway gateway, IDatabaseErrors errors) : ControllerBase
+    PaymentViewer viewer, IMobileMoneyGateway gateway, IDatabaseErrors errors, IMobileOperators operators) : ControllerBase
 {
     [HttpGet("commissions")]
     public async Task<CommissionsOverview> Commissions(CommissionStatus? status, int? limit, string? cursor, CancellationToken cancellationToken)
@@ -111,6 +111,7 @@ public sealed class MyCommissionsEndpoint(
         if (await db.Mandates.AnyAsync(m => m.BeneficiaryId == me && (m.Status == MandateStatus.EnAttenteApprobation || m.Status == MandateStatus.Approuve), cancellationToken))
             throw new DomainException("MANDATE_ALREADY_ACTIVE");
         var phone = MobileNumbers.Normalize(request.Phone) ?? throw DomainException.Invalid("phone");
+        await operators.EnsureAsync(request.Operator!.Value, phone, "operator", "phone", cancellationToken);
         var mandate = new Mandate(clock, me, request.Operator!.Value, MobileNumbers.Mask(phone));
         // The whole number goes to the operator only; the platform keeps it masked.
         mandate.Submitted(clock, await gateway.RequestMandateAsync(mandate.Operator, phone, mandate.Id, cancellationToken));

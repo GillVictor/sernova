@@ -32,26 +32,47 @@ public sealed class ReferenceDataSeeder(ServNovaDbContext db, TimeProvider clock
     {
         var existing = await db.Countries.ToDictionaryAsync(c => c.Code, cancellationToken);
         foreach (var row in Csv.Read("countries.csv"))
-            if (!existing.ContainsKey(row["code"]))
-                db.Countries.Add(new Country(clock, row["code"], row["name"], row["currency"], row["phone_prefix"]));
+        {
+            var operators = row["mobile_operators"].Split(';').Select(Enum.Parse<MobileMoneyOperator>).ToList();
+            if (existing.TryGetValue(row["code"], out var country))
+                country.SetMobileOperators(clock, operators);
+            else
+                db.Countries.Add(new Country(clock, row["code"], row["name"], row["currency"], row["phone_prefix"], operators));
+        }
+
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>Cities, then their quarters (D92). A place already there takes the coordinates of the file.</summary>
+    private static readonly string[] LocalityFiles = ["congo-localities.csv", "congo-districts.csv", "cameroon-localities.csv", "cameroon-districts.csv"];
+
+    /// <summary>OP-45: a place whose coordinates were not checked against a source stays out of production.</summary>
+    public static void EnsureVerified(string city, string status, bool allowUnverified)
+    {
+        if (!allowUnverified && status != "verifie")
+            throw new InvalidOperationException($"The coordinates of {city} are not verified (OP-45): refused outside development.");
     }
 
     private async Task SeedLocalitiesAsync(bool allowUnverified, CancellationToken cancellationToken)
     {
         var countries = await db.Countries.ToDictionaryAsync(c => c.Code, c => c.Id, cancellationToken);
-        var existing = (await db.Locations.Select(l => new { l.CountryId, l.CityKeyValue, l.DistrictKey }).ToListAsync(cancellationToken))
-            .Select(l => (l.CountryId, l.CityKeyValue, l.DistrictKey)).ToHashSet();
-        foreach (var row in Csv.Read("congo-localities.csv"))
+        var existing = await db.Locations.ToDictionaryAsync(l => (l.CountryId, l.CityKeyValue, l.DistrictKey), cancellationToken);
+        foreach (var row in LocalityFiles.SelectMany(Csv.Read))
         {
             if (row["coord_status"] == "a renseigner")
-                continue; // no coordinates yet (Kintélé): loaded once they are filled in
-            if (!allowUnverified && row["coord_status"] != "verifie")
-                throw new InvalidOperationException($"The coordinates of {row["city"]} are not verified (OP-45): refused outside development.");
+                continue; // no coordinates yet: loaded once they are filled in
+            EnsureVerified(row["city"], row["coord_status"], allowUnverified);
             var location = new Location(clock, countries[row["country_code"]], row["city"], row["district"],
                 decimal.Parse(row["latitude"], CultureInfo.InvariantCulture), decimal.Parse(row["longitude"], CultureInfo.InvariantCulture));
-            if (existing.Add((location.CountryId, location.CityKeyValue, location.DistrictKey)))
-                db.Locations.Add(location);
+            var key = (location.CountryId, location.CityKeyValue, location.DistrictKey);
+            if (existing.TryGetValue(key, out var known))
+            {
+                known.MoveTo(clock, location.Latitude, location.Longitude);
+                continue;
+            }
+
+            existing.Add(key, location);
+            db.Locations.Add(location);
         }
 
         await db.SaveChangesAsync(cancellationToken);

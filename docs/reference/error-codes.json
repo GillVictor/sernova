@@ -115,6 +115,11 @@
     "title": "Fenêtre de contestation close"
   },
   {
+    "code": "DISTRICT_REQUIRED",
+    "status": 422,
+    "title": "Quartier requis"
+  },
+  {
     "code": "DUPLICATE_LOCATION",
     "status": 409,
     "title": "Localité en double"

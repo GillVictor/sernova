@@ -9,13 +9,14 @@ public sealed class Country : Entity
     {
     }
 
-    public Country(TimeProvider clock, string code, string name, string currency, string phonePrefix)
+    public Country(TimeProvider clock, string code, string name, string currency, string phonePrefix, IReadOnlyList<MobileMoneyOperator> mobileOperators)
         : base(clock)
     {
         Code = code;
         Name = name;
         Currency = currency;
         PhonePrefix = phonePrefix;
+        MobileOperators = [.. mobileOperators];
         Active = true;
     }
 
@@ -27,5 +28,18 @@ public sealed class Country : Entity
 
     public string PhonePrefix { get; private set; } = null!;
 
+    /// <summary>The Mobile Money operators of the country (D92): MTN and Airtel in Congo, MTN and Orange in Cameroon.</summary>
+    public IReadOnlyList<MobileMoneyOperator> MobileOperators { get; private set; } = [];
+
     public bool Active { get; private set; }
+
+    /// <summary>Follows the reference data (countries.csv).</summary>
+    public void SetMobileOperators(TimeProvider clock, IReadOnlyList<MobileMoneyOperator> mobileOperators)
+    {
+        ArgumentNullException.ThrowIfNull(mobileOperators);
+        if (MobileOperators.SequenceEqual(mobileOperators))
+            return;
+        MobileOperators = [.. mobileOperators];
+        Touch(clock);
+    }
 }
