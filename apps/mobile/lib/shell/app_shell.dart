@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_dependencies.dart';
 import '../core/l10n/strings.dart';
 import '../core/theme/app_colors.dart';
+import '../features/catalog/domain/offer_models.dart';
 import 'app_role.dart';
 import 'destinations.dart';
 import 'shell_controller.dart';
@@ -23,6 +24,8 @@ class AppShell extends StatefulWidget {
   });
 
   final AppDependencies deps;
+
+  /// Used until the account is known; its own country comes first.
   final String countryCode;
   final AppRole preferredRole;
 
@@ -40,6 +43,7 @@ class _AppShellState extends State<AppShell> {
     preferredRole: widget.preferredRole,
   );
   final Set<String> _visited = {};
+  final _place = ValueNotifier<LocationSuggestion?>(null);
 
   @override
   void initState() {
@@ -56,6 +60,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _place.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -73,7 +78,8 @@ class _AppShellState extends State<AppShell> {
     if (role == _c.role) _visited.add(_key(role, dests[index]));
     final shell = ShellContext(
       deps: widget.deps,
-      countryCode: widget.countryCode,
+      countryCode: _c.account.data?.countryCode ?? widget.countryCode,
+      place: _place,
       goToTab: _goToTab,
       reloadAccount: _c.load,
     );

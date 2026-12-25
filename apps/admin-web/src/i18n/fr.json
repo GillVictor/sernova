@@ -22,7 +22,7 @@
       "phone": {
         "label": "Numéro de téléphone",
         "placeholder": "+242 06 123 45 67",
-        "help": "Saisissez le numéro utilisé à l'inscription, avec l'indicatif du pays (ex. +242 pour le Congo). C'est votre identifiant de connexion."
+        "help": "Saisissez le numéro utilisé à l'inscription, avec l'indicatif du pays (+242 pour le Congo, +237 pour le Cameroun). C'est votre identifiant de connexion."
       },
       "password": {
         "label": "Mot de passe",

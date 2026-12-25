@@ -30,10 +30,12 @@ abstract class CatalogRepository {
   /// category asks for. ApiException NOT_FOUND (404) for an unknown category.
   Future<List<AttributeDefinition>> fetchCategoryAttributes(String categoryId);
 
-  /// EP-023 `GET /locations` (assisted entry).
+  /// EP-023 `GET /locations` (assisted entry). Without [q], the cities; with
+  /// [cityId], the quarters of that city (D92).
   Future<List<LocationSuggestion>> searchLocations({
     required String countryCode,
+    String? cityId,
     String? q,
-    int limit = 10,
+    int limit = 20,
   });
 }

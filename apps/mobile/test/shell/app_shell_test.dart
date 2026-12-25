@@ -75,6 +75,14 @@ void main() {
     expect(find.byType(SearchResultsPage), findsOneWidget);
   });
 
+  testWidgets('the country of the account drives the search (D92)', (tester) async {
+    final catalog = StubCatalogRepository();
+    final s = StubSpace()..account = const AccountSummary(displayName: 'Awa N.', countryCode: 'CM', providerStatus: ProviderStatus.unknown);
+    await pumpShell(tester, s, catalog: catalog);
+
+    expect(catalog.queries.last.countryCode, 'CM');
+  });
+
   testWidgets('an active provider gets the choice of space with both roles', (tester) async {
     await pumpShell(tester, StubSpace());
 

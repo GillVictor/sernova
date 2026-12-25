@@ -32,6 +32,7 @@ class PrestationPage extends StatefulWidget {
     this.payments,
     this.deliveries,
     this.closure,
+    this.countryCode = 'CG',
     this.onOpenCommissions,
     this.onOrderAgain,
     this.now = DateTime.now,
@@ -52,6 +53,9 @@ class PrestationPage extends StatefulWidget {
 
   /// Disputes and reviews (lot 5); null hides them.
   final ClosureRepository? closure;
+
+  /// Country of the account: Mobile Money operators of the payments.
+  final String countryCode;
 
   /// Opens "Mes commissions" from a confirmed payment (provider).
   final VoidCallback? onOpenCommissions;
@@ -139,7 +143,8 @@ class _PrestationPageState extends State<PrestationPage> {
     final repo = widget.payments;
     if (repo == null) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => PaymentPage(payments: repo, payment: payment, title: title, onOpenCommissions: widget.onOpenCommissions),
+      builder: (_) =>
+          PaymentPage(payments: repo, payment: payment, title: title, countryCode: widget.countryCode, onOpenCommissions: widget.onOpenCommissions),
     ));
     if (mounted) await _load();
   }

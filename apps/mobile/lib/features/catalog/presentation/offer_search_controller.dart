@@ -20,7 +20,9 @@ class OfferSearchController extends ChangeNotifier {
     this.debounce = const Duration(milliseconds: 400),
     this.pageSize = 20,
     String initialQuery = '',
+    String? countryCode,
   })  : _repo = repository,
+        _countryCode = countryCode,
         _queryText = initialQuery.trim();
 
   final CatalogRepository _repo;
@@ -28,6 +30,7 @@ class OfferSearchController extends ChangeNotifier {
   final int pageSize;
 
   String _queryText;
+  String? _countryCode;
   CategoryNode? _category;
   LocationSuggestion? _location;
   OfferSort? _sort;
@@ -60,6 +63,7 @@ class OfferSearchController extends ChangeNotifier {
         q: _queryText,
         categoryId: _category?.id,
         locationId: _location?.id,
+        countryCode: _countryCode,
         sort: _sort,
         limit: pageSize,
         cursor: cursor,
@@ -84,6 +88,16 @@ class OfferSearchController extends ChangeNotifier {
   void setCategory(CategoryNode? c) {
     if (_category?.id == c?.id) return;
     _category = c;
+    refresh();
+  }
+
+  /// The country of the account, known once EP-009 answered. A place chosen in
+  /// another country no longer applies.
+  void setCountry(String code) {
+    if (_countryCode == code) return;
+    _countryCode = code;
+    _location = null;
+    if (_sort == OfferSort.distance) _sort = null;
     refresh();
   }
 
@@ -169,8 +183,6 @@ class OfferSearchController extends ChangeNotifier {
     }));
     return f;
   }
-
-  Future<List<LocationSuggestion>> searchLocations(String countryCode, String? q) => _repo.searchLocations(countryCode: countryCode, q: q);
 
   void _notify() {
     if (!_disposed) notifyListeners();

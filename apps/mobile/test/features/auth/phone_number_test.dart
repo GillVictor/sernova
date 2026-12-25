@@ -18,6 +18,11 @@ void main() {
       expect(PhoneNumber.isE164(PhoneNumber.normalize('06 123 45 67')), isTrue);
     });
 
+    test('a Cameroonian national number gets +237 (D92)', () {
+      expect(PhoneNumber.normalize('6 71 23 45 67'), '+237671234567');
+      expect(PhoneNumber.normalize('67123456'), '67123456'); // one digit short
+    });
+
     test('blank stays blank', () {
       expect(PhoneNumber.normalize('   '), '');
     });

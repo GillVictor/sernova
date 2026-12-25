@@ -24,6 +24,7 @@ class RequestFormPage extends StatefulWidget {
     required this.catalog,
     required this.countryCode,
     required this.currency,
+    this.initialLocation,
     this.now = DateTime.now,
   });
 
@@ -31,6 +32,9 @@ class RequestFormPage extends StatefulWidget {
   final CatalogRepository catalog;
   final String countryCode;
   final String currency;
+
+  /// The place chosen in the search, if any.
+  final LocationSuggestion? initialLocation;
   final DateTime Function() now;
 
   @override
@@ -42,7 +46,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
   final _description = TextEditingController();
   final _budget = TextEditingController();
   CategoryNode? _category;
-  LocationSuggestion? _location;
+  late LocationSuggestion? _location = widget.initialLocation;
   RequestPlace? _place;
   DateTime? _deadline;
   String? _error;
@@ -83,6 +87,8 @@ class _RequestFormPageState extends State<RequestFormPage> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => LocationPickerSheet(
+        catalog: widget.catalog,
+        countryCode: widget.countryCode,
         title: Strings.t('requests.form.location'),
         help: Strings.t('requests.form.locationHelp'),
         searchHelp: Strings.t('requests.form.locationSearch'),
@@ -90,7 +96,6 @@ class _RequestFormPageState extends State<RequestFormPage> {
         emptyLabel: Strings.t('requests.form.locationEmpty'),
         allLabel: Strings.t('requests.form.locationPick'),
         selectedId: _location?.id,
-        search: (q) => widget.catalog.searchLocations(countryCode: widget.countryCode, q: q),
       ),
     );
     if (r != null) setState(() => _location = r.value);

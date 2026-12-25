@@ -67,11 +67,13 @@ class HttpCatalogRepository implements CatalogRepository {
   @override
   Future<List<LocationSuggestion>> searchLocations({
     required String countryCode,
+    String? cityId,
     String? q,
-    int limit = 10,
+    int limit = 20,
   }) async {
     final body = await _api.getJson(ApiRoutes.locations, query: {
       'countryCode': countryCode,
+      if (cityId != null) 'cityId': cityId,
       if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
       'limit': '$limit',
     });

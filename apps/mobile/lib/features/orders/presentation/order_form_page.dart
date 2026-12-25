@@ -28,7 +28,11 @@ class OrderFormPage extends StatefulWidget {
     this.now = DateTime.now,
     this.idempotencyKey,
     this.resume,
+    this.initialLocation,
   });
+
+  /// The place chosen in the search, proposed as the place of the order.
+  final LocationSuggestion? initialLocation;
 
   /// Ordering again after a revocation (D75): the form starts from the old order.
   final ResumeOrder? resume;
@@ -47,8 +51,12 @@ class OrderFormPage extends StatefulWidget {
 }
 
 class _OrderFormPageState extends State<OrderFormPage> {
-  late final OrderFormController _c =
-      OrderFormController(offer: widget.offer, orders: widget.orders, idempotencyKey: widget.idempotencyKey, resume: widget.resume);
+  late final OrderFormController _c = OrderFormController(
+      offer: widget.offer,
+      orders: widget.orders,
+      idempotencyKey: widget.idempotencyKey,
+      resume: widget.resume,
+      initialLocation: widget.initialLocation);
 
   @override
   void dispose() {
@@ -62,13 +70,14 @@ class _OrderFormPageState extends State<OrderFormPage> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => LocationPickerSheet(
+        catalog: widget.catalog,
+        countryCode: widget.countryCode,
         title: Strings.t('orders.form.locationSheet'),
         help: Strings.t('orders.form.locationHelp'),
         searchHelp: Strings.t('orders.form.locationSearchHelp'),
         placeholder: Strings.t('orders.form.locationPlaceholder'),
         emptyLabel: Strings.t('orders.form.locationEmpty'),
         selectedId: _c.location?.id,
-        search: (q) => widget.catalog.searchLocations(countryCode: widget.countryCode, q: q),
       ),
     );
     final picked = r?.value;

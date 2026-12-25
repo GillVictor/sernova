@@ -60,9 +60,22 @@ void main() {
   testWidgets('every field has its help tooltip', (tester) async {
     await pumpSignup(tester, StubAuthRepository());
     await snap(tester, 'D01-inscription', height: 1300);
-    for (final k in ['phone', 'displayName', 'email', 'password', 'confirmPassword']) {
+    for (final k in ['country', 'phone', 'displayName', 'email', 'password', 'confirmPassword']) {
       expect(find.byTooltip(Strings.t('auth.signup.fields.$k.help')), findsOneWidget, reason: k);
     }
+  });
+
+  testWidgets('the country is chosen: a Cameroonian signs up with a national number (D92)', (tester) async {
+    final auth = await pumpSignup(tester, StubAuthRepository());
+    expect(find.text('06 123 45 67'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('signup-country-CM')));
+    await tester.pumpAndSettle();
+    expect(find.text('6 71 23 45 67'), findsOneWidget);
+
+    await fillAndSubmit(tester, phone: '6 71 23 45 67');
+    expect(auth.registerCalls.single.countryCode, 'CM');
+    expect(auth.registerCalls.single.phone, '+237671234567');
   });
 
   testWidgets('the passwords are hidden until the user asks to show them', (tester) async {

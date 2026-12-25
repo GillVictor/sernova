@@ -140,19 +140,32 @@ class CategoryNode {
 
 /// Suggestion of EP-023 (assumption OP-19: `{id, city, district?}`).
 class LocationSuggestion {
-  const LocationSuggestion({required this.id, required this.city, this.district});
+  const LocationSuggestion({required this.id, required this.city, this.district, this.latitude, this.longitude, this.districtCount = 0});
 
   final String id;
   final String city;
   final String? district;
 
+  /// Centre of the city or of the quarter (EP-023), to open the map there.
+  final double? latitude;
+  final double? longitude;
+
+  /// Quarters known for a city; 0 for a quarter.
+  final int districtCount;
+
   String get label => (district == null || district!.isEmpty) ? city : '$city, $district';
 
-  factory LocationSuggestion.fromJson(Map<String, dynamic> j) => LocationSuggestion(
-        id: j['id'] as String,
-        city: (j['city'] as String?) ?? '',
-        district: j['district'] as String?,
-      );
+  factory LocationSuggestion.fromJson(Map<String, dynamic> j) {
+    final point = j['point'] as Map<String, dynamic>?;
+    return LocationSuggestion(
+      id: j['id'] as String,
+      city: (j['city'] as String?) ?? '',
+      district: j['district'] as String?,
+      latitude: (point?['lat'] as num?)?.toDouble(),
+      longitude: (point?['lng'] as num?)?.toDouble(),
+      districtCount: (j['districtCount'] as int?) ?? 0,
+    );
+  }
 }
 
 /// Article of a sale offer (EP-031/EP-037). Stock is not managed (D13):

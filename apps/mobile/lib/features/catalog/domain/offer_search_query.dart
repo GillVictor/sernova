@@ -6,6 +6,7 @@ class OfferSearchQuery {
     this.q,
     this.categoryId,
     this.locationId,
+    this.countryCode,
     this.latitude,
     this.longitude,
     this.coverageOnly,
@@ -19,6 +20,9 @@ class OfferSearchQuery {
   final String? q;
   final String? categoryId;
   final String? locationId; // contract: locationId OR lat+lng
+
+  /// Offers of this country only, when no place is chosen (D92).
+  final String? countryCode;
   final double? latitude;
   final double? longitude;
   final bool? coverageOnly;
@@ -32,6 +36,7 @@ class OfferSearchQuery {
         q: q,
         categoryId: categoryId,
         locationId: locationId,
+        countryCode: countryCode,
         latitude: latitude,
         longitude: longitude,
         coverageOnly: coverageOnly,
@@ -46,6 +51,7 @@ class OfferSearchQuery {
         if (q != null && q!.trim().isNotEmpty) 'q': q!.trim(),
         if (categoryId != null) 'categoryId': categoryId!,
         if (locationId != null) 'locationId': locationId!,
+        if (countryCode != null) 'countryCode': countryCode!,
         if (latitude != null && longitude != null) ...{
           'lat': '$latitude',
           'lng': '$longitude',
