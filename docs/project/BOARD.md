@@ -19,6 +19,7 @@ Depuis le 2026-12-18, une seule instance (Claude) porte le projet pour Marly (D6
 | 12 | Au-delà du mémoire : suivi du livreur en direct (D90), EP-132 à EP-134 ; partage volontaire, carte du client et du vendeur | — | En revue ; reste l'essai sur un vrai téléphone Android | claude/project-thread-76mdrl |
 | 13 | Devis des outils et matériaux : liste d'articles dans les conditions et la proposition, acompte limité à leur total, devis complémentaire en cours de prestation (EP-140 à EP-143, D91) ; les lignes 11 et 12 sont prises par les PR 33 et 34 | — | En revue | claude/project-thread-tmi8py |
 | 14 | Quartiers et Cameroun : 277 quartiers sourcés, choix ville puis quartier, couverture de quartier, carte centrée sur le lieu choisi, deuxième pays (+237, MTN et Orange) (D92) | — | En revue : essai de Marly attendu avant fusion | claude/project-thread-qzi7zh |
+| — | Branche d'essai : lignes 11 à 14 réunies pour un seul lancement ; jamais fusionnée sans l'accord de Marly, les PR 33, 34, 52 et 53 restent ouvertes | — | Essai de Marly attendu | claude/project-thread-h0kgxp |
 
 ## Branches traitées au lot 0
 

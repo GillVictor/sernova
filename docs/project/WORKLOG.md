@@ -266,3 +266,10 @@ Fait : fichiers de quartiers sourcés et leur script ; couverture « Quartier »
 Décision : D92 ; tracker M39.
 À signaler : le contrat et le dictionnaire (xlsx) changent aussi sur la branche du devis : à reprendre à la main à la deuxième fusion.
 Suit : retour de Marly, puis fusion avec son accord.
+
+## 2026-12-25 : branche d'essai qui réunit les quatre nouveautés
+Instance : Claude, branche `claude/project-thread-h0kgxp` (depuis `main`). Marly a dit oui à une seule branche pour tout essayer en un lancement ; ce oui ne vaut pas accord de fusion dans `main`.
+Fait : fusion des PR 34 (qui contient la 33), 52 et 53, dans cet ordre. Conflits repris à la main ; contrat et dictionnaire réunis cellule par cellule, OpenAPI régénéré ; 15 migrations, aucun changement de modèle en attente.
+Vérifié : 342 tests serveur, 518 mobiles, 90 administration ; une base créée par `main` ou par chacune des quatre branches, avec une prestation en cours, se met à jour seule au démarrage et garde ses données ; parcours complet sur l'API (devis, message, devis complémentaire, suivi du livreur, quartiers de Douala) ; écran de la prestation dans Chromium.
+Non vérifié : compilation Android et partage de position écran éteint sur un vrai téléphone.
+Suit : essai de Marly, puis fusion des quatre PR avec son accord ; cette branche contient déjà la résolution des conflits.

@@ -59,6 +59,17 @@ production (l'API refuse `Seed__Demo` et `db:demo` en Production).
 Une base déjà créée se met à jour seule au démarrage du profil `dev`. Sinon, API arrêtée :
 `dotnet run --project src/ServNova.Api -- db:migrate`, puis la même commande avec `db:seed`.
 
+## 1 ter. Essayer les quatre nouveautés d'un coup (branche d'essai)
+La branche `claude/project-thread-h0kgxp` réunit la messagerie (D89), le suivi du livreur (D90), le devis (D91), les
+quartiers et le Cameroun (D92). Une seule vente les montre presque toutes, avec trois fenêtres (client, prestataire, livreur) :
+1. Client : commander « Vaisselle et ustensiles » avec « Livraison ServNova », en choisissant Brazzaville puis un quartier.
+2. Prestataire : « Accepter » avec un prix, un ou deux articles de devis et un acompte (section « Devis des outils et matériaux »).
+3. Client : lire le devis, valider, régler l'acompte ; prestataire : confirmer. Chacun écrit dans « Discussion ».
+4. Prestataire : « + Envoyer un devis complémentaire » ; client : accepter ou refuser.
+5. Prestataire : démarrer, puis « Déclarer l'article prêt ». Livreur : prendre la livraison, « Partager ma position ».
+6. Client : « Suivre le livreur en direct ».
+7. Pour finir, se connecter avec le client du Cameroun : Douala, « Bonapriso », puis « Bonaberi » (section 1 bis).
+
 ## 2. Créer un compte et le rendre administrateur
 1. Créer un compte dans l'application mobile (étape 4) ou avec la requête EP-001.
 2. Le code SMS apparaît dans la fenêtre de l'API : `DEV SMS to *********0001 (Verification): code 428775`.

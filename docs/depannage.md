@@ -24,6 +24,7 @@ Si une étape échoue, le message renvoie au bon point de cette fiche.
 | P-05 | `password authentication failed for user "servnova"` | démarrage de l'API |
 | P-07 | `403` et `"code": "PHONE_NOT_VERIFIED"` à la connexion | Postman, Swagger |
 | P-06 | Écran blanc ou « Impossible de charger » dans l'application web | navigateur |
+| P-11 | `Your local changes to the following files would be overwritten by checkout: apps/mobile/pubspec.lock` | `git switch`, `git checkout` |
 
 ---
 
@@ -138,3 +139,13 @@ premier lancement est refusé : la base garde celui de sa création.
 relancer avec `--build`). Pour un nouveau mot de passe : `docker compose down -v` (efface la base de
 la pile, pas celle du dossier `backend`), puis `docker compose up -d --build`.
 
+## P-11 : Git refuse de changer de branche à cause de `pubspec.lock`
+**Cause** : `flutter pub get` réécrit `apps/mobile/pubspec.lock` selon la version de Flutter du poste. Git
+ne veut pas perdre cette modification, qui n'a pourtant aucune valeur : Flutter la refait.
+**Solution** (à la racine du dépôt) :
+```powershell
+git restore apps/mobile/pubspec.lock
+git switch <la branche>
+```
+Si Git cite un autre fichier que vous n'avez pas modifié vous-même, `git status` montre lequel ; ne pas
+l'effacer sans l'avoir regardé.
