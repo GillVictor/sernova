@@ -239,3 +239,11 @@ Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la f
 Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
 Décision : D87.
 Ensuite : la couverture (D88) se règle dans Mon profil professionnel (EP-015 existante) ; elle n'était modifiable qu'à l'activation. Tests : 486 mobiles.
+
+## 2026-12-25 : localisation par quartier et Cameroun
+Instance : Claude, branche `claude/project-thread-qzi7zh` (depuis `main`). Marly : rester à la ville est bancal, les quartiers sont vitaux ; ajouter le Cameroun comme deuxième pays.
+Constat : le modèle gérait déjà les quartiers, mais aucun n'était chargé (OP-09b), le sélecteur ne montrait que des villes et la carte s'ouvrait toujours sur Brazzaville.
+Fait : fichiers de quartiers sourcés et leur script ; couverture « Quartier » avec voisins ; frontières entre pays ; opérateurs par pays (migration `AddCountryMobileOperators`) ; mobile : choix en deux temps, lieu gardé pour la carte, la commande et la demande, pays à l'inscription, numéros camerounais, Orange Money ; deux comptes de démonstration au Cameroun. Correction au passage : deux boutons flottants de même étiquette provoquaient une erreur à l'ouverture d'une page. Essai réel en Chromium sur une base existante de `main` mise à jour : recherche, carte, commande, acompte en Orange Money, inscription au Cameroun.
+Décision : D92 ; tracker M39.
+À signaler : le contrat et le dictionnaire (xlsx) changent aussi sur la branche du devis : à reprendre à la main à la deuxième fusion.
+Suit : retour de Marly, puis fusion avec son accord.
