@@ -4,6 +4,7 @@
 library;
 
 import '../../../core/format/money.dart';
+import '../../orders/domain/quote_models.dart';
 
 /// `StatutDemande`.
 enum RequestStatus {
@@ -151,6 +152,7 @@ class Proposal {
     this.conditions,
     this.reason,
     this.prestationId,
+    this.quote,
   });
 
   final String id;
@@ -158,6 +160,9 @@ class Proposal {
   final String requestTitle;
   final Money price;
   final Money? deposit;
+
+  /// The tools and materials included in the price (D91), if detailed.
+  final Quote? quote;
   final String? delay;
   final DateTime? startDate;
   final String? conditions;
@@ -174,6 +179,7 @@ class Proposal {
         requestTitle: (j['requestTitle'] as String?) ?? '',
         price: Money.tryParse(j['price'])!,
         deposit: Money.tryParse(j['deposit']),
+        quote: Quote.tryParse(j['quote']),
         delay: j['delay'] as String?,
         startDate: _date(j['startDate']),
         conditions: j['conditions'] as String?,
@@ -263,12 +269,15 @@ class RequestDraft {
 
 /// What the provider proposes (EP-044, EP-045). Amounts are in the request's currency.
 class ProposalInput {
-  const ProposalInput({required this.price, this.deposit, this.delay, this.startDate, this.conditions});
+  const ProposalInput({required this.price, this.deposit, this.delay, this.startDate, this.conditions, this.quote});
 
   final int price;
 
   /// Null: one payment at the validation; 0 on an update removes the deposit.
   final int? deposit;
+
+  /// Null: no quote, or left as it is on an update; an empty list removes it.
+  final List<QuoteLineInput>? quote;
   final String? delay;
   final DateTime? startDate;
   final String? conditions;
@@ -279,5 +288,6 @@ class ProposalInput {
         if (delay != null && delay!.trim().isNotEmpty) 'delay': delay!.trim(),
         if (startDate != null) 'startDate': startDate!.toUtc().toIso8601String(),
         if (conditions != null && conditions!.trim().isNotEmpty) 'conditions': conditions!.trim(),
+        if (quote != null) 'quote': [for (final l in quote!) l.toJson()],
       };
 }

@@ -6,6 +6,7 @@ import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../orders/data/order_repository.dart' show newIdempotencyKey;
 import '../../orders/presentation/order_widgets.dart';
+import '../../orders/presentation/quote_widgets.dart';
 import '../data/request_repository.dart';
 import '../domain/request_models.dart';
 import 'request_widgets.dart';
@@ -255,6 +256,7 @@ class _ProposalCard extends StatelessWidget {
         const SizedBox(height: 6),
         KeyValueRow(Strings.t('requests.detail.price'), p.price.format(), strong: true),
         KeyValueRow(Strings.t('requests.detail.deposit'), p.deposit?.format() ?? Strings.t('requests.detail.noDeposit')),
+        DepositQuote(quote: p.quote, hasDeposit: p.deposit != null, isClient: true),
         if (p.delay != null) KeyValueRow(Strings.t('requests.detail.delay'), p.delay!),
         if (p.startDate != null) KeyValueRow(Strings.t('requests.detail.start'), formatDateTime(p.startDate!.toLocal())),
         if (p.conditions != null) ...[
