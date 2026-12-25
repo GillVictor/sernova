@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/form_section.dart';
 import '../../../shared/widgets/sheet_frame.dart';
 import '../../orders/presentation/order_widgets.dart';
+import '../../orders/presentation/quote_widgets.dart';
 import '../../orders/presentation/status_ui.dart';
 import '../domain/request_models.dart';
 import 'request_widgets.dart';
@@ -30,6 +31,7 @@ class _ProposalSheetState extends State<ProposalSheet> {
   late final _deposit = TextEditingController(text: widget.current?.deposit?.amount.toString() ?? '');
   late final _delay = TextEditingController(text: widget.current?.delay ?? '');
   late final _conditions = TextEditingController(text: widget.current?.conditions ?? '');
+  late final _quote = QuoteEditorController(widget.current?.quote);
   late DateTime? _start = widget.current?.startDate?.toLocal();
 
   /// "Acompte + solde" chosen; the deposit field shows only then.
@@ -42,6 +44,7 @@ class _ProposalSheetState extends State<ProposalSheet> {
     _deposit.dispose();
     _delay.dispose();
     _conditions.dispose();
+    _quote.dispose();
     super.dispose();
   }
 
@@ -61,6 +64,8 @@ class _ProposalSheetState extends State<ProposalSheet> {
       error = 'requests.sheet.invalidPrice';
     } else if (hasDeposit && (deposit == null || deposit < 0 || deposit >= price)) {
       error = 'requests.sheet.invalidDeposit';
+    } else if (QuoteEditorController.check(_quote.read(), price: price, deposit: deposit) case final invalid?) {
+      error = invalid;
     } else if (_start != null && !_start!.isAfter(widget.now())) {
       error = 'requests.sheet.invalidStart';
     }
@@ -68,6 +73,7 @@ class _ProposalSheetState extends State<ProposalSheet> {
       setState(() => _error = Strings.t(error!));
       return;
     }
+    final quote = _quote.read()!;
     Navigator.of(context).pop(ProposalInput(
       price: price!,
       // On an update, a removed deposit is sent as 0, which removes it.
@@ -75,6 +81,8 @@ class _ProposalSheetState extends State<ProposalSheet> {
       delay: _delay.text,
       startDate: _start,
       conditions: _conditions.text,
+      // On an update, an emptied quote is sent as an empty list, which removes it.
+      quote: quote.isEmpty && widget.current?.quote == null ? null : quote,
     ));
   }
 
@@ -164,6 +172,8 @@ class _ProposalSheetState extends State<ProposalSheet> {
               ]),
             ],
           ],
+          const SizedBox(height: 14),
+          QuoteEditor(controller: _quote, currency: widget.currency, note: Strings.t('quote.note')),
           const SizedBox(height: 14),
           _field(
             Strings.t('requests.sheet.start'),

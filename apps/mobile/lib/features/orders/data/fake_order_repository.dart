@@ -3,6 +3,7 @@ import '../../../core/files/picked_file.dart';
 import '../../../core/format/money.dart';
 import '../../closure/domain/closure_models.dart';
 import '../domain/order_models.dart';
+import '../domain/quote_models.dart';
 import 'order_repository.dart';
 
 /// In-memory voie A for the demo mode (`USE_FAKE_API=true`) and the widget
@@ -150,6 +151,7 @@ class FakeOrderRepository implements OrderRepository {
           deposit: terms.deposit,
           delay: terms.delay,
           startsAt: terms.startDate,
+          quote: Quote.of(terms.quote, terms.price.currency),
           commissionRate: 5),
       termsDeadline: _now().toUtc().add(const Duration(hours: 48)),
       version: 0,
@@ -246,10 +248,68 @@ class FakeOrderRepository implements OrderRepository {
       validationDeadline: to == TransactionStatus.completed ? _now().toUtc().add(const Duration(hours: 72)) : p.validationDeadline,
       version: p.version + 1,
       revokedBy: to == TransactionStatus.revoked ? role : p.revokedBy,
+      supplementaryQuotes: [
+        for (final q in p.supplementaryQuotes)
+          // The work is over: a quote without an answer has no object.
+          q.status == QuoteStatus.pending && (to == TransactionStatus.completed || to == TransactionStatus.revoked)
+              ? _answered(q, QuoteStatus.lapsed)
+              : q,
+      ],
     );
     _prestations[p.id] = next;
     _log(p.id, from.wire, to.wire, role, reason);
     return next;
+  }
+
+  SupplementaryQuote _answered(SupplementaryQuote q, QuoteStatus status, {String? reason}) => SupplementaryQuote(
+      id: q.id, reason: q.reason, quote: q.quote, status: status, refusalReason: reason, createdAt: q.createdAt);
+
+  void _setQuotes(Prestation p, List<SupplementaryQuote> quotes) => _prestations[p.id] = Prestation(
+        id: p.id,
+        reference: p.reference,
+        title: p.title,
+        status: p.status,
+        role: p.role,
+        orderId: p.orderId,
+        counterpartName: p.counterpartName,
+        terms: p.terms,
+        termsDeadline: p.termsDeadline,
+        validationDeadline: p.validationDeadline,
+        version: p.version + 1,
+        supplementaryQuotes: quotes,
+      );
+
+  @override
+  Future<SupplementaryQuote> sendQuote(String prestationId,
+      {required String reason, required List<QuoteLineInput> lines, required String idempotencyKey}) async {
+    final p = await getPrestation(prestationId);
+    if (p.supplementaryQuotes.any((q) => q.status == QuoteStatus.pending)) throw const ApiException(status: 409, code: 'QUOTE_PENDING');
+    if (!p.canSendQuote) throw const ApiException(status: 409, code: 'INVALID_TRANSITION');
+    return seedQuote(p.id, reason: reason.trim(), lines: lines);
+  }
+
+  @override
+  Future<SupplementaryQuote> actOnQuote(String prestationId, String quoteId, QuoteAction action, {String? reason}) async {
+    final p = await getPrestation(prestationId);
+    final q = p.supplementaryQuotes.firstWhere((q) => q.id == quoteId, orElse: () => throw const ApiException(status: 404, code: 'NOT_FOUND'));
+    if (q.status != QuoteStatus.pending) throw const ApiException(status: 409, code: 'QUOTE_NOT_PENDING');
+    final next = _answered(q, action.result, reason: reason);
+    _setQuotes(p, [for (final x in p.supplementaryQuotes) x.id == quoteId ? next : x]);
+    return next;
+  }
+
+  /// A supplementary quote waiting for the client (tests).
+  SupplementaryQuote seedQuote(String prestationId, {required String reason, required List<QuoteLineInput> lines}) {
+    final p = _prestations[prestationId]!;
+    final q = SupplementaryQuote(
+      id: _id('d'),
+      reason: reason,
+      quote: Quote.of(lines, p.terms.price.currency)!,
+      status: QuoteStatus.pending,
+      createdAt: _now().toUtc(),
+    );
+    _setQuotes(p, [...p.supplementaryQuotes, q]);
+    return q;
   }
 
   /// A prestation as the client sees it after the provider's answer (tests).
@@ -257,6 +317,7 @@ class FakeOrderRepository implements OrderRepository {
       {TransactionStatus status = TransactionStatus.awaitingTerms,
       String role = 'client',
       Money? deposit,
+      Quote? quote,
       String? orderId,
       String? revokedBy,
       DateTime? validationDeadline,
@@ -274,6 +335,7 @@ class FakeOrderRepository implements OrderRepository {
           description: 'Remplacement du joint et du siphon.',
           price: const Money(amount: 15000, currency: 'XAF'),
           deposit: deposit,
+          quote: quote,
           delay: '2 h',
           startsAt: _now().toUtc().add(const Duration(days: 1))),
       termsDeadline: _now().toUtc().add(const Duration(hours: 48)),

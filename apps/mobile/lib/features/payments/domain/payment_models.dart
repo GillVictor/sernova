@@ -22,7 +22,10 @@ enum PaymentStatus {
 enum PaymentNature {
   deposit('Acompte'),
   balance('Solde'),
-  deliveryFee('FraisLivraison');
+  deliveryFee('FraisLivraison'),
+
+  /// An accepted supplementary quote (D91).
+  supplement('Complement');
 
   const PaymentNature(this.wire);
   final String wire;

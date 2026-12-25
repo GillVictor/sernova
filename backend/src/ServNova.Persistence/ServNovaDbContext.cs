@@ -70,6 +70,7 @@ public sealed class ServNovaDbContext(DbContextOptions<ServNovaDbContext> option
     public DbSet<ServNova.Modules.Transactions.Domain.CourierPosition> CourierPositions => Set<ServNova.Modules.Transactions.Domain.CourierPosition>();
 
     public DbSet<ServNova.Modules.Transactions.Domain.Message> Messages => Set<ServNova.Modules.Transactions.Domain.Message>();
+    public DbSet<ServNova.Modules.Transactions.Domain.SupplementaryQuote> SupplementaryQuotes => Set<ServNova.Modules.Transactions.Domain.SupplementaryQuote>();
 
     public DbSet<ServNova.Modules.Payments.Domain.Payment> Payments => Set<ServNova.Modules.Payments.Domain.Payment>();
 

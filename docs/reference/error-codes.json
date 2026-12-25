@@ -90,6 +90,11 @@
     "title": "La livraison n'est pas confirmée."
   },
   {
+    "code": "DEPOSIT_EXCEEDS_QUOTE",
+    "status": 422,
+    "title": "L'acompte dépasse le total des articles du devis."
+  },
+  {
     "code": "DEPOSIT_NOT_CONFIRMED",
     "status": 409,
     "title": "L'acompte n'est pas encore confirmé."
@@ -318,6 +323,21 @@
     "code": "PROVIDER_ALREADY_ACTIVE",
     "status": 409,
     "title": "Capacité déjà active"
+  },
+  {
+    "code": "QUOTE_EXCEEDS_PRICE",
+    "status": 422,
+    "title": "Le total du devis dépasse le prix proposé."
+  },
+  {
+    "code": "QUOTE_NOT_PENDING",
+    "status": 409,
+    "title": "Ce devis n'attend plus de réponse."
+  },
+  {
+    "code": "QUOTE_PENDING",
+    "status": 409,
+    "title": "Un devis complémentaire attend déjà la réponse du client."
   },
   {
     "code": "RADIUS_REQUIRED",

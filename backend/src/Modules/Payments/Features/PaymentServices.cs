@@ -22,7 +22,8 @@ public static class PaymentPermissions
 public sealed record PaymentView(
     Guid Id, Guid PrestationId, string PrestationReference, PaymentNature Nature, Money Amount, PaymentStatus Status, PaymentMode? Mode,
     MobileMoneyOperator? Operator, string Role, string? CounterpartName, PayeeAccountView? PayeeAccount, DateTimeOffset? DeclaredAt,
-    DateTimeOffset? ConfirmedAt, DateTimeOffset? NotReceivedAt, CommissionView? Commission, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    DateTimeOffset? ConfirmedAt, DateTimeOffset? NotReceivedAt, CommissionView? Commission, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    Guid? QuoteId = null);
 
 /// <summary>Where to send Mobile Money: the whole number only while the client owes the payment (decision of 2026-12-19).</summary>
 public sealed record PayeeAccountView(MobileMoneyOperator Operator, string Number, bool Masked);
@@ -87,7 +88,7 @@ public sealed class PaymentViewer(IPaymentsDb db, IUserDirectory users, IProvide
             views.Add(new PaymentView(p.Id, p.PrestationId, p.PrestationReference, p.Nature, p.Total, p.Status, p.Mode, p.Operator, role, counterpart,
                 account, p.DeclaredAt, p.ConfirmedAt, p.NotReceivedAt,
                 commission is null ? null : Commission(commission, lastCollections.GetValueOrDefault(commission.Id), null),
-                p.Version, p.CreatedAt, p.ModifiedAt));
+                p.Version, p.CreatedAt, p.ModifiedAt, p.QuoteId));
         }
 
         return views;
@@ -172,10 +173,11 @@ public sealed class PaymentPlanner(IPaymentsDb db, TimeProvider clock, PaymentMa
         {
             ExpectedPaymentKind.Deposit => PaymentNature.Acompte,
             ExpectedPaymentKind.Balance => PaymentNature.Solde,
+            ExpectedPaymentKind.Supplement => PaymentNature.Complement,
             _ => PaymentNature.FraisLivraison,
         };
         var payment = new Payment(clock, expectation.PrestationId, expectation.Reference, expectation.ClientId, expectation.BeneficiaryId, nature,
-            expectation.Amount, expectation.CommissionRate);
+            expectation.Amount, expectation.CommissionRate, expectation.QuoteId);
         db.Payments.Add(payment);
         await machine.AppliedAsync(payment, new PaymentTransition(null, PaymentStatus.Attendu), null, cancellationToken);
     }

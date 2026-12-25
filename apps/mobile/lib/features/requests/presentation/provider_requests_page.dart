@@ -6,6 +6,7 @@ import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../orders/presentation/order_widgets.dart';
+import '../../orders/presentation/quote_widgets.dart';
 import '../data/request_repository.dart';
 import '../domain/request_models.dart';
 import 'proposal_sheet.dart';
@@ -322,6 +323,7 @@ class _ProviderRequestPageState extends State<ProviderRequestPage> {
         OrderCard(title: Strings.t('requests.provider.yourProposal'), trailing: ProposalStatusPill(p.status), children: [
           KeyValueRow(Strings.t('requests.detail.price'), p.price.format(), strong: true),
           KeyValueRow(Strings.t('requests.detail.deposit'), p.deposit?.format() ?? Strings.t('requests.detail.noDeposit')),
+          if (p.quote != null) QuoteDetails(p.quote!, title: Strings.t('quote.included')),
           if (p.delay != null) KeyValueRow(Strings.t('requests.detail.delay'), p.delay!),
           if (p.startDate != null) KeyValueRow(Strings.t('requests.detail.start'), formatDateTime(p.startDate!.toLocal())),
           if (p.conditions != null) ...[

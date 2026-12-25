@@ -102,7 +102,11 @@
     "NOT_A_DELIVERY": "Cette prestation n'est pas livrée par ServNova.",
     "NOT_A_SALE": "Seule la vente d'un article peut être livrée.",
     "HANDOVER_IS_PICKUP": "Le client a choisi de retirer l'article lui-même : pas de livreur.",
-    "COURIER_ALREADY_ACTIVE": "Votre mode livreur est déjà actif."
+    "COURIER_ALREADY_ACTIVE": "Votre mode livreur est déjà actif.",
+    "QUOTE_EXCEEDS_PRICE": "Le total du devis dépasse le prix : les articles sont compris dans le prix.",
+    "DEPOSIT_EXCEEDS_QUOTE": "L'acompte dépasse le total des articles du devis.",
+    "QUOTE_PENDING": "Un devis complémentaire attend déjà la réponse du client.",
+    "QUOTE_NOT_PENDING": "Ce devis n'attend plus de réponse."
   },
   "offers": {
     "items": {
@@ -1099,7 +1103,8 @@
     "nature": {
       "deposit": "Acompte",
       "balance": "Solde",
-      "deliveryFee": "Frais de livraison"
+      "deliveryFee": "Frais de livraison",
+      "supplement": "Devis complémentaire"
     },
     "status": {
       "expected": "Attendu",
@@ -1665,5 +1670,53 @@
     "offers": "{count} offre(s)",
     "pinLabel": "{name}, {count} offre(s)",
     "openProfile": "Voir le profil et les offres"
+  },
+  "quote": {
+    "caption": "Devis des outils et matériaux (facultatif)",
+    "help": "La liste des articles à acheter pour la prestation, avec leur quantité et leur prix. Ils sont compris dans le prix total. Avec un devis, l'acompte ne peut pas dépasser leur total.",
+    "note": "Compris dans le prix. L'acompte ne peut pas dépasser ce total.",
+    "add": "+ Ajouter un article",
+    "remove": "Retirer l'article",
+    "designation": "Article",
+    "designationHint": "Ex. siphon en PVC",
+    "quantity": "Quantité",
+    "unitPrice": "Prix unitaire (FCFA)",
+    "total": "Total des articles",
+    "included": "Outils et matériaux compris dans le prix",
+    "noneForDeposit": "Aucun devis ne détaille cet acompte.",
+    "invalidLine": "Complétez chaque article : un nom, une quantité de 1 à 999 et un prix supérieur à 0.",
+    "status": {
+      "pending": "En attente",
+      "accepted": "Accepté",
+      "refused": "Refusé",
+      "withdrawn": "Retiré",
+      "lapsed": "Sans réponse"
+    },
+    "extra": {
+      "section": "Devis complémentaire",
+      "caption": "Outils et matériaux à ajouter",
+      "introClient": "Des articles demandés en plus de ce qui était convenu. Rien n'est dû sans votre accord.",
+      "introProvider": "Un besoin imprévu ? Envoyez la liste des articles au client. Rien n'est dû sans son accord.",
+      "help": "Les articles nécessaires en plus de ce qui était convenu. Si le client accepte, leur total s'ajoute au prix et il vous le règle directement. S'il refuse, la prestation continue comme convenu.",
+      "note": "S'ajoute au prix convenu si le client accepte.",
+      "send": "+ Envoyer un devis complémentaire",
+      "submit": "Envoyer au client",
+      "reason": "Pourquoi ces articles ?",
+      "reasonHint": "Ex. le tuyau derrière le mur est percé",
+      "reasonRequired": "Expliquez au client pourquoi ces articles sont nécessaires.",
+      "linesRequired": "Ajoutez au moins un article.",
+      "accept": "Accepter",
+      "refuse": "Refuser",
+      "withdraw": "Retirer ce devis",
+      "refusal": "Motif du refus : {reason}",
+      "refuseTitle": "Pourquoi refuser ce devis ?",
+      "acceptConfirm": "Accepter ce devis de {amount} ? Ce montant s'ajoute au prix convenu. Vous le réglez directement au prestataire.",
+      "done": {
+        "send": "Devis envoyé. Le client va répondre.",
+        "accept": "Devis accepté : son règlement est attendu.",
+        "refuse": "Devis refusé. La prestation continue comme convenu.",
+        "withdraw": "Devis retiré."
+      }
+    }
   }
 }

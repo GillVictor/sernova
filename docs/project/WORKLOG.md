@@ -252,3 +252,8 @@ Fait : EP-132 à EP-134, table `transactions.courier_positions` (dernière posit
 Non vérifié : la compilation Android et le partage écran éteint sur un vrai téléphone (pas de SDK Android ici) ; le fond OpenStreetMap (réseau de l'environnement).
 Décision : D90 ; tracker M37.
 Suit : essai de Marly sur téléphone.
+## 2026-12-25 : devis des outils et matériaux
+Instance : Claude, branche `claude/project-thread-tmi8py` (issue de `main`). Demande de Marly : quand un acompte sert à acheter des outils ou des matériaux, le prestataire en donne la liste et les prix.
+Fait : devis facultatif dans les conditions (voie A) et la proposition (voie B), acompte ≤ total des articles ≤ prix ; devis complémentaire accepté ou refusé par le client, réglé par un paiement « Complément » ; migration AddQuotes ; contrat (EP-140 à EP-143), dictionnaire et OpenAPI ; mobile (saisie, lecture, réponse) ; administration (lecture). Tests : 316 serveur, 492 mobiles, 89 administration ; parcours essayé contre la vraie API.
+Décision : D91 ; tracker M38.
+Suit : essai de Marly ; deux choix à confirmer (devis facultatif, commission aussi sur les matériaux). Conflits attendus avec les PR 33 et 34 (contrat, dictionnaire, OpenAPI, instantané EF, nombre de migrations).

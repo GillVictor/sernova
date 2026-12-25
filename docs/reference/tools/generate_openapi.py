@@ -60,10 +60,11 @@ RESPONSE_SCHEMA = {
     "EP-036": ("array", "mapPin"),
     "EP-134": "courierTracking",
     "EP-129": "conversation", "EP-130": "message",
+    "EP-140": "supplementaryQuote", "EP-141": "supplementaryQuote", "EP-142": "supplementaryQuote", "EP-143": "supplementaryQuote",
 }
-REQUEST_SCHEMA = {"EP-038": "requestInput", "EP-044": "proposalInput", "EP-045": "proposalInput"}
+REQUEST_SCHEMA = {"EP-038": "requestInput", "EP-044": "proposalInput", "EP-045": "proposalInput", "EP-140": "supplementaryQuoteInput"}
 # Convention « Idempotence » : en-tête Idempotency-Key obligatoire (conservé 24 h)
-IDEMPOTENT = {"EP-038", "EP-044", "EP-050", "EP-051", "EP-056", "EP-060", "EP-070", "EP-130"}
+IDEMPOTENT = {"EP-038", "EP-044", "EP-050", "EP-051", "EP-056", "EP-060", "EP-070", "EP-130", "EP-140"}
 # Réponses qui ne sont pas du JSON
 BINARY = {"EP-114"}
 

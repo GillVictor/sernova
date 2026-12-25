@@ -5,7 +5,7 @@ import { AdminFrame, Status, formatDate } from "@/components/AdminFrame";
 import { SelectField } from "@/components/SelectField";
 import { TextField } from "@/components/TextField";
 import { label, t } from "@/i18n";
-import type { AdminPrestation, HistoryLine, PaymentLine, PrestationDetail, PrestationStatus } from "@/lib/api/client";
+import type { AdminPrestation, HistoryLine, PaymentLine, PrestationDetail, PrestationStatus, Quote } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/messages";
 import { formatMoney } from "@/lib/money";
 import { PRESTATIONS_SUPERVISE } from "@/lib/permissions";
@@ -20,6 +20,16 @@ interface Details {
   detail: PrestationDetail;
   history: HistoryLine[];
   payments: PaymentLine[];
+}
+
+function QuoteLines({ quote }: { quote: Quote }) {
+  return (
+    <ul>
+      {quote.lines.map((l, i) => (
+        <li key={i}>{t("prestations.quoteLine", { designation: l.designation, quantity: l.quantity, price: formatMoney(l.unitPrice) })}</li>
+      ))}
+    </ul>
+  );
 }
 
 function PrestationCard({ p }: { p: AdminPrestation }) {
@@ -69,10 +79,27 @@ function PrestationCard({ p }: { p: AdminPrestation }) {
             <p>{terms.description}</p>
             <p>{t("prestations.price", { price: formatMoney(terms.price) })}</p>
             {terms.deposit && <p>{t("prestations.deposit", { amount: formatMoney(terms.deposit) })}</p>}
+            {terms.quote && (
+              <>
+                <p>{t("prestations.quote", { amount: formatMoney(terms.quote.total) })}</p>
+                <QuoteLines quote={terms.quote} />
+              </>
+            )}
             {terms.place && <p>{t("prestations.place", { place: terms.place })}</p>}
             {terms.deliveryFee && <p>{t("prestations.deliveryFee", { amount: formatMoney(terms.deliveryFee) })}</p>}
             {delivery?.courierName && <p>{t("prestations.courier", { name: delivery.courierName })}</p>}
           </section>
+          {(details.detail.supplementaryQuotes ?? []).length > 0 && (
+            <section>
+              <h3>{t("prestations.supplementaryQuotes")}</h3>
+              {details.detail.supplementaryQuotes!.map((q) => (
+                <div key={q.id}>
+                  <p>{t("prestations.supplementaryQuote", { amount: formatMoney(q.total), status: label("prestations.quoteStatus", q.status), reason: q.reason })}</p>
+                  <QuoteLines quote={q} />
+                </div>
+              ))}
+            </section>
+          )}
           <section>
             <h3>{t("prestations.payments")}</h3>
             {details.payments.length === 0 ? (

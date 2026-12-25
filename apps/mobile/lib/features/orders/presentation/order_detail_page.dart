@@ -9,6 +9,7 @@ import '../../../shared/widgets/sheet_frame.dart';
 import '../data/order_repository.dart';
 import '../domain/order_models.dart';
 import 'order_widgets.dart';
+import 'quote_widgets.dart';
 import 'status_ui.dart';
 
 /// An order (EP-117, mockup D10 "Commande reçue"): the provider accepts it
@@ -307,6 +308,7 @@ class _TermsSheetState extends State<TermsSheet> {
   late final _price = TextEditingController(text: widget.order.linesTotal?.amount.toString() ?? '');
   final _deposit = TextEditingController();
   final _delay = TextEditingController();
+  final _quote = QuoteEditorController();
   late final _description = TextEditingController(text: widget.order.details ?? '');
   late DateTime? _start = widget.order.desiredStart?.toLocal();
   String? _error;
@@ -318,6 +320,7 @@ class _TermsSheetState extends State<TermsSheet> {
     _price.dispose();
     _deposit.dispose();
     _delay.dispose();
+    _quote.dispose();
     _description.dispose();
     super.dispose();
   }
@@ -335,6 +338,8 @@ class _TermsSheetState extends State<TermsSheet> {
       error = 'orders.terms.invalidPrice';
     } else if (_deposit.text.trim().isNotEmpty && (deposit == null || deposit < 0 || deposit >= price)) {
       error = 'orders.terms.invalidDeposit';
+    } else if (QuoteEditorController.check(_quote.read(), price: price, deposit: deposit) case final invalid?) {
+      error = invalid;
     } else if (_description.text.trim().isEmpty) {
       error = 'orders.terms.descriptionRequired';
     } else if (_start != null && !_start!.isAfter(widget.now())) {
@@ -350,6 +355,7 @@ class _TermsSheetState extends State<TermsSheet> {
       delay: _delay.text,
       startDate: _start,
       description: _description.text,
+      quote: _quote.read()!,
     ));
   }
 
@@ -373,7 +379,12 @@ class _TermsSheetState extends State<TermsSheet> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: Strings.t('orders.terms.deposit')),
             ),
-            const SizedBox(height: 10),
+            // A sale already lists its articles in the order.
+            if (widget.order.lines.isEmpty) ...[
+              const SizedBox(height: 14),
+              QuoteEditor(controller: _quote, currency: _currency, note: Strings.t('quote.note')),
+            ],
+            const SizedBox(height: 14),
             TextField(
               key: const Key('terms-delay'),
               controller: _delay,

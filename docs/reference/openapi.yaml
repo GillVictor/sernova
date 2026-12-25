@@ -1891,9 +1891,10 @@ paths:
       x-useCase: UC06
       x-tranche: S4 Voie B
       x-access: Prestataire éligible
-      description: 'Entrée : price, deposit?, delay?, startDate?, conditions?, currency?. Réponse : 201 proposal. Notes :
-        Contrôle du plafond atomique (version de la demande, VERSION_CONFLICT en cas de course) ; une seule proposition par
-        prestataire et par demande, même retirée ; COMMISSION_UNPAID 403 si commission échue impayée ; Idempotency-Key (D77)'
+      description: 'Entrée : price, deposit?, delay?, startDate?, conditions?, quote[]?, currency?. Réponse : 201 proposal.
+        Notes : Contrôle du plafond atomique (version de la demande, VERSION_CONFLICT en cas de course) ; une seule proposition
+        par prestataire et par demande, même retirée ; COMMISSION_UNPAID 403 si commission échue impayée ; Idempotency-Key
+        (D77) ; D91 : devis facultatif des outils et matériaux'
       parameters:
       - name: id
         in: path
@@ -1937,7 +1938,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : DEPOSIT_EXCEEDS_QUOTE, QUOTE_EXCEEDS_PRICE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
     get:
       operationId: getRequestsByIdProposals
       summary: Comparer les propositions reçues
@@ -2000,7 +2005,8 @@ paths:
       x-useCase: UC06
       x-tranche: S4 Voie B
       x-access: Prestataire auteur
-      description: 'Entrée : price?, deposit?, delay?, startDate?, conditions?. Réponse : 200 proposal.'
+      description: 'Entrée : price?, deposit?, delay?, startDate?, conditions?, quote[]?. Réponse : 200 proposal. Notes :
+        D91 : quote remplace toute la liste, une liste vide la retire'
       parameters:
       - name: id
         in: path
@@ -2034,7 +2040,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : DEPOSIT_EXCEEDS_QUOTE, QUOTE_EXCEEDS_PRICE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /proposals/{id}/withdraw:
     post:
       operationId: postProposalsByIdWithdraw
@@ -2306,8 +2316,9 @@ paths:
       x-useCase: UC09
       x-tranche: S3 Voie A et paiement
       x-access: Prestataire de la commande
-      description: 'Entrée : price, deposit?, delay?, startDate?, description. Réponse : 201 prestation (EnAttenteDeValidation).
-        Notes : Crée la prestation, fige les conditions ; alerte de conflit de créneau'
+      description: 'Entrée : price, deposit?, delay?, startDate?, description, quote[]?. Réponse : 201 prestation (EnAttenteDeValidation).
+        Notes : Crée la prestation, fige les conditions ; alerte de conflit de créneau ; D91 : devis facultatif, figé avec
+        les conditions'
       parameters:
       - name: id
         in: path
@@ -2331,6 +2342,7 @@ paths:
               required:
               - price
               - description
+              description: 'Autres éléments de l''entrée (forme libre) : quote[]?'
       security:
       - bearerAuth: []
       responses:
@@ -2359,7 +2371,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: 'VALIDATION_FAILED, détail dans `errors` ; Codes : DEPOSIT_EXCEEDS_QUOTE, QUOTE_EXCEEDS_PRICE'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /orders/{id}/decline:
     post:
       operationId: postOrdersByIdDecline
@@ -5557,6 +5573,226 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /prestations/{id}/quotes:
+    post:
+      operationId: postPrestationsByIdQuotes
+      summary: Envoyer un devis complémentaire
+      tags:
+      - prestations
+      x-ep: EP-140
+      x-useCase: UC11
+      x-tranche: S3 Voie A et paiement
+      x-access: Prestataire de la prestation
+      description: 'Entrée : reason, quote[1..30]. Réponse : 201 supplementaryQuote (EnAttente). Notes : D91 ; prestation
+        Planifiee ou EnCours ; un seul en attente à la fois ; Idempotency-Key ; client notifié (DevisRecu)'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+        description: 'Même clé avec un corps différent : 422 IDEMPOTENCY_KEY_REUSED'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/supplementaryQuoteInput'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 201 supplementaryQuote (EnAttente)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/supplementaryQuote'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 'Droit manquant ; Codes : FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : INVALID_TRANSITION, QUOTE_PENDING'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /prestations/{id}/quotes/{quoteId}/accept:
+    post:
+      operationId: postPrestationsByIdQuotesByQuoteIdAccept
+      summary: Accepter un devis complémentaire
+      tags:
+      - prestations
+      x-ep: EP-141
+      x-useCase: UC11
+      x-tranche: S3 Voie A et paiement
+      x-access: Client de la prestation
+      description: 'Réponse : 200 supplementaryQuote (Accepte). Notes : D91 ; un paiement Complement est attendu, en plus
+        du prix convenu ; prestataire notifié (DevisAccepte)'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: quoteId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 supplementaryQuote (Accepte)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/supplementaryQuote'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 'Droit manquant ; Codes : FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : INVALID_TRANSITION, QUOTE_NOT_PENDING'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          description: 'Codes : VERSION_CONFLICT'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /prestations/{id}/quotes/{quoteId}/refuse:
+    post:
+      operationId: postPrestationsByIdQuotesByQuoteIdRefuse
+      summary: Refuser un devis complémentaire
+      tags:
+      - prestations
+      x-ep: EP-142
+      x-useCase: UC11
+      x-tranche: S3 Voie A et paiement
+      x-access: Client de la prestation
+      description: 'Entrée : reason?. Réponse : 200 supplementaryQuote (Refuse). Notes : D91 ; rien n''est dû ; prestataire
+        notifié (DevisRefuse)'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: quoteId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: {}
+              x-schema-status: indicative
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 supplementaryQuote (Refuse)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/supplementaryQuote'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 'Droit manquant ; Codes : FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : INVALID_TRANSITION, QUOTE_NOT_PENDING'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+  /prestations/{id}/quotes/{quoteId}/withdraw:
+    post:
+      operationId: postPrestationsByIdQuotesByQuoteIdWithdraw
+      summary: Retirer son devis complémentaire
+      tags:
+      - prestations
+      x-ep: EP-143
+      x-useCase: UC11
+      x-tranche: S3 Voie A et paiement
+      x-access: Prestataire de la prestation
+      description: 'Réponse : 200 supplementaryQuote (Retire). Notes : D91 ; avant la réponse du client'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: quoteId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 200 supplementaryQuote (Retire)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/supplementaryQuote'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: 'Droit manquant ; Codes : FORBIDDEN'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: 'Codes : INVALID_TRANSITION, QUOTE_NOT_PENDING'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
 components:
   securitySchemes:
     bearerAuth:
@@ -5807,6 +6043,9 @@ components:
       - PrelevementEchoue
       - RepriseProposee
       - EvaluationRecue
+      - DevisRecu
+      - DevisAccepte
+      - DevisRefuse
     StatutEnvoi:
       type: string
       enum:
@@ -5846,6 +6085,7 @@ components:
       - Acompte
       - Solde
       - FraisLivraison
+      - Complement
     ModePaiement:
       type: string
       enum:
@@ -5894,6 +6134,14 @@ components:
       - Prestation
       - Paiement
       - Livraison
+    StatutDevis:
+      type: string
+      enum:
+      - EnAttente
+      - Accepte
+      - Refuse
+      - Retire
+      - Caduc
     user:
       type: object
       required:
@@ -6636,6 +6884,7 @@ components:
       - version
       - createdAt
       - updatedAt
+      - quoteId
       properties:
         id:
           type: string
@@ -6707,6 +6956,12 @@ components:
         updatedAt:
           type: string
           format: date-time
+        quoteId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: Devis complémentaire réglé (nature Complement)
     payeeAccount:
       type: object
       required:
@@ -7197,6 +7452,11 @@ components:
           type: string
           maxLength: 1000
           description: Deviennent la description des conditions figées
+        quote:
+          type: array
+          items:
+            $ref: '#/components/schemas/quoteLineInput'
+          description: '30 lignes au plus ; total ≤ prix ; acompte ≤ total ; liste vide : retiré (EP-045)'
     proposal:
       type: object
       required:
@@ -7214,6 +7474,7 @@ components:
       - version
       - createdAt
       - updatedAt
+      - quote
       properties:
         id:
           type: string
@@ -7266,6 +7527,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+        quote:
+          oneOf:
+          - $ref: '#/components/schemas/quote'
+          - type: 'null'
+          description: Outils et matériaux compris dans le prix
     proposer:
       type: object
       required:
@@ -7765,6 +8031,116 @@ components:
         refreshSeconds:
           type: integer
           description: Prochaine lecture (intervallePositionLivreur)
+    quoteLineInput:
+      type: object
+      required:
+      - designation
+      - quantity
+      - unitPrice
+      properties:
+        designation:
+          type: string
+          maxLength: 120
+          description: Outil ou matériel à acheter
+        quantity:
+          type: integer
+          description: 1 à 999
+        unitPrice:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: amount > 0, devise des conditions
+    quoteLine:
+      type: object
+      required:
+      - designation
+      - quantity
+      - unitPrice
+      - total
+      properties:
+        designation:
+          type: string
+          maxLength: 120
+        quantity:
+          type: integer
+        unitPrice:
+          $ref: '#/components/schemas/Money'
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Quantité × prix unitaire
+    quote:
+      type: object
+      required:
+      - lines
+      - total
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/quoteLine'
+          description: Dans l'ordre saisi
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: ≤ prix ; l'acompte ne le dépasse pas
+    supplementaryQuoteInput:
+      type: object
+      required:
+      - reason
+      - quote
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          description: Pourquoi ces articles sont nécessaires
+        quote:
+          type: array
+          items:
+            $ref: '#/components/schemas/quoteLineInput'
+          description: 1 à 30 lignes
+    supplementaryQuote:
+      type: object
+      required:
+      - id
+      - reason
+      - lines
+      - total
+      - status
+      - refusalReason
+      - createdAt
+      - decidedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 300
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/quoteLine'
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Dû en plus du prix convenu, une fois accepté
+        status:
+          $ref: '#/components/schemas/StatutDevis'
+        refusalReason:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+          description: Motif du client
+        createdAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: Réponse, retrait ou caducité
     PageOf_adminPrestation:
       type: object
       required:
@@ -8381,3 +8757,19 @@ components:
       status: 409
       title: Conversation fermée
       when: Envoi d'un message alors que la prestation est contestée, validée ou révoquée (D89)
+    QUOTE_EXCEEDS_PRICE:
+      status: 422
+      title: Le total du devis dépasse le prix proposé.
+      when: EP-044, EP-045, EP-052 (D91)
+    DEPOSIT_EXCEEDS_QUOTE:
+      status: 422
+      title: L'acompte dépasse le total des articles du devis.
+      when: EP-044, EP-045, EP-052 (D91)
+    QUOTE_PENDING:
+      status: 409
+      title: Un devis complémentaire attend déjà la réponse du client.
+      when: EP-140 (D91)
+    QUOTE_NOT_PENDING:
+      status: 409
+      title: Ce devis n'attend plus de réponse.
+      when: 'EP-141 à EP-143 : déjà accepté, refusé, retiré ou caduc (D91)'

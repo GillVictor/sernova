@@ -172,8 +172,22 @@ export interface PrestationDetail {
   reference: string;
   title: string;
   status: PrestationStatus;
-  terms: { description: string; price: Money; deposit?: Money | null; startsAt?: string | null; place?: string | null; handoverMode?: string | null; deliveryFee?: Money | null };
+  terms: { description: string; price: Money; deposit?: Money | null; startsAt?: string | null; place?: string | null; handoverMode?: string | null; deliveryFee?: Money | null; quote?: Quote | null };
   delivery?: { status: string; courierName?: string | null; pickupPoint: string; dropoffPoint?: string | null } | null;
+  supplementaryQuotes?: SupplementaryQuote[];
+}
+
+/** Schema quote (D91): the tools and materials that the price includes. */
+export interface Quote {
+  lines: { designation: string; quantity: number; unitPrice: Money; total: Money }[];
+  total: Money;
+}
+
+/** Schema supplementaryQuote (D91). */
+export interface SupplementaryQuote extends Quote {
+  id: string;
+  reason: string;
+  status: string;
 }
 
 /** EP-067 line. */

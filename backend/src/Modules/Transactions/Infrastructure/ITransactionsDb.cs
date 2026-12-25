@@ -18,6 +18,7 @@ public interface ITransactionsDb
     DbSet<CourierPosition> CourierPositions { get; }
 
     DbSet<Message> Messages { get; }
+    DbSet<SupplementaryQuote> SupplementaryQuotes { get; }
 
     DatabaseFacade Database { get; }
 

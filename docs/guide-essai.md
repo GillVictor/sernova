@@ -179,6 +179,17 @@ la déclaration du client et la confirmation du prestataire (D53, D73).
    de mandat finissant par 99 est refusé, et un numéro finissant par 98 voit ses prélèvements
    échouer (nouvelle tentative 24 h après, blocage après 7 jours).
 
+### Devis des outils et matériaux (D91)
+1. Client : commander « Réparation de fuite d'eau ». Prestataire : ouvrir la commande, « Accepter ».
+   Saisir le prix (15 000) et l'acompte (8 000), puis « + Ajouter un article » : Joint, 2 à 1 500 ;
+   Siphon en PVC, 1 à 4 000. Le total est de 7 000 : l'acompte de 8 000 est refusé, 7 000 passe.
+2. Client : les conditions montrent les articles et leur prix avant « Valider les conditions ».
+   Sans devis, l'acompte reste possible et le client lit « Aucun devis ne détaille cet acompte ».
+3. Même liste dans « Faire une proposition » (voie B) : le client la lit avant de « Retenir ».
+4. Prestation planifiée ou en cours. Prestataire : « + Envoyer un devis complémentaire », le motif et
+   les articles. Client : « Accepter » (un règlement « Devis complémentaire » s'ajoute, le prix convenu ne change
+   pas) ou « Refuser » (rien n'est dû).
+
 ### Clôture : contestation, décision, évaluations (lot 5)
 Partir d'une prestation « Terminée » (étapes 1 à 4 de la voie A).
 1. Client : ouvrir la prestation. En bas, « Contester » à côté de « Valider la prestation »
