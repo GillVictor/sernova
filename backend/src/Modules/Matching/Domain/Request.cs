@@ -1,3 +1,4 @@
+using ServNova.Modules.Transactions.Domain;
 using ServNova.SharedKernel;
 
 namespace ServNova.Modules.Matching.Domain;
@@ -199,6 +200,8 @@ public sealed class Proposal : Entity
     public const int MaxDelayLength = 100;
     public const int MaxReasonLength = 300;
 
+    private readonly List<QuoteLine> _quoteLines = [];
+
     private Proposal()
     {
     }
@@ -230,6 +233,9 @@ public sealed class Proposal : Entity
     public DateTimeOffset? StartsAt { get; private set; }
 
     public string? Conditions { get; private set; }
+
+    /// <summary>The tools and materials to buy, included in the price (D91); empty when nothing is detailed.</summary>
+    public IReadOnlyList<QuoteLine> QuoteLines => _quoteLines;
 
     public ProposalStatus Status { get; private set; }
 
@@ -319,6 +325,14 @@ public sealed class Proposal : Entity
             throw DomainException.Invalid("conditions", FieldCodes.TooLong);
         if (terms.StartsAt is { } s && s <= clock.GetUtcNow())
             throw DomainException.Invalid("startDate", FieldCodes.OutOfRange);
+        var quote = terms.Quote ?? [];
+        QuoteRules.CheckTerms(quote, terms.Price, terms.Deposit);
+        if (!ReferenceEquals(quote, _quoteLines))
+        {
+            _quoteLines.Clear();
+            _quoteLines.AddRange(quote);
+        }
+
         Price = terms.Price;
         Deposit = terms.Deposit;
         Delay = delay;
@@ -330,4 +344,5 @@ public sealed class Proposal : Entity
 }
 
 /// <summary>What a provider proposes (EP-044, EP-045), amounts in the request's currency.</summary>
-public sealed record ProposalTerms(long Price, long? Deposit, string? Delay, DateTimeOffset? StartsAt, string? Conditions);
+public sealed record ProposalTerms(
+    long Price, long? Deposit, string? Delay, DateTimeOffset? StartsAt, string? Conditions, IReadOnlyList<QuoteLine>? Quote = null);

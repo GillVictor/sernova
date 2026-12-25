@@ -406,6 +406,17 @@
     "terms": "Conditions",
     "price": "Prix : {price}",
     "deposit": "Acompte : {amount}",
+    "quote": "Outils et matériaux compris : {amount}",
+    "quoteLine": "{designation} · {quantity} × {price}",
+    "supplementaryQuotes": "Devis complémentaires",
+    "supplementaryQuote": "{amount} · {status} — {reason}",
+    "quoteStatus": {
+      "EnAttente": "En attente",
+      "Accepte": "Accepté",
+      "Refuse": "Refusé",
+      "Retire": "Retiré",
+      "Caduc": "Sans réponse"
+    },
     "place": "Lieu : {place}",
     "deliveryFee": "Frais de livraison : {amount}",
     "payments": "Règlements",
@@ -442,7 +453,8 @@
     "nature": {
       "Acompte": "Acompte",
       "Solde": "Solde",
-      "FraisLivraison": "Frais de livraison"
+      "FraisLivraison": "Frais de livraison",
+      "Complement": "Devis complémentaire"
     },
     "paymentStatus": {
       "Attendu": "Attendu",

@@ -6,6 +6,7 @@ import '../../../core/api/parse.dart';
 import '../../../core/api/routes.dart';
 import '../../../core/files/picked_file.dart';
 import '../domain/order_models.dart';
+import '../domain/quote_models.dart';
 
 /// Voie A: orders (EP-051 to EP-054, EP-116, EP-117) and prestations
 /// (EP-062 to EP-069, EP-118 to EP-120).
@@ -45,6 +46,14 @@ abstract class OrderRepository {
   Future<String> fileLink(String fileId);
 
   Future<Prestation> act(String prestationId, PrestationAction action, {String? reason});
+
+  /// EP-140: more tools or materials than agreed (D91). [idempotencyKey] is
+  /// made once per form, as for [createOrder].
+  Future<SupplementaryQuote> sendQuote(String prestationId,
+      {required String reason, required List<QuoteLineInput> lines, required String idempotencyKey});
+
+  /// EP-141 to EP-143. [reason] goes with a refusal only.
+  Future<SupplementaryQuote> actOnQuote(String prestationId, String quoteId, QuoteAction action, {String? reason});
 }
 
 /// Random version 4 identifier for the Idempotency-Key header.
@@ -156,6 +165,27 @@ class HttpOrderRepository implements OrderRepository {
     final body = await _api.postJson(ApiRoutes.prestationAction(prestationId, action.path),
         body: action.needsReason ? {'reason': (reason ?? '').trim()} : null);
     return _prestation(body);
+  }
+
+  @override
+  Future<SupplementaryQuote> sendQuote(String prestationId,
+      {required String reason, required List<QuoteLineInput> lines, required String idempotencyKey}) async {
+    final body = await _api.postJson(
+      ApiRoutes.prestationQuotes(prestationId),
+      body: {
+        'reason': reason.trim(),
+        'quote': [for (final l in lines) l.toJson()],
+      },
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+    return parseBody(() => SupplementaryQuote.fromJson(body as Map<String, dynamic>));
+  }
+
+  @override
+  Future<SupplementaryQuote> actOnQuote(String prestationId, String quoteId, QuoteAction action, {String? reason}) async {
+    final body = await _api.postJson(ApiRoutes.quoteAction(prestationId, quoteId, action.path),
+        body: action == QuoteAction.refuse ? {'reason': (reason ?? '').trim()} : null);
+    return parseBody(() => SupplementaryQuote.fromJson(body as Map<String, dynamic>));
   }
 
   Order _order(Object? body) => parseBody(() => Order.fromJson(body as Map<String, dynamic>));

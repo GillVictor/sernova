@@ -4,6 +4,7 @@ import '../../../core/api/routes.dart';
 import '../../../core/domain/count.dart';
 import '../../../core/format/money.dart';
 import '../../orders/data/order_repository.dart' show newIdempotencyKey;
+import '../../orders/domain/quote_models.dart';
 import '../domain/request_models.dart';
 import 'request_feed_repository.dart';
 
@@ -157,6 +158,7 @@ class FakeRequestRepository implements RequestRepository {
         deposit: input == null
             ? p.deposit
             : (input.deposit == null || input.deposit == 0 ? null : Money(amount: input.deposit!, currency: p.price.currency)),
+        quote: input?.quote == null ? p.quote : Quote.of(input!.quote, p.price.currency),
         delay: input?.delay ?? p.delay,
         startDate: input?.startDate ?? p.startDate,
         conditions: input?.conditions ?? p.conditions,
@@ -276,6 +278,7 @@ class FakeRequestRepository implements RequestRepository {
       requestTitle: r.title,
       price: Money(amount: input.price, currency: r.currency),
       deposit: input.deposit == null ? null : Money(amount: input.deposit!, currency: r.currency),
+      quote: Quote.of(input.quote, r.currency),
       delay: input.delay,
       startDate: input.startDate,
       conditions: input.conditions,

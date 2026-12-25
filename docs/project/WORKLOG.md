@@ -239,3 +239,9 @@ Instance : Claude, branche `feat/design-refresh`. Marly : la maquette donne la f
 Fait : champ `place` (LieuRealisation) de bout en bout : domaine, migration, route EP-038, vues, contrat (xlsx et openapi régénéré), dictionnaire, mobile (formulaire, fiche, fil). Écrans repris comparés à leur version d'avant la refonte : aucun champ ni clé perdus ; libellés de la proposition rendus (« Prix total », « Conditions »). Tests : 296 serveur, 485 mobiles.
 Décision : D87.
 Ensuite : la couverture (D88) se règle dans Mon profil professionnel (EP-015 existante) ; elle n'était modifiable qu'à l'activation. Tests : 486 mobiles.
+
+## 2026-12-25 : devis des outils et matériaux
+Instance : Claude, branche `claude/project-thread-tmi8py` (issue de `main`). Demande de Marly : quand un acompte sert à acheter des outils ou des matériaux, le prestataire en donne la liste et les prix.
+Fait : devis facultatif dans les conditions (voie A) et la proposition (voie B), acompte ≤ total des articles ≤ prix ; devis complémentaire accepté ou refusé par le client, réglé par un paiement « Complément » ; migration AddQuotes ; contrat (EP-140 à EP-143), dictionnaire et OpenAPI ; mobile (saisie, lecture, réponse) ; administration (lecture). Tests : 316 serveur, 492 mobiles, 89 administration ; parcours essayé contre la vraie API.
+Décision : D91 ; tracker M38.
+Suit : essai de Marly ; deux choix à confirmer (devis facultatif, commission aussi sur les matériaux). Conflits attendus avec les PR 33 et 34 (contrat, dictionnaire, OpenAPI, instantané EF, nombre de migrations).

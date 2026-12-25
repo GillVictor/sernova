@@ -91,5 +91,7 @@ public sealed class ProposalConfiguration : IEntityTypeConfiguration<Proposal>
             t.HasCheckConstraint("ck_proposals_price", "price > 0");
             t.HasCheckConstraint("ck_proposals_deposit", "deposit IS NULL OR (deposit > 0 AND deposit < price)");
         });
+        builder.OwnsMany(e => e.QuoteLines, line => line.QuoteLines("proposal_quote_lines", ModuleSchemas.Matching, "ProposalId"));
+        builder.Navigation(e => e.QuoteLines).HasField("_quoteLines");
     }
 }

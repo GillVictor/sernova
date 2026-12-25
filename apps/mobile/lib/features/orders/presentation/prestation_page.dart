@@ -17,7 +17,9 @@ import '../../payments/presentation/payment_page.dart';
 import '../../payments/presentation/payment_widgets.dart';
 import '../data/order_repository.dart';
 import '../domain/order_models.dart';
+import '../domain/quote_models.dart';
 import 'order_widgets.dart';
+import 'quote_widgets.dart';
 import 'status_ui.dart';
 
 /// Follow-up of a prestation (EP-066 to EP-069, EP-118 to EP-120; mockups D11
@@ -165,6 +167,44 @@ class _PrestationPageState extends State<PrestationPage> {
     }
   }
 
+  Future<void> _sendQuote(Prestation p) => _sheet(SupplementaryQuoteSheet(orders: widget.orders, prestation: p), 'quote.extra.done.send');
+
+  /// EP-141 to EP-143. Accepting commits the client to pay: asked twice.
+  Future<void> _actOnQuote(SupplementaryQuote quote, QuoteAction action) async {
+    String? reason;
+    if (action == QuoteAction.refuse) {
+      reason = await askReason(context, Strings.t('quote.extra.refuseTitle'));
+      if (reason == null) return;
+    } else if (action == QuoteAction.accept) {
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(Strings.t('quote.extra.acceptConfirm', params: {'amount': quote.quote.total.format()})),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(Strings.t('common.cancel'))),
+            FilledButton(
+              key: const Key('quote-accept-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(Strings.t('quote.extra.accept')),
+            ),
+          ],
+        ),
+      );
+      if (yes != true) return;
+    }
+    if (_busy || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await widget.orders.actOnQuote(widget.prestationId, quote.id, action, reason: reason);
+      if (mounted) showDone(context, Strings.t('quote.extra.done.${action.name}'));
+    } catch (e) {
+      if (mounted) showFailure(context, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _load();
+    }
+  }
+
   Future<void> _page(Widget page, String done) async {
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => page));
     if (ok == true && mounted) {
@@ -306,6 +346,8 @@ class _PrestationPageState extends State<PrestationPage> {
         children: [
           KeyValueRow(Strings.t('orders.prestation.price'), terms.price.format(), strong: true),
           if (terms.deposit != null) KeyValueRow(Strings.t('orders.prestation.deposit'), terms.deposit!.format()),
+          // A sale lists its articles in the order: no quote is expected there.
+          DepositQuote(quote: terms.quote, hasDeposit: (terms.deposit?.amount ?? 0) > 0 && terms.handover == null, isClient: p.isClient),
           if (terms.delay != null && terms.delay!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.delay'), terms.delay!),
           if (terms.startsAt != null) KeyValueRow(Strings.t('orders.prestation.startsAt'), formatDateTime(terms.startsAt!)),
           if (terms.place != null && terms.place!.isNotEmpty) KeyValueRow(Strings.t('orders.prestation.place'), terms.place!),
@@ -319,6 +361,8 @@ class _PrestationPageState extends State<PrestationPage> {
           Text(Strings.t('orders.prestation.frozenNote'), style: t.bodySmall?.copyWith(color: AppColors.muted)),
         ],
       ),
+      if (SupplementaryQuotesCard.shows(p))
+        SupplementaryQuotesCard(prestation: p, busy: _busy, onSend: () => _sendQuote(p), onAct: _actOnQuote),
       if (p.deliveredByPlatform && widget.deliveries != null)
         PrestationDeliveryCard(prestation: p, delivery: p.delivery, deliveries: widget.deliveries!, onChanged: _load),
       if (p.dispute != null)

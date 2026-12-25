@@ -224,7 +224,8 @@ describe("prestations", () => {
         id: "p1", reference: "SN-2026-000001", origin: "Offre", title: "Réparation de fuite d'eau", status: "Validee",
         clientName: "Client Démo", providerName: "Démo Plomberie", total: money, createdAt: "2026-12-20T03:13:00Z", updatedAt: "2026-12-20T03:19:00Z",
       }] }),
-      getPrestation: vi.fn().mockResolvedValue({ id: "p1", reference: "SN-2026-000001", title: "x", status: "Validee", terms: { description: "Remplacement du joint.", price: money } }),
+      getPrestation: vi.fn().mockResolvedValue({ id: "p1", reference: "SN-2026-000001", title: "x", status: "Validee", terms: { description: "Remplacement du joint.", price: money, quote: { lines: [{ designation: "Joint", quantity: 2, unitPrice: { amount: 1500, currency: "XAF" }, total: { amount: 3000, currency: "XAF" } }], total: { amount: 3000, currency: "XAF" } } },
+        supplementaryQuotes: [{ id: "q1", reason: "Tuyau percé", status: "Accepte", lines: [], total: { amount: 7000, currency: "XAF" } }] }),
       prestationHistory: vi.fn().mockResolvedValue([
         { from: null, to: "EnAttente", actor: "client", at: "2026-12-20T03:13:00Z" },
         { from: "Contestee", to: "Validee", actor: "admin", reason: "Classé sans suite", at: "2026-12-20T03:19:00Z" },
@@ -234,6 +235,8 @@ describe("prestations", () => {
     await user.click(await screen.findByRole("button", { name: "Voir le détail" }));
     expect(await screen.findByText("Remplacement du joint.")).toBeInTheDocument();
     expect(screen.getByText(/Frais de livraison · 15\s000\sFCFA · Déclaré/)).toBeInTheDocument();
+    expect(screen.getByText(/Joint · 2 × 1\s500\sFCFA/)).toBeInTheDocument();
+    expect(screen.getByText(/7\s000\sFCFA · Accepté — Tuyau percé/)).toBeInTheDocument();
     expect(screen.getByText(/— → Commande en attente · client/)).toBeInTheDocument();
     expect(screen.getByText(/Contestée → Validée · administrateur/)).toBeInTheDocument();
   });

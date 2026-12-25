@@ -1,6 +1,7 @@
 import '../../../core/format/money.dart';
 import '../../closure/domain/closure_models.dart';
 import '../../deliveries/domain/delivery_models.dart';
+import 'quote_models.dart';
 
 /// Status of an order (`StatutCommande`) or of a prestation (`StatutPrestation`),
 /// docs/transaction-state-machine.md sections 1 and 2. [wire] is the value of
@@ -276,6 +277,7 @@ class TermsInput {
     this.deposit,
     this.delay,
     this.startDate,
+    this.quote = const [],
   });
 
   final Money price;
@@ -284,6 +286,9 @@ class TermsInput {
   final DateTime? startDate;
   final String description;
 
+  /// The tools and materials included in the price (D91); empty: no quote.
+  final List<QuoteLineInput> quote;
+
   /// Amounts only: the order's currency applies (the server refuses another one).
   Map<String, dynamic> toJson() => {
         'price': {'amount': price.amount},
@@ -291,6 +296,7 @@ class TermsInput {
         if (delay != null && delay!.trim().isNotEmpty) 'delay': delay!.trim(),
         if (startDate != null) 'startDate': startDate!.toUtc().toIso8601String(),
         'description': description.trim(),
+        if (quote.isNotEmpty) 'quote': [for (final l in quote) l.toJson()],
       };
 }
 
@@ -306,6 +312,7 @@ class FrozenTerms {
     this.handover,
     this.deliveryFee,
     this.commissionRate,
+    this.quote,
   });
 
   final String description;
@@ -320,6 +327,9 @@ class FrozenTerms {
   /// Shown to the provider only (the commission concerns their part, D53).
   final num? commissionRate;
 
+  /// The tools and materials that the price includes (D91), if detailed.
+  final Quote? quote;
+
   factory FrozenTerms.fromJson(Map<String, dynamic> j) => FrozenTerms(
         description: (j['description'] as String?) ?? '',
         price: Money.tryParse(j['price']) ?? const Money(amount: 0, currency: 'XAF'),
@@ -330,6 +340,7 @@ class FrozenTerms {
         handover: Handover.parse(j['handoverMode']),
         deliveryFee: Money.tryParse(j['deliveryFee']),
         commissionRate: j['commissionRate'] as num?,
+        quote: Quote.tryParse(j['quote']),
       );
 }
 
@@ -352,6 +363,7 @@ class Prestation {
     this.dispute,
     this.reviews,
     this.delivery,
+    this.supplementaryQuotes = const [],
   });
 
   final String id;
@@ -380,6 +392,15 @@ class Prestation {
 
   /// The delivery by ServNova of a sale, once the seller declared it ready (lot 7).
   final Delivery? delivery;
+
+  /// Asked for after the agreement (D91), oldest first.
+  final List<SupplementaryQuote> supplementaryQuotes;
+
+  /// EP-140: while scheduled or in progress, one waiting for the client at most.
+  bool get canSendQuote =>
+      isProvider &&
+      (status == TransactionStatus.scheduled || status == TransactionStatus.inProgress) &&
+      !supplementaryQuotes.any((q) => q.status == QuoteStatus.pending);
 
   /// The terms chose the delivery by ServNova (D78).
   bool get deliveredByPlatform => terms.handover == Handover.platformDelivery;
@@ -418,6 +439,9 @@ class Prestation {
         dispute: j['dispute'] is Map<String, dynamic> ? Dispute.fromJson(j['dispute'] as Map<String, dynamic>) : null,
         reviews: PrestationReviews.tryParse(j['review']),
         delivery: Delivery.tryParse(j['delivery']),
+        supplementaryQuotes: [
+          for (final e in (j['supplementaryQuotes'] as List? ?? const [])) SupplementaryQuote.fromJson(e as Map<String, dynamic>),
+        ],
       );
 }
 

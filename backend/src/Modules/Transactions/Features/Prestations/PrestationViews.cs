@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ServNova.Modules.Accounts.Contracts;
 using ServNova.Modules.Catalog.Domain;
 using ServNova.Modules.Transactions.Domain;
+using ServNova.Modules.Transactions.Features.Quotes;
 using ServNova.Modules.Transactions.Infrastructure;
 using ServNova.SharedKernel;
 
@@ -15,14 +16,15 @@ public sealed record PrestationSummaryView(
 /// <summary>The frozen terms (ConditionsFigees). The commission rate concerns the provider only.</summary>
 public sealed record TermsView(
     string Description, Money Price, Money? Deposit, string? Delay, DateTimeOffset? StartsAt, Modality Modality, string? Place,
-    HandoverMode? HandoverMode, Money? DeliveryFee, decimal? CommissionRate);
+    HandoverMode? HandoverMode, Money? DeliveryFee, decimal? CommissionRate, QuoteView? Quote = null);
 
 /// <summary>Schema prestation (EP-066 and the answers of the transitions), with its payments (schema payment, lot 4).</summary>
 public sealed record PrestationView(
     Guid Id, string Reference, PrestationOrigin Origin, Guid? OrderId, string Title, PrestationStatus Status, string Role,
     string? CounterpartName, TermsView Terms, DateTimeOffset? TermsDeadline, DateTimeOffset? ValidationDeadline,
     IReadOnlyList<object> Payments, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
-    string? RevokedBy = null, DateTimeOffset? ResumeProposedAt = null, object? Dispute = null, object? Review = null, object? Delivery = null);
+    string? RevokedBy = null, DateTimeOffset? ResumeProposedAt = null, object? Dispute = null, object? Review = null, object? Delivery = null,
+    IReadOnlyList<SupplementaryQuoteView>? SupplementaryQuotes = null);
 
 /// <summary>Schema statusHistory (EP-067): who acted is given as a role, never as a person's identity.</summary>
 public sealed record StatusHistoryView(string? From, string To, string Actor, string? Reason, DateTimeOffset At);
@@ -74,17 +76,19 @@ public sealed class PrestationViewer(
         var names = await CounterpartNamesAsync([p], viewerId, cancellationToken);
         var t = p.Terms;
         var terms = new TermsView(t.Description, t.Total, t.DepositAmount, t.Delay, t.StartsAt, t.Modality, t.Place, t.HandoverMode,
-            t.DeliveryFeeAmount, party == Party.Client ? null : t.CommissionRate);
+            t.DeliveryFeeAmount, party == Party.Client ? null : t.CommissionRate, QuoteView.Of(p.QuoteLines, t.Currency));
         DateTimeOffset? termsDeadline = p.Status == PrestationStatus.EnAttenteDeValidation
             ? p.CreatedAt + TimeSpan.FromHours(await parameters.GetIntAsync(Platform.ParameterKeys.TermsValidationHours, cancellationToken))
             : null;
         var (dispute, review) = await closure.ForPrestationAsync(p.Id, viewerId, cancellationToken);
         // Lot 7: the delivery by ServNova of a sale, as the party sees it (an administrator sees it as the client would, without the code).
         var delivery = await db.Deliveries.AsNoTracking().SingleOrDefaultAsync(d => d.PrestationId == p.Id, cancellationToken);
+        var quotes = await db.SupplementaryQuotes.AsNoTracking().Where(q => q.PrestationId == p.Id).OrderBy(q => q.CreatedAt).ThenBy(q => q.Id).ToListAsync(cancellationToken);
         return new PrestationView(p.Id, p.Reference, p.Origin, p.OrderId, p.Title, p.Status, Roles.Of(party), names.GetValueOrDefault(p.Id),
             terms, termsDeadline, p.ValidationDeadline, await payments.ForPrestationAsync(p.Id, viewerId, cancellationToken), p.Version, p.CreatedAt, p.ModifiedAt,
             p.Status == PrestationStatus.Revoquee ? ActorRole(p, await RevokerAsync(p.Id, cancellationToken)) : null, p.ResumeProposedAt,
-            dispute, review, delivery is null ? null : await deliveries.ViewAsync(delivery, viewerId, cancellationToken));
+            dispute, review, delivery is null ? null : await deliveries.ViewAsync(delivery, viewerId, cancellationToken),
+            quotes.Select(SupplementaryQuoteView.Of).ToList());
     }
 
     /// <summary>Who moved the prestation to Revoquee (history); null for the system.</summary>

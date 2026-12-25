@@ -15,6 +15,7 @@ using ServNova.Modules.Matching.Infrastructure;
 using ServNova.Modules.Notifications.Contracts;
 using ServNova.Modules.Notifications.Domain;
 using ServNova.Modules.Transactions.Contracts;
+using ServNova.Modules.Transactions.Features.Quotes;
 using ServNova.Platform;
 using ServNova.Platform.Idempotency;
 using ServNova.SharedKernel;
@@ -41,7 +42,8 @@ public sealed record RequestCreatedView(Guid RequestId, int RecipientCount);
 /// <summary>Schema proposal (EP-044 to EP-050). The provider's public card comes with it for the client (EP-048).</summary>
 public sealed record ProposalView(
     Guid Id, Guid RequestId, string RequestTitle, Money Price, Money? Deposit, string? Delay, DateTimeOffset? StartDate, string? Conditions,
-    ProposalStatus Status, string? Reason, Guid? PrestationId, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt);
+    ProposalStatus Status, string? Reason, Guid? PrestationId, int Version, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    QuoteView? Quote = null);
 
 /// <summary>What a client sees of a proposer: public card only (businessName, level, rating, district).</summary>
 public sealed record ProposerView(Guid Id, string BusinessName, VerificationLevel Level, decimal? Rating, int ReviewCount, string? City, string? Quartier);
@@ -113,7 +115,7 @@ public sealed class RequestViewer(IMatchingDb db, IRequestAudience audience, IUs
         var born = await prestations.ForProposalsAsync(proposals.Where(p => p.Status == ProposalStatus.Retenue).Select(p => p.Id).ToList(), cancellationToken);
         return proposals.Select(p => new ProposalView(p.Id, p.RequestId, titles.GetValueOrDefault(p.RequestId) ?? "", new Money(p.Price, p.Currency),
             p.Deposit is { } d ? new Money(d, p.Currency) : null, p.Delay, p.StartsAt, p.Conditions, p.Status, p.Reason,
-            born.TryGetValue(p.Id, out var id) ? id : null, p.Version, p.CreatedAt, p.ModifiedAt)).ToList();
+            born.TryGetValue(p.Id, out var id) ? id : null, p.Version, p.CreatedAt, p.ModifiedAt, QuoteView.Of(p.QuoteLines, p.Currency))).ToList();
     }
 
     public async Task<ProposalView> ProposalAsync(Proposal proposal, CancellationToken cancellationToken) =>
@@ -362,7 +364,9 @@ public sealed class RequestFeedEndpoint(
     }
 }
 
-public sealed record ProposalRequest(MoneyInput? Price, MoneyInput? Deposit, string? Delay, DateTimeOffset? StartDate, string? Conditions, string? Currency);
+public sealed record ProposalRequest(
+    MoneyInput? Price, MoneyInput? Deposit, string? Delay, DateTimeOffset? StartDate, string? Conditions, string? Currency,
+    IReadOnlyList<QuoteLineInput>? Quote = null);
 
 public sealed class ProposalRequestValidator : AbstractValidator<ProposalRequest>
 {
@@ -482,7 +486,7 @@ public sealed class ProposalsEndpoint(
         var prestationId = await prestations.OpenFromProposalAsync(new ProposalAgreement(
             proposal.Id, request.ClientId, proposal.ProviderId, request.Title, proposal.Conditions ?? request.Description,
             new Money(proposal.Price, proposal.Currency), proposal.Deposit, proposal.Delay, proposal.StartsAt,
-            request.LocationId is null ? Modality.ADistance : Modality.ADomicile, place), current.Id, cancellationToken);
+            request.LocationId is null ? Modality.ADistance : Modality.ADomicile, place, proposal.QuoteLines), current.Id, cancellationToken);
 
         await notifier.NotifyAsync([proposal.ProviderId], NotificationType.PropositionRetenue, "proposal.selected", request, null, cancellationToken);
         await notifier.NotifyAsync(others.Select(o => o.ProviderId).ToList(), NotificationType.PropositionNonRetenue, "proposal.not-selected", request, null, cancellationToken);
@@ -503,7 +507,9 @@ public sealed class ProposalsEndpoint(
         var price = body.Price?.Amount ?? current?.Price ?? throw DomainException.Invalid("price", FieldCodes.Required);
         // PATCH: a field left out keeps its value (the deposit is removed by sending an amount of 0).
         long? deposit = body.Deposit is { } d ? (d.Amount is null or 0 ? null : d.Amount) : current?.Deposit;
-        return new ProposalTerms(price, deposit, body.Delay ?? current?.Delay, body.StartDate ?? current?.StartsAt, body.Conditions ?? current?.Conditions);
+        // The quote is replaced as a whole; an empty list removes it.
+        return new ProposalTerms(price, deposit, body.Delay ?? current?.Delay, body.StartDate ?? current?.StartsAt, body.Conditions ?? current?.Conditions,
+            QuoteInputs.Lines(body.Quote, currency) ?? current?.QuoteLines);
     }
 }
 

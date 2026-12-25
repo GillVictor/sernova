@@ -56,6 +56,32 @@ public sealed class PrestationConfiguration : IEntityTypeConfiguration<Prestatio
             });
         });
         builder.Navigation(e => e.Terms).IsRequired();
+
+        // The quote of the terms (D91), frozen with them.
+        builder.OwnsMany(e => e.QuoteLines, line => line.QuoteLines("quote_lines", ModuleSchemas.Transactions, "PrestationId"));
+        builder.Navigation(e => e.QuoteLines).HasField("_quoteLines");
+    }
+}
+
+/// <summary>Table transactions.supplementary_quotes (DevisComplementaire, D91): one waiting for the client at most.</summary>
+public sealed class SupplementaryQuoteConfiguration : IEntityTypeConfiguration<SupplementaryQuote>
+{
+    public void Configure(EntityTypeBuilder<SupplementaryQuote> builder)
+    {
+        builder.ToTable("supplementary_quotes", ModuleSchemas.Transactions);
+        builder.Key();
+        builder.HasOne<Prestation>().WithMany().HasForeignKey(e => e.PrestationId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(e => e.PrestationId);
+        builder.HasIndex(e => e.PrestationId, "ux_supplementary_quotes_one_pending").IsUnique().HasFilter("status = 'EnAttente'");
+        builder.Property(e => e.Currency).IsRequired().HasMaxLength(3).IsFixedLength();
+        builder.Property(e => e.Reason).IsRequired().HasMaxLength(SupplementaryQuote.MaxReasonLength);
+        builder.Property(e => e.RefusalReason).HasMaxLength(SupplementaryQuote.MaxReasonLength);
+        builder.AsText(e => e.Status, "status");
+        builder.Property(e => e.Version).IsConcurrencyToken();
+        builder.Ignore(e => e.Total);
+        builder.ToTable(t => t.HasCheckConstraint("ck_supplementary_quotes_decided", "(status = 'EnAttente') = (decided_at IS NULL)"));
+        builder.OwnsMany(e => e.Lines, line => line.QuoteLines("supplementary_quote_lines", ModuleSchemas.Transactions, "SupplementaryQuoteId"));
+        builder.Navigation(e => e.Lines).HasField("_lines");
     }
 }
 

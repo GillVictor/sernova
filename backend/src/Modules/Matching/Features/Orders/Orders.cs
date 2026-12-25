@@ -15,6 +15,7 @@ using ServNova.Modules.Notifications.Domain;
 using ServNova.Modules.Transactions.Contracts;
 using ServNova.Modules.Transactions.Domain;
 using ServNova.Modules.Transactions.Features.Prestations;
+using ServNova.Modules.Transactions.Features.Quotes;
 using ServNova.Platform;
 using ServNova.Platform.Idempotency;
 using ServNova.SharedKernel;
@@ -260,7 +261,8 @@ public static class OrderAccess
     }
 }
 
-public sealed record AcceptOrderRequest(MoneyInput? Price, MoneyInput? Deposit, string? Delay, DateTimeOffset? StartDate, string? Description);
+public sealed record AcceptOrderRequest(MoneyInput? Price, MoneyInput? Deposit, string? Delay, DateTimeOffset? StartDate, string? Description,
+    IReadOnlyList<QuoteLineInput>? Quote = null);
 
 public sealed record MoneyInput(long? Amount, string? Currency);
 
@@ -316,7 +318,8 @@ public sealed class OrderActionsEndpoint(
 
         var prestationId = await prestations.OpenFromOrderAsync(new OrderAgreement(order.Id, order.ClientId, order.ProviderId, order.OfferTitle,
             request.Description!, price, deposit is > 0 ? deposit : null, string.IsNullOrWhiteSpace(request.Delay) ? null : request.Delay.Trim(),
-            startsAt, offer.Modality, order.Address, order.HandoverMode, deliveryFee, order.LocationId), current.Id, cancellationToken);
+            startsAt, offer.Modality, order.Address, order.HandoverMode, deliveryFee, order.LocationId,
+            QuoteInputs.Lines(request.Quote, order.Currency)), current.Id, cancellationToken);
         await machine.AppliedAsync(order, transition, current.Id, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         return StatusCode(StatusCodes.Status201Created, await prestations.ViewAsync(prestationId, current.Id, cancellationToken));

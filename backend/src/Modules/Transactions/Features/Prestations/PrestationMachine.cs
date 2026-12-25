@@ -30,7 +30,7 @@ public sealed class StatusHistory(ITransactionsDb db, TimeProvider clock) : ISta
 /// The component of the state machine (state machine, common rules): after a transition the prestation accepted,
 /// it writes the history line and notifies the other party, in the same unit of work.
 /// </summary>
-public sealed class PrestationMachine(IStatusHistory history, INotifier notifier, IUserDirectory users, IPaymentPlanner payments)
+public sealed class PrestationMachine(ITransactionsDb db, TimeProvider clock, IStatusHistory history, INotifier notifier, IUserDirectory users, IPaymentPlanner payments)
 {
     public async Task AppliedAsync(Prestation prestation, Transition transition, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -38,6 +38,7 @@ public sealed class PrestationMachine(IStatusHistory history, INotifier notifier
         ArgumentNullException.ThrowIfNull(transition);
         await history.RecordAsync(TrackedObject.Prestation, prestation.Id, transition.From?.ToString(), transition.To.ToString(), actorId, transition.Reason, cancellationToken);
         await ExpectPaymentsAsync(prestation, transition, cancellationToken);
+        await LapseQuoteAsync(prestation, transition, cancellationToken);
 
         var (template, type, recipients) = transition.To switch
         {
@@ -65,6 +66,16 @@ public sealed class PrestationMachine(IStatusHistory history, INotifier notifier
                 new Dictionary<string, string> { ["reference"] = prestation.Reference, ["reason"] = transition.Reason ?? "", ["hours"] = hours },
                 prestation.Id);
         }
+    }
+
+    /// <summary>D91: a supplementary quote still waiting for the client has no object once the work is completed, contested or revoked.</summary>
+    private async Task LapseQuoteAsync(Prestation prestation, Transition transition, CancellationToken cancellationToken)
+    {
+        if (transition.From is not (PrestationStatus.Planifiee or PrestationStatus.EnCours)
+            || transition.To is not (PrestationStatus.Terminee or PrestationStatus.Contestee or PrestationStatus.Revoquee))
+            return;
+        var pending = await db.SupplementaryQuotes.SingleOrDefaultAsync(q => q.PrestationId == prestation.Id && q.Status == QuoteStatus.EnAttente, cancellationToken);
+        pending?.Lapse(clock);
     }
 
     /// <summary>D75: the client is told that the provider proposes to resume a revoked prestation.</summary>

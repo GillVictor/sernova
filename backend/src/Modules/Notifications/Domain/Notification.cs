@@ -11,7 +11,7 @@ public enum NotificationType
     CommandeRefusee, CommandeExpiree, ConditionsValidees, ConditionsRefusees, PrestationDemarree, PrestationRevoquee,
     PaiementAttendu, PaiementDeclare, PaiementConfirme, PaiementNonRecu, CommissionDue, CommissionReglee, MandatApprouve, MandatRefuse,
     PrelevementEchoue, RepriseProposee, EvaluationRecue, LivraisonDisponible, LivraisonPriseEnCharge, LivraisonRamassee, LivraisonConfirmee,
-    LivraisonExpiree, LivraisonAnnulee,
+    LivraisonExpiree, LivraisonAnnulee, DevisRecu, DevisAccepte, DevisRefuse,
 }
 
 /// <summary>Canal (dictionary).</summary>

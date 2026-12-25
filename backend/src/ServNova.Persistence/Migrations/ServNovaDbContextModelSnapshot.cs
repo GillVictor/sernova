@@ -1562,7 +1562,7 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_notifications_status", "status IN ('EnAttente', 'Envoye', 'Echec')");
 
-                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee', 'EvaluationRecue', 'LivraisonDisponible', 'LivraisonPriseEnCharge', 'LivraisonRamassee', 'LivraisonConfirmee', 'LivraisonExpiree', 'LivraisonAnnulee')");
+                            t.HasCheckConstraint("ck_notifications_type", "type IN ('NouvelleDemande', 'NouvelleProposition', 'PropositionRetenue', 'PropositionNonRetenue', 'CommandeRecue', 'CommandeAcceptee', 'FondsReserves', 'PrestationTerminee', 'PrestationConfirmee', 'LitigeOuvert', 'LitigeDecide', 'NouveauMessage', 'ProfilVerifie', 'CommandeRefusee', 'CommandeExpiree', 'ConditionsValidees', 'ConditionsRefusees', 'PrestationDemarree', 'PrestationRevoquee', 'PaiementAttendu', 'PaiementDeclare', 'PaiementConfirme', 'PaiementNonRecu', 'CommissionDue', 'CommissionReglee', 'MandatApprouve', 'MandatRefuse', 'PrelevementEchoue', 'RepriseProposee', 'EvaluationRecue', 'LivraisonDisponible', 'LivraisonPriseEnCharge', 'LivraisonRamassee', 'LivraisonConfirmee', 'LivraisonExpiree', 'LivraisonAnnulee', 'DevisRecu', 'DevisAccepte', 'DevisRefuse')");
                         });
                 });
 
@@ -2042,6 +2042,10 @@ namespace ServNova.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("prestation_reference");
 
+                    b.Property<Guid?>("QuoteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("quote_id");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -2056,6 +2060,10 @@ namespace ServNova.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_payments");
 
+                    b.HasIndex("QuoteId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_quote_id");
+
                     b.HasIndex("BeneficiaryId", "Status")
                         .HasDatabaseName("ix_payments_beneficiary_id_status");
 
@@ -2064,7 +2072,8 @@ namespace ServNova.Persistence.Migrations
 
                     b.HasIndex("PrestationId", "Nature", "BeneficiaryId")
                         .IsUnique()
-                        .HasDatabaseName("ix_payments_prestation_id_nature_beneficiary_id");
+                        .HasDatabaseName("ix_payments_prestation_id_nature_beneficiary_id")
+                        .HasFilter("nature <> 'Complement'");
 
                     b.ToTable("payments", "payments", t =>
                         {
@@ -2078,9 +2087,11 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_payments_mode_when_declared", "status = 'Attendu' OR mode IS NOT NULL");
 
-                            t.HasCheckConstraint("ck_payments_nature", "nature IN ('Acompte', 'Solde', 'FraisLivraison')");
+                            t.HasCheckConstraint("ck_payments_nature", "nature IN ('Acompte', 'Solde', 'FraisLivraison', 'Complement')");
 
                             t.HasCheckConstraint("ck_payments_operator", "operator IN ('MTN', 'Airtel')");
+
+                            t.HasCheckConstraint("ck_payments_quote", "(nature = 'Complement') = (quote_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_payments_status", "status IN ('Attendu', 'Declare', 'Confirme', 'Conteste')");
                         });
@@ -2556,6 +2567,76 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.SupplementaryQuote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .HasColumnName("currency")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("RefusalReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("refusal_reason");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_supplementary_quotes");
+
+                    b.HasIndex("PrestationId")
+                        .HasDatabaseName("ix_supplementary_quotes_prestation_id");
+
+                    b.HasIndex(new[] { "PrestationId" }, "ux_supplementary_quotes_one_pending")
+                        .IsUnique()
+                        .HasDatabaseName("ux_supplementary_quotes_one_pending")
+                        .HasFilter("status = 'EnAttente'");
+
+                    b.ToTable("supplementary_quotes", "transactions", t =>
+                        {
+                            t.HasCheckConstraint("ck_supplementary_quotes_decided", "(status = 'EnAttente') = (decided_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_supplementary_quotes_status", "status IN ('EnAttente', 'Accepte', 'Refuse', 'Retire', 'Caduc')");
+                        });
+                });
+
             modelBuilder.Entity("ServNova.Platform.Files.StoredFile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2951,6 +3032,57 @@ namespace ServNova.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_proposals_requests_request_id");
+
+                    b.OwnsMany("ServNova.Modules.Transactions.Domain.QuoteLine", "QuoteLines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint")
+                                .HasColumnName("id");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Designation")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("designation");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("integer")
+                                .HasColumnName("position");
+
+                            b1.Property<Guid>("ProposalId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("proposal_id");
+
+                            b1.Property<int>("Quantity")
+                                .HasColumnType("integer")
+                                .HasColumnName("quantity");
+
+                            b1.Property<long>("UnitPrice")
+                                .HasColumnType("bigint")
+                                .HasColumnName("unit_price");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_proposal_quote_lines");
+
+                            b1.HasIndex("ProposalId")
+                                .HasDatabaseName("ix_proposal_quote_lines_proposal_id");
+
+                            b1.ToTable("proposal_quote_lines", "matching", t =>
+                                {
+                                    t.HasCheckConstraint("ck_proposal_quote_lines_quantity", "quantity BETWEEN 1 AND 999");
+
+                                    t.HasCheckConstraint("ck_proposal_quote_lines_unit_price", "unit_price > 0");
+                                });
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProposalId")
+                                .HasConstraintName("fk_proposal_quote_lines_proposals_proposal_id");
+                        });
+
+                    b.Navigation("QuoteLines");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Payments.Domain.CollectionAttempt", b =>
@@ -3094,8 +3226,120 @@ namespace ServNova.Persistence.Migrations
                                 .HasConstraintName("fk_frozen_terms_prestations_prestation_id");
                         });
 
+                    b.OwnsMany("ServNova.Modules.Transactions.Domain.QuoteLine", "QuoteLines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint")
+                                .HasColumnName("id");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Designation")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("designation");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("integer")
+                                .HasColumnName("position");
+
+                            b1.Property<Guid>("PrestationId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("prestation_id");
+
+                            b1.Property<int>("Quantity")
+                                .HasColumnType("integer")
+                                .HasColumnName("quantity");
+
+                            b1.Property<long>("UnitPrice")
+                                .HasColumnType("bigint")
+                                .HasColumnName("unit_price");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_quote_lines");
+
+                            b1.HasIndex("PrestationId")
+                                .HasDatabaseName("ix_quote_lines_prestation_id");
+
+                            b1.ToTable("quote_lines", "transactions", t =>
+                                {
+                                    t.HasCheckConstraint("ck_quote_lines_quantity", "quantity BETWEEN 1 AND 999");
+
+                                    t.HasCheckConstraint("ck_quote_lines_unit_price", "unit_price > 0");
+                                });
+
+                            b1.WithOwner()
+                                .HasForeignKey("PrestationId")
+                                .HasConstraintName("fk_quote_lines_prestations_prestation_id");
+                        });
+
+                    b.Navigation("QuoteLines");
+
                     b.Navigation("Terms")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.SupplementaryQuote", b =>
+                {
+                    b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
+                        .WithMany()
+                        .HasForeignKey("PrestationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_supplementary_quotes_prestations_prestation_id");
+
+                    b.OwnsMany("ServNova.Modules.Transactions.Domain.QuoteLine", "Lines", b1 =>
+                        {
+                            b1.Property<long>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("bigint")
+                                .HasColumnName("id");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<long>("Id"));
+
+                            b1.Property<string>("Designation")
+                                .IsRequired()
+                                .HasMaxLength(120)
+                                .HasColumnType("character varying(120)")
+                                .HasColumnName("designation");
+
+                            b1.Property<int>("Position")
+                                .HasColumnType("integer")
+                                .HasColumnName("position");
+
+                            b1.Property<int>("Quantity")
+                                .HasColumnType("integer")
+                                .HasColumnName("quantity");
+
+                            b1.Property<Guid>("SupplementaryQuoteId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("supplementary_quote_id");
+
+                            b1.Property<long>("UnitPrice")
+                                .HasColumnType("bigint")
+                                .HasColumnName("unit_price");
+
+                            b1.HasKey("Id")
+                                .HasName("pk_supplementary_quote_lines");
+
+                            b1.HasIndex("SupplementaryQuoteId")
+                                .HasDatabaseName("ix_supplementary_quote_lines_supplementary_quote_id");
+
+                            b1.ToTable("supplementary_quote_lines", "transactions", t =>
+                                {
+                                    t.HasCheckConstraint("ck_supplementary_quote_lines_quantity", "quantity BETWEEN 1 AND 999");
+
+                                    t.HasCheckConstraint("ck_supplementary_quote_lines_unit_price", "unit_price > 0");
+                                });
+
+                            b1.WithOwner()
+                                .HasForeignKey("SupplementaryQuoteId")
+                                .HasConstraintName("fk_supplementary_quote_lines_supplementary_quotes_supplementar~");
+                        });
+
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Catalog.Domain.Offer", b =>
