@@ -69,7 +69,9 @@ public sealed class Prestation : Entity
     {
     }
 
-    private Prestation(TimeProvider clock, string reference, PrestationOrigin origin, Guid clientId, Guid providerId, string title, FrozenTerms terms)
+    private readonly List<QuoteLine> _quoteLines = [];
+
+    private Prestation(TimeProvider clock, string reference, PrestationOrigin origin, Guid clientId, Guid providerId, string title, FrozenTerms terms, IEnumerable<QuoteLine>? quote)
         : base(clock)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(reference);
@@ -77,6 +79,8 @@ public sealed class Prestation : Entity
         if (clientId == providerId)
             throw new DomainException("FORBIDDEN");
         terms.Check();
+        _quoteLines.AddRange((quote ?? []).Select(l => l.Copy()));
+        QuoteRules.CheckTerms(_quoteLines, terms.Price, terms.Deposit);
         Reference = reference;
         Origin = origin;
         ClientId = clientId;
@@ -86,9 +90,9 @@ public sealed class Prestation : Entity
     }
 
     /// <summary>Voie A: born from an accepted order, waiting for the client to validate the terms.</summary>
-    public static Prestation FromOrder(TimeProvider clock, string reference, Guid orderId, Guid clientId, Guid providerId, string title, FrozenTerms terms)
+    public static Prestation FromOrder(TimeProvider clock, string reference, Guid orderId, Guid clientId, Guid providerId, string title, FrozenTerms terms, IEnumerable<QuoteLine>? quote = null)
     {
-        var prestation = new Prestation(clock, reference, PrestationOrigin.Commande, clientId, providerId, title, terms)
+        var prestation = new Prestation(clock, reference, PrestationOrigin.Commande, clientId, providerId, title, terms, quote)
         {
             OrderId = orderId,
             Status = PrestationStatus.EnAttenteDeValidation,
@@ -97,9 +101,9 @@ public sealed class Prestation : Entity
     }
 
     /// <summary>Voie B: born from the proposal the client selected; the proposal is the agreement, so it is scheduled at once.</summary>
-    public static Prestation FromProposal(TimeProvider clock, string reference, Guid proposalId, Guid clientId, Guid providerId, string title, FrozenTerms terms, Guid? slotId)
+    public static Prestation FromProposal(TimeProvider clock, string reference, Guid proposalId, Guid clientId, Guid providerId, string title, FrozenTerms terms, Guid? slotId, IEnumerable<QuoteLine>? quote = null)
     {
-        var prestation = new Prestation(clock, reference, PrestationOrigin.Proposition, clientId, providerId, title, terms)
+        var prestation = new Prestation(clock, reference, PrestationOrigin.Proposition, clientId, providerId, title, terms, quote)
         {
             ProposalId = proposalId,
             Status = PrestationStatus.Planifiee,
@@ -127,6 +131,9 @@ public sealed class Prestation : Entity
     public string Title { get; private set; } = null!;
 
     public FrozenTerms Terms { get; private set; } = null!;
+
+    /// <summary>The tools and materials detailed with the terms (D91), frozen like them; empty when nothing was detailed.</summary>
+    public IReadOnlyList<QuoteLine> QuoteLines => _quoteLines;
 
     public PrestationStatus Status { get; private set; }
 
@@ -270,6 +277,20 @@ public sealed class Prestation : Entity
         if (ResumeProposedAt is not null)
             throw new DomainException("RESUME_ALREADY_PROPOSED");
         ResumeProposedAt = clock.GetUtcNow();
+        Touch(clock);
+    }
+
+    /// <summary>
+    /// D91: a supplementary quote is sent, answered or withdrawn while the prestation is scheduled or in progress. The
+    /// status does not change, but the version does: an answer and a transition sent at once cannot both succeed.
+    /// </summary>
+    public void RecordQuoteAction(TimeProvider clock, Party by, Party allowed)
+    {
+        if (by != allowed)
+            throw new DomainException("FORBIDDEN");
+        if (Status is not (PrestationStatus.Planifiee or PrestationStatus.EnCours))
+            throw new DomainException("INVALID_TRANSITION");
+        Version++;
         Touch(clock);
     }
 

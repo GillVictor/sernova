@@ -30,7 +30,8 @@ public sealed record OrderAgreement(
     string? Place,
     HandoverMode? HandoverMode,
     long? DeliveryFee,
-    Guid? PlaceLocationId = null);
+    Guid? PlaceLocationId = null,
+    IReadOnlyList<QuoteLine>? Quote = null);
 
 /// <summary>What the client selected in voie B (EP-050): the proposal's terms, frozen as they are.</summary>
 public sealed record ProposalAgreement(
@@ -44,7 +45,8 @@ public sealed record ProposalAgreement(
     string? Delay,
     DateTimeOffset? StartsAt,
     Modality Modality,
-    string? Place);
+    string? Place,
+    IReadOnlyList<QuoteLine>? Quote = null);
 
 /// <summary>
 /// Told when a prestation of voie B is revoked before it started (state machine, section 2): the request it came
@@ -127,12 +129,16 @@ public interface IPrestationDirectory
     Task<IReadOnlyDictionary<Guid, PrestationFacts>> FindManyAsync(IReadOnlyCollection<Guid> prestationIds, CancellationToken cancellationToken = default);
 }
 
-/// <summary>Which part of the price a payment settles (NaturePaiement).</summary>
-public enum ExpectedPaymentKind { Deposit, Balance, DeliveryFee }
+/// <summary>What a payment settles (NaturePaiement): a part of the price, the delivery, or an accepted supplementary quote (D91).</summary>
+public enum ExpectedPaymentKind { Deposit, Balance, DeliveryFee, Supplement }
 
-/// <summary>A payment the client owes to a beneficiary, from the frozen terms (state machine, section 4).</summary>
+/// <summary>
+/// A payment the client owes to a beneficiary, from the frozen terms (state machine, section 4) or from the
+/// supplementary quote <c>QuoteId</c> that the client accepted.
+/// </summary>
 public sealed record PaymentExpectation(
-    Guid PrestationId, string Reference, Guid ClientId, Guid BeneficiaryId, ExpectedPaymentKind Kind, Money Amount, decimal CommissionRate);
+    Guid PrestationId, string Reference, Guid ClientId, Guid BeneficiaryId, ExpectedPaymentKind Kind, Money Amount, decimal CommissionRate,
+    Guid? QuoteId = null);
 
 /// <summary>
 /// Births of payments « Attendu » (Payments module, lot 4): the deposit when the prestation is scheduled, the

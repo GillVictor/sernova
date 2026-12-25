@@ -22,13 +22,15 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(e => e.CommissionRate).HasPrecision(5, 2);
         builder.Property(e => e.Version).IsConcurrencyToken();
         builder.Ignore(e => e.Total);
-        // One payment per beneficiary and nature (state machine, section 4).
-        builder.HasIndex(e => new { e.PrestationId, e.Nature, e.BeneficiaryId }).IsUnique();
+        // One payment per beneficiary and nature (state machine, section 4), and one per accepted supplementary quote (D91).
+        builder.HasIndex(e => new { e.PrestationId, e.Nature, e.BeneficiaryId }).IsUnique().HasFilter("nature <> 'Complement'");
+        builder.HasIndex(e => e.QuoteId).IsUnique();
         builder.HasIndex(e => new { e.ClientId, e.Status });
         builder.HasIndex(e => new { e.BeneficiaryId, e.Status });
         builder.ToTable(t =>
         {
             t.HasCheckConstraint("ck_payments_amount", "amount > 0");
+            t.HasCheckConstraint("ck_payments_quote", "(nature = 'Complement') = (quote_id IS NOT NULL)");
             t.HasCheckConstraint("ck_payments_client_not_beneficiary", "client_id <> beneficiary_id");
             t.HasCheckConstraint("ck_payments_mode_when_declared", "status = 'Attendu' OR mode IS NOT NULL");
             t.HasCheckConstraint("ck_payments_confirmed_at", "status <> 'Confirme' OR confirmed_at IS NOT NULL");

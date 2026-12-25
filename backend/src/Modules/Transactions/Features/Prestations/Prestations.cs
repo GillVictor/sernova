@@ -35,7 +35,7 @@ public sealed class PrestationOpener(
         var terms = new FrozenTerms(agreement.Description.Trim(), agreement.Price.Amount, agreement.Price.Currency, agreement.Deposit, agreement.Delay,
             agreement.StartsAt, agreement.Modality, agreement.Place, agreement.HandoverMode, agreement.DeliveryFee, rate, agreement.PlaceLocationId);
         var reference = await References.NextAsync(db.Database, Sequence, "SN", clock, cancellationToken);
-        var prestation = Prestation.FromOrder(clock, reference, agreement.OrderId, agreement.ClientId, agreement.ProviderId, agreement.Title, terms);
+        var prestation = Prestation.FromOrder(clock, reference, agreement.OrderId, agreement.ClientId, agreement.ProviderId, agreement.Title, terms, agreement.Quote);
         db.Prestations.Add(prestation);
         await history.RecordAsync(TrackedObject.Prestation, prestation.Id, null, prestation.Status.ToString(), acceptedBy, cancellationToken: cancellationToken);
         return prestation.Id;
@@ -49,7 +49,7 @@ public sealed class PrestationOpener(
             agreement.StartsAt, agreement.Modality, agreement.Place, null, null, rate);
         var slot = agreement.StartsAt is { } start ? await slots.ReserveAsync(agreement.ProviderId, start, cancellationToken) : null;
         var reference = await References.NextAsync(db.Database, Sequence, "SN", clock, cancellationToken);
-        var prestation = Prestation.FromProposal(clock, reference, agreement.ProposalId, agreement.ClientId, agreement.ProviderId, agreement.Title, terms, slot);
+        var prestation = Prestation.FromProposal(clock, reference, agreement.ProposalId, agreement.ClientId, agreement.ProviderId, agreement.Title, terms, slot, agreement.Quote);
         db.Prestations.Add(prestation);
         await history.RecordAsync(TrackedObject.Prestation, prestation.Id, null, prestation.Status.ToString(), selectedBy, cancellationToken: cancellationToken);
         // Scheduled at birth: the agreed deposit is expected now, as after EP-118 in voie A.

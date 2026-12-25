@@ -8,7 +8,7 @@ namespace ServNova.Modules.Payments.Domain;
 public enum PaymentStatus { Attendu, Declare, Confirme, Conteste }
 
 /// <summary>NaturePaiement (dictionary).</summary>
-public enum PaymentNature { Acompte, Solde, FraisLivraison }
+public enum PaymentNature { Acompte, Solde, FraisLivraison, Complement }
 #pragma warning restore CA1707
 
 /// <summary>A transition of a payment the machine accepted, for the history and the notifications.</summary>
@@ -28,7 +28,7 @@ public sealed class Payment : Entity
     }
 
     public Payment(TimeProvider clock, Guid prestationId, string prestationReference, Guid clientId, Guid beneficiaryId, PaymentNature nature,
-        Money amount, decimal commissionRate)
+        Money amount, decimal commissionRate, Guid? quoteId = null)
         : base(clock)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(prestationReference);
@@ -36,12 +36,15 @@ public sealed class Payment : Entity
             throw new ArgumentOutOfRangeException(nameof(amount), "A payment is for a positive amount.");
         if (clientId == beneficiaryId)
             throw new DomainException("FORBIDDEN");
+        if (nature == PaymentNature.Complement != quoteId.HasValue)
+            throw new ArgumentException("A supplement, and only a supplement, names its quote.", nameof(quoteId));
         Commission.CheckRate(commissionRate);
         PrestationId = prestationId;
         PrestationReference = prestationReference;
         ClientId = clientId;
         BeneficiaryId = beneficiaryId;
         Nature = nature;
+        QuoteId = quoteId;
         Amount = amount.Amount;
         Currency = amount.Currency;
         CommissionRate = commissionRate;
@@ -60,6 +63,9 @@ public sealed class Payment : Entity
     public Guid BeneficiaryId { get; private set; }
 
     public PaymentNature Nature { get; private set; }
+
+    /// <summary>The supplementary quote that a « Complement » settles (D91); null for the other natures.</summary>
+    public Guid? QuoteId { get; private set; }
 
     public long Amount { get; private set; }
 

@@ -15,6 +15,8 @@ public interface ITransactionsDb
 
     DbSet<Delivery> Deliveries { get; }
 
+    DbSet<SupplementaryQuote> SupplementaryQuotes { get; }
+
     DatabaseFacade Database { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
