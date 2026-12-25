@@ -12,12 +12,19 @@ using ServNova.SharedKernel.Web;
 
 namespace ServNova.Modules.Accounts.Features.Locations;
 
-/// <summary>Schema <c>location</c>: never the coordinates.</summary>
-public sealed record LocationView(Guid Id, string City, string? District, string CountryCode);
+/// <summary>The centre of a city or of a quarter: a public place, never someone's address.</summary>
+public sealed record LocationCentre(double Lat, double Lng);
+
+/// <summary>
+/// Schema <c>location</c>. <see cref="Point"/> and <see cref="DistrictCount"/> (cities only) come with EP-023, for the
+/// picker and the map (D92); they are left out where a location is only named.
+/// </summary>
+public sealed record LocationView(Guid Id, string City, string? District, string CountryCode, LocationCentre? Point = null, int? DistrictCount = null);
 
 /// <summary>
 /// EP-023: GET /locations. Public. Without <c>q</c>: cities only, by name. With <c>q</c> (normalised like the
 /// city key): cities and districts whose key starts with q, then contains q, then by name (S1-T2 point 4).
+/// With <c>cityId</c>: the quarters of that city, by name, filtered by <c>q</c> (D92).
 /// </summary>
 [ApiController]
 [Route(Policies.ApiBase + "/locations")]
@@ -27,13 +34,13 @@ public sealed class SearchLocationsEndpoint(IAccountsDb db) : ControllerBase
     public const int MaxLimit = 100;
 
     [HttpGet]
-    public async Task<IReadOnlyList<LocationView>> Get(string? countryCode, string? q, int? limit, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<LocationView>> Get(string? countryCode, string? q, Guid? cityId, int? limit, CancellationToken cancellationToken)
     {
         var take = limit ?? DefaultLimit;
         if (take is < 1 or > MaxLimit)
             throw DomainException.Invalid("limit", FieldCodes.OutOfRange);
 
-        var query = db.Locations.Where(l => l.Country!.Active);
+        var query = db.Locations.AsNoTracking().Where(l => l.Country!.Active);
         if (!string.IsNullOrWhiteSpace(countryCode))
         {
             var code = countryCode.Trim().ToUpperInvariant();
@@ -44,22 +51,33 @@ public sealed class SearchLocationsEndpoint(IAccountsDb db) : ControllerBase
         if (!string.IsNullOrWhiteSpace(q) && q.Any(char.IsLetterOrDigit))
             key = CityKey.Of(q);
 
-        if (key is null)
+        IQueryable<Location> found;
+        if (cityId is { } id)
         {
-            return await query.Where(l => l.District == null)
-                .OrderBy(l => l.City)
-                .Take(take)
-                .Select(l => new LocationView(l.Id, l.City, l.District, l.Country!.Code))
-                .ToListAsync(cancellationToken);
+            var city = await db.Locations.AsNoTracking().SingleOrDefaultAsync(l => l.Id == id && l.District == null, cancellationToken)
+                ?? throw DomainException.Invalid("cityId");
+            found = query.Where(l => l.CountryId == city.CountryId && l.CityKeyValue == city.CityKeyValue && l.DistrictKey != null
+                    && (key == null || l.DistrictKey.Contains(key)))
+                .OrderBy(l => key == null || l.DistrictKey!.StartsWith(key) ? 0 : 1)
+                .ThenBy(l => l.DistrictKey);
+        }
+        else if (key is null)
+        {
+            found = query.Where(l => l.District == null).OrderBy(l => l.CityKeyValue);
+        }
+        else
+        {
+            found = query
+                .Where(l => (l.DistrictKey == null && l.CityKeyValue.Contains(key)) || (l.DistrictKey != null && l.DistrictKey.Contains(key)))
+                .OrderBy(l => (l.DistrictKey == null && l.CityKeyValue.StartsWith(key)) || (l.DistrictKey != null && l.DistrictKey.StartsWith(key)) ? 0 : 1)
+                .ThenBy(l => l.DistrictKey == null ? 0 : 1)
+                .ThenBy(l => l.CityKeyValue)
+                .ThenBy(l => l.DistrictKey);
         }
 
-        return await query
-            .Where(l => l.CityKeyValue.Contains(key) || (l.DistrictKey != null && l.DistrictKey.Contains(key)))
-            .OrderBy(l => l.CityKeyValue.StartsWith(key) || (l.DistrictKey != null && l.DistrictKey.StartsWith(key)) ? 0 : 1)
-            .ThenBy(l => l.City)
-            .ThenBy(l => l.District)
-            .Take(take)
-            .Select(l => new LocationView(l.Id, l.City, l.District, l.Country!.Code))
+        return await found.Take(take)
+            .Select(l => new LocationView(l.Id, l.City, l.District, l.Country!.Code, new LocationCentre((double)l.Latitude, (double)l.Longitude),
+                l.DistrictKey != null ? null : db.Locations.Count(d => d.CountryId == l.CountryId && d.CityKeyValue == l.CityKeyValue && d.DistrictKey != null)))
             .ToListAsync(cancellationToken);
     }
 }

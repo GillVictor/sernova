@@ -141,7 +141,7 @@ public sealed class RequestNotifier(INotifier notifier, IUserDirectory users)
 }
 
 /// <summary>Who may read or act on a request or a proposal.</summary>
-public sealed class RequestAccess(IMatchingDb db, ICurrentUser current, IRequestAudience audience, ILocationDirectory locations, IProviderDirectory providers)
+public sealed class RequestAccess(IMatchingDb db, ICurrentUser current, IRequestAudience audience, ILocationDirectory locations, IProviderDirectory providers, IUserDirectory users)
 {
     public async Task<ServiceRequest> OwnAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -156,7 +156,8 @@ public sealed class RequestAccess(IMatchingDb db, ICurrentUser current, IRequest
     }
 
     public async Task<bool> IsEligibleAsync(ServiceRequest request, Guid providerId, CancellationToken cancellationToken) =>
-        await audience.IsEligibleAsync(providerId, request.CategoryId, await PlaceAsync(request, cancellationToken), cancellationToken);
+        await audience.IsEligibleAsync(providerId, request.CategoryId, await PlaceAsync(request, cancellationToken),
+            (await users.CardsAsync([request.ClientId], cancellationToken)).GetValueOrDefault(request.ClientId)?.CountryCode, cancellationToken);
 
     /// <summary>The caller's provider profile, active (PROFILE_NOT_FOUND, PROFILE_NOT_ACTIVE otherwise).</summary>
     public async Task<ProviderInfo> ActiveProviderAsync(CancellationToken cancellationToken)
@@ -208,7 +209,7 @@ public sealed class CreateRequestValidator : AbstractValidator<CreateRequestRequ
 [Route(Policies.ApiBase + "/requests")]
 public sealed class CreateRequestEndpoint(
     IMatchingDb db, TimeProvider clock, ICurrentUser current, IRequestAudience audience, ILocationDirectory locations, IPlatformParameters parameters,
-    RequestNotifier notifier) : ControllerBase
+    RequestNotifier notifier, IUserDirectory users) : ControllerBase
 {
     [HttpPost]
     [EnableRateLimiting(Policies.StrictRateLimit)]
@@ -229,7 +230,8 @@ public sealed class CreateRequestEndpoint(
         if (await db.Requests.CountAsync(r => r.ClientId == current.Id && r.Status == RequestStatus.Ouverte && r.ExpiresAt > now, cancellationToken) >= max)
             throw new DomainException("TOO_MANY_OPEN_REQUESTS");
 
-        var recipients = (await audience.EligibleProvidersAsync(service.Id, place, cancellationToken)).Where(id => id != current.Id).ToList();
+        var country = (await users.CardsAsync([current.Id], cancellationToken)).GetValueOrDefault(current.Id)?.CountryCode;
+        var recipients = (await audience.EligibleProvidersAsync(service.Id, place, country, cancellationToken)).Where(id => id != current.Id).ToList();
         var hours = await parameters.GetIntAsync(ParameterKeys.RequestDurationHours, cancellationToken);
         var cap = await parameters.GetIntAsync(ParameterKeys.MaxProposalsPerRequest, cancellationToken);
         var created = new ServiceRequest(clock, current.Id, service.Id, request.LocationId, request.Title!, request.Description!, request.Deadline,
@@ -334,7 +336,7 @@ public sealed class RequestsEndpoint(
 [Route(Policies.ApiBase + "/requests")]
 public sealed class RequestFeedEndpoint(
     IMatchingDb db, TimeProvider clock, ICurrentUser current, RequestAccess access, RequestViewer viewer, IRequestAudience audience,
-    IProviderDirectory providers, ILocationDirectory locations) : ControllerBase
+    IProviderDirectory providers, ILocationDirectory locations, IUserDirectory users) : ControllerBase
 {
     /// <summary>Open requests read at most per page of the feed (V1 scale, as the search, D70).</summary>
     private const int MaxCandidates = 500;
@@ -355,7 +357,9 @@ public sealed class RequestFeedEndpoint(
         var points = new Dictionary<Guid, LocationPoint?>();
         foreach (var l in candidates.Select(r => r.LocationId).OfType<Guid>().Distinct())
             points[l] = await locations.FindAsync(l, cancellationToken);
-        var visible = candidates.Where(r => audience.Covers(card, r.LocationId is { } l ? points.GetValueOrDefault(l) : null)).ToList();
+        var clients = await users.CardsAsync(candidates.Where(r => r.LocationId is null).Select(r => r.ClientId).Distinct().ToList(), cancellationToken);
+        var visible = candidates.Where(r => audience.Covers(card, r.LocationId is { } l ? points.GetValueOrDefault(l) : null,
+            clients.GetValueOrDefault(r.ClientId)?.CountryCode)).ToList();
         var page = visible.Skip(offset).Take(take + 1).ToList();
         var views = await viewer.ViewAsync(page.Take(take).ToList(), current.Id, cancellationToken);
         return Paging.Page(views.Select(v => new RequestFeedItemView(v, v.ProposalCount, v.MaxProposals)).ToList(), page.Count > take, offset, take);

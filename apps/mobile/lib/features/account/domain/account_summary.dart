@@ -2,12 +2,16 @@ import '../../provider/domain/provider_models.dart';
 
 /// EP-009 `{user, capacities, providerStatus}` (assumed `user.displayName`).
 class AccountSummary {
-  const AccountSummary({required this.displayName, required this.providerStatus, this.email, this.courierStatus = ProviderStatus.unknown});
+  const AccountSummary(
+      {required this.displayName, required this.providerStatus, this.email, this.countryCode, this.courierStatus = ProviderStatus.unknown});
 
   final String displayName;
 
   /// The user's own e-mail, when EP-009 returns it (assumed `user.email`, OP-58).
   final String? email;
+
+  /// Country of residence (EP-009 `user.countryCode`).
+  final String? countryCode;
   final ProviderStatus providerStatus;
 
   /// Status of the courier profile (same `StatutProfil` values), unknown when none.
@@ -26,6 +30,7 @@ class AccountSummary {
     return AccountSummary(
       displayName: (user is Map<String, dynamic> ? user['displayName'] as String? : null) ?? '',
       email: user is Map<String, dynamic> ? user['email'] as String? : null,
+      countryCode: user is Map<String, dynamic> ? user['countryCode'] as String? : null,
       providerStatus: ProviderStatus.parse(j['providerStatus']),
       courierStatus: ProviderStatus.parse(j['courierStatus']),
     );

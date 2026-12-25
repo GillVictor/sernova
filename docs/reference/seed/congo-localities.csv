@@ -1,11 +1,18 @@
-country_code,city,district,latitude,longitude,coord_status
-CG,Brazzaville,,-4.2634,15.2429,a verifier
-CG,Pointe-Noire,,-4.7692,11.8664,a verifier
-CG,Dolisie,,-4.2000,12.6667,a verifier
-CG,Nkayi,,-4.1833,13.2833,a verifier
-CG,Ouesso,,1.6167,16.0500,a verifier
-CG,Kintélé,,,,a renseigner
-CG,Oyo,,-1.1500,15.9700,a verifier
-CG,Bétou,,3.0667,18.5167,a verifier
-CG,Gamboma,,-1.8667,15.8667,a verifier
-CG,Owando,,-0.4833,15.9000,a verifier
+country_code,city,district,latitude,longitude,coord_status,source,source_id
+CG,Brazzaville,,-4.2694,15.2712,verifie,openstreetmap,n435903633
+CG,Pointe-Noire,,-4.7975,11.8503,verifie,openstreetmap,n2448258134
+CG,Dolisie,,-4.2005,12.6792,verifie,openstreetmap,n619897914
+CG,Nkayi,,-4.1841,13.2884,verifie,openstreetmap,n921657745
+CG,Ouesso,,1.6104,16.0509,verifie,openstreetmap,n250884373
+CG,Kintélé,,-4.1359,15.3492,verifie,openstreetmap,n3300966218
+CG,Oyo,,-1.1604,15.9735,verifie,openstreetmap,n922284291
+CG,Bétou,,3.0595,18.5141,verifie,openstreetmap,n3300964514
+CG,Gamboma,,-1.8710,15.8780,verifie,openstreetmap,n921455438
+CG,Owando,,-0.4834,15.8974,verifie,openstreetmap,n921563456
+CG,Impfondo,,1.6241,18.0611,verifie,openstreetmap,n620439732
+CG,Madingou,,-4.1643,13.5516,verifie,openstreetmap,n922247912
+CG,Sibiti,,-3.6847,13.3507,verifie,openstreetmap,n928167493
+CG,Mossendjo,,-2.9454,12.7155,verifie,openstreetmap,n3300967701
+CG,Djambala,,-2.5401,14.7518,verifie,openstreetmap,n928169782
+CG,Ewo,,-0.8741,14.8169,verifie,openstreetmap,n3300965105
+CG,Kinkala,,-4.3566,14.7588,verifie,openstreetmap,n928170481

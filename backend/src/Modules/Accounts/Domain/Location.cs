@@ -34,6 +34,16 @@ public sealed class Location : Entity
         DistrictKey = district is null ? null : CityKey.Of(district);
     }
 
+    /// <summary>Follows the reference data when the centre of a place was corrected (D92).</summary>
+    public void MoveTo(TimeProvider clock, decimal latitude, decimal longitude)
+    {
+        if (Latitude == latitude && Longitude == longitude)
+            return;
+        Latitude = latitude;
+        Longitude = longitude;
+        Touch(clock);
+    }
+
     public Guid CountryId { get; private set; }
 
     public Country? Country { get; private set; }

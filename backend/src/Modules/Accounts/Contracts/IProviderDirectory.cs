@@ -29,7 +29,14 @@ public sealed record ProviderCard(
     int? RadiusKm,
     string? Currency,
     decimal? Rating = null,
-    int ReviewCount = 0);
+    int ReviewCount = 0)
+{
+    /// <summary>
+    /// The point that may be shown (map, distance): <see cref="Point"/>, or the centre of the city for a provider
+    /// working from home, whose quarter stays private (S1-06, D92).
+    /// </summary>
+    public LocationPoint? PublicPoint { get; init; }
+}
 
 /// <summary>Where a beneficiary receives Mobile Money (provider or courier profile). Shown only to a client who owes them a payment.</summary>
 public sealed record PayeeAccount(MobileMoneyOperator Operator, string Number);

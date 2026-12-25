@@ -1,2 +1,3 @@
-code,name,currency,phone_prefix,active
-CG,Congo,XAF,+242,true
+code,name,currency,phone_prefix,active,mobile_operators
+CG,Congo,XAF,+242,true,MTN;Airtel
+CM,Cameroun,XAF,+237,true,MTN;Orange

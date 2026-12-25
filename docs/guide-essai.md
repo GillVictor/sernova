@@ -38,6 +38,8 @@ ajoute seulement ce qui manque, à chaque démarrage. Téléphone vérifié, auc
 | Prestataire « Démo Plomberie » | `06 000 0001` (+242060000001) | `Marly-Demo-2026!` |
 | Client « Client Démo » | `06 000 0002` (+242060000002) | `Client-Demo-2026!` |
 | Administrateur (toutes les permissions) | `06 000 0003` (+242060000003) | `Admin-Demo-2026!` |
+| Prestataire au Cameroun « Démo Électricité Akwa » (Douala, Akwa) | `690 000 001` (+237690000001) | `Marly-Demo-2026!` |
+| Client au Cameroun « Client Douala » | `690 000 002` (+237690000002) | `Client-Demo-2026!` |
 | Livreur « Livreur Démo » (Brazzaville, toute la ville) | `06 000 0004` (+242060000004) | `Livreur-Demo-2026!` |
 
 Le prestataire travaille à Brazzaville (Plomberie, Électricité, Vide-grenier), a trois offres publiées
@@ -47,6 +49,15 @@ un numéro MTN Mobile Money (`+242 06 123 45 41`) et des créneaux libres sur le
 Sans le profil `dev`, la même chose se lance à la main (API arrêtée) :
 `dotnet run --project src/ServNova.Api -- db:demo`. Ces mots de passe sont publics : jamais en
 production (l'API refuse `Seed__Demo` et `db:demo` en Production).
+
+### Essayer les quartiers et le Cameroun (D92)
+1. Client au Cameroun : Accueil, « Localité », Douala, puis « Bonapriso ». L'électricien d'Akwa apparaît, à 3 km. Avec
+   « Bonaberi », il disparaît : sa couverture est « Quartier » (son quartier et ses voisins, à moins de 3 km).
+2. « Voir la carte » s'ouvre sur le quartier choisi ; la commande et la demande le proposent déjà.
+3. Prestataire au Cameroun : Compte, « Ma couverture » et opérateurs MTN et Orange.
+4. Client du Congo : les villes et les quartiers sont ceux du Congo, aucune offre du Cameroun ne s'affiche.
+Une base déjà créée se met à jour seule au démarrage du profil `dev`. Sinon, API arrêtée :
+`dotnet run --project src/ServNova.Api -- db:migrate`, puis la même commande avec `db:seed`.
 
 ## 2. Créer un compte et le rendre administrateur
 1. Créer un compte dans l'application mobile (étape 4) ou avec la requête EP-001.

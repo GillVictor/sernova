@@ -147,15 +147,25 @@ class FakeCatalogRepository implements CatalogRepository {
   @override
   Future<List<LocationSuggestion>> searchLocations({
     required String countryCode,
+    String? cityId,
     String? q,
-    int limit = 10,
+    int limit = 20,
   }) async {
     const all = [
-      LocationSuggestion(id: 'l1', city: 'Brazzaville'),
-      LocationSuggestion(id: 'l2', city: 'Pointe-Noire'),
-      LocationSuggestion(id: 'l3', city: 'Dakar', district: 'Plateau'),
+      LocationSuggestion(id: 'l1', city: 'Brazzaville', latitude: -4.2634, longitude: 15.2429, districtCount: 3),
+      LocationSuggestion(id: 'l11', city: 'Brazzaville', district: 'Bacongo', latitude: -4.2911, longitude: 15.2546),
+      LocationSuggestion(id: 'l12', city: 'Brazzaville', district: 'Moungali', latitude: -4.2491, longitude: 15.2676),
+      LocationSuggestion(id: 'l13', city: 'Brazzaville', district: 'Poto-Poto', latitude: -4.2646, longitude: 15.2856),
+      LocationSuggestion(id: 'l2', city: 'Pointe-Noire', latitude: -4.7889, longitude: 11.8653),
     ];
     final s = (q ?? '').toLowerCase().trim();
-    return all.where((l) => s.isEmpty || l.label.toLowerCase().contains(s)).take(limit).toList();
+    final city = all.where((l) => l.id == cityId).firstOrNull;
+    return all
+        .where((l) => switch (city) {
+              final c? => l.city == c.city && l.district != null && l.label.toLowerCase().contains(s),
+              null => s.isEmpty ? l.district == null : l.label.toLowerCase().contains(s),
+            })
+        .take(limit)
+        .toList();
   }
 }

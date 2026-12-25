@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/api/api_failure.dart';
+import '../../../core/domain/country.dart';
 import '../../../core/format/date_time.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -15,8 +16,9 @@ import 'payment_widgets.dart';
 /// "Mes commissions" (EP-059, EP-060, EP-122; mockup D23): the launch
 /// exemptions, the debit mandate, the blocking, and each commission.
 class CommissionsPage extends StatefulWidget {
-  const CommissionsPage({super.key, required this.payments});
+  const CommissionsPage({super.key, required this.payments, this.countryCode = 'CG'});
   final PaymentRepository payments;
+  final String countryCode;
 
   @override
   State<CommissionsPage> createState() => _CommissionsPageState();
@@ -47,7 +49,7 @@ class _CommissionsPageState extends State<CommissionsPage> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => MandateSheet(payments: widget.payments),
+      builder: (_) => MandateSheet(payments: widget.payments, countryCode: widget.countryCode),
     );
     if (done == true && mounted) {
       showDone(context, Strings.t('payments.mandate.requested'));
@@ -177,16 +179,18 @@ class _CommissionRow extends StatelessWidget {
 /// EP-060: the operator and the number to debit. The number goes to the
 /// operator only; ServNova keeps it masked.
 class MandateSheet extends StatefulWidget {
-  const MandateSheet({super.key, required this.payments});
+  const MandateSheet({super.key, required this.payments, this.countryCode = 'CG'});
   final PaymentRepository payments;
+  final String countryCode;
 
   @override
   State<MandateSheet> createState() => _MandateSheetState();
 }
 
 class _MandateSheetState extends State<MandateSheet> {
-  MobileOperator _operator = MobileOperator.mtn;
-  final _phone = TextEditingController(text: '+242 ');
+  late final _operators = MobileOperator.of(widget.countryCode);
+  late MobileOperator _operator = _operators.first;
+  late final _phone = TextEditingController(text: '${Country.of(widget.countryCode).dialCode} ');
   bool _busy = false;
   String? _error;
 
@@ -228,7 +232,7 @@ class _MandateSheetState extends State<MandateSheet> {
           const SizedBox(height: 12),
           SegmentedButton<MobileOperator>(
             segments: [
-              for (final op in MobileOperator.values) ButtonSegment(value: op, label: Text(op.wire)),
+              for (final op in _operators) ButtonSegment(value: op, label: Text(op.wire)),
             ],
             selected: {_operator},
             onSelectionChanged: (s) => setState(() => _operator = s.first),

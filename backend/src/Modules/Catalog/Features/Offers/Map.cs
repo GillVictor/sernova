@@ -20,7 +20,7 @@ public sealed record MapPinView(
 /// <summary>
 /// EP-036: GET /offers/map?bbox=minLng,minLat,maxLng,maxLat[&amp;categoryId]. Public. The providers of the
 /// offers « valables » (same rule as the search), placed at their declared locality: the point of the quartier,
-/// or of the city when they gave none (D80). The precise address never leaves the server (contract,
+/// or of the city when they gave none (D80) or work from home (D92). The precise address never leaves the server (contract,
 /// "Confidentialité"). Without a reference place, the coverage cannot be applied: coverageOnly has no effect.
 /// </summary>
 [ApiController]
@@ -47,9 +47,9 @@ public sealed class OfferMapEndpoint(ICatalogDb db, OfferAvailability availabili
 
         return counts
             .Select(c => (Count: c.Count, Card: cards.GetValueOrDefault(c.ProviderId)))
-            .Where(x => x.Card is { Status: ProfileStatus.Actif, Point: { } p } && box.Contains(p.Latitude, p.Longitude))
+            .Where(x => x.Card is { Status: ProfileStatus.Actif, PublicPoint: { } p } && box.Contains(p.Latitude, p.Longitude))
             .Select(x => new MapPinView(x.Card!.Id, x.Card.BusinessName, x.Card.Level, x.Card.Rating, x.Card.ReviewCount, x.Card.City, x.Card.Quartier,
-                new MapPoint(x.Card.Point!.Latitude, x.Card.Point.Longitude), x.Count))
+                new MapPoint(x.Card.PublicPoint!.Latitude, x.Card.PublicPoint.Longitude), x.Count))
             .OrderByDescending(p => p.OfferCount).ThenBy(p => p.ProviderId)
             .Take(MaxPins)
             .ToList();

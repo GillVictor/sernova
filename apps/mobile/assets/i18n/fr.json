@@ -2,7 +2,7 @@
   "app": {
     "name": "ServNova",
     "mapPlaceholder": "Carte",
-    "tagline": "Services et ventes près de chez vous, au Congo"
+    "tagline": "Services et ventes près de chez vous, au Congo et au Cameroun"
   },
   "common": {
     "retry": "Réessayer",
@@ -47,6 +47,7 @@
     "SERVICE_LIMIT_EXCEEDED": "Choisissez entre 1 et 3 services.",
     "CATEGORY_INACTIVE": "Un des services choisis n'est plus disponible. Choisissez-en un autre.",
     "LOCATION_REQUIRED": "Choisissez la localité principale de votre activité.",
+    "DISTRICT_REQUIRED": "Avec la couverture « Quartier », choisissez le quartier où vous êtes installé, pas seulement la ville.",
     "OFFER_INCOMPLETE": "Cette offre est incomplète. Complétez-la avant de la publier.",
     "INVALID_TRANSITION": "Cette action n'est plus possible dans l'état actuel. Actualisez la page.",
     "OFFER_LOCKED": "Cette offre est en cours de vérification : elle ne peut pas être modifiée pour l'instant.",
@@ -347,9 +348,9 @@
       "location": {
         "label": "Localité",
         "sheetTitle": "Localité",
-        "all": "Toutes les localités",
+        "all": "Tout le pays",
         "placeholder": "Saisir une ville ou un quartier",
-        "help": "Ville ou quartier où vous souhaitez trouver des prestataires. Choisir une localité permet aussi de trier par distance.",
+        "help": "La ville, puis le quartier où vous cherchez un prestataire. Avec un quartier, vous voyez aussi ceux qui ne se déplacent que près de chez eux. Choisir une localité permet aussi de trier par distance.",
         "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
         "empty": "Aucune localité trouvée."
       },
@@ -491,11 +492,11 @@
         "location": {
           "label": "Localité principale",
           "placeholder": "Choisir une ville ou un quartier",
-          "help": "Ville ou quartier de votre lieu de travail. Seul le quartier est visible publiquement, jamais votre adresse précise."
+          "help": "Votre ville, puis votre quartier : plus il est précis, plus les clients proches vous trouvent. Votre adresse n'est jamais montrée ; si vous travaillez chez vous, la carte n'indique que la ville."
         },
         "coverage": {
           "label": "Zone d'intervention",
-          "help": "Jusqu'où vous acceptez de vous déplacer : votre quartier, votre ville, un rayon en kilomètres autour de votre localité, ou tout le pays.",
+          "help": "Jusqu'où vous acceptez de vous déplacer : votre quartier et ses voisins (à moins de 3 km), votre ville, un rayon en kilomètres autour de votre localité, ou tout le pays.",
           "options": {
             "neighborhood": "Quartier",
             "city": "Ville",
@@ -519,6 +520,7 @@
       "validation": {
         "nameRequired": "Saisissez votre nom commercial.",
         "locationRequired": "Choisissez votre localité principale.",
+        "districtRequired": "Choisissez votre quartier, ou prenez la couverture « Ville ».",
         "radiusRange": "Saisissez un rayon entre 1 et 500 km.",
         "categoriesRequired": "Choisissez au moins un service.",
         "fieldRejected": "Cette valeur a été refusée. Vérifiez-la."
@@ -544,7 +546,7 @@
           "label": "Localité principale",
           "sheetTitle": "Localité principale",
           "placeholder": "Saisir une ville ou un quartier",
-          "help": "Ville ou quartier de votre lieu de travail. Seul le quartier est visible publiquement, jamais votre adresse précise.",
+          "help": "Votre ville, puis votre quartier : plus il est précis, plus les clients proches vous trouvent. Votre adresse n'est jamais montrée ; si vous travaillez chez vous, la carte n'indique que la ville.",
           "searchHelp": "Tapez les premières lettres d'une ville ou d'un quartier ; les suggestions s'affichent en dessous.",
           "empty": "Aucune localité trouvée."
         },
@@ -570,12 +572,11 @@
         },
         "mobileMoney": {
           "label": "Mobile Money pour être payé",
-          "help": "L'opérateur et le numéro où vos clients vous règlent. Le numéro complet n'est montré qu'au client qui vous doit un paiement, le temps de ce paiement.",
-          "placeholder": "+242 06 123 45 67"
+          "help": "L'opérateur et le numéro où vos clients vous règlent. Le numéro complet n'est montré qu'au client qui vous doit un paiement, le temps de ce paiement."
         },
         "coverage": {
           "label": "Ma couverture",
-          "help": "La zone où vous intervenez, autour de votre localité principale. Elle vaut pour toutes vos offres : seuls les clients et les demandes de cette zone vous trouvent. La ville est la valeur par défaut.",
+          "help": "La zone où vous intervenez, autour de votre localité principale. « Quartier » couvre votre quartier et ses voisins, à moins de 3 km. Elle vaut pour toutes vos offres : seuls les clients et les demandes de cette zone vous trouvent. La ville est la valeur par défaut.",
           "hint": "Vos offres sont proposées aux clients de cette zone, et vous recevez les demandes qui s'y trouvent."
         },
         "radius": {
@@ -588,8 +589,9 @@
         "required": "Ce champ est obligatoire.",
         "tooLong": "Ce texte est trop long.",
         "url": "Saisissez un lien valide commençant par https:// ou http://.",
-        "phone": "Saisissez le numéro au format international, par exemple +242 06 123 45 67.",
-        "radiusRange": "Saisissez un rayon entre 1 et 500 km."
+        "phone": "Saisissez le numéro avec l'indicatif de votre pays, par exemple +242 06 123 45 67 (Congo) ou +237 6 71 23 45 67 (Cameroun).",
+        "radiusRange": "Saisissez un rayon entre 1 et 500 km.",
+        "districtRequired": "Choisissez votre quartier, ou prenez la couverture « Ville »."
       },
       "save": "Enregistrer le profil",
       "saved": "Profil enregistré.",
@@ -672,8 +674,8 @@
       "fields": {
         "phone": {
           "label": "Numéro de téléphone",
-          "placeholder": "06 123 45 67 ou +242 …",
-          "help": "Le numéro de téléphone utilisé pour créer votre compte. Un numéro du Congo peut s'écrire sans indicatif (ex. 06 123 45 67)."
+          "placeholder": "06 123 45 67 ou 6 71 23 45 67",
+          "help": "Le numéro de téléphone utilisé pour créer votre compte. Un numéro du Congo (06 123 45 67) ou du Cameroun (6 71 23 45 67) peut s'écrire sans indicatif."
         },
         "password": {
           "label": "Mot de passe",
@@ -703,8 +705,12 @@
       "fields": {
         "phone": {
           "label": "Numéro de téléphone",
-          "placeholder": "06 123 45 67 ou +242 …",
-          "help": "Votre numéro de téléphone. Un numéro du Congo peut s'écrire sans indicatif (ex. 06 123 45 67) ; sinon, ajoutez l'indicatif du pays (ex. +221…). Un code de confirmation vous sera envoyé par SMS."
+          "placeholder": "06 123 45 67 ou 6 71 23 45 67",
+          "help": "Votre numéro de téléphone. Un numéro du Congo (06 123 45 67) ou du Cameroun (6 71 23 45 67) peut s'écrire sans indicatif ; sinon, ajoutez l'indicatif du pays (ex. +221…). Un code de confirmation vous sera envoyé par SMS."
+        },
+        "country": {
+          "label": "Votre pays",
+          "help": "Le pays où vous utilisez ServNova. Il fixe les villes et les quartiers proposés, ainsi que les opérateurs Mobile Money."
         },
         "displayName": {
           "label": "Nom affiché",
@@ -731,7 +737,7 @@
       },
       "validation": {
         "phoneRequired": "Saisissez votre numéro de téléphone.",
-        "phoneFormat": "Numéro invalide. Exemple : 06 123 45 67 ou +242 06 123 45 67.",
+        "phoneFormat": "Numéro invalide. Exemples : 06 123 45 67 (Congo) ou 6 71 23 45 67 (Cameroun).",
         "displayNameRequired": "Saisissez le nom à afficher.",
         "emailFormat": "Cette adresse e-mail ne semble pas valide.",
         "passwordRequired": "Choisissez un mot de passe.",
@@ -748,13 +754,13 @@
       "fields": {
         "phone": {
           "label": "Numéro de téléphone",
-          "placeholder": "06 123 45 67 ou +242 …",
-          "help": "Le numéro de votre compte. Un numéro du Congo peut s'écrire sans indicatif (ex. 06 123 45 67)."
+          "placeholder": "06 123 45 67 ou 6 71 23 45 67",
+          "help": "Le numéro de votre compte. Un numéro du Congo (06 123 45 67) ou du Cameroun (6 71 23 45 67) peut s'écrire sans indicatif."
         }
       },
       "validation": {
         "phoneRequired": "Saisissez votre numéro de téléphone.",
-        "phoneFormat": "Numéro invalide. Exemple : 06 123 45 67 ou +242 06 123 45 67."
+        "phoneFormat": "Numéro invalide. Exemples : 06 123 45 67 (Congo) ou 6 71 23 45 67 (Cameroun)."
       },
       "submit": "Recevoir le code"
     },
@@ -1113,6 +1119,7 @@
     "cash": "Espèces à la remise",
     "mtn": "Mobile Money MTN",
     "airtel": "Airtel Money",
+    "orange": "Orange Money",
     "mobileMoney": "Mobile Money",
     "mode": "Moyen utilisé",
     "payeeNumber": "Numéro de {name} : {number}",
@@ -1210,7 +1217,7 @@
       "help": "ServNova ne garde que le numéro masqué ; le numéro complet est transmis à l'opérateur seulement.",
       "sheetIntro": "Choisissez l'opérateur et le numéro à prélever. En V1, l'opérateur est simulé : aucun argent ne bouge.",
       "phone": "Numéro Mobile Money",
-      "phoneInvalid": "Saisissez le numéro au format international, par exemple +242 06 123 45 67.",
+      "phoneInvalid": "Saisissez le numéro avec l'indicatif de votre pays, par exemple +242 06 123 45 67 (Congo) ou +237 6 71 23 45 67 (Cameroun).",
       "send": "Envoyer la demande"
     },
     "summary": {
@@ -1342,8 +1349,8 @@
       "categoryHelp": "Choisissez la sous-catégorie la plus précise.",
       "categoryDone": "Valider",
       "location": "Ville ou quartier",
-      "locationPick": "Facultatif : toute la zone",
-      "locationHelp": "Facultatif. Avec un lieu, seuls les prestataires du service qui couvrent cette ville ou ce quartier reçoivent la demande ; sans lieu, tous ceux du service. Votre adresse n'est jamais montrée.",
+      "locationPick": "Facultatif : tout le pays",
+      "locationHelp": "Facultatif. Avec un lieu, seuls les prestataires du service qui couvrent cette ville ou ce quartier reçoivent la demande ; sans lieu, tous ceux du service dans votre pays. Votre adresse n'est jamais montrée.",
       "locationSearch": "Tapez le nom d'une ville ou d'un quartier.",
       "locationPlaceholder": "Rechercher",
       "locationEmpty": "Aucun lieu trouvé.",
@@ -1580,10 +1587,10 @@
       "title": "Devenir livreur",
       "subtitle": "Choisissez la zone où vous acceptez de livrer. Vous verrez les livraisons qui partent de cette zone.",
       "location": "Localité de base",
-      "locationHelp": "Ville ou quartier d'où vous partez. Votre adresse précise n'est jamais montrée.",
+      "locationHelp": "La ville, puis le quartier d'où vous partez. Votre adresse précise n'est jamais montrée.",
       "locationRequired": "Choisissez votre localité de base.",
       "coverage": "Zone de livraison",
-      "coverageHelp": "Jusqu'où vous allez chercher un article : votre quartier, votre ville, un rayon autour de votre localité, ou tout le pays.",
+      "coverageHelp": "Jusqu'où vous allez chercher un article : votre quartier et ses voisins (à moins de 3 km), votre ville, un rayon autour de votre localité, ou tout le pays.",
       "submit": "Activer le mode livreur"
     },
     "tile": {
@@ -1599,10 +1606,19 @@
     "retry": "Réessayer",
     "empty": "Aucun prestataire dans cette zone. Déplacez ou dézoomez la carte.",
     "count": "{count} prestataire(s) dans cette zone",
-    "privacy": "Chaque prestataire est placé sur son quartier, jamais à son adresse.",
+    "privacy": "Chaque prestataire est placé sur son quartier, ou au centre de sa ville s'il travaille chez lui. Jamais à son adresse.",
     "category": "Catégorie : {name}",
     "offers": "{count} offre(s)",
     "pinLabel": "{name}, {count} offre(s)",
     "openProfile": "Voir le profil et les offres"
+  },
+  "locationPicker": {
+    "quarterCountOne": "1 quartier",
+    "quarterCount": "{count} quartiers",
+    "quartersOf": "Quartiers de {city}",
+    "wholeCity": "Toute la ville de {city}",
+    "quarterPlaceholder": "Chercher un quartier",
+    "noQuarter": "Aucun quartier trouvé.",
+    "back": "Changer de ville"
   }
 }

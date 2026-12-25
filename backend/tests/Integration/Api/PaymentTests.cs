@@ -282,7 +282,7 @@ public sealed class PaymentTests(PostgresFixture postgres) : IClassFixture<Postg
 
         var signature = ServNova.Modules.Payments.Features.OperatorWebhookEndpoint.Sign(ApiHost.WebhookSecret, body);
         await ProblemAssert.IsAsync(await anonymous.SendAsync(Callback("mtn", "00" + signature[2..])), HttpStatusCode.Unauthorized, "SIGNATURE_INVALID");
-        await ProblemAssert.IsAsync(await anonymous.SendAsync(Callback("orange", signature)), HttpStatusCode.NotFound, "NOT_FOUND");
+        await ProblemAssert.IsAsync(await anonymous.SendAsync(Callback("wave", signature)), HttpStatusCode.NotFound, "NOT_FOUND");
         Assert.Equal(HttpStatusCode.NoContent, (await anonymous.SendAsync(Callback("mtn", signature))).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await anonymous.SendAsync(Callback("mtn", signature))).StatusCode);
 

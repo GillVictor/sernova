@@ -19,10 +19,12 @@ class ResumeOrder {
 
 /// State of the order form (EP-051, mockup D09).
 class OrderFormController extends ChangeNotifier {
-  OrderFormController({required this.offer, required OrderRepository orders, String? idempotencyKey, this.resume})
+  OrderFormController(
+      {required this.offer, required OrderRepository orders, String? idempotencyKey, this.resume, LocationSuggestion? initialLocation})
       : _orders = orders,
         // One key per form: a retry after a lost answer replays the same order.
         idempotencyKey = idempotencyKey ?? newIdempotencyKey() {
+    location = initialLocation;
     final offered = [for (final w in offer.handoverModes) Handover.parse(w)].whereType<Handover>().toList();
     handover = offered.contains(Handover.pickup) ? Handover.pickup : (offered.isEmpty ? null : offered.first);
     final previous = resume?.previous;

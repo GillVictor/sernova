@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/domain/country.dart';
 import '../../../core/files/picked_file.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/app_colors.dart';
@@ -141,13 +142,15 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => LocationPickerSheet(
+        catalog: widget.catalog,
+        countryCode: widget.countryCode,
         title: Strings.t('provider.profile.fields.location.sheetTitle'),
         help: Strings.t('provider.profile.fields.location.help'),
         searchHelp: Strings.t('provider.profile.fields.location.searchHelp'),
         placeholder: Strings.t('provider.profile.fields.location.placeholder'),
         emptyLabel: Strings.t('provider.profile.fields.location.empty'),
         selectedId: _location?.id,
-        search: (q) => widget.catalog.searchLocations(countryCode: widget.countryCode, q: q),
+        quarterRequired: _coverage == CoverageMode.neighborhood,
       ),
     );
     final picked = r?.value;
@@ -275,6 +278,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                   prefixIcon: const Icon(Icons.place_outlined),
                   suffixIcon: const Icon(Icons.keyboard_arrow_down),
                   errorText: _issue('workLocation'),
+                  errorMaxLines: 2,
                 ),
                 child: Text(
                   _location?.label ?? Strings.t('provider.profile.fields.location.placeholder'),
@@ -408,7 +412,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               optional: true,
             ),
             Wrap(spacing: 8, children: [
-              for (final op in const ['MTN', 'Airtel'])
+              for (final op in Country.of(widget.countryCode).operators)
                 ChoiceChip(
                   key: Key('momo-$op'),
                   label: Text(op),
@@ -423,7 +427,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               controller: _momoNumber,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
-                hintText: Strings.t('provider.profile.fields.mobileMoney.placeholder'),
+                hintText: '${Country.of(widget.countryCode).dialCode} ${Country.of(widget.countryCode).phoneExample}',
                 errorText: _issue('mobileMoneyNumber'),
               ),
             ),

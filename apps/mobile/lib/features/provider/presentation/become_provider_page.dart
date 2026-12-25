@@ -56,7 +56,12 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
   String _v(String key) => Strings.t('provider.become.validation.$key');
 
   String? get _nameIssue => _name.text.trim().isEmpty ? _v('nameRequired') : null;
-  String? get _locationIssue => _location == null ? _v('locationRequired') : null;
+  String? get _locationIssue {
+    final place = _location;
+    if (place == null) return _v('locationRequired');
+    return _coverage == CoverageMode.neighborhood && place.district == null ? _v('districtRequired') : null;
+  }
+
   String? get _categoriesIssue => _picked.isEmpty ? _v('categoriesRequired') : null;
 
   int? get _radiusValue => int.tryParse(_radius.text.trim());
@@ -81,13 +86,15 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => LocationPickerSheet(
+        catalog: widget.catalog,
+        countryCode: widget.countryCode,
         title: Strings.t('provider.profile.fields.location.sheetTitle'),
         help: Strings.t('provider.profile.fields.location.help'),
         searchHelp: Strings.t('provider.profile.fields.location.searchHelp'),
         placeholder: Strings.t('provider.profile.fields.location.placeholder'),
         emptyLabel: Strings.t('provider.profile.fields.location.empty'),
         selectedId: _location?.id,
-        search: (q) => widget.catalog.searchLocations(countryCode: widget.countryCode, q: q),
+        quarterRequired: _coverage == CoverageMode.neighborhood,
       ),
     );
     final picked = r?.value;
@@ -139,6 +146,7 @@ class _BecomeProviderPageState extends State<BecomeProviderPage> {
         child: InputDecorator(
           decoration: InputDecoration(
             errorText: error,
+            errorMaxLines: 2,
             suffixIcon: const Icon(Icons.arrow_drop_down),
           ),
           child: Text(

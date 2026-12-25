@@ -25,6 +25,7 @@ Future<void> pumpPage(
   StubSpace s, {
   VoidCallback? onActivated,
   List<bool>? popped,
+  StubCatalogRepository? places,
 }) async {
   tester.view.physicalSize = const Size(800, 3000);
   tester.view.devicePixelRatio = 1;
@@ -39,7 +40,7 @@ Future<void> pumpPage(
             final r = await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(
               builder: (_) => BecomeProviderPage(
                 provider: s,
-                catalog: catalog(),
+                catalog: places ?? catalog(),
                 onActivated: onActivated,
               ),
             ));
@@ -185,5 +186,24 @@ void main() {
     await fillValid(tester);
     await submit(tester);
     expect(find.text(Strings.t('provider.become.validation.fieldRejected')), findsOneWidget);
+  });
+
+  testWidgets('a quarter coverage asks for a quarter, not only a city (D92)', (tester) async {
+    final s = StubSpace();
+    await pumpPage(
+      tester,
+      s,
+      places: StubCatalogRepository(locations: const [LocationSuggestion(id: 'l9', city: 'Ouesso')]),
+    );
+    await tester.tap(find.byKey(const Key('become-location')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ouesso'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('coverage-Quartier')));
+    await tester.tap(find.byKey(const Key('become-submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(Strings.t('provider.become.validation.districtRequired')), findsOneWidget);
+    expect(s.activations, isEmpty);
   });
 }

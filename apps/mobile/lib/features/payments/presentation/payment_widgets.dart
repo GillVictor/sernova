@@ -7,11 +7,7 @@ import '../domain/payment_models.dart';
 /// "Espèces" or "Mobile Money MTN".
 String modeLabel(PayMode? mode, MobileOperator? operator) => switch (mode) {
       PayMode.cash => Strings.t('payments.cash'),
-      PayMode.mobileMoney => operator == MobileOperator.airtel
-          ? Strings.t('payments.airtel')
-          : operator == MobileOperator.mtn
-              ? Strings.t('payments.mtn')
-              : Strings.t('payments.mobileMoney'),
+      PayMode.mobileMoney => Strings.t('payments.${operator?.name ?? 'mobileMoney'}'),
       null => '—',
     };
 
@@ -55,7 +51,8 @@ class PaymentStatusPill extends StatelessWidget {
       );
 }
 
-/// Yellow "MTN" or red "Airtel" badge; a banknote for cash.
+/// Badge in the colour of the operator (MTN yellow, Airtel red, Orange orange);
+/// a banknote for cash.
 class ModeBadge extends StatelessWidget {
   const ModeBadge({super.key, required this.mode, this.operator});
   final PayMode? mode;
@@ -63,15 +60,20 @@ class ModeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (mode != PayMode.mobileMoney || operator == null) {
+    final op = operator;
+    if (mode != PayMode.mobileMoney || op == null) {
       return const CircleAvatar(backgroundColor: AppColors.iconBubble, child: Icon(Icons.payments_outlined, color: AppColors.primary));
     }
-    final airtel = operator == MobileOperator.airtel;
+    const dark = Color(0xFF1A1A1A);
+    final (background, text) = switch (op) {
+      MobileOperator.mtn => (const Color(0xFFFFCC00), dark),
+      MobileOperator.airtel => (const Color(0xFFE40000), Colors.white),
+      MobileOperator.orange => (const Color(0xFFFF7900), dark),
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(color: airtel ? const Color(0xFFE40000) : const Color(0xFFFFCC00), borderRadius: BorderRadius.circular(6)),
-      child:
-          Text(operator!.wire, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: airtel ? Colors.white : const Color(0xFF1A1A1A))),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(6)),
+      child: Text(op.wire, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 12, color: text)),
     );
   }
 }
