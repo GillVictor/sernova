@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app_dependencies.dart';
@@ -56,8 +58,19 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    // The session ended: the phone stops sending its position (D90).
+    // After this frame: the pages that listen to it are being removed too.
+    final sharing = widget.deps.sharing;
+    if (sharing != null) scheduleMicrotask(sharing.stopAll);
     _c.dispose();
     super.dispose();
+  }
+
+  /// Stops the sharing while the session still allows it, so that the server
+  /// erases the last position at once (D90), then signs out.
+  Future<void> _logout() async {
+    await widget.deps.sharing?.stopAll().timeout(const Duration(seconds: 4), onTimeout: () {});
+    widget.onLogout?.call();
   }
 
   void _goToTab(String id) {
@@ -123,7 +136,7 @@ class _AppShellState extends State<AppShell> {
               initials: initials,
               displayName: _c.account.data?.displayName,
               onOpenAccount: () => _goToTab('account'),
-              onLogout: widget.onLogout,
+              onLogout: widget.onLogout == null ? null : _logout,
             ),
             Expanded(child: pages),
           ]),

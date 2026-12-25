@@ -11,6 +11,8 @@ import '../../closure/data/closure_repository.dart';
 import '../../closure/presentation/closure_widgets.dart';
 import '../../deliveries/data/delivery_repository.dart';
 import '../../deliveries/presentation/prestation_delivery_card.dart';
+import '../../messages/data/message_repository.dart';
+import '../../messages/presentation/conversation_page.dart';
 import '../../payments/data/payment_repository.dart';
 import '../../payments/domain/payment_models.dart';
 import '../../payments/presentation/payment_page.dart';
@@ -32,6 +34,7 @@ class PrestationPage extends StatefulWidget {
     this.payments,
     this.deliveries,
     this.closure,
+    this.messages,
     this.onOpenCommissions,
     this.onOrderAgain,
     this.now = DateTime.now,
@@ -52,6 +55,9 @@ class PrestationPage extends StatefulWidget {
 
   /// Disputes and reviews (lot 5); null hides them.
   final ClosureRepository? closure;
+
+  /// Conversation with the other party (D89); null hides its card.
+  final MessageRepository? messages;
 
   /// Opens "Mes commissions" from a confirmed payment (provider).
   final VoidCallback? onOpenCommissions;
@@ -140,6 +146,14 @@ class _PrestationPageState extends State<PrestationPage> {
     if (repo == null) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => PaymentPage(payments: repo, payment: payment, title: title, onOpenCommissions: widget.onOpenCommissions),
+    ));
+    if (mounted) await _load();
+  }
+
+  Future<void> _openMessages(Prestation p) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) =>
+          ConversationPage(messages: widget.messages!, prestationId: p.id, title: '${p.title} · ${p.reference}', counterpartName: p.counterpartName),
     ));
     if (mounted) await _load();
   }
@@ -292,6 +306,26 @@ class _PrestationPageState extends State<PrestationPage> {
         const SizedBox(height: 14),
         _Steps(status: p.status),
       ]),
+      if (widget.messages != null)
+        OrderCard(children: [
+          InkWell(
+            key: const Key('prestation-messages'),
+            onTap: () => _openMessages(p),
+            child: Row(children: [
+              const Icon(Icons.forum_outlined, color: AppColors.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(Strings.t('messages.title'), style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                  Text(Strings.t(p.isProvider ? 'messages.withClient' : 'messages.withProvider'),
+                      style: t.bodySmall?.copyWith(color: AppColors.muted)),
+                ]),
+              ),
+              UnreadBadge(p.unreadMessages),
+              const Icon(Icons.chevron_right, color: AppColors.muted),
+            ]),
+          ),
+        ]),
       // Mockups D16 and D25: a tip for the provider who must bring a proof,
       // the countdown of the automatic validation for the client.
       if (p.status == TransactionStatus.inProgress && p.isProvider)

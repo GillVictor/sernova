@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,16 +14,21 @@ import '../../payments/presentation/payment_widgets.dart';
 import '../data/delivery_repository.dart';
 import '../domain/delivery_models.dart';
 import 'delivery_widgets.dart';
+import 'position_sharing.dart';
+import 'sharing_card.dart';
 
 /// A delivery seen by the courier (UC22): take it (EP-100), confirm the pickup
 /// (EP-101), say it arrived (EP-102), then type the client's code (EP-103).
 /// Once confirmed, the fee owed by the client shows as a payment (EP-055).
 class DeliveryDetailPage extends StatefulWidget {
-  const DeliveryDetailPage({super.key, required this.deliveries, required this.delivery, this.payments, this.onOpenCommissions});
+  const DeliveryDetailPage({super.key, required this.deliveries, required this.delivery, this.payments, this.sharing, this.onOpenCommissions});
 
   final DeliveryRepository deliveries;
   final Delivery delivery;
   final PaymentRepository? payments;
+
+  /// Live position (D90); null hides the sharing.
+  final PositionSharing? sharing;
   final VoidCallback? onOpenCommissions;
 
   @override
@@ -58,6 +65,8 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
       final d = await action();
       if (!mounted) return;
       setState(() => _d = d);
+      // Arrived: the server already erased the position.
+      if (!d.status.trackable) unawaited(widget.sharing?.stop(d.id, tellServer: false));
       showDone(context, Strings.t('deliveries.done.$doneKey'));
       await _loadPayments();
     } catch (e) {
@@ -135,6 +144,7 @@ class _DeliveryDetailPageState extends State<DeliveryDetailPage> {
           ]),
         ]),
         InfoBox(Strings.t('deliveries.detail.info.${d.status.name}')),
+        if (widget.sharing != null && d.status.trackable) SharingCard(sharing: widget.sharing!, deliveryId: d.id),
         OrderCard(title: Strings.t('deliveries.detail.route'), children: [
           KeyValueRow(Strings.t('deliveries.detail.pickup'), d.pickupLabel),
           KeyValueRow(Strings.t('deliveries.detail.dropoff'), d.dropoffLabel ?? Strings.t('deliveries.dropoffHidden')),

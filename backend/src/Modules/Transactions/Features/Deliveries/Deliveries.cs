@@ -123,7 +123,8 @@ public sealed class DeliveryViewer(ITransactionsDb db, IUserDirectory users, IPr
 /// the delivery fee expected from the client by the courier once the handover is confirmed (D53).
 /// </summary>
 public sealed class DeliveryMachine(
-    IStatusHistory history, INotifier notifier, IUserDirectory users, IPaymentPlanner payments, ICourierDirectory couriers, ILocationDirectory locations)
+    ITransactionsDb db, IStatusHistory history, INotifier notifier, IUserDirectory users, IPaymentPlanner payments, ICourierDirectory couriers,
+    ILocationDirectory locations)
 {
     public async Task AppliedAsync(Delivery delivery, Prestation prestation, DeliveryTransition transition, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -131,6 +132,10 @@ public sealed class DeliveryMachine(
         ArgumentNullException.ThrowIfNull(prestation);
         ArgumentNullException.ThrowIfNull(transition);
         await history.RecordAsync(TrackedObject.Livraison, delivery.Id, transition.From?.ToString(), transition.To.ToString(), actorId, transition.Reason, cancellationToken);
+
+        // Arrived or stopped: where the courier was is nobody's business any more (D90).
+        if (!delivery.IsTrackable)
+            await db.CourierPositions.Where(p => p.DeliveryId == delivery.Id).ExecuteDeleteAsync(cancellationToken);
 
         if (transition.To == DeliveryState.Confirmee && delivery.Fee > 0 && delivery.CourierId is { } courierId)
         {

@@ -2204,6 +2204,42 @@ namespace ServNova.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.CourierPosition", b =>
+                {
+                    b.Property<Guid>("DeliveryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("delivery_id");
+
+                    b.Property<int?>("AccuracyMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("accuracy_meters");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.HasKey("DeliveryId")
+                        .HasName("pk_courier_positions");
+
+                    b.HasIndex("ReceivedAt")
+                        .HasDatabaseName("ix_courier_positions_received_at");
+
+                    b.ToTable("courier_positions", "transactions", t =>
+                        {
+                            t.HasCheckConstraint("ck_courier_positions_latitude", "latitude BETWEEN -90 AND 90");
+
+                            t.HasCheckConstraint("ck_courier_positions_longitude", "longitude BETWEEN -180 AND 180");
+                        });
+                });
+
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Delivery", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2380,6 +2416,51 @@ namespace ServNova.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_evidence_type", "type IN ('Livrable', 'Photo', 'Document', 'Lien')");
                         });
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Message", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("author_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid>("PrestationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("prestation_id");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_messages");
+
+                    b.HasIndex("PrestationId", "AuthorId")
+                        .HasDatabaseName("ix_messages_unread")
+                        .HasFilter("read_at IS NULL");
+
+                    b.HasIndex("PrestationId", "Id")
+                        .HasDatabaseName("ix_messages_prestation_id_id");
+
+                    b.ToTable("messages", "transactions");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Prestation", b =>
@@ -2990,6 +3071,16 @@ namespace ServNova.Persistence.Migrations
                         .HasConstraintName("fk_dispute_evidence_disputes_dispute_id");
                 });
 
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.CourierPosition", b =>
+                {
+                    b.HasOne("ServNova.Modules.Transactions.Domain.Delivery", null)
+                        .WithOne()
+                        .HasForeignKey("ServNova.Modules.Transactions.Domain.CourierPosition", "DeliveryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_courier_positions_deliveries_delivery_id");
+                });
+
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Delivery", b =>
                 {
                     b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
@@ -3008,6 +3099,16 @@ namespace ServNova.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_evidence_prestations_prestation_id");
+                });
+
+            modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Message", b =>
+                {
+                    b.HasOne("ServNova.Modules.Transactions.Domain.Prestation", null)
+                        .WithMany()
+                        .HasForeignKey("PrestationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_messages_prestations_prestation_id");
                 });
 
             modelBuilder.Entity("ServNova.Modules.Transactions.Domain.Prestation", b =>

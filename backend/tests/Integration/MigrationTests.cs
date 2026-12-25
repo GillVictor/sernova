@@ -29,13 +29,15 @@ public class MigrationTests(PostgresFixture postgres) : IClassFixture<PostgresFi
         await context.Database.MigrateAsync();
 
         var applied = (await context.Database.GetAppliedMigrationsAsync()).ToList();
-        Assert.Equal(11, applied.Count);
+        Assert.Equal(13, applied.Count);
         Assert.EndsWith("_Initial", applied[0], StringComparison.Ordinal);
         Assert.EndsWith("_AddActionLog", applied[1], StringComparison.Ordinal);
         Assert.EndsWith("_AddAccountsCatalogAndPlatform", applied[2], StringComparison.Ordinal);
         Assert.EndsWith("_AddOffersSlotsAndNotifications", applied[3], StringComparison.Ordinal);
         Assert.EndsWith("_AddOrdersAndPrestations", applied[4], StringComparison.Ordinal);
         Assert.EndsWith("_AddRequestPlace", applied[10], StringComparison.Ordinal);
+        Assert.EndsWith("_AddMessages", applied[11], StringComparison.Ordinal);
+        Assert.EndsWith("_AddCourierPositions", applied[12], StringComparison.Ordinal);
     }
 
     [Fact]

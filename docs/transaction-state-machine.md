@@ -107,6 +107,8 @@ Blocage : tant qu'un bénéficiaire a une commission `Due` exigible (mandat non 
 
 Précisions du lot 7 (D78) : le vendeur ne déclare l'article prêt que si la prestation est EnCours ; `Delivered` est une étape à part (le livreur dit « je suis arrivé »), `Confirmed` exige le code ; le code n'est jamais stocké (dérivé par HMAC d'une clé serveur et d'un sel) ; un mauvais code compte un essai même si la requête échoue, puis CODE_LOCKED. À la confirmation, le paiement FraisLivraison (client vers livreur) passe Attendu.
 
+Suivi en direct (D90) : la position du livreur ne change aucun statut. Elle n'est acceptée qu'en `TakenOver` et `PickedUp`, et la dernière position est effacée au passage à `Delivered` ou `Cancelled`.
+
 ## 7. Tâches planifiées
 
 | Tâche | Effet | Paramètre |
@@ -116,10 +118,11 @@ Précisions du lot 7 (D78) : le vendeur ne déclare l'article prêt que si la pr
 | Validation automatique | Completed → Validated | `fenetreContestation` = 72 h |
 | Expiration des demandes | Open → Expired, propositions → NotSelected | `dureeDemande` = 72 h |
 | Expiration des livraisons sans preneur | AwaitingCourier → Expired | `delaiLivraisonSansPreneur` |
+| Effacement des positions de livreur trop anciennes (D90) | aucune transition | `conservationPositionLivreur` = 30 min |
 | Relance des prélèvements | nouvel encaissement | `nombreRelances`, `intervalleRelance` |
 
 ## 8. Paramètres (ParametrePlateforme)
 
-`tauxCommission` 5 % ; `nombreExonerations` 2 ; `maxServicesPrestataire` 3 ; `delaiReponsePrestataire` 48 h ; `delaiValidationConditions` 48 h ; `fenetreContestation` 72 h ; `fenetreEvaluation` 7 jours ; `dureeDemande` 72 h ; `plafondPropositions` 10 ; `nombreRelances` 3 ; `intervalleRelance` 24 h ; `delaiRegularisation` 7 jours ; `essaisCodeRemise` 5 ; `delaiLivraisonSansPreneur` 24 h ; `fraisLivraisonZone` (par ville).
+`tauxCommission` 5 % ; `nombreExonerations` 2 ; `maxServicesPrestataire` 3 ; `delaiReponsePrestataire` 48 h ; `delaiValidationConditions` 48 h ; `fenetreContestation` 72 h ; `fenetreEvaluation` 7 jours ; `dureeDemande` 72 h ; `plafondPropositions` 10 ; `nombreRelances` 3 ; `intervalleRelance` 24 h ; `delaiRegularisation` 7 jours ; `essaisCodeRemise` 5 ; `delaiLivraisonSansPreneur` 24 h ; `fraisLivraisonZone` (par ville) ; `intervallePositionLivreur` 10 s ; `conservationPositionLivreur` 30 min.
 
 Valeurs fixées par le mémoire : 5 %, 2 exonérations, 3 services, 48 h, 72 h. Les autres sont des valeurs de départ proposées, modifiables par l'administrateur.

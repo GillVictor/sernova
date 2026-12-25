@@ -16,3 +16,5 @@ delaiLivraisonSansPreneur,24,heures,Expiration d'une livraison sans livreur
 fraisLivraisonParVille,1500,XAF,"Forfait de livraison (par ville, surchargeable)"
 maxCommandesEnAttenteParClient,5,commandes,Limite anti-abus
 maxDemandesOuvertesParClient,5,demandes,Limite anti-abus
+intervallePositionLivreur,10,secondes,Intervalle entre deux envois ou lectures de la position du livreur
+conservationPositionLivreur,30,minutes,"Durée au-delà de laquelle une position de livreur n'est plus montrée, puis est effacée"

@@ -142,6 +142,12 @@ export interface Dispute {
   }[];
 }
 
+/** Schema conversation (EP-129), newest message first. */
+export interface Conversation {
+  messages: { id: string; author: string; text: string; sentAt: string }[];
+  nextCursor?: string | null;
+}
+
 export type PrestationStatus =
   | "EnAttenteDeValidation" | "Planifiee" | "EnCours" | "Terminee" | "Validee" | "Contestee" | "Revoquee";
 
@@ -409,6 +415,11 @@ export class ApiClient {
   // EP-074
   listDisputes(status?: DisputeStatus, cursor?: string): Promise<Page<Dispute>> {
     return this.send<Page<Dispute>>(routes.disputes, { auth: true, query: { status, cursor, limit: "50" } });
+  }
+
+  /** EP-129: the parties' messages, for the administrator who examines their dispute. */
+  getMessages(prestationId: string, cursor?: string): Promise<Conversation> {
+    return this.send<Conversation>(routes.prestationMessages, { auth: true, params: { id: prestationId }, query: { cursor, limit: "50" } });
   }
 
   // EP-072

@@ -273,6 +273,12 @@ public sealed class Prestation : Entity
         Touch(clock);
     }
 
+    /// <summary>
+    /// D89: the parties write to each other until the prestation is contested or over; the conversation then stays
+    /// readable but closed, so that it can serve as evidence.
+    /// </summary>
+    public bool AcceptsMessages => Status is not PrestationStatus.Contestee && !IsFinal;
+
     /// <summary>Evidence can be added while the prestation is alive (scheduled, in progress, completed or contested).</summary>
     public void EnsureAcceptsEvidence()
     {

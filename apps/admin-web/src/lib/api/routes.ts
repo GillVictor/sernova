@@ -50,6 +50,8 @@ export const routes = {
   disputes: { id: "EP-074", method: "GET", path: "/admin/disputes" },
   /** EP-072 GET /disputes/{id} (party or disputes.resolve), with its evidence */
   dispute: { id: "EP-072", method: "GET", path: "/disputes/{id}" },
+  /** EP-129 GET /prestations/{id}/messages (disputes.resolve while contested; each reading is logged) */
+  prestationMessages: { id: "EP-129", method: "GET", path: "/prestations/{id}/messages" },
   /** EP-075 POST /admin/disputes/{id}/take (Admin : disputes.resolve) */
   takeDispute: { id: "EP-075", method: "POST", path: "/admin/disputes/{id}/take" },
   /** EP-077 POST /admin/disputes/{id}/decide (Admin : disputes.resolve) */

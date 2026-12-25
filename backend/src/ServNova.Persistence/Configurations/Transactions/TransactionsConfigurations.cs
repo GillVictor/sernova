@@ -25,6 +25,7 @@ public sealed class PrestationConfiguration : IEntityTypeConfiguration<Prestatio
         builder.HasIndex(e => new { e.ClientId, e.Status });
         builder.HasIndex(e => new { e.ProviderId, e.Status });
         builder.Ignore(e => e.IsFinal);
+        builder.Ignore(e => e.AcceptsMessages);
         builder.ToTable(t =>
         {
             t.HasCheckConstraint("ck_prestations_client_not_provider", "client_id <> provider_id");
@@ -110,6 +111,7 @@ public sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
         builder.Property(e => e.CodeSalt).IsRequired().HasMaxLength(Delivery.SaltLength);
         builder.Property(e => e.Version).IsConcurrencyToken();
         builder.Ignore(e => e.IsFinal);
+        builder.Ignore(e => e.IsTrackable);
         builder.Ignore(e => e.FeeAmount);
         builder.HasIndex(e => new { e.Status, e.ExpiresAt });
         builder.HasIndex(e => e.CourierId);
@@ -119,5 +121,36 @@ public sealed class DeliveryConfiguration : IEntityTypeConfiguration<Delivery>
             t.HasCheckConstraint("ck_deliveries_attempts", "code_attempts >= 0");
             t.HasCheckConstraint("ck_deliveries_courier", "status IN ('EnAttenteLivreur', 'Expiree', 'Annulee') OR courier_id IS NOT NULL");
         });
+    }
+}
+
+/// <summary>D90: one row per delivery, replaced at each sending and erased at the end: never a track.</summary>
+public sealed class CourierPositionConfiguration : IEntityTypeConfiguration<CourierPosition>
+{
+    public void Configure(EntityTypeBuilder<CourierPosition> builder)
+    {
+        builder.ToTable("courier_positions", ModuleSchemas.Transactions, t =>
+        {
+            t.HasCheckConstraint("ck_courier_positions_latitude", "latitude BETWEEN -90 AND 90");
+            t.HasCheckConstraint("ck_courier_positions_longitude", "longitude BETWEEN -180 AND 180");
+        });
+        builder.HasKey(e => e.DeliveryId);
+        builder.Property(e => e.DeliveryId).ValueGeneratedNever();
+        builder.HasOne<Delivery>().WithOne().HasForeignKey<CourierPosition>(e => e.DeliveryId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(e => e.ReceivedAt);
+    }
+}
+
+/// <summary>Table transactions.messages (Message, D89). A trigger lets only <c>read_at</c> change, once.</summary>
+public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
+{
+    public void Configure(EntityTypeBuilder<Message> builder)
+    {
+        builder.ToTable("messages", ModuleSchemas.Transactions);
+        builder.Key();
+        builder.HasOne<Prestation>().WithMany().HasForeignKey(e => e.PrestationId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(e => e.Text).IsRequired().HasMaxLength(Message.MaxTextLength);
+        builder.HasIndex(e => new { e.PrestationId, e.Id });
+        builder.HasIndex(e => new { e.PrestationId, e.AuthorId }).HasFilter("read_at IS NULL").HasDatabaseName("ix_messages_unread");
     }
 }

@@ -240,9 +240,36 @@ fenêtre privée par compte).
    la réception.
 6. Prestataire : la vente peut maintenant être déclarée terminée (justificatif demandé, comme
    avant).
+#### Suivre le livreur en direct (D90)
+Le plus parlant : le livreur sur un téléphone, le client sur l'ordinateur (ou deux fenêtres, dont une
+privée).
+1. Livreur : après « Prendre la livraison », carte « Position en direct », « Partager ma position »,
+   puis autoriser la localisation. La carte affiche « Position envoyée il y a … s ».
+2. Client : prestation, carte « Livraison ServNova », « Suivre le livreur en direct ». La carte se met à
+   jour toutes les 10 secondes (paramètre `intervallePositionLivreur`) et affiche l'âge de la position.
+3. Vendeur : même bouton, mais seulement jusqu'au ramassage (la suite mène chez le client).
+4. Livreur : « Arrêter le partage » (le client lit « Le livreur ne partage pas sa position »), ou
+   « Je suis arrivé chez le client » : le suivi se termine et la position est effacée.
+Sans se déplacer, dans Chrome : F12, menu « ⋮ », « Plus d'outils », « Capteurs », « Emplacement », puis
+saisir par exemple -4.2610 et 15.2840, et changer ces valeurs. Dans un navigateur, la localisation
+exige `localhost` ou HTTPS.
+
 Tout compte peut devenir livreur : onglet « Compte », « Activer le mode livreur », localité de base
 et zone. Sans livreur, la livraison expire après `delaiLivraisonSansPreneur` heures ; le vendeur
 peut « Relancer la recherche d'un livreur ».
+
+### Messagerie d'une prestation (D89)
+Deux fenêtres : le client (06 000 0002) et le prestataire (06 000 0001), avec une prestation en commun
+(voie A, étapes 1 et 2 ; la discussion s'ouvre dès que la commande est acceptée).
+1. Client : ouvrir la prestation, carte « Discussion », écrire un message, « Envoyer ».
+2. Prestataire : une notification arrive ; dans « Commandes », « Prestations », la ligne porte le
+   nombre de messages non lus. Ouvrir la prestation, « Discussion », répondre.
+3. Laisser les deux fenêtres ouvertes : un message apparaît chez l'autre en cinq secondes au plus, et
+   « Lu » s'affiche sous le dernier message lu.
+4. Client : contester la prestation (« En cours » ou « Terminée »). La discussion reste lisible mais
+   se ferme. Elle se ferme aussi quand la prestation est validée ou révoquée.
+5. Administrateur (section 3) : « Litiges », « Voir le détail », « Lire leurs messages ». Chaque
+   lecture est inscrite au Journal (`messages.read`) ; après la décision, il n'y a plus accès.
 
 ### Carte des prestataires (lot 9)
 Client (06 000 0002) : dans la recherche, bouton « Voir la carte ». Chaque pastille ronde compte

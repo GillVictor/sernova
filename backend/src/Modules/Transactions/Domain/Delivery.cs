@@ -83,6 +83,9 @@ public sealed class Delivery : Entity
 
     public bool IsFinal => Status is DeliveryState.Confirmee or DeliveryState.Annulee;
 
+    /// <summary>D90: the courier may share a position from the claim to the arrival, never outside.</summary>
+    public bool IsTrackable => Status is DeliveryState.PriseEnCharge or DeliveryState.Ramassee;
+
     public bool IsAvailable(DateTimeOffset now) => Status == DeliveryState.EnAttenteLivreur && now < ExpiresAt;
 
     public Money FeeAmount => new(Fee, Currency);

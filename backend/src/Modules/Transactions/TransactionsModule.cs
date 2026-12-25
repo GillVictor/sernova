@@ -17,6 +17,7 @@ public static class TransactionsModule
         services.AddScoped<PrestationMachine>();
         services.AddScoped<PrestationViewer>();
         services.AddScoped<PrestationReader>();
+        services.AddScoped<Features.Messages.UnreadMessages>();
         services.AddScoped<IPrestationOpener, PrestationOpener>();
         services.AddScoped<IFileAccessRule, EvidenceFilesRule>();
         services.AddScoped<IScheduledTask, ExpireUnvalidatedTermsTask>();
@@ -37,6 +38,8 @@ public static class TransactionsModule
         services.AddScoped<CourierAccess>();
         services.AddScoped<IDeliveryGate, DeliveryGate>();
         services.AddScoped<IScheduledTask, ExpireDeliveriesTask>();
+        // Live tracking of the courier (D90).
+        services.AddScoped<IScheduledTask, PurgeCourierPositionsTask>();
         return services;
     }
 }

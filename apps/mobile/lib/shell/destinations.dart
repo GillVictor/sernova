@@ -131,6 +131,7 @@ Widget _prestationPage(BuildContext context, ShellContext shell, String id) => P
       payments: shell.deps.payments,
       closure: shell.deps.closure,
       deliveries: shell.deps.deliveries,
+      messages: shell.deps.messages,
       onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       onOrderAgain: (p) => _orderAgain(context, shell, p),
     );
@@ -191,6 +192,7 @@ Future<void> _openDelivery(BuildContext context, ShellContext shell, Delivery d)
       builder: (_) => DeliveryDetailPage(
         deliveries: shell.deps.deliveries!,
         delivery: d,
+        sharing: shell.deps.sharing,
         payments: shell.deps.payments,
         onOpenCommissions: shell.deps.payments == null ? null : () => _openCommissions(context, shell),
       ),

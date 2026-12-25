@@ -3,7 +3,9 @@ import '../../../core/api/api_exception.dart';
 import '../../../core/api/parse.dart';
 import '../../../core/api/routes.dart';
 import '../../../core/format/money.dart';
+import '../../../core/location/position_source.dart';
 import '../domain/delivery_models.dart';
+import '../domain/tracking_models.dart';
 
 /// Delivery by ServNova (lot 7, D78): the courier's side (EP-099 to EP-103,
 /// EP-128, EP-124) and the parties' side (EP-097, EP-098).
@@ -28,6 +30,15 @@ abstract class DeliveryRepository {
 
   /// EP-098: the seller says the article is ready to be collected.
   Future<Delivery> ready(String prestationId, {String? pickupNote});
+
+  /// EP-132: sends the courier's position (D90); returns when to send the next.
+  Future<Duration> sharePosition(String id, GeoFix fix);
+
+  /// EP-133: stops sharing; the server erases the last position.
+  Future<void> stopSharing(String id);
+
+  /// EP-134: where the courier is, for the client (and the seller until the pickup).
+  Future<CourierTracking> track(String prestationId);
 }
 
 class HttpDeliveryRepository implements DeliveryRepository {
@@ -70,6 +81,23 @@ class HttpDeliveryRepository implements DeliveryRepository {
   @override
   Future<Delivery> ready(String prestationId, {String? pickupNote}) async => _delivery(await _api.postJson(ApiRoutes.prestationReady(prestationId),
       body: {if (pickupNote != null && pickupNote.trim().isNotEmpty) 'pickupNote': pickupNote.trim()}));
+
+  @override
+  Future<Duration> sharePosition(String id, GeoFix fix) async {
+    final body = await _api.putJson(ApiRoutes.deliveryPosition(id), body: fix.toJson());
+    return parseBody(() => refreshDelay((body as Map<String, dynamic>)['refreshSeconds']));
+  }
+
+  @override
+  Future<void> stopSharing(String id) async {
+    await _api.delete(ApiRoutes.deliveryPosition(id));
+  }
+
+  @override
+  Future<CourierTracking> track(String prestationId) async {
+    final body = await _api.getJson(ApiRoutes.deliveryTracking(prestationId));
+    return parseBody(() => CourierTracking.fromJson(body as Map<String, dynamic>));
+  }
 }
 
 /// In-memory deliveries for the fake mode and the widget tests.
@@ -171,4 +199,34 @@ class FakeDeliveryRepository implements DeliveryRepository {
     _all.add(d);
     return d;
   }
+
+  /// Positions received from the courier, oldest first.
+  final List<GeoFix> shared = [];
+  int stops = 0;
+
+  /// What [track] answers; null builds an answer from the last shared position.
+  CourierTracking? tracking;
+
+  @override
+  Future<Duration> sharePosition(String id, GeoFix fix) async {
+    shared.add(fix);
+    return const Duration(seconds: 10);
+  }
+
+  @override
+  Future<void> stopSharing(String id) async => stops++;
+
+  @override
+  Future<CourierTracking> track(String prestationId) async =>
+      tracking ??
+      CourierTracking(
+        status: DeliveryStatus.pickedUp,
+        visible: true,
+        courierName: 'Livreur Démo',
+        position: shared.isEmpty
+            ? TrackedPosition(lat: -4.2700, lng: 15.2600, ageSeconds: 4)
+            : TrackedPosition(lat: shared.last.lat, lng: shared.last.lng, ageSeconds: 4),
+        pickup: const TrackedPlace(label: 'Poto-Poto, Brazzaville', lat: -4.2610, lng: 15.2840),
+        dropoff: const TrackedPlace(label: 'Bacongo, Brazzaville', lat: -4.2860, lng: 15.2560),
+      );
 }
